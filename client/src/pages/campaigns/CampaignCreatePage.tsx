@@ -1591,10 +1591,12 @@ export function CampaignCreatePage() {
                   the page and squeezed the writing into the rest. */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Flow Canvas */}
-                <div className={cn('rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col', editingEmail ? 'lg:col-span-5' : 'lg:col-span-12')}>
-                  <div className="px-5 h-12 border-b border-[var(--border-subtle)] flex items-center gap-3">
-                    <h2 className="flex-1 min-w-0 text-strong font-semibold text-[var(--text-primary)]">Sequence</h2>
-                    <div className="flex items-center gap-1">
+                {/* No frame around the canvas: the emails are the objects, and
+                    they sit on the page the way pages sit in a document. */}
+                <div className={cn('flex flex-col', editingEmail ? 'lg:col-span-5' : 'lg:col-span-12')}>
+                  <div className={cn('w-full flex flex-wrap items-end gap-x-3 gap-y-2 pt-2', !editingEmail && 'max-w-3xl mx-auto')}>
+                    <h2 className="flex-1 min-w-0 text-step text-[var(--text-primary)]">What you'll say</h2>
+                    <div className="flex items-center gap-1 -mr-2">
                       <button
                         onClick={() => setShowWriter(true)}
                         className="btn-ghost h-7 px-2 text-caption"
@@ -1611,7 +1613,7 @@ export function CampaignCreatePage() {
                       )}
                     </div>
                   </div>
-                  <div className="flex-1 px-4 py-5 sm:px-6 min-h-[420px] overflow-y-auto">
+                  <div className="flex-1 pt-4 min-h-[420px]">
                     <div className={cn(!editingEmail && 'max-w-3xl mx-auto')}>
                     {/* An empty sequence is where first campaigns stall - offer
                         the draft before the blank canvas. */}
@@ -1642,7 +1644,7 @@ export function CampaignCreatePage() {
                 {editingEmail && editingStep !== null && (
                 <div className="lg:col-span-7">
                   {steps[editingStep]?.step_type === 'email' ? (
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-4 overflow-hidden">
+                    <div className="rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_1px_2px_rgba(16,18,24,0.04),0_8px_24px_-12px_rgba(16,18,24,0.10)] sticky top-4 overflow-hidden">
                       <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--indigo-subtle)] border border-[rgba(47,63,156,0.18)] flex-shrink-0">
@@ -2032,17 +2034,18 @@ export function CampaignCreatePage() {
               : companies.length <= 3 ? `At ${companies.slice(0, -1).join(', ')} and ${companies[companies.length - 1]}.`
               : `At ${companies.length} companies, including ${companies.slice(0, 2).join(', ')} and ${companies[2]}.`;
             return (
-            <div className="max-w-4xl mx-auto space-y-6">
+            <div className="max-w-3xl mx-auto space-y-12">
               {/* Who it goes to: faces first, then the number. */}
-              <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-6 sm:px-8 sm:py-7">
-                <div className="flex flex-col gap-5 md:flex-row md:items-center">
+              <section className="pt-2">
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                   {people > 0 ? (
-                    <span className="flex -space-x-2.5 flex-shrink-0" aria-hidden>
+                    <span className="flex -space-x-1.5 flex-shrink-0" aria-hidden>
                       {loaded.slice(0, 5).map((c) => (
-                        <Avatar key={c.id} name={nameOf(c) || c.email} email={c.email} size="xl" className="ring-[3px] ring-[var(--bg-surface)]" />
+                        <Avatar key={c.id} name={nameOf(c) || c.email} email={c.email} size="xl" className="ring-[3px] ring-[var(--bg-app)]" />
                       ))}
                       {people > 5 && (
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-caption font-semibold text-[var(--text-secondary)] ring-[3px] ring-[var(--bg-surface)] tabular">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-caption font-semibold text-[var(--text-secondary)] ring-[3px] ring-[var(--bg-app)] tabular">
                           +{(people - 5) > 999 ? `${Math.round((people - 5) / 100) / 10}k` : people - 5}
                         </span>
                       )}
@@ -2052,22 +2055,23 @@ export function CampaignCreatePage() {
                       <Users className="h-5 w-5" strokeWidth={1.6} />
                     </span>
                   )}
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-[1.65rem] leading-[1.2] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                      {people === 0 ? 'Who should get this?' : `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'}`}
-                    </h2>
-                    <p className="mt-1 text-body text-[var(--text-secondary)]">
-                      {people === 0
-                        ? 'Start with one of your lists, or pick people one by one.'
-                        : <>{who && <>{who} </>}{emailSteps.length ? `${emailSteps.length} email${emailSteps.length === 1 ? '' : 's'} each, ${sends.toLocaleString()} sends in all.` : 'No emails in the sequence yet.'}</>}
-                    </p>
-                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button variant="secondary" onClick={() => navigate('/contacts/import')}>Import a CSV</Button>
                     <Button onClick={() => setShowContactModal(true)}>
                       <UserPlus className="h-3.5 w-3.5" />
                       Add people
                     </Button>
+                  </div>
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-step text-[var(--text-primary)]">
+                      {people === 0 ? 'Who should get this?' : `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'}`}
+                    </h2>
+                    <p className="mt-1 max-w-2xl text-copy text-[var(--text-secondary)]">
+                      {people === 0
+                        ? 'Start with one of your lists, or pick people one by one.'
+                        : <>{who && <>{who} </>}{emailSteps.length ? `${emailSteps.length} email${emailSteps.length === 1 ? '' : 's'} each, ${sends.toLocaleString()} sends in all.` : 'No emails in the sequence yet.'}</>}
+                    </p>
                   </div>
                 </div>
                 {audienceDiff && (
@@ -2081,22 +2085,22 @@ export function CampaignCreatePage() {
               {/* Lists, as things you can add in one go. */}
               {lists.length > 0 && (
                 <section>
-                  <div className="mb-2.5 flex items-baseline justify-between px-1">
-                    <h3 className="text-strong font-semibold text-[var(--text-primary)]">Add a list</h3>
+                  <div className="mb-3 flex items-baseline justify-between">
+                    <h3 className="text-ui font-semibold text-[var(--text-primary)]">Your lists</h3>
                     <Link to="/contacts" className="text-caption font-medium text-[var(--indigo-text)] hover:underline">Manage lists</Link>
                   </div>
-                  <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <ul className="overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]">
                     {lists.map((list: any) => {
                       const n = list.contact_count || 0;
                       const added = addedLists.has(list.id);
                       const busy = addingListId === list.id;
                       return (
-                        <li key={list.id} className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+                        <li key={list.id} className="flex items-center gap-3 px-4 py-3">
                           <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] text-body font-semibold text-[var(--indigo-text)]" aria-hidden>
                             {list.name.slice(0, 1).toUpperCase()}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-body font-medium text-[var(--text-primary)]">{list.name}</p>
+                            <p className="truncate text-ui font-medium text-[var(--text-primary)]">{list.name}</p>
                             <p className="text-caption tabular text-[var(--text-tertiary)]">{n.toLocaleString()} {n === 1 ? 'person' : 'people'}</p>
                           </div>
                           <button
@@ -2123,9 +2127,9 @@ export function CampaignCreatePage() {
 
               {/* Everyone it goes to. */}
               {people > 0 && (
-                <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+                <section className="rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
                   <div className="flex flex-wrap items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
-                    <h3 className="text-strong font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-ui font-semibold text-[var(--text-primary)]">
                       Recipients <span className="ml-1 font-normal text-[var(--text-tertiary)] tabular">{people.toLocaleString()}</span>
                     </h3>
                     <div className="relative ml-auto w-full sm:w-64">
@@ -2170,7 +2174,7 @@ export function CampaignCreatePage() {
                         <li key={c.id} className="group mx-1.5 flex items-center gap-3 rounded-lg px-3.5 py-2 hover:bg-[var(--bg-hover)] transition-colors">
                           <Avatar name={fullName || c.email} email={c.email} size="lg" />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-body font-medium text-[var(--text-primary)]">{fullName || c.email}</p>
+                            <p className="truncate text-ui font-medium text-[var(--text-primary)]">{fullName || c.email}</p>
                             <p className="truncate text-caption text-[var(--text-tertiary)]">{role || c.email}</p>
                           </div>
                           {role && <span className="hidden md:block max-w-[220px] truncate text-caption text-[var(--text-tertiary)]">{c.email}</span>}
@@ -2205,7 +2209,7 @@ export function CampaignCreatePage() {
                 </section>
               )}
 
-              <div className="flex justify-between">
+              <div className="flex justify-between !mt-10">
                 <Button variant="secondary" onClick={() => setWizardStep(1)}>
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Sequence
@@ -2340,7 +2344,7 @@ export function CampaignCreatePage() {
               <div className="mx-auto max-w-6xl space-y-6">
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:gap-10">
                   {/* The decision, and the facts it rests on, kept in reach. */}
-                  <aside className="space-y-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:sticky lg:top-0" data-review-summary>
+                  <aside className="space-y-5 rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(16,18,24,0.04),0_12px_32px_-16px_rgba(16,18,24,0.14)] lg:sticky lg:top-0" data-review-summary>
                     <div>
                       <p className="truncate text-caption text-[var(--text-tertiary)]">{campaignForm.name || 'Untitled campaign'}</p>
                       <button type="button" onClick={() => setWizardStep(2)} className="mt-3 flex items-center" aria-label="Edit who gets this">
@@ -2436,7 +2440,7 @@ export function CampaignCreatePage() {
                     {/* When it all goes out, day by day. */}
                     {planShown.length > 0 && (
                       <section data-review-plan>
-                        <h2 className="text-strong font-semibold text-[var(--text-primary)]">When it goes out</h2>
+                        <h2 className="text-ui font-semibold text-[var(--text-primary)]">When it goes out</h2>
                         <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">
                           Up to {dailyCap.toLocaleString()} a day, follow-ups first. Assumes nobody replies, so this is the longest it takes.
                         </p>
@@ -2527,29 +2531,33 @@ export function CampaignCreatePage() {
                   )}
                 </Modal>
 
-                <Modal isOpen={showLaunchConfirm} onClose={() => setShowLaunchConfirm(false)} title={sendMode === 'schedule' ? 'Schedule campaign' : 'Launch campaign'}>
-                  <div className="space-y-4">
-                    <p className="text-strong text-[var(--text-secondary)] leading-relaxed">
-                      {sendMode === 'schedule' ? "You're about to schedule " : "You're about to launch "}
-                      <strong className="text-[var(--text-primary)]">{campaignForm.name}</strong>
+                <Modal isOpen={showLaunchConfirm} onClose={() => setShowLaunchConfirm(false)} title={sendMode === 'schedule' ? 'Ready to schedule?' : 'Ready to launch?'}>
+                  <div className="space-y-5">
+                    <p className="text-copy text-[var(--text-secondary)]">
+                      <strong className="font-semibold text-[var(--text-primary)]">{campaignForm.name}</strong>
                       {sendMode === 'schedule'
-                        ? <> to start on <strong className="text-[var(--text-primary)]">{scheduleAt ? `${scheduleAt.replace('T', ' at ')} (${(campaignForm.timezone || 'UTC').replace(/_/g, ' ')})` : '—'}</strong>, sending to </>
-                        : <>. This will <strong className="text-[var(--text-primary)]">start sending immediately</strong> to </>}
-                      <strong className="text-[var(--text-primary)]">{selectedContactIds.length.toLocaleString()} contacts</strong>{' '}
-                      with{' '}
-                      <strong className="text-[var(--text-primary)]">{emailSteps.length} email step{emailSteps.length !== 1 ? 's' : ''}</strong>.
+                        ? <> starts <strong className="font-semibold text-[var(--text-primary)]">{scheduleAt ? `${fmtDay(new Date(scheduleAt))} at ${scheduleAt.slice(11, 16)}` : '-'}</strong>, going to </>
+                        : <> starts going out <strong className="font-semibold text-[var(--text-primary)]">as soon as you confirm</strong>, to </>}
+                      <strong className="font-semibold text-[var(--text-primary)]">{plural(selectedContactIds.length, 'person', 'people')}</strong>,{' '}
+                      {plural(emailSteps.length, 'email')} each.
                     </p>
-                    <div className="rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-3.5 space-y-1.5 text-body text-[var(--text-secondary)]">
-                      {sendMode === 'schedule' && <p className="text-[var(--text-primary)] font-medium">Starts: {scheduleAt ? `${scheduleAt.replace('T', ' at ')} (${(campaignForm.timezone || 'UTC').replace(/_/g, ' ')})` : '—'}</p>}
-                      <p>Sending window: {windowText}, {tzText}</p>
-                      <p>Daily limit: {campaignForm.daily_limit || 'Unlimited'}</p>
-                      <p>Stop on reply: {campaignForm.stop_on_reply !== false ? 'Yes' : 'No'}</p>
-                      <p>Last emails go out: {lastDate ? `around ${fmtDay(lastDate)}` : forecast.done ? 'n/a' : 'never, with these send days'}</p>
-                    </div>
+                    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-[var(--border-subtle)] py-4" data-launch-facts>
+                      {([
+                        ['Sending hours', `${windowText}, ${tzText}`],
+                        ['Daily limit', campaignForm.daily_limit ? `${campaignForm.daily_limit.toLocaleString()} a day` : 'No cap'],
+                        ['Replies', campaignForm.stop_on_reply !== false ? 'Stop the follow-ups' : 'Keep sending'],
+                        ['Done around', lastDate ? fmtDay(lastDate) : forecast.done ? '-' : 'Never, with these days'],
+                      ] as const).map(([k, v]) => (
+                        <div key={k} className="min-w-0">
+                          <dt className="text-caption text-[var(--text-tertiary)]">{k}</dt>
+                          <dd className="mt-0.5 text-ui font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
                     {/* The last thing seen before the emails start going out.
                         Renders nothing when everything checks out, so it only
                         ever appears when there is genuinely something to say. */}
-                    <div className="rounded-lg border border-[var(--border-subtle)] p-3.5">
+                    <div className="rounded-obj border border-[var(--border-subtle)] p-4">
                       <SendLightsPicker
                         value={(campaignForm.send_lights as SendLight[] | undefined) ?? [...SEND_LIGHTS]}
                         onChange={(next) => setCampaignForm({ ...campaignForm, send_lights: next })}

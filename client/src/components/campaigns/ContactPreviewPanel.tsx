@@ -104,7 +104,7 @@ export function ContactPreviewPanel({
     <section className={cn('space-y-4', className)} data-contact-preview>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-[1.3rem] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+          <h2 className="text-step text-[var(--text-primary)]">
             {first ? `What ${first} will read` : 'Read it as someone on the list'}
           </h2>
           <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">
