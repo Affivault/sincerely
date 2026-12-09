@@ -65,8 +65,8 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WIZARD_STEPS = [
   { label: 'Sending', icon: Settings, description: 'Set up for you' },
   { label: 'Sequence', icon: Layers, description: 'What you will say' },
-  { label: 'Audience', icon: Users, description: 'Who will receive it' },
-  { label: 'Review', icon: Rocket, description: 'Check & launch' },
+  { label: 'People', icon: Users, description: 'Who will receive it' },
+  { label: 'Launch', icon: Rocket, description: 'Check & launch' },
 ];
 const WIZARD_ORDER = [1, 2, 0, 3] as const;
 
@@ -195,6 +195,18 @@ export function CampaignCreatePage() {
   const focusName = () => { nameRef.current?.focus(); nameRef.current?.select(); };
 
   const [senderPoolIds, setSenderPoolIds] = useState<string[]>([]);
+  // Set once a launch succeeds: what the launch moment shows. Captured at
+  // that instant, because the campaign refetches as no longer a draft.
+  const [launched, setLaunched] = useState<null | {
+    campaignId: string;
+    mode: 'now' | 'scheduled';
+    name: string;
+    recipients: { id: string; name: string; email: string }[];
+    total: number;
+    emailsPerPerson: number;
+    firstSendLabel: string;
+    fromLabel: string;
+  }>(null);
   const [testEmailTo, setTestEmailTo] = useState('');
   const [testSmtpId, setTestSmtpId] = useState('');
   const [sendingTest, setSendingTest] = useState(false);
@@ -260,7 +272,7 @@ export function CampaignCreatePage() {
    * campaign is not worth warning about, and neither is one that has just
    * been saved - `clear()` drops the draft, so savedAt goes with it.
    */
-  const isDirty = !draft.decision.restore
+  const isDirty = !launched && !draft.decision.restore
     && (!!campaignForm.name?.trim() || steps.length > 0 || selectedContactIds.length > 0);
   useUnsavedChangesWarning(isDirty);
 
@@ -281,11 +293,11 @@ export function CampaignCreatePage() {
   // Bounce out to the read-only detail page instead of letting the user fill
   // out the whole wizard only to hit a save error at the end.
   useEffect(() => {
-    if (isEdit && existingCampaign && existingCampaign.status !== 'draft') {
+    if (isEdit && existingCampaign && existingCampaign.status !== 'draft' && !launched) {
       toast.error('This campaign has already launched — only draft campaigns can be edited.');
       navigate(`/campaigns/${id}`, { replace: true });
     }
-  }, [isEdit, existingCampaign, id, navigate]);
+  }, [isEdit, existingCampaign, id, navigate, launched]);
 
   const { data: existingSenderPool } = useQuery({
     queryKey: ['sender-pool', id],
@@ -845,10 +857,26 @@ export function CampaignCreatePage() {
       await campaignsApi.launch(campaignId, acknowledge);
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       queryClient.invalidateQueries({ queryKey: ['setup-state'] });
-      toast.success(scheduledIso
-        ? `Campaign scheduled for ${new Date(scheduledIso).toLocaleString()}`
-        : 'Campaign launched!');
-      navigate(`/campaigns/${campaignId}`);
+      // Launched: the local copy is a duplicate of what is on the server now,
+      // and must not be offered back as unsaved work next time.
+      draft.clear();
+      const people: any[] = selectedContactsPreview || [];
+      const sender = previewSender as any;
+      const mailboxes = senderPoolIds.length || (campaignForm.smtp_account_id ? 1 : 0);
+      setLaunched({
+        campaignId,
+        mode: scheduledIso ? 'scheduled' : 'now',
+        name: campaignForm.name || 'Untitled campaign',
+        recipients: people.slice(0, 12).map((c) => ({
+          id: c.id,
+          name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.email,
+          email: c.email,
+        })),
+        total: selectedContactIds.length,
+        emailsPerPerson: steps.filter((st) => st.step_type === 'email').length,
+        firstSendLabel: firstSendLabel(campaignForm, scheduleAt && scheduledIso ? scheduleAt : null),
+        fromLabel: mailboxes > 1 ? `${mailboxes} mailboxes` : sender?.email_address || 'your mailbox',
+      });
     } catch (err: any) {
       /*
        * The server refuses a launch it thinks is unsafe, and attaches the
@@ -1026,7 +1054,7 @@ export function CampaignCreatePage() {
   // index, so editing steps would shift that index out from under them.
   // Bounce out to the read-only detail page instead of letting the user fill
   // out the whole wizard only to hit a save error at the end.
-  if (isEdit && existingCampaign && existingCampaign.status !== 'draft') {
+  if (isEdit && existingCampaign && existingCampaign.status !== 'draft' && !launched) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Spinner size="lg" />
@@ -1212,7 +1240,7 @@ export function CampaignCreatePage() {
             [selectedContactIds.length === 0, 'Choose who this campaign goes to'],
             [!campaignForm.smtp_account_id, 'Choose a mailbox to send from'],
             [totalIssues > 0, `${totalIssues} issue${totalIssues === 1 ? '' : 's'} still to resolve`],
-          ]), handleSaveAndLaunch)}
+          ]), () => setWizardStep(3))}
           className={cn(
             'inline-flex items-center gap-1.5 px-3 h-7 rounded-md text-body font-semibold transition-all',
             isReady
@@ -2864,6 +2892,35 @@ function VersionLabel({ letter, text }: { letter: 'A' | 'B'; text: string }) {
 
 interface ForecastDay { date: Date; first: number; followUps: number; open: boolean; byStep: number[] }
 interface Forecast { days: ForecastDay[]; lastDay: number; done: boolean }
+
+/**
+ * When the first emails go out, in words: "today from 09:00, London time",
+ * "on Mon 14 Dec from 09:00, London time", or for a scheduled start the
+ * wall time picked ("Mon 14 Dec at 10:30, London time").
+ */
+function firstSendLabel(form: { send_days?: string[]; send_window_start?: string | null; send_window_end?: string | null; timezone?: string | null; send_in_recipient_timezone?: boolean }, scheduledWall: string | null): string {
+  const tz = form.send_in_recipient_timezone ? "in each person's time" : `${(form.timezone || 'UTC').split('/').pop()!.replace(/_/g, ' ')} time`;
+  const start = form.send_window_start || '09:00';
+  if (scheduledWall) {
+    const [d, t] = scheduledWall.split('T');
+    const [y, m, day] = d.split('-').map(Number);
+    return `${fmtDay(new Date(y, m - 1, day, 12))} at ${t}, ${tz}`;
+  }
+  const days = form.send_days || [];
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    if (!days.includes(DAYS[(d.getDay() + 6) % 7])) continue;
+    if (i === 0) {
+      if (hhmm >= (form.send_window_end || '17:00')) continue;
+      return hhmm >= start ? `today, starting now (${tz})` : `today from ${start}, ${tz}`;
+    }
+    return `${i === 1 ? 'tomorrow' : `on ${fmtDay(d)}`} from ${start}, ${tz}`;
+  }
+  return 'once you pick a sending day';
+}
 
 /** "Mon 15 Dec", in the viewer's locale. */
 function fmtDay(d: Date) {
