@@ -206,6 +206,9 @@ function TemplatePicker({
 }
 
 /* ─── Main Editor ─────────────────────────────── */
+/** The editor a Personalize insert goes to: whichever was last focused. */
+let activeEditor: symbol | null = null;
+
 export default function RichTextEditorImpl({
   initialContent = '',
   placeholder = 'Write your message...',
@@ -223,6 +226,13 @@ export default function RichTextEditorImpl({
   const [showTemplates, setShowTemplates] = useState(false);
 
   const placedCaret = useRef(false);
+  // With two editors on a page (a body and its A/B version), a tag from the
+  // Personalize menu goes to the one last typed in, not both.
+  const selfId = useRef(Symbol('editor'));
+  useEffect(() => {
+    if (!activeEditor) activeEditor = selfId.current;
+    return () => { if (activeEditor === selfId.current) activeEditor = null; };
+  }, []);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -242,7 +252,7 @@ export default function RichTextEditorImpl({
     },
     // Once somebody has clicked into the text, a tag goes where their caret
     // is; before that there is no caret worth honouring.
-    onFocus: () => { placedCaret.current = true; },
+    onFocus: () => { placedCaret.current = true; activeEditor = selfId.current; },
     editorProps: {
       attributes: {
         class: `outline-none prose prose-sm max-w-none text-[var(--text-primary)] ${contentClassName}`,
@@ -290,6 +300,7 @@ export default function RichTextEditorImpl({
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
+      if (activeEditor && activeEditor !== selfId.current) return;
       if (detail?.text && editor) {
         // With no caret placed yet (the menu opened straight from a fresh
         // editor), the tag goes after what is written rather than before

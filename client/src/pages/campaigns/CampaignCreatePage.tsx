@@ -24,6 +24,7 @@ import { SpamWordHint } from '../../components/shared/SpamWordHint';
 import { FlowBuilder } from '../../components/campaigns/FlowBuilder';
 import { PersonalizationDropdown } from '../../components/campaigns/PersonalizationDropdown';
 import { RichTextEditor } from '../../components/ui/RichTextEditor';
+import { Toggle } from '../../components/ui/Toggle';
 import type { FlowStep } from '../../components/campaigns/FlowBuilder';
 import { ContactPreviewPanel } from '../../components/campaigns/ContactPreviewPanel';
 import { BlackoutDatesEditor } from '../../components/shared/BlackoutDatesEditor';
@@ -34,10 +35,10 @@ import { cn } from '../../lib/utils';
 import { parseDatetimeLocalInTimezone, formatDatetimeLocalInTimezone } from '../../lib/timezone';
 import {
   ArrowLeft, Mail, Clock, Save, Users, Check, Settings, Layers, UserPlus,
-  CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, SkipForward, Gauge, Shield,
+  CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, Gauge, Shield,
   Eye, MousePointerClick, MessageSquare, Send, AlertTriangle, Rocket,
   RotateCcw, Plus, FolderOpen, ListPlus, Sparkles, Loader2, X, Timer,
-  Zap, FileText, TrendingUp, ShieldCheck, Brain, CalendarClock,
+  Zap, FileText, TrendingUp, ShieldCheck, CalendarClock,
   Trophy,
   Globe,
   History,
@@ -1988,139 +1989,95 @@ export function CampaignCreatePage() {
                           />
                         )}
 
-                        {/* Skip if replied */}
-                        <ToggleSwitch
-                          checked={steps[editingStep].skip_if_replied === true}
-                          onChange={(v) => updateStep(editingStep, { skip_if_replied: v })}
-                          label="Skip if replied"
-                          description="Don't send if the contact already replied"
-                          icon={SkipForward}
-                        />
-
-                        {/* A/B Subject Testing */}
-                        <ABSection
-                          title="A/B test the subject"
-                          variantA={steps[editingStep].subject || ''}
-                          variantB={(steps[editingStep] as any).subject_b || ''}
-                          onChangeB={(val) => setSteps(steps.map((s, i) => i === editingStep ? ({ ...s, subject_b: val } as any) : s))}
-                          onClear={() => setSteps(steps.map((s, i) => i === editingStep ? ({ ...s, subject_b: '' } as any) : s))}
-                          variantBPlaceholder="Alternate subject line…"
-                          variantALabel="Variant A (current subject)"
-                        />
-
-                        {/* A/B Body Testing */}
-                        <ABSection
-                          title="A/B test the body"
-                          variantA={(steps[editingStep].body_html || '').replace(/<[^>]*>/g, '').slice(0, 100) + ((steps[editingStep].body_html || '').length > 100 ? '…' : '')}
-                          variantB={(steps[editingStep] as any).body_html_b || ''}
-                          onChangeB={(val) => setSteps(steps.map((s, i) => i === editingStep ? ({ ...s, body_html_b: val } as any) : s))}
-                          onClear={() => setSteps(steps.map((s, i) => i === editingStep ? ({ ...s, body_html_b: '' } as any) : s))}
-                          variantBPlaceholder="Alternative email body HTML…"
-                          variantALabel="Variant A (current body)"
-                          isTextarea
-                        />
-
-                        {/* Send test — always available so you can preview a step in your inbox */}
-                        {(() => {
+                        {/* What happens around this email: one settings panel of
+                            plain rows, rather than a stack of boxes in four styles. */}
+                        <StepOptions
+                          key={editingStep}
+                          skipIfReplied={steps[editingStep].skip_if_replied === true}
+                          onSkipIfReplied={(v) => updateStep(editingStep, { skip_if_replied: v })}
+                          subject={steps[editingStep].subject || ''}
+                          subjectB={(steps[editingStep] as any).subject_b || ''}
+                          onSubjectB={(val) => setSteps((all) => all.map((st, i) => i === editingStep ? ({ ...st, subject_b: val } as any) : st))}
+                          showSubject={steps[editingStep] === emailSteps[0] || effectiveThreadMode(steps[editingStep], emailSteps[0]?.subject) === 'new'}
+                          bodyB={(steps[editingStep] as any).body_html_b || ''}
+                          onBodyB={(val) => setSteps((all) => all.map((st, i) => i === editingStep ? ({ ...st, body_html_b: val } as any) : st))}
+                          testSend={(() => {
                           const accounts = smtpAccounts || [];
                           const effectiveSmtp = campaignForm.smtp_account_id || testSmtpId;
                           const hasBody = !!(steps[editingStep].body_html || '').replace(/<[^>]*>/g, '').trim();
-                          return (
-                            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                              <p className="text-caption font-semibold text-[var(--text-secondary)] mb-2 flex items-center gap-1.5">
-                                <Send className="h-3 w-3" />
-                                Send test email
+                          if (accounts.length === 0) {
+                            return (
+                              <p className="text-caption text-[var(--text-tertiary)] leading-snug">
+                                <button type="button" onClick={() => setWizardStep(0)} className="font-medium text-[var(--indigo-text)] hover:underline">Connect a mailbox</button>{' '}
+                                to send yourself a test.
                               </p>
-
-                              {accounts.length === 0 ? (
-                                <div className="flex items-start gap-2 text-caption text-[var(--text-tertiary)] leading-snug">
-                                  <AlertTriangle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0 mt-px" />
-                                  <span>
-                                    Connect a sending account in{' '}
-                                    <button
-                                      type="button"
-                                      onClick={() => setWizardStep(0)}
-                                      className="font-semibold text-[var(--indigo-text)] hover:underline"
-                                    >
-                                      Settings
-                                    </button>{' '}
-                                    to send yourself a test.
-                                  </span>
-                                </div>
-                              ) : (
-                                <div className="space-y-2">
-                                  {/* Sender picker — only needed when the campaign sender isn't set yet */}
-                                  {!campaignForm.smtp_account_id && (
-                                    <select
-                                      aria-label="Send test email from"
-                                      value={testSmtpId}
-                                      onChange={(e) => setTestSmtpId(e.target.value)}
-                                      className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-caption text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-1 focus:ring-[var(--indigo-subtle)] transition-all"
-                                    >
-                                      <option value="">Send from…</option>
-                                      {accounts.map((a: SmtpAccount) => (
-                                        <option key={a.id} value={a.id}>
-                                          {a.email_address}{a.label && a.label !== a.email_address ? ` (${a.label})` : ''}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  )}
-                                  <div className="flex gap-2">
-                                    <input
-                                      aria-label="Send test email to"
-                                      type="email"
-                                      value={testEmailTo}
-                                      onChange={(e) => setTestEmailTo(e.target.value)}
-                                      placeholder="your@email.com"
-                                      className="flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-caption text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-1 focus:ring-[var(--indigo-subtle)] transition-all"
-                                    />
-                                    <button
-                                      type="button"
-                                      /* The four reasons below were already
-                                         written here, as a nested ternary, and
-                                         never once appeared: a disabled control
-                                         dispatches no pointer events so its
-                                         title is not shown. `disabled` is kept
-                                         only for the in-flight case, where the
-                                         label already says so. */
-                                      disabled={sendingTest}
-                                      {...blockedProps(firstBlocker([
-                                        [!effectiveSmtp, 'Choose a sending account'],
-                                        [!testSubject, 'Add a subject line first'],
-                                        [!hasBody, 'Write an email body first'],
-                                        [!testEmailTo, 'Enter a recipient'],
-                                      ]), async () => {
-                                        setSendingTest(true);
-                                        try {
-                                          const result = await smtpApi.sendTestEmail(effectiveSmtp, {
-                                            to: testEmailTo,
-                                            subject: testSubject,
-                                            body_html: steps[editingStep].body_html || '',
-                                          });
-                                          if (result.success) toast.success(result.message || 'Test sent!');
-                                          else toast.error(result.error || 'Failed');
-                                        } catch (err: any) {
-                                          toast.error(err.response?.data?.error || 'Send failed');
-                                        }
-                                        setSendingTest(false);
-                                      })}
-                                      className={cn(
-                                        'inline-flex items-center gap-1 px-3 rounded-md bg-[var(--indigo)] text-white text-caption font-semibold disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors',
-                                        (!effectiveSmtp || !testSubject || !hasBody || !testEmailTo) && BLOCKED_CLASS,
-                                      )}
-                                    >
-                                      <Send className="h-3 w-3" />
-                                      {sendingTest ? '…' : 'Send'}
-                                    </button>
-                                  </div>
-                                  <p className="text-micro text-[var(--text-tertiary)] leading-snug">
-                                    Tags like <span className="font-data">{'{{first_name}}'}</span> are filled with sample data (Alex Morgan @ Acme Inc) so the test reads like the real thing.
-                                  </p>
-                                </div>
+                            );
+                          }
+                          const blocker = firstBlocker([
+                            [!effectiveSmtp, 'Choose a mailbox to send from'],
+                            [!testSubject, 'Add a subject line first'],
+                            [!hasBody, 'Write the email first'],
+                            [!testEmailTo, 'Enter where to send it'],
+                          ]);
+                          const sendIt = async () => {
+                            setSendingTest(true);
+                            try {
+                              const result = await smtpApi.sendTestEmail(effectiveSmtp, {
+                                to: testEmailTo,
+                                subject: testSubject,
+                                body_html: steps[editingStep].body_html || '',
+                              });
+                              if (result.success) toast.success(result.message || `Test sent to ${testEmailTo}`);
+                              else toast.error(result.error || 'The test could not be sent');
+                            } catch (err: any) {
+                              toast.error(err.response?.data?.error || 'The test could not be sent');
+                            }
+                            setSendingTest(false);
+                          };
+                          return (
+                            <div className="space-y-2">
+                              {/* Which mailbox, only while the campaign has none chosen. */}
+                              {!campaignForm.smtp_account_id && (
+                                <select
+                                  aria-label="Send the test from"
+                                  value={testSmtpId}
+                                  onChange={(e) => setTestSmtpId(e.target.value)}
+                                  className="input-field h-9 text-body"
+                                >
+                                  <option value="">Send from…</option>
+                                  {accounts.map((a: SmtpAccount) => (
+                                    <option key={a.id} value={a.id}>
+                                      {a.email_address}{a.label && a.label !== a.email_address ? ` (${a.label})` : ''}
+                                    </option>
+                                  ))}
+                                </select>
                               )}
+                              <form
+                                className="flex gap-2"
+                                onSubmit={(e) => { e.preventDefault(); if (!blocker && !sendingTest) void sendIt(); }}
+                              >
+                                <input
+                                  aria-label="Send the test to"
+                                  type="email"
+                                  value={testEmailTo}
+                                  onChange={(e) => setTestEmailTo(e.target.value)}
+                                  placeholder="you@yourcompany.com"
+                                  className="input-field h-9 flex-1 min-w-0 text-body"
+                                />
+                                <button
+                                  type="submit"
+                                  disabled={sendingTest}
+                                  {...blockedProps(blocker, sendIt)}
+                                  className={cn('btn-secondary h-9 px-3.5 flex-shrink-0', blocker && BLOCKED_CLASS)}
+                                >
+                                  {sendingTest ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                                  {sendingTest ? 'Sending' : 'Send test'}
+                                </button>
+                              </form>
                             </div>
                           );
                         })()}
+                        />
                       </div>
                       )}
                     </div>
@@ -3010,73 +2967,142 @@ function StatRow({ label, value, accent }: { label: string; value: string | numb
   );
 }
 
-function ABSection({
-  title, variantA, variantB, onChangeB, onClear, variantBPlaceholder, variantALabel, isTextarea,
+/* ─── Settings for one email ──────────────────────────────────── */
+
+/**
+ * Everything about an email that is not its words, as one panel of rows:
+ * whether it skips people who replied, an optional A/B version, and a test
+ * send. Version B stays out of sight until it is switched on, and the body's
+ * version B is written in the same editor as the email itself.
+ */
+function StepOptions({
+  skipIfReplied, onSkipIfReplied, subject, subjectB, onSubjectB, showSubject, bodyB, onBodyB, testSend,
 }: {
-  title: string;
-  variantA: string;
-  variantB: string;
-  onChangeB: (v: string) => void;
-  onClear: () => void;
-  variantBPlaceholder: string;
-  variantALabel: string;
-  isTextarea?: boolean;
+  skipIfReplied: boolean;
+  onSkipIfReplied: (v: boolean) => void;
+  subject: string;
+  subjectB: string;
+  onSubjectB: (v: string) => void;
+  /** Follow-ups sent as replies have no subject of their own to test. */
+  showSubject: boolean;
+  bodyB: string;
+  onBodyB: (v: string) => void;
+  testSend: React.ReactNode;
 }) {
-  const bId = useId();
+  const [testing, setTesting] = useState<{ subject: boolean; body: boolean }>({
+    subject: !!subjectB, body: !!bodyB.replace(/<[^>]*>/g, '').trim(),
+  });
+  const skipId = useId();
+  const setTest = (part: 'subject' | 'body', on: boolean) => {
+    setTesting((t) => ({ ...t, [part]: on }));
+    // Off means off: a hidden version B must not keep sending to half the list.
+    if (!on) (part === 'subject' ? onSubjectB : onBodyB)('');
+  };
+  const anyTest = (showSubject && testing.subject) || testing.body;
+
   return (
-    <div className="rounded-lg border border-[var(--border-subtle)] p-3.5">
-      <div className="flex items-center justify-between mb-2.5">
-        <p className="text-caption font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-          <Brain className="h-3 w-3 text-violet-600 dark:text-violet-400" />
-          {title}
-        </p>
-        {variantB && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="text-caption text-[var(--text-tertiary)] hover:text-rose-600 dark:hover:text-rose-400 transition-colors font-medium"
-          >
-            Clear
-          </button>
-        )}
+    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]" data-step-options>
+      {/* Skip if replied */}
+      <div className="flex items-start justify-between gap-4 px-4 py-3.5">
+        <div className="min-w-0">
+          <p id={skipId} className="text-body font-medium text-[var(--text-primary)]">Skip anyone who has replied</p>
+          <p className="mt-0.5 text-caption text-[var(--text-tertiary)] leading-snug">Once someone replies, they do not get this email.</p>
+        </div>
+        <Toggle checked={skipIfReplied} onChange={onSkipIfReplied} aria-labelledby={skipId} className="mt-0.5" />
       </div>
-      <div className="space-y-2">
-        <div>
-          <span className="block text-micro font-medium text-[var(--text-tertiary)] mb-1">
-            {variantALabel}
-          </span>
-          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-caption text-[var(--text-secondary)] line-clamp-2">
-            {variantA || 'Not yet set'}
+
+      {/* A/B test */}
+      <div className="px-4 py-3.5">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2.5">
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="text-body font-medium text-[var(--text-primary)]">A/B test</p>
+            <p className="mt-0.5 text-caption text-[var(--text-tertiary)] leading-snug">
+              {anyTest ? 'Half your contacts get version A, half get version B.' : 'Try a second version on half your contacts.'}
+            </p>
+          </div>
+          <div className="flex flex-shrink-0 gap-1.5" role="group" aria-label="What to test">
+            {(showSubject ? (['subject', 'body'] as const) : (['body'] as const)).map((part) => (
+              <button
+                key={part}
+                type="button"
+                aria-pressed={testing[part]}
+                onClick={() => setTest(part, !testing[part])}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-caption font-medium transition-colors',
+                  testing[part]
+                    ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
+                    : 'border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-control-hover)] hover:text-[var(--text-primary)]',
+                )}
+              >
+                {testing[part] ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                {part === 'subject' ? 'Subject' : 'Body'}
+              </button>
+            ))}
           </div>
         </div>
-        <div>
-          <label htmlFor={bId} className="block text-micro font-medium text-[var(--text-tertiary)] mb-1">
-            Variant B
-          </label>
-          {isTextarea ? (
-            <textarea
-              id={bId}
-              value={variantB}
-              onChange={(e) => onChangeB(e.target.value)}
-              rows={3}
-              placeholder={variantBPlaceholder}
-              className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-caption text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-1 focus:ring-[var(--indigo-subtle)] transition-all font-mono resize-y"
+
+        {showSubject && testing.subject && (
+          <div className="mt-3.5 space-y-2">
+            <VersionLabel letter="A" text={subject || 'Your subject above'} />
+            <div className="flex items-center gap-2.5">
+              <VersionBadge letter="B" />
+              <input
+                type="text"
+                value={subjectB}
+                onChange={(e) => onSubjectB(e.target.value)}
+                placeholder="Another subject line to try"
+                aria-label="Version B subject"
+                autoFocus={!subjectB}
+                className="input-field h-9 flex-1 min-w-0 text-body"
+              />
+            </div>
+          </div>
+        )}
+
+        {testing.body && (
+          <div className="mt-3.5 space-y-2">
+            <div className="flex items-center gap-2.5">
+              <VersionBadge letter="B" />
+              <span className="text-caption text-[var(--text-secondary)]">Body &middot; <span className="text-[var(--text-tertiary)]">version A is the email above</span></span>
+            </div>
+            <RichTextEditor
+              initialContent={bodyB}
+              onChange={(html) => onBodyB(html)}
+              placeholder="Write the second version…"
+              minHeight="140px"
             />
-          ) : (
-            <input
-              id={bId}
-              type="text"
-              value={variantB}
-              onChange={(e) => onChangeB(e.target.value)}
-              placeholder={variantBPlaceholder}
-              className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-caption text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-1 focus:ring-[var(--indigo-subtle)] transition-all"
-            />
-          )}
-        </div>
+          </div>
+        )}
       </div>
-      <p className="text-micro text-[var(--text-tertiary)] mt-2 leading-snug">
-        50/50 split — half your contacts receive Variant A, half receive Variant B.
-      </p>
+
+      {/* Send a test */}
+      <div className="px-4 py-3.5">
+        <p className="text-body font-medium text-[var(--text-primary)]">Send a test</p>
+        <p className="mt-0.5 mb-2.5 text-caption text-[var(--text-tertiary)] leading-snug">
+          Contact details are sample data. Your name and signature are real.
+        </p>
+        {testSend}
+      </div>
+    </section>
+  );
+}
+
+function VersionBadge({ letter }: { letter: 'A' | 'B' }) {
+  return (
+    <span className={cn(
+      'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-micro font-semibold',
+      letter === 'A' ? 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]' : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]',
+    )}>
+      {letter}
+    </span>
+  );
+}
+
+function VersionLabel({ letter, text }: { letter: 'A' | 'B'; text: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <VersionBadge letter={letter} />
+      <span className="min-w-0 truncate text-body text-[var(--text-secondary)]">{text}</span>
     </div>
   );
 }
