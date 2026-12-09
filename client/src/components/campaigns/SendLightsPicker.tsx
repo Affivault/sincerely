@@ -73,10 +73,11 @@ export function SendLightsPicker({ value, onChange, contactIds, compact }: {
   };
 
   const willSend = counts ? value.reduce((n, l) => n + (counts[l] || 0), 0) : null;
-  const total = counts ? counts.green + counts.amber + counts.red : null;
+  // A partial response (a count left out) must not print "of NaN".
+  const total = counts ? (counts.green || 0) + (counts.amber || 0) + (counts.red || 0) : null;
   const amberUnchecked = counts?.unverified || 0;
   const unsure = counts?.amber_ids?.length || 0;
-  const lowVerified = !compact && total != null && total >= 10 && counts!.green / total < 0.5 && unsure > 0;
+  const lowVerified = !compact && total != null && total >= 10 && (counts!.green || 0) / total < 0.5 && unsure > 0;
 
   const DESC: Record<SendLight, string> = {
     green: 'Mailbox confirmed. Safe for your sending domain.',
