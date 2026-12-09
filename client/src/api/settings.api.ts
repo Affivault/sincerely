@@ -42,6 +42,12 @@ export interface UserSettings {
   blackout_dates?: string[];
   /** Most sends to one recipient company per hour. 0 = no limit. */
   domain_hourly_limit: number;
+  /** Every mailbox on one sending domain shares one gap and daily cap (122). */
+  domain_pace_enabled?: boolean;
+  domain_gap_min_seconds?: number;
+  domain_gap_max_seconds?: number;
+  /** Campaign emails per sending domain per day. 0 = no cap. */
+  domain_daily_limit?: number;
   /** Prospects move to Contacts on their own when they engage. Off = by hand only. */
   contact_auto_promote?: boolean;
   contact_promote_on_reply?: 'any' | 'positive' | 'off';

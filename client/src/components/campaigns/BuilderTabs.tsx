@@ -61,7 +61,7 @@ export function BuilderTabs({ tabs, active, onChange, idPrefix, className, numbe
             )}
           >
             <span className={cn(
-              'flex items-center gap-1.5 text-ui font-medium transition-colors',
+              'flex items-center gap-1.5 text-strong font-medium transition-colors',
               selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]',
             )}>
               {numbered && <span className="tabular-nums text-[var(--text-tertiary)] font-normal">{pos + 1}</span>}

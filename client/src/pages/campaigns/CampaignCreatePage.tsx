@@ -1339,7 +1339,7 @@ export function CampaignCreatePage() {
             const pace = sendPace(campaignForm);
             // Inline controls inside the sentence: they read as words you
             // can change, not as a form to fill in.
-            const slot = 'h-9 rounded-lg border border-transparent bg-[var(--bg-elevated)] px-2.5 text-lead font-medium text-[var(--text-primary)] tabular-nums hover:border-[var(--border-default)] focus:border-[var(--indigo)] focus:bg-[var(--bg-surface)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-colors';
+            const slot = 'h-9 rounded-lg border border-transparent bg-[var(--bg-elevated)] px-2.5 text-heading font-medium text-[var(--text-primary)] tabular-nums hover:border-[var(--border-default)] focus:border-[var(--indigo)] focus:bg-[var(--bg-surface)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-colors';
             const days = campaignForm.send_days || [];
             const toggleDay = (day: string) => setCampaignForm({
               ...campaignForm,
@@ -1356,8 +1356,8 @@ export function CampaignCreatePage() {
             const windowLabel = pace.windowHours % 1 ? pace.windowHours.toFixed(1) : String(pace.windowHours);
             return (
             <div className="mx-auto max-w-3xl pt-2" data-sending>
-              <h2 className="text-step text-[var(--text-primary)]">How it goes out</h2>
-              <p className="mt-1.5 text-copy text-[var(--text-secondary)]" data-pace>
+              <h2 className="text-display font-semibold tracking-[-0.015em] text-[var(--text-primary)]">How it goes out</h2>
+              <p className="mt-1.5 text-strong text-[var(--text-secondary)]" data-pace>
                 About <span className="font-semibold text-[var(--text-primary)] tabular-nums">{pace.perHour.toLocaleString()} an hour</span>, up to{' '}
                 <span className="font-semibold text-[var(--text-primary)] tabular-nums">{Math.round(pace.perDay).toLocaleString()} a day</span>
                 {pace.cappedBy === 'limit' ? ' (your daily limit)' : ` in a ${windowLabel}-hour window`}
@@ -1365,7 +1365,7 @@ export function CampaignCreatePage() {
               </p>
 
               {/* ── The sentence ── */}
-              <div className="mt-8 text-lead text-[var(--text-secondary)] leading-[2.75rem]" data-send-sentence>
+              <div className="mt-8 text-heading text-[var(--text-secondary)] leading-[2.75rem]" data-send-sentence>
                 <span>Send on </span>
                 <span role="group" aria-label="Sending days" className="inline-flex gap-0.5 align-middle rounded-lg bg-[var(--bg-elevated)] p-0.5">
                   {DAYS.map((day, i) => {
@@ -1378,7 +1378,7 @@ export function CampaignCreatePage() {
                         aria-label={day}
                         onClick={() => toggleDay(day)}
                         className={cn(
-                          'h-8 w-9 rounded-md text-ui font-semibold transition-colors',
+                          'h-8 w-9 rounded-md text-strong font-semibold transition-colors',
                           on
                             ? 'bg-[var(--bg-surface)] text-[var(--indigo-text)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
                             : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
@@ -1473,14 +1473,14 @@ export function CampaignCreatePage() {
               {/* ── Mailboxes ── */}
               <section className="mt-12" aria-labelledby="sending-mailboxes">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 id="sending-mailboxes" className="text-ui font-semibold text-[var(--text-primary)]">From</h3>
+                  <h3 id="sending-mailboxes" className="text-strong font-semibold text-[var(--text-primary)]">From</h3>
                   <p className="text-caption text-[var(--text-tertiary)]">
                     {sending.length === 0 ? 'Tick at least one mailbox' : 'Sends rotate between the ticked mailboxes'}
                   </p>
                 </div>
                 {accounts.length === 0 ? (
                   <div className="mt-3 rounded-obj border border-dashed border-[var(--border-default)] px-4 py-8 text-center">
-                    <p className="text-copy font-medium text-[var(--text-primary)]">No mailboxes connected yet</p>
+                    <p className="text-strong font-medium text-[var(--text-primary)]">No mailboxes connected yet</p>
                     <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">Connect one to send this campaign.</p>
                     <Link to="/email-accounts" className="btn-secondary mt-3 inline-flex">Connect a mailbox</Link>
                   </div>
@@ -1503,7 +1503,7 @@ export function CampaignCreatePage() {
                           />
                           <Avatar name={name || a.email_address} email={a.email_address} size="sm" />
                           <div className="min-w-0 flex-1">
-                            <p className={cn('truncate text-ui font-medium', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
+                            <p className={cn('truncate text-strong font-medium', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
                               {name || a.email_address}
                             </p>
                             {name && <p className="truncate text-caption text-[var(--text-tertiary)]">{a.email_address}</p>}
@@ -1536,7 +1536,7 @@ export function CampaignCreatePage() {
 
               {/* ── Closed days ── */}
               <section className="mt-12" aria-labelledby="sending-closed">
-                <h3 id="sending-closed" className="text-ui font-semibold text-[var(--text-primary)]">Days off</h3>
+                <h3 id="sending-closed" className="text-strong font-semibold text-[var(--text-primary)]">Days off</h3>
                 <p className="mt-0.5 mb-3 text-caption text-[var(--text-tertiary)]">Nothing goes out on these, on top of the closed days in Settings.</p>
                 <BlackoutDatesEditor
                   idPrefix="campaign"
@@ -1547,12 +1547,12 @@ export function CampaignCreatePage() {
 
               {/* ── Behaviour ── */}
               <section className="mt-12" aria-labelledby="sending-behaviour">
-                <h3 id="sending-behaviour" className="text-ui font-semibold text-[var(--text-primary)]">Replies and tracking</h3>
+                <h3 id="sending-behaviour" className="text-strong font-semibold text-[var(--text-primary)]">Replies and tracking</h3>
                 <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
                   {behaviour.map((t) => (
                     <li key={t.key} className="flex items-start gap-4 border-b border-[var(--border-subtle)] py-3.5">
                       <div className="min-w-0 flex-1">
-                        <p id={`behaviour-${t.key}`} className="text-ui font-medium text-[var(--text-primary)]">{t.label}</p>
+                        <p id={`behaviour-${t.key}`} className="text-strong font-medium text-[var(--text-primary)]">{t.label}</p>
                         <p className="mt-0.5 text-caption text-[var(--text-tertiary)] leading-snug">{t.desc}</p>
                       </div>
                       <Toggle

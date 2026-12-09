@@ -3,6 +3,7 @@ import type { SmtpAccount, SmtpAccountHealthSummary, SseSelectionResult } from '
 import { autopilotAllowance } from '@lemlist/shared';
 import { AppError } from '../middleware/error.middleware.js';
 import { fetchAllPages } from '../utils/batch.js';
+import { loadDomainPace } from './sender-domain-pace.service.js';
 
 /**
  * SSE - Smart-Sharding Engine
@@ -71,10 +72,17 @@ export async function selectBestSender(
   // of it while slowed or recovering, so the rest moves to healthy ones.
   const now = new Date();
   const allowed = accounts.filter((a: SmtpAccount) => autopilotAllowance(a, now).sendable);
-  const available = allowed.filter((a: SmtpAccount) => {
+  const withRoom = allowed.filter((a: SmtpAccount) => {
     const limit = autopilotAllowance(a, now).limit;
     return limit === 0 || a.sends_today < limit;
   });
+  /*
+   * The sending domain's pace (122): every mailbox on one domain shares a
+   * gap and a daily cap. A domain at its cap is out for today like a full
+   * mailbox; a domain inside its gap is waited for like a mailbox's own.
+   */
+  const pace = await loadDomainPace(userId);
+  const available = withRoom.filter((a: SmtpAccount) => !pace.block(a.email_address, now).capped);
 
   if (available.length === 0) {
     const resting = accounts.length - allowed.length;
@@ -82,7 +90,9 @@ export async function selectBestSender(
       account: null,
       reason: resting === accounts.length
         ? 'Every mailbox this campaign can use is resting after bounces. Sending resumes as soon as one comes back.'
-        : 'All accounts have reached their daily sending limit',
+        : withRoom.length > 0
+          ? `Every sending domain this campaign can use has sent its ${pace.settings.daily_limit} emails for today (Settings > Sending domain pace).`
+          : 'All accounts have reached their daily sending limit',
       all_exhausted: true,
     };
   }
@@ -93,14 +103,18 @@ export async function selectBestSender(
    * capacity" - the caller holds the contact until the earliest one is
    * free, minutes away, instead of an hour.
    */
-  const ready = available.filter((a: SmtpAccount) => !a.next_send_allowed_at || new Date(a.next_send_allowed_at) <= now);
+  const readyAt = (a: SmtpAccount): number => Math.max(
+    a.next_send_allowed_at ? new Date(a.next_send_allowed_at).getTime() : 0,
+    (() => { const u = pace.block(a.email_address, now).spaced_until; return u ? new Date(u).getTime() : 0; })(),
+  );
+  const ready = available.filter((a: SmtpAccount) => readyAt(a) <= now.getTime());
   if (ready.length === 0) {
     const soonest = available
-      .map((a: SmtpAccount) => new Date(a.next_send_allowed_at as string).getTime())
+      .map(readyAt)
       .reduce((m: number, t: number) => Math.min(m, t), Infinity);
     return {
       account: null,
-      reason: 'Every mailbox with room today is pausing between sends.',
+      reason: 'Every mailbox with room today is pausing between sends, or its sending domain is.',
       all_exhausted: false,
       spaced_until: new Date(soonest).toISOString(),
     };

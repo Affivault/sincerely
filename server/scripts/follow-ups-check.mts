@@ -86,7 +86,7 @@ is('size, industry, location and phone are editable on the contact', /function C
 
 console.log('\n9. launch: few verified, verify them now');
 const picker = client('components/campaigns/SendLightsPicker.tsx');
-is('under half verified shows the nudge with a button', /counts!\.green \/ total < 0\.5/.test(picker) && /data-verify-unsure/.test(picker));
+is('under half verified shows the nudge with a button', /\(?counts!\.green(?: \|\| 0\))? \/ total < 0\.5/.test(picker) && /data-verify-unsure/.test(picker));
 is('it checks only the unsure, 25 at a time, stopping when credits run out', /amber_ids/.test(picker) && /i \+= 25/.test(picker) && /if \(r\.no_credits\)/.test(picker));
 
 console.log('\n10. phones get cards, not a cut-off table');

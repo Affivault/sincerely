@@ -484,6 +484,15 @@ function safeguardCheck(settings: any, campaigns: any[]): ReadinessCheck {
   const facts = [
     { label: 'Bounce limit', value: enabled ? `${threshold}%` : 'off' },
     { label: 'Per-company throttle', value: throttle > 0 ? `${throttle}/hour` : 'off' },
+    // Absent before migration 122, when there is no domain pace to report.
+    ...(settings && settings.domain_pace_enabled !== undefined
+      ? [{
+          label: 'Sending-domain pace',
+          value: settings.domain_pace_enabled === false
+            ? 'off'
+            : `${Math.round(Number(settings.domain_gap_min_seconds ?? 60) / 60 * 10) / 10}-${Math.round(Number(settings.domain_gap_max_seconds ?? 180) / 60 * 10) / 10} min apart${Number(settings.domain_daily_limit) > 0 ? `, ${Number(settings.domain_daily_limit)}/day` : ''}`,
+        }]
+      : []),
     // Undefined before migration 077, when there is no autopilot to report.
     ...(settings && settings.autopilot_enabled !== undefined
       ? [{ label: 'Autopilot', value: settings.autopilot_enabled === false ? 'off' : 'on' }]

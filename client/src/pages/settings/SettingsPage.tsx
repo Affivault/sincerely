@@ -140,6 +140,11 @@ export function SettingsPage() {
   // Days nothing is sent, account-wide (shared/blackout).
   const [blackoutDates, setBlackoutDates] = useState<string[]>([]);
   const [domainLimit, setDomainLimit] = useState(5);
+  // The sending side's pace: every mailbox on one domain shares it (122).
+  const [domainPace, setDomainPace] = useState(true);
+  const [domainGapMin, setDomainGapMin] = useState(1);
+  const [domainGapMax, setDomainGapMax] = useState(3);
+  const [domainDaily, setDomainDaily] = useState(150);
   const [autoVerifyContacts, setAutoVerifyContacts] = useState(true);
   // When a prospect becomes a contact without anyone moving them.
   const [autoPromote, setAutoPromote] = useState(true);
@@ -210,6 +215,11 @@ export function SettingsPage() {
       setOpenDrop(Number(settings.open_guard_drop ?? 60));
       setBlackoutDates(Array.isArray(settings.blackout_dates) ? settings.blackout_dates : []);
       setDomainLimit(Number((settings as any).domain_hourly_limit ?? 5));
+      setDomainPace(settings.domain_pace_enabled ?? true);
+      // Edited in minutes, stored in seconds.
+      setDomainGapMin(Math.round(Number(settings.domain_gap_min_seconds ?? 60) / 6) / 10);
+      setDomainGapMax(Math.round(Number(settings.domain_gap_max_seconds ?? 180) / 6) / 10);
+      setDomainDaily(Number(settings.domain_daily_limit ?? 150));
       setAutoVerifyContacts((settings as any).auto_verify_contacts ?? true);
       setAutoPromote(settings.contact_auto_promote ?? true);
       setPromoteOnReply(settings.contact_promote_on_reply ?? 'any');
@@ -288,6 +298,10 @@ export function SettingsPage() {
       open_guard_drop: openDrop,
       blackout_dates: blackoutDates,
       domain_hourly_limit: domainLimit,
+      domain_pace_enabled: domainPace,
+      domain_gap_min_seconds: Math.round(Math.min(domainGapMin, domainGapMax) * 60),
+      domain_gap_max_seconds: Math.round(Math.max(domainGapMin, domainGapMax) * 60),
+      domain_daily_limit: domainDaily,
       ai_tagging_enabled: aiTaggingEnabled,
       auto_verify_contacts: autoVerifyContacts,
       contact_auto_promote: autoPromote,
@@ -1075,6 +1089,68 @@ export function SettingsPage() {
                           organisation. Set to 0 to turn this off.
                         </span>
                       </label>
+
+                      <ToggleSetting
+                        label="Pace each sending domain"
+                        description="Every mailbox already waits between its own sends. This adds one shared wait for all the mailboxes on the same domain, because providers judge the domain as well as the address: three mailboxes on one domain, each well paced, still send a burst between them. Gmail and Outlook addresses are exempt."
+                        checked={domainPace}
+                        onChange={(v) => { setDomainPace(v); markChanged(); }}
+                      />
+                      {domainPace && (
+                        <div className="flex flex-wrap items-center gap-3 pl-1">
+                          <span className="text-body text-[var(--text-secondary)]">One email per domain every</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={60}
+                            step={0.5}
+                            aria-label="Shortest wait between emails from one domain, in minutes"
+                            value={domainGapMin}
+                            onChange={(e) => {
+                              const next = Number(e.target.value);
+                              setDomainGapMin(Number.isFinite(next) && next >= 0 ? Math.min(60, next) : 1);
+                              markChanged();
+                            }}
+                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                          />
+                          <span className="text-body text-[var(--text-secondary)]">to</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={60}
+                            step={0.5}
+                            aria-label="Longest wait between emails from one domain, in minutes"
+                            value={domainGapMax}
+                            onChange={(e) => {
+                              const next = Number(e.target.value);
+                              setDomainGapMax(Number.isFinite(next) && next >= 0 ? Math.min(60, next) : 3);
+                              markChanged();
+                            }}
+                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                          />
+                          <span className="text-body text-[var(--text-secondary)]">minutes, and at most</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={100000}
+                            aria-label="Most campaign emails per sending domain per day"
+                            value={domainDaily}
+                            onChange={(e) => {
+                              const next = Number(e.target.value);
+                              setDomainDaily(Number.isFinite(next) && next >= 0 ? Math.round(next) : 150);
+                              markChanged();
+                            }}
+                            className="w-20 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                          />
+                          <span className="text-body text-[var(--text-secondary)]">a day</span>
+                          <span className="w-full text-caption text-[var(--text-tertiary)] leading-snug">
+                            A random wait in that range each time, so the rhythm never looks scheduled.
+                            The recommended 1&ndash;3 minutes and 150 a day suit up to three mailboxes per
+                            domain, and a single mailbox at its own recommended pace is hardly slowed.
+                            Set the daily number to 0 for no cap.
+                          </span>
+                        </div>
+                      )}
 
                       {bounceGuard && (
                         <label className="flex items-center gap-3 pl-1">

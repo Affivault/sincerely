@@ -6,6 +6,7 @@ import { decrypt } from '../utils/encryption.js';
 import { resolveHostIp } from '../utils/dns-doh.js';
 import { fireEvent } from './webhook.service.js';
 import * as sse from './sse.service.js';
+import { loadDomainPace } from './sender-domain-pace.service.js';
 import { checkAndAutoCompleteCampaign, htmlToText } from './sequence.service.js';
 import { autopilotAllowance, baseSubject, RELAY_ATTACHMENT_LIMIT_BYTES } from '@lemlist/shared';
 import { renderMergeTags, spin, pickSignature, fillThenSpin, type SenderIdentity } from '@lemlist/shared';
@@ -573,13 +574,21 @@ async function soonestSpacedMailbox(userId: string): Promise<string | null> {
     .eq('user_id', userId)
     .eq('is_active', true)
     .eq('is_verified', true)
-    .eq('is_seed', false)
-    .gt('next_send_allowed_at', new Date().toISOString());
+    .eq('is_seed', false);
+  // The mailbox's own gap, or its sending domain's (122), whichever is later.
+  const pace = await loadDomainPace(userId);
+  const now = Date.now();
   let soonest: number | null = null;
   for (const a of data || []) {
     const allowance = autopilotAllowance(a);
     if (!allowance.sendable || (allowance.limit > 0 && a.sends_today >= allowance.limit)) continue;
-    const t = new Date(a.next_send_allowed_at).getTime();
+    const domain = pace.block(a.email_address);
+    if (domain.capped) continue;
+    const t = Math.max(
+      a.next_send_allowed_at ? new Date(a.next_send_allowed_at).getTime() : 0,
+      domain.spaced_until ? new Date(domain.spaced_until).getTime() : 0,
+    );
+    if (t <= now) continue;
     if (soonest === null || t < soonest) soonest = t;
   }
   return soonest === null ? null : new Date(soonest).toISOString();
@@ -675,9 +684,21 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
       .maybeSingle();
     if (previous) {
       const allowance = autopilotAllowance(previous);
-      const spacedUntil = previous.next_send_allowed_at && new Date(previous.next_send_allowed_at) > new Date()
+      const ownUntil = previous.next_send_allowed_at && new Date(previous.next_send_allowed_at) > new Date()
         ? previous.next_send_allowed_at as string : null;
-      if (allowance.sendable && spacedUntil && (allowance.limit === 0 || previous.sends_today < allowance.limit)) {
+      const hasRoom = allowance.sendable && (allowance.limit === 0 || previous.sends_today < allowance.limit);
+      const domain = hasRoom ? (await loadDomainPace(campaign.user_id)).block(previous.email_address) : null;
+      if (hasRoom && domain?.capped) {
+        const who = previous.email_address || previous.label || 'The mailbox this conversation started from';
+        const err: any = new Error(`${who}'s sending domain has reached today's cap; follow-ups wait for it.`);
+        err.stallReason = `Follow-ups are waiting for ${who}: its sending domain has sent today's limit (Settings > Sending domain pace). They go out tomorrow.`;
+        err.stallKind = 'capacity';
+        throw err;
+      }
+      const spacedUntil = [ownUntil, domain?.spaced_until ?? null]
+        .filter((t): t is string => !!t)
+        .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] || null;
+      if (hasRoom && spacedUntil) {
         // Room today, but between sends: wait for it, minutes not hours.
         throw spacedError(spacedUntil);
       }

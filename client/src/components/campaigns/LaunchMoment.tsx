@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar } from '../shared/Avatar';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 export interface LaunchMomentProps {
   open: boolean;
@@ -70,6 +71,7 @@ export function LaunchMoment({
   const bodyId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
   const secondaryRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const backRef = useRef(onBackToCampaigns);
   backRef.current = onBackToCampaigns;
 
@@ -90,25 +92,17 @@ export function LaunchMoment({
     };
   }, [open]);
 
-  // Esc leaves; Tab cycles between the two buttons only.
+  // Tab stays inside (the shared trap); the effect above has already put
+  // the cursor on the primary action, so the trap does not move it.
+  useFocusTrap(panelRef, open, { noInitialFocus: true });
+
+  // Esc leaves.
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         backRef.current();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const first = primaryRef.current;
-      const last = secondaryRef.current;
-      if (!first || !last) return;
-      const active = document.activeElement;
-      e.preventDefault();
-      if (e.shiftKey) {
-        (active === first ? last : first).focus();
-      } else {
-        (active === last ? first : last).focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -145,6 +139,8 @@ export function LaunchMoment({
 
   return createPortal(
     <div
+      ref={panelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
@@ -212,7 +208,7 @@ export function LaunchMoment({
 
           <h1
             id={headingId}
-            className={`text-[32px] font-semibold leading-10 tracking-[-0.02em] text-primary sm:text-[40px] sm:leading-[48px] ${anim('bld-rise')}`}
+            className={`text-hero font-semibold tracking-[-0.02em] text-primary ${anim('bld-rise')}`}
             style={delayStyle(textStart)}
           >
             {headline}
@@ -221,13 +217,13 @@ export function LaunchMoment({
 
           <div id={bodyId}>
             <p
-              className={`tabular mt-4 text-lead text-primary ${anim('bld-rise')}`}
+              className={`tabular mt-4 text-heading text-primary ${anim('bld-rise')}`}
               style={delayStyle(textStart + 80)}
             >
               {line}
             </p>
             <p
-              className={`mt-3 text-copy text-secondary ${anim('bld-rise')}`}
+              className={`mt-3 text-strong text-secondary ${anim('bld-rise')}`}
               style={delayStyle(textStart + 160)}
             >
               Replies land in your Inbox. Anyone who replies stops getting follow-ups.
@@ -242,7 +238,7 @@ export function LaunchMoment({
               ref={primaryRef}
               type="button"
               onClick={onOpenCampaign}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--indigo)] px-5 text-copy font-medium text-white transition-colors duration-150 hover:bg-[var(--indigo-hover)]"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--indigo)] px-5 text-strong font-medium text-white transition-colors duration-150 hover:bg-[var(--indigo-hover)]"
             >
               Open campaign
             </button>
@@ -250,7 +246,7 @@ export function LaunchMoment({
               ref={secondaryRef}
               type="button"
               onClick={onBackToCampaigns}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-copy font-medium text-secondary transition-colors duration-150 hover:bg-hover hover:text-primary"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-strong font-medium text-secondary transition-colors duration-150 hover:bg-hover hover:text-primary"
             >
               Back to campaigns
             </button>
