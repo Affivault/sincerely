@@ -35,10 +35,10 @@ import { cn } from '../../lib/utils';
 import { parseDatetimeLocalInTimezone, formatDatetimeLocalInTimezone } from '../../lib/timezone';
 import {
   ArrowLeft, Mail, Clock, Save, Users, Check, Settings, Layers, UserPlus,
-  CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, Gauge, Shield,
+  CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, ChevronDown, Gauge, Shield,
   Eye, MousePointerClick, MessageSquare, Send, AlertTriangle, Rocket,
   RotateCcw, Plus, FolderOpen, ListPlus, Sparkles, Loader2, X, Timer,
-  Zap, FileText, TrendingUp, ShieldCheck, CalendarClock,
+  FileText, TrendingUp, ShieldCheck, CalendarClock,
   Trophy,
   Globe,
   History,
@@ -1095,6 +1095,19 @@ export function CampaignCreatePage() {
       : (steps[editingStep].subject || ''))
     : '';
   const editingEmail = editingStep !== null && steps[editingStep]?.step_type === 'email';
+  // What the inbox shows for the open email: its own subject, or - for a
+  // follow-up sent as a reply - "Re:" and the subject its thread carries.
+  const editingSubject = (() => {
+    if (!editingEmail || editingStep === null) return '';
+    const step = steps[editingStep];
+    const first = emailSteps[0];
+    if (step === first || effectiveThreadMode(step, first?.subject) === 'new') return step.subject || '';
+    const at = emailSteps.indexOf(step);
+    const carried = emailSteps.slice(0, at).reverse()
+      .find((e, k, arr) => k === arr.length - 1 || effectiveThreadMode(e, first?.subject) === 'new');
+    const base = baseSubject(carried?.subject);
+    return base ? `Re: ${base}` : '';
+  })();
   const conditionSteps = steps.filter((s) => s.step_type === 'condition');
   const webhookWaitSteps = steps.filter((s) => s.step_type === 'webhook_wait');
   const sectionIssues: Record<number, string[]> = {
@@ -1209,10 +1222,11 @@ export function CampaignCreatePage() {
         <div className="flex-1" />
 
         {totalIssues > 0 ? (
-          <span className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-            <AlertTriangle className="h-3 w-3" />
-            {totalIssues} {totalIssues === 1 ? 'issue' : 'issues'}
-          </span>
+          <IssuesMenu
+            sections={WIZARD_ORDER.map((i) => ({ step: i, label: WIZARD_STEPS[i].label, issues: sectionIssues[i] }))}
+            total={totalIssues}
+            onGo={(step, issue) => (issue === 'Campaign name' ? focusName() : setWizardStep(step))}
+          />
         ) : isReady ? (
           <span className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <CheckCircle2 className="h-3 w-3" />
@@ -1314,71 +1328,8 @@ export function CampaignCreatePage() {
 
       {/* ── Body: sidebar + content ─────────────────────────── */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        {/* Beside the form only where there is room for both. On a phone the
-            issue count in the top bar says the same, and the form gets the
-            whole width instead of 120 pixels. */}
-        <aside aria-label="Campaign pre-flight checks" className="hidden lg:block w-60 flex-shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-app)] overflow-y-auto p-3">
-
-          {/* Pre-flight checks */}
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 mb-3">
-            <div className="flex items-center gap-2 mb-2">
-              <ShieldCheck className={cn(
-                'h-3.5 w-3.5',
-                totalIssues === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
-              )} />
-              <p className="text-micro font-bold text-[var(--text-secondary)]">
-                Pre-flight
-              </p>
-              {totalIssues > 0 && (
-                <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-micro font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 tabular">
-                  {totalIssues}
-                </span>
-              )}
-            </div>
-            {totalIssues === 0 ? (
-              <p className="text-caption text-emerald-600 dark:text-emerald-400 font-medium">All checks passed ✓</p>
-            ) : (
-              <ul className="space-y-1">
-                {Object.entries(sectionIssues).flatMap(([sectionIdx, issues]) =>
-                  issues.map((issue, j) => (
-                    <li key={`${sectionIdx}-${j}`}>
-                      <button
-                        onClick={() => (issue === 'Campaign name' ? focusName() : setWizardStep(Number(sectionIdx)))}
-                        className="w-full text-left flex items-start gap-1.5 text-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-0.5 min-h-6"
-                      >
-                        <span className="h-1 w-1 rounded-full bg-amber-500 mt-1.5 flex-shrink-0" />
-                        <span className="leading-snug">{issue}</span>
-                      </button>
-                    </li>
-                  ))
-                )}
-              </ul>
-            )}
-          </div>
-
-          {/* Live stats */}
-          {(selectedContactIds.length > 0 || steps.length > 0) && (
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 mb-3">
-              <p className="text-micro font-bold text-[var(--text-secondary)] mb-2 flex items-center gap-1.5">
-                <Zap className="h-3 w-3 text-[var(--indigo-text)]" />
-                Quick stats
-              </p>
-              <div className="space-y-1.5">
-                {selectedContactIds.length > 0 && (
-                  <StatRow label="Recipients" value={selectedContactIds.length.toLocaleString()} />
-                )}
-                {emailSteps.length > 0 && (
-                  <>
-                    <StatRow label="Email steps" value={emailSteps.length} />
-                    <StatRow label="Total sends" value={(emailSteps.length * selectedContactIds.length).toLocaleString()} accent="indigo" />
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
-        </aside>
+        {/* No side rail: the issues it listed are one click away in the
+            header menu, and the sequence and its editor get the width. */}
 
         {/* Main */}
         <div className="flex-1 overflow-y-auto px-6 py-5 pb-16">
@@ -1737,9 +1688,9 @@ export function CampaignCreatePage() {
                   opened - then the editor comes in beside it. An empty
                   "Step editor" column waiting to be used took a third of
                   the page and squeezed the writing into the rest. */}
-              <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Flow Canvas */}
-                <div className={cn('rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col', editingEmail ? 'lg:col-span-3' : 'lg:col-span-5')}>
+                <div className={cn('rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col', editingEmail ? 'lg:col-span-5' : 'lg:col-span-12')}>
                   <div className="px-5 h-12 border-b border-[var(--border-subtle)] flex items-center gap-3">
                     <h2 className="flex-1 min-w-0 text-strong font-semibold text-[var(--text-primary)]">Sequence</h2>
                     <div className="flex items-center gap-1">
@@ -1788,7 +1739,7 @@ export function CampaignCreatePage() {
 
                 {/* Editor Panel - only while an email is open */}
                 {editingEmail && editingStep !== null && (
-                <div className="lg:col-span-2">
+                <div className="lg:col-span-7">
                   {steps[editingStep]?.step_type === 'email' ? (
                     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-4 overflow-hidden">
                       <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
@@ -1797,20 +1748,30 @@ export function CampaignCreatePage() {
                             <Mail className="h-3 w-3 text-[var(--indigo-text)]" />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-body font-semibold text-[var(--text-primary)]">Email editor</p>
-                            <p className="text-micro text-[var(--text-tertiary)]">Step {(editingStep ?? 0) + 1} of {steps.length}</p>
+                            <p className="text-body font-semibold text-[var(--text-primary)]">
+                              {steps[editingStep] === emailSteps[0] ? 'First email' : `Follow-up ${emailSteps.indexOf(steps[editingStep])}`}
+                            </p>
+                            <p className="text-micro text-[var(--text-tertiary)]">Email {emailSteps.indexOf(steps[editingStep]) + 1} of {emailSteps.length}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => setShowAiModal(true)}
-                            className="inline-flex items-center gap-1 px-2 h-7 rounded-md bg-[var(--indigo)] text-white text-caption font-semibold hover:bg-[var(--indigo-hover)] transition-all"
+                            className="btn-ghost h-7 px-2 text-caption"
                           >
-                            <Sparkles className="h-3 w-3" />
-                            AI
+                            <Sparkles className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
+                            Rewrite with AI
                           </button>
-                          <PersonalizationDropdown onInsert={insertPersonalization} />
+                          <button
+                            type="button"
+                            onClick={() => setEditingStep(null)}
+                            aria-label="Close the editor"
+                            title="Close the editor"
+                            className="h-7 w-7 inline-flex items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                       </div>
 
@@ -1838,7 +1799,7 @@ export function CampaignCreatePage() {
                         <div className="p-4 space-y-3 max-h-[calc(100vh-220px)] overflow-y-auto" data-editor-preview>
                           {steps[editingStep].body_html ? (
                             <RecipientPreview
-                              subject={steps[editingStep].subject || '(no subject)'}
+                              subject={editingSubject || '(no subject)'}
                               bodyHtml={steps[editingStep].body_html || ''}
                               signers={signers}
                               people={selectedContactsPreview}
@@ -1933,7 +1894,7 @@ export function CampaignCreatePage() {
                             the Personalize menu above has every tag; these are the
                             ones most emails use. */}
                         <div className="flex flex-wrap items-center gap-1.5" data-quick-tags>
-                          <span className="text-caption text-[var(--text-tertiary)]">Insert into {activeField === 'subject' ? 'subject' : 'body'}:</span>
+                          <span className="text-caption text-[var(--text-tertiary)] mr-0.5">Insert into {activeField === 'subject' ? 'subject' : 'body'}</span>
                           {['first_name', 'company', 'job_title', 'website', 'city', 'signature'].map((t) => (
                             <button
                               key={t}
@@ -1944,10 +1905,11 @@ export function CampaignCreatePage() {
                               className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-caption font-medium text-[var(--text-secondary)] hover:border-[var(--indigo)]/50 hover:text-[var(--indigo-text)] hover:bg-[var(--indigo-subtle)] transition-colors"
                               title={`Insert {{${t}}}`}
                             >
-                              <span className="font-mono text-micro opacity-60">{'{}'}</span>
+                              <Plus className="h-3 w-3 opacity-50" />
                               {TAG_LABELS[t] || t}
                             </button>
                           ))}
+                          <PersonalizationDropdown onInsert={insertPersonalization} variant="chip" />
                         </div>
 
                         {/* Body — WYSIWYG */}
@@ -1982,7 +1944,7 @@ export function CampaignCreatePage() {
                         {/* Preview */}
                         {steps[editingStep].body_html && (
                           <RecipientPreview
-                            subject={steps[editingStep].subject || '(no subject)'}
+                            subject={editingSubject || '(no subject)'}
                             bodyHtml={steps[editingStep].body_html || ''}
                             signers={signers}
                             people={selectedContactsPreview}
@@ -2955,17 +2917,6 @@ export function CampaignCreatePage() {
 
 /* ─── Sub-components ───────────────────────────────────────────── */
 
-function StatRow({ label, value, accent }: { label: string; value: string | number; accent?: 'indigo' }) {
-  return (
-    <div className="flex items-center justify-between text-caption">
-      <span className="text-[var(--text-tertiary)]">{label}</span>
-      <span className={cn(
-        'tabular font-semibold',
-        accent === 'indigo' ? 'text-[var(--indigo-text)]' : 'text-[var(--text-primary)]'
-      )}>{value}</span>
-    </div>
-  );
-}
 
 /* ─── Settings for one email ──────────────────────────────────── */
 
@@ -3409,6 +3360,65 @@ function RecipientPreview({ subject, bodyHtml, signers = [], people = [] }: {
             )}
             Give the tag a fallback, like <code className="font-mono">{`{{${blanks[0] || 'first_name'}|there}}`}</code>.
           </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The header's issue count, as a menu: each open issue under the step it
+ * belongs to, one click from being fixed. It used to be a count here and the
+ * same list again in a side rail that took 240 pixels from the editor.
+ */
+function IssuesMenu({ sections, total, onGo }: {
+  sections: { step: number; label: string; issues: string[] }[];
+  total: number;
+  onGo: (step: number, issue: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
+      >
+        <AlertTriangle className="h-3 w-3" />
+        {total} {total === 1 ? 'thing' : 'things'} to fix
+        <ChevronDown className={cn('h-3 w-3 transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 z-50 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl p-1.5 animate-fade-in" role="group" aria-label="Before you can launch">
+          <p className="px-2.5 pt-1.5 pb-1 text-caption font-semibold text-[var(--text-primary)]">Before you can launch</p>
+          {sections.filter((s) => s.issues.length > 0).map((s) => (
+            <div key={s.step} className="pt-1">
+              <p className="px-2.5 pb-0.5 text-micro font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">{s.label}</p>
+              {s.issues.map((issue) => (
+                <button
+                  key={issue}
+                  type="button"
+                  onClick={() => { setOpen(false); onGo(s.step, issue); }}
+                  className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 flex-shrink-0" />
+                  <span className="flex-1 min-w-0">{issue === 'Campaign name' ? 'Give the campaign a name' : issue}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)] flex-shrink-0" />
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       )}
     </div>

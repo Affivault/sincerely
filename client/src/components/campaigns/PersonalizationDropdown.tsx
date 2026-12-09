@@ -67,7 +67,7 @@ const WRITING_TIPS = [
 
 interface PersonalizationDropdownProps {
   onInsert: (tag: string) => void;
-  variant?: 'button' | 'icon';
+  variant?: 'button' | 'icon' | 'chip';
 }
 
 export function PersonalizationDropdown({ onInsert, variant = 'button' }: PersonalizationDropdownProps) {
@@ -145,6 +145,16 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
           <Sparkles className="h-4 w-4" />
           Personalize
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+      ) : variant === 'chip' ? (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setIsOpen(!isOpen)}
+          className="inline-flex items-center gap-1 h-6 px-2 rounded-md text-caption font-medium text-[var(--indigo-text)] hover:bg-[var(--indigo-subtle)] transition-colors"
+        >
+          All fields
+          <ChevronDown className={`h-3 w-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
         </button>
       ) : (
         <button aria-label="Insert personalization"
