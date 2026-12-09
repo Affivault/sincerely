@@ -11,6 +11,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 import { useState } from 'react';
+import { PersonalizationDropdown } from './PersonalizationDropdown';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
@@ -146,6 +147,11 @@ export function StepWordingEditor({ campaignId, step, index, isFirstEmail = true
           />
         </label>
         )}
+        {/* Tags go in at the caret, as in the builder - {{signature}} included. */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-caption font-medium text-[var(--text-secondary)]">Email</span>
+          <PersonalizationDropdown onInsert={(tag) => window.dispatchEvent(new CustomEvent('rte-insert-text', { detail: { text: tag } }))} />
+        </div>
         {/* Keyed by variant so each version mounts its own editor state. */}
         <div key={variant}>
           <RichTextEditor
@@ -155,7 +161,7 @@ export function StepWordingEditor({ campaignId, step, index, isFirstEmail = true
           />
         </div>
         <p className="text-caption leading-snug text-[var(--text-tertiary)]">
-          Merge tags like {'{{first_name}}'} work as before. The order of the steps and who is in the campaign stay as they are - duplicate the campaign to change those.
+          Merge tags like {'{{first_name}}'} work as before, and {'{{signature}}'} signs with the mailbox each email is sent from. The order of the steps and who is in the campaign stay as they are - duplicate the campaign to change those.
         </p>
       </div>
     </Modal>

@@ -83,7 +83,24 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
       const r = dropdownRef.current?.getBoundingClientRect();
       if (!r) return;
       const width = Math.min(416, r.right - 16);
-      setPlace({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right), width, maxHeight: Math.max(240, window.innerHeight - r.bottom - 100) });
+      // `fixed` is relative to the window - unless an ancestor has a
+      // transform or filter (a modal mid-animation), which makes it the frame
+      // instead. Measure from that frame so the menu lands under the button.
+      let frame = { top: 0, right: window.innerWidth };
+      for (let el = dropdownRef.current?.parentElement; el; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.transform !== 'none' || cs.filter !== 'none' || cs.perspective !== 'none' || /transform|filter/.test(cs.willChange)) {
+          const fr = el.getBoundingClientRect();
+          frame = { top: fr.top, right: fr.right };
+          break;
+        }
+      }
+      setPlace({
+        top: r.bottom + 8 - frame.top,
+        right: Math.max(8 - (window.innerWidth - frame.right), frame.right - r.right),
+        width,
+        maxHeight: Math.max(240, window.innerHeight - r.bottom - 100),
+      });
     };
     measure();
     window.addEventListener('resize', measure);

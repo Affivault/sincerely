@@ -352,8 +352,26 @@ export function countSpinVariants(text: string): number {
  * looks for single-brace groups, then one wording chosen for this recipient.
  */
 export function personalize(text: string, ctx: MergeContext & { spinSeed?: string }): string {
-  const filled = renderMergeTags(text, ctx);
-  return ctx.spinSeed ? spin(filled, ctx.spinSeed) : filled;
+  return fillThenSpin(text, ctx, ctx.spinSeed ? (t) => spin(t, ctx.spinSeed as string) : (t) => t);
+}
+
+/** Stands in for the signature while spintax runs: no braces, no pipes. */
+const SIGNATURE_SLOT = '\u0000signature\u0000';
+
+/**
+ * Fill the tags, choose the wording, and only then put the signature in.
+ *
+ * Spintax has to run after the tags (see `personalize`), but a signature is
+ * somebody's finished HTML, not copy to be reworded: a line like
+ * `{Mon|Tue} 9-5` or a stray brace and bar in it would otherwise be "spun"
+ * and come out mangled. So the signature waits in a slot spintax cannot
+ * see, and goes in last, exactly as the mailbox has it.
+ */
+export function fillThenSpin(text: string, ctx: MergeContext, spinner: (text: string) => string): string {
+  const signature = (ctx.sender?.signature || '').trim();
+  if (!signature) return spinner(renderMergeTags(text, ctx));
+  const held = renderMergeTags(text, { ...ctx, sender: { ...ctx.sender, signature: SIGNATURE_SLOT } });
+  return spinner(held).split(SIGNATURE_SLOT).join(signature);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════

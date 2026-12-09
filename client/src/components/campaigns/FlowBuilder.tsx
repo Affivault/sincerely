@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { usePopover } from '../../hooks/usePopover';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -580,11 +580,8 @@ function FlowNode({
                   </button>
                   {showHtmlPreview && (
                     <div className="mt-2 rounded-lg border border-[var(--border-subtle)] overflow-hidden bg-white">
-                      <iframe
+                      <FittedFrame
                         srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.6;color:#111;word-break:break-word;}img{max-width:100%;}</style></head><body>${step.body_html}</body></html>`}
-                        sandbox="allow-same-origin"
-                        className="w-full"
-                        style={{ height: '240px', border: 'none', display: 'block', pointerEvents: 'none' }}
                         title="Email HTML preview"
                       />
                     </div>
@@ -1099,5 +1096,32 @@ export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, cam
       {/* Add step at end */}
       <AddStepMenu onAdd={(type) => addStep(type)} showAbove last />
     </div>
+  );
+}
+
+/**
+ * A preview iframe as tall as the email in it (scrolling past 560px), so a
+ * long email is never cut off at a fixed height with no way to scroll.
+ */
+function FittedFrame({ srcDoc, title }: { srcDoc: string; title: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(240);
+  const fit = () => {
+    const doc = ref.current?.contentDocument;
+    const h = doc?.documentElement ? Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0) : 0;
+    if (h > 0) setHeight(h + 2);
+  };
+  useEffect(() => { fit(); }, [srcDoc]);
+  return (
+    <iframe
+      ref={ref}
+      srcDoc={srcDoc}
+      onLoad={fit}
+      sandbox="allow-same-origin"
+      className="w-full"
+      scrolling={height > 560 ? 'yes' : 'no'}
+      style={{ height: `${Math.min(height, 560)}px`, border: 'none', display: 'block' }}
+      title={title}
+    />
   );
 }

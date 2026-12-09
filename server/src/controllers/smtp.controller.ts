@@ -7,7 +7,7 @@ import { sendingHealthService } from '../services/sending-health.service.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { decrypt } from '../utils/encryption.js';
 import { sendViaSmtp, formatFromHeader, describeSmtpError } from '../services/email-sender.service.js';
-import { previewWithSampleData } from '../services/sequence.service.js';
+import { previewWithSampleData, htmlToText, testSender } from '../services/sequence.service.js';
 import { resolveDoh } from '../utils/dns-doh.js';
 import { smtpDiagnosticsService } from '../services/smtp-diagnostics.service.js';
 import { billingService } from '../services/billing.service.js';
@@ -168,11 +168,14 @@ export const smtpController = {
       // ("Hi Alex,") instead of showing raw {{first_name}} tags. A tiny banner
       // marks it as a preview so the recipient knows the values are samples.
       const rawHtml = body_html || '<p>This is a test email from Sincerely.</p>';
-      const previewSubject = previewWithSampleData(subject);
+      // From and signed by this mailbox, as the real send will be:
+      // {{signature}} is its signature (or the Settings default).
+      const sender = await testSender(req.userId!, account);
+      const previewSubject = previewWithSampleData(subject, 'preview', sender);
       const previewHtml =
         `<div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:8px 12px;margin-bottom:16px;font:13px/1.4 -apple-system,Segoe UI,sans-serif;color:#4338CA">` +
-        `✦ <strong>Test preview</strong> — personalization tags are filled with sample data (e.g. Alex Morgan @ Acme Inc).</div>` +
-        previewWithSampleData(rawHtml);
+        `✦ <strong>Test preview</strong> — contact details are sample data (Alex Morgan @ Acme Inc); your name and signature are real.</div>` +
+        previewWithSampleData(rawHtml, 'preview', sender);
 
       try {
         await sendViaSmtp({
@@ -185,7 +188,7 @@ export const smtpController = {
           to,
           subject: `[TEST] ${previewSubject}`,
           html: previewHtml,
-          text: previewHtml.replace(/<[^>]*>/g, ''),
+          text: htmlToText(previewHtml),
           // Short handshake budget so a wrong port/SSL fails fast (well under
           // the client's 30s HTTP timeout) with an actionable message.
           timeoutMs: 12000,

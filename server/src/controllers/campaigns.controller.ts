@@ -15,11 +15,9 @@ import * as sse from '../services/sse.service.js';
 import { getInboundWebhookToken } from '../utils/inbound-webhook-token.js';
 import { env } from '../config/env.js';
 import { selectInChunks } from '../utils/batch.js';
-import { previewWithSampleData, htmlToText } from '../services/sequence.service.js';
+import { previewWithSampleData, htmlToText, testSender } from '../services/sequence.service.js';
 import { previewAsContact } from '../services/campaign-preview.service.js';
 import { mailboxSecret } from '../services/mailbox-oauth.service.js';
-import { settingsService } from '../services/settings.service.js';
-import { pickSignature } from '@lemlist/shared';
 
 /* Writing with an AI model costs money per call (free tiers have daily caps); a stuck button or a loop should
    not. Twenty drafts an hour is far beyond anyone iterating by hand. */
@@ -332,9 +330,9 @@ export const campaignsController = {
       // Fill merge tags with sample data, matching the SMTP-account-level test
       // endpoint — otherwise this would ship raw literal {{first_name}}-style
       // tags to the test recipient instead of a readable preview.
-      const previewSubject = previewWithSampleData(subject);
-      const identity = await settingsService.senderIdentity(req.userId!);
-      const previewHtml = previewWithSampleData(body_html, 'preview', pickSignature(account.signature_html, identity.signature));
+      const sender = await testSender(req.userId!, account);
+      const previewSubject = previewWithSampleData(subject, 'preview', sender);
+      const previewHtml = previewWithSampleData(body_html, 'preview', sender);
       try {
         await sendViaSmtp({
           smtpHost: account.smtp_host,

@@ -8,7 +8,7 @@ import { fireEvent } from './webhook.service.js';
 import * as sse from './sse.service.js';
 import { checkAndAutoCompleteCampaign, htmlToText } from './sequence.service.js';
 import { autopilotAllowance, baseSubject, RELAY_ATTACHMENT_LIMIT_BYTES } from '@lemlist/shared';
-import { renderMergeTags, spin, pickSignature, type SenderIdentity } from '@lemlist/shared';
+import { renderMergeTags, spin, pickSignature, fillThenSpin, type SenderIdentity } from '@lemlist/shared';
 import { personaliseBookingLinks } from '../utils/booking-token.js';
 import { settingsService } from './settings.service.js';
 import { trackingBaseUrl } from './tracking-domain.service.js';
@@ -501,7 +501,6 @@ export function finishRecipientCopy(input: {
   // Being the last stage before the wire, filling the sender's tags also
   // sweeps up anything still in braces. A tag this platform cannot answer
   // is a tag the prospect must never be shown.
-  const fill = (text: string) => renderMergeTags(text, { sender: input.sender });
 
   // Then spintax, last of all: `{Hi|Hey}` picks one wording per recipient so
   // a thousand-contact campaign doesn't leave a thousand byte-identical
@@ -512,9 +511,13 @@ export function finishRecipientCopy(input: {
   // the first email, and a retry after a transient SMTP failure, must not
   // arrive rephrased. Subject and body get different seeds so their choices
   // are independent — but both are fixed for this recipient.
+  //
+  // The signature goes in after the spin (fillThenSpin): it is the mailbox's
+  // finished HTML, and a brace-and-bar in it must not be read as spintax.
+  const ctx = { sender: input.sender };
   return {
-    subject: spin(fill(input.subject), input.spinSeed('subject')),
-    html: spin(fill(html), input.spinSeed('body')),
+    subject: fillThenSpin(input.subject, ctx, (t) => spin(t, input.spinSeed('subject'))),
+    html: fillThenSpin(html, ctx, (t) => spin(t, input.spinSeed('body'))),
   };
 }
 
