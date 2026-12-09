@@ -79,38 +79,6 @@ const TONE_OPTIONS = [
 
 /* ─── Section card with clean header ─────────────────────────────── */
 
-function SectionCard({
-  icon: Icon, title, description, action, children, accent = 'indigo',
-}: {
-  icon: any;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-  accent?: 'indigo' | 'emerald' | 'amber' | 'violet';
-}) {
-  const accentMap = {
-    indigo: 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] border-[rgba(47,63,156,0.18)]',
-    emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-    amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-    violet: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20',
-  };
-  return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center gap-3">
-        <span className={cn('flex h-7 w-7 items-center justify-center rounded-lg border', accentMap[accent])}>
-          <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-        </span>
-        <div className="flex-1 min-w-0">
-          <h2 className="text-strong font-semibold text-[var(--text-primary)]">{title}</h2>
-          {description && <p className="text-caption text-[var(--text-tertiary)] mt-0.5">{description}</p>}
-        </div>
-        {action}
-      </div>
-      <div className="p-5">{children}</div>
-    </div>
-  );
-}
 
 /* ─── Field components ───────────────────────────────────────────── */
 
@@ -218,6 +186,9 @@ export function CampaignCreatePage() {
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([]);
   const [contactSearch, setContactSearch] = useState('');
   const [contactModalTab, setContactModalTab] = useState<'individual' | 'lists'>('individual');
+  // The Audience step's own filters over who is already in.
+  const [audienceSearch, setAudienceSearch] = useState('');
+  const [audienceOnlyTag, setAudienceOnlyTag] = useState<string | null>(null);
   // New campaigns open on the writing, not the settings.
   const [wizardStep, setWizardStep] = useState(1);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -499,13 +470,19 @@ export function CampaignCreatePage() {
         setAddingListId(null);
         return;
       }
+      // Counted against the current selection, so the toast says what
+      // actually changed - not the list's size when half were already in.
+      const already = new Set(selectedContactIds);
+      const fresh = contactIds.filter((cid: string) => !already.has(cid)).length;
       setSelectedContactIds((prev) => {
         const set = new Set(prev);
         for (const cid of contactIds) set.add(cid);
         return Array.from(set);
       });
       const listName = (allLists || []).find((l: any) => l.id === listId)?.name || 'list';
-      toast.success(`Added ${plural(contactIds.length, 'contact')} from "${listName}"`);
+      toast.success(fresh === 0
+        ? `Everyone on "${listName}" is already in`
+        : `Added ${plural(fresh, 'contact')} from "${listName}"${fresh < contactIds.length ? ` (${contactIds.length - fresh} already in)` : ''}`);
     } catch {
       toast.error('Failed to load list contacts');
     }
@@ -2010,141 +1987,194 @@ export function CampaignCreatePage() {
           )}
 
           {/* ════════ STEP 3 — Audience ════════ */}
-          {wizardStep === 2 && (
-            <div className="max-w-3xl mx-auto space-y-4">
-              <SectionCard
-                icon={Users}
-                title="Recipients"
-                description="Who will receive this campaign"
-                accent="emerald"
-                action={selectedContactIds.length > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-caption font-semibold">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {selectedContactIds.length.toLocaleString()} selected
-                  </span>
-                ) : undefined}
-              >
-                {selectedContactIds.length === 0 ? (
-                  <div className="text-center py-12">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] mx-auto mb-4">
-                      <Users className="h-6 w-6 text-[var(--text-tertiary)]" strokeWidth={1.5} />
-                    </div>
-                    <h3 className="text-heading font-semibold text-[var(--text-primary)] mb-1">No recipients yet</h3>
-                    <p className="text-body text-[var(--text-secondary)] mb-5 max-w-xs mx-auto leading-snug">
-                      Add individual contacts or pull from your saved lists to start populating the campaign.
+          {wizardStep === 2 && (() => {
+            const people = selectedContactIds.length;
+            const sends = emailSteps.length * people;
+            const loaded: any[] = selectedContactsPreview || [];
+            // Fields the emails use that come out empty for someone: each
+            // with who it is, so the gap can be fixed before it is sent.
+            const copy = emailSteps.map((s) => `${s.subject || ''}\n${s.subject_b || ''}\n${s.body_html || ''}\n${s.body_html_b || ''}`).join('\n');
+            const gaps = new Map<string, Set<string>>();
+            if (copy.includes('{{')) {
+              for (const p of loaded) {
+                for (const tag of blankTagsFor(copy, p)) {
+                  if (!gaps.has(tag)) gaps.set(tag, new Set());
+                  gaps.get(tag)!.add(p.id);
+                }
+              }
+            }
+            const onlyIds = audienceOnlyTag ? gaps.get(audienceOnlyTag) : undefined;
+            const q = audienceSearch.trim().toLowerCase();
+            const shown = loaded.filter((c) => (!onlyIds || onlyIds.has(c.id)) && (!q || [c.first_name, c.last_name, c.email, c.company].filter(Boolean).join(' ').toLowerCase().includes(q)));
+            const lists: any[] = allLists || [];
+            return (
+            <div className="max-w-4xl mx-auto space-y-5">
+              <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                {/* Who, in one line - the number this step is about. */}
+                <div className="flex flex-col gap-4 px-6 pt-6 pb-5 sm:px-8 sm:pt-8 md:flex-row md:items-end">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-[1.65rem] leading-[1.25] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                      {people === 0 ? 'No one added yet' : `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'}`}
+                    </h2>
+                    <p className="mt-1.5 text-body text-[var(--text-secondary)]">
+                      {people === 0
+                        ? 'Add a whole list below, or pick people one by one.'
+                        : emailSteps.length
+                          ? `${emailSteps.length} email${emailSteps.length === 1 ? '' : 's'} each, ${sends.toLocaleString()} sends in all.`
+                          : 'No emails in the sequence yet.'}
                     </p>
-                    <div className="flex items-center gap-2 justify-center">
-                      <Button onClick={() => setShowContactModal(true)}>
-                        <UserPlus className="h-3.5 w-3.5" />
-                        Add contacts
-                      </Button>
-                      <Button variant="secondary" onClick={() => navigate('/contacts/import')}>
-                        Import CSV
-                      </Button>
-                    </div>
                   </div>
-                ) : (
-                  <div className="space-y-3">
-                    {audienceDiff && (
-                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-caption text-[var(--text-primary)] flex items-center gap-1.5 shadow-[inset_3px_0_0_theme(colors.amber.500)]">
-                        <span className="font-semibold">Unsaved audience changes:</span>
-                        {audienceDiff.added > 0 && <span>+{audienceDiff.added} to add</span>}
-                        {audienceDiff.added > 0 && audienceDiff.removed > 0 && <span>·</span>}
-                        {audienceDiff.removed > 0 && <span>-{audienceDiff.removed} to remove</span>}
-                        <span className="text-[var(--text-tertiary)]">— save to apply</span>
-                      </div>
-                    )}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                        <p className="text-micro text-[var(--text-tertiary)] font-bold">Recipients</p>
-                        <p className="text-title font-bold text-[var(--text-primary)] tabular leading-tight mt-0.5">
-                          {selectedContactIds.length.toLocaleString()}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                        <p className="text-micro text-[var(--text-tertiary)] font-bold">Email steps</p>
-                        <p className="text-title font-bold text-[var(--text-primary)] tabular leading-tight mt-0.5">
-                          {emailSteps.length}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--indigo-subtle)] p-3">
-                        <p className="text-micro text-[var(--indigo-text)] font-bold">Total sends</p>
-                        <p className="text-title font-bold text-[var(--indigo-text)] tabular leading-tight mt-0.5">
-                          {(emailSteps.length * selectedContactIds.length).toLocaleString()}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Selected recipients — full, scrollable, each removable */}
-                    {selectedContactIds.length > 0 && (
-                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 p-3">
-                        <div className="flex items-center justify-between mb-2.5">
-                          <p className="text-caption font-bold text-[var(--text-secondary)]">
-                            Selected recipients ({selectedContactIds.length.toLocaleString()})
-                          </p>
-                          <div className="flex items-center gap-1.5">
-                            <Button variant="secondary" size="sm" onClick={() => setShowContactModal(true)}>
-                              Add more
-                            </Button>
-                            <button
-                              onClick={() => setSelectedContactIds([])}
-                              className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-caption font-medium text-[var(--text-tertiary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                              title="Remove all recipients"
-                            >
-                              <X className="h-3 w-3" /> Clear all
-                            </button>
-                          </div>
-                        </div>
-                        <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-0.5">
-                          {(selectedContactsPreview || []).map((c: any) => {
-                            const fullName = [c.first_name, c.last_name].filter(Boolean).join(' ');
-                            return (
-                              <div key={c.id} className="group flex items-center gap-2.5 px-2 py-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                                <Avatar name={fullName || c.email} email={c.email} size="sm" />
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-body font-medium text-[var(--text-primary)] truncate">{fullName || c.email}</p>
-                                  {fullName && <p className="text-micro text-[var(--text-tertiary)] truncate">{c.email}</p>}
-                                </div>
-                                {c.company && (
-                                  <span className="hidden sm:flex items-center gap-1 text-micro text-[var(--text-tertiary)] flex-shrink-0">
-                                    <Building2 className="h-3 w-3" />
-                                    <span className="truncate max-w-[120px]">{c.company}</span>
-                                  </span>
-                                )}
-                                <button aria-label="Remove from campaign"
-                                  onClick={() => toggleContact(c.id)}
-                                  className="flex items-center justify-center h-6 w-6 rounded-md text-[var(--text-tertiary)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors flex-shrink-0"
-                                  title="Remove from campaign"
-                                >
-                                  <X className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            );
-                          })}
-                          {selectedContactIds.length > (selectedContactsPreview || []).length && (
-                            <p className="text-caption text-[var(--text-tertiary)] text-center pt-1.5">
-                              {(selectedContactIds.length - (selectedContactsPreview || []).length).toLocaleString()} more not shown — use “Add more” to manage the full list.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" onClick={() => navigate('/contacts/import')}>Import CSV</Button>
+                    <Button onClick={() => { setContactModalTab('individual'); setShowContactModal(true); }}>
+                      <UserPlus className="h-3.5 w-3.5" />
+                      Add people
+                    </Button>
                   </div>
+                </div>
+                {audienceDiff && (
+                  <p className="mx-6 mb-5 sm:mx-8 text-caption text-[var(--text-secondary)]">
+                    <span className="font-semibold text-amber-700 dark:text-amber-400">Not saved yet:</span>{' '}
+                    {[audienceDiff.added > 0 && `${audienceDiff.added} added`, audienceDiff.removed > 0 && `${audienceDiff.removed} removed`].filter(Boolean).join(', ')}. Save the draft to keep it.
+                  </p>
                 )}
-              </SectionCard>
+              </section>
+
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]">
+                <SettingsSection
+                  title="From a list"
+                  description="Adds everyone on it. People already in the campaign are not added twice."
+                  action={<Link to="/contacts" className="text-caption font-medium text-[var(--indigo-text)] hover:underline">Manage lists</Link>}
+                >
+                  {lists.length === 0 ? (
+                    <p className="text-body text-[var(--text-tertiary)]">No lists yet. Make one in <Link to="/contacts" className="text-[var(--indigo-text)] hover:underline">People</Link>, or import a CSV.</p>
+                  ) : (
+                    <ul className="rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] max-h-[264px] overflow-y-auto" aria-label="Lists">
+                      {lists.map((list: any) => {
+                        const n = list.contact_count || 0;
+                        return (
+                          <li key={list.id} className="flex items-center gap-3 px-3 py-2.5">
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-body font-medium text-[var(--text-primary)]">{list.name}</p>
+                              {list.description && <p className="truncate text-caption text-[var(--text-tertiary)]">{list.description}</p>}
+                            </div>
+                            <span className="text-caption tabular text-[var(--text-tertiary)]">{n.toLocaleString()} {n === 1 ? 'person' : 'people'}</span>
+                            <button
+                              type="button"
+                              onClick={() => addListContacts(list.id)}
+                              disabled={addingListId === list.id || n === 0}
+                              className="inline-flex h-7 w-20 items-center justify-center gap-1 rounded-md border border-[var(--border-default)] text-caption font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-colors"
+                            >
+                              {addingListId === list.id ? <Spinner size="sm" /> : <Plus className="h-3 w-3" />}
+                              {addingListId === list.id ? 'Adding' : 'Add all'}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </SettingsSection>
+
+                <SettingsSection
+                  title="Recipients"
+                  description={people ? 'Everyone this campaign goes to. Remove anyone who should not get it.' : undefined}
+                  action={people > 0 ? (
+                    <button type="button" onClick={() => { setSelectedContactIds([]); setAudienceOnlyTag(null); }} className="text-caption font-medium text-[var(--text-tertiary)] hover:text-rose-600 dark:hover:text-rose-400">
+                      Remove everyone
+                    </button>
+                  ) : undefined}
+                >
+                  {people === 0 ? (
+                    <div className="rounded-lg border border-dashed border-[var(--border-default)] px-4 py-8 text-center">
+                      <p className="text-body font-medium text-[var(--text-primary)]">No recipients yet</p>
+                      <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">Add a list above, or pick people one by one.</p>
+                      <button type="button" onClick={() => { setContactModalTab('individual'); setShowContactModal(true); }} className="btn-secondary mt-3 inline-flex">
+                        <UserPlus className="h-3.5 w-3.5" /> Add people
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {/* Gaps the copy will have for some people. */}
+                      {[...gaps.entries()].map(([tag, ids]) => (
+                        <div key={tag} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-3 py-2" data-audience-gap>
+                          <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                          <p className="min-w-0 flex-1 text-caption text-[var(--text-primary)]">
+                            <span className="font-semibold">{TAG_LABELS[tag] || tag}</span> is empty for {ids.size === 1 ? '1 person' : `${ids.size.toLocaleString()} people`}, so their emails have a gap where it goes.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setAudienceOnlyTag(audienceOnlyTag === tag ? null : tag)}
+                            className="text-caption font-semibold text-[var(--indigo-text)] hover:underline"
+                          >
+                            {audienceOnlyTag === tag ? 'Show everyone' : 'Show them'}
+                          </button>
+                        </div>
+                      ))}
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-tertiary)]" />
+                        <input
+                          type="search"
+                          aria-label="Search recipients"
+                          value={audienceSearch}
+                          onChange={(e) => setAudienceSearch(e.target.value)}
+                          placeholder={`Search ${people.toLocaleString()} ${people === 1 ? 'recipient' : 'recipients'}`}
+                          className="h-9 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] pl-9 pr-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+                        />
+                      </div>
+                      <ul className="max-h-[420px] overflow-y-auto rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]" aria-label="Recipients">
+                        {shown.map((c: any) => {
+                          const fullName = [c.first_name, c.last_name].filter(Boolean).join(' ');
+                          return (
+                            <li key={c.id} className="group flex items-center gap-3 px-3 py-2">
+                              <Avatar name={fullName || c.email} email={c.email} size="sm" />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-body text-[var(--text-primary)]">
+                                  <span className="font-medium">{fullName || c.email}</span>
+                                  {fullName && <span className="ml-2 text-[var(--text-tertiary)]">{c.email}</span>}
+                                </p>
+                              </div>
+                              {c.company && <span className="hidden sm:block max-w-[160px] truncate text-caption text-[var(--text-tertiary)]">{c.company}</span>}
+                              <button
+                                type="button"
+                                aria-label={`Remove ${fullName || c.email} from the campaign`}
+                                title="Remove from campaign"
+                                onClick={() => toggleContact(c.id)}
+                                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] opacity-60 group-hover:opacity-100 hover:bg-rose-500/10 hover:text-rose-600 focus-visible:opacity-100 transition-[opacity,color,background-color]"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </li>
+                          );
+                        })}
+                        {shown.length === 0 && (
+                          <li className="px-3 py-6 text-center text-body text-[var(--text-tertiary)]">
+                            {loaded.length === 0 ? 'Loading recipients…' : 'No one matches that search.'}
+                          </li>
+                        )}
+                      </ul>
+                      {people > loaded.length && loaded.length > 0 && (
+                        <p className="text-caption text-[var(--text-tertiary)]">
+                          Showing {loaded.length.toLocaleString()} of {people.toLocaleString()}. All {people.toLocaleString()} get the campaign.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </SettingsSection>
+              </div>
 
               <div className="flex justify-between">
                 <Button variant="secondary" onClick={() => setWizardStep(1)}>
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Sequence
                 </Button>
-                <Button onClick={() => setWizardStep(3)}>
-                  Continue to review
+                <Button onClick={() => setWizardStep(0)}>
+                  Sending
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* ════════ STEP 4 — Review ════════ */}
           {wizardStep === 3 && (() => {
