@@ -27,6 +27,8 @@ import { RichTextEditor } from '../../components/ui/RichTextEditor';
 import { Toggle } from '../../components/ui/Toggle';
 import type { FlowStep } from '../../components/campaigns/FlowBuilder';
 import { ContactPreviewPanel } from '../../components/campaigns/ContactPreviewPanel';
+import { PrototypeSwitcher } from '../../components/shared/PrototypeSwitcher';
+import { ReviewVariantB, ReviewVariantC, REVIEW_VARIANTS, type ReviewProtoData } from './ReviewVariants.prototype';
 import { BlackoutDatesEditor } from '../../components/shared/BlackoutDatesEditor';
 import { PreflightDialog, type Refusal } from '../../components/campaigns/LaunchPreflight';
 import { SendLightsPicker } from '../../components/campaigns/SendLightsPicker';
@@ -2253,8 +2255,108 @@ export function CampaignCreatePage() {
               <button type="button" onClick={() => setWizardStep(step)} className="text-caption font-medium text-[var(--indigo-text)] hover:underline">{label}</button>
             );
 
+            const startPicker = (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-body font-medium text-[var(--text-secondary)]">Start</span>
+              <div role="radiogroup" aria-label="When to start" className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-0.5">
+                {([['now', 'On launch'], ['schedule', 'Later']] as const).map(([v, l]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={sendMode === v}
+                    onClick={() => setSendMode(v)}
+                    className={cn(
+                      'h-8 rounded-md px-3 text-caption font-semibold transition-colors',
+                      sendMode === v ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                    )}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+              {sendMode === 'schedule' && (
+                <input
+                  aria-label={`Start date and time (${campaignForm.timezone || 'local'})`}
+                  type="datetime-local"
+                  value={scheduleAt}
+                  min={formatDatetimeLocalInTimezone(new Date(Date.now() + 5 * 60000), campaignForm.timezone || 'UTC')}
+                  onChange={(e) => setScheduleAt(e.target.value)}
+                  className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+                />
+              )}
+            </div>
+            );
+            const saveBtn = (
+            <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>
+              <Save className="h-3.5 w-3.5" />
+              {createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}
+            </Button>
+            );
+            const launchBtn = (
+            <button
+              disabled={launching || createCampaignMutation.isPending}
+              {...blockedProps(firstBlocker([
+                [blockers.length > 0, blockers.length === 1 ? 'Fix the one thing above first' : `Fix the ${blockers.length} things above first`],
+                [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
+              ]), () => setShowLaunchConfirm(true))}
+              className={cn(
+                'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-semibold transition-colors',
+                isReady && !(sendMode === 'schedule' && !scheduleAt)
+                  ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
+              )}
+            >
+              {sendMode === 'schedule' ? <CalendarClock className="h-4 w-4" /> : <Rocket className="h-4 w-4" />}
+              {launching ? 'Working…' : sendMode === 'schedule' ? 'Schedule campaign' : 'Launch campaign'}
+            </button>
+            );
+            // PROTOTYPE: ?variant=A|B|C swaps the Review layout (see ReviewVariants.prototype.tsx).
+            const variantKey = (new URLSearchParams(location.search).get('variant') || 'A').toUpperCase();
+            const rv: ReviewProtoData = {
+              name: campaignForm.name || 'Untitled campaign',
+              people,
+              faces: selectedContactsPreview || [],
+              emails: emailSteps.map((step, i) => {
+                const reply = i > 0 && effectiveThreadMode(step, emailSteps[0]?.subject) === 'reply';
+                return {
+                  key: String(step.id || step._clientKey || i),
+                  subject: reply ? `Re: ${baseSubject(emailSteps[0]?.subject) || 'your first subject'}` : step.subject || '',
+                  bodyHtml: step.body_html || '',
+                  day: Math.round(emailDays[i]) + 1,
+                  gap: i > 0 ? Math.round(emailDays[i] - emailDays[i - 1]) : 0,
+                  reply,
+                  hasB: !!step.subject_b && !reply,
+                };
+              }),
+              seqDays,
+              sender: sender ? { name: senderName, email: sender.email_address } : null,
+              mailboxCount,
+              dayText,
+              windowText,
+              tzText,
+              dailyCap,
+              gapText: `${campaignForm.delay_between_emails_min ?? 50} to ${campaignForm.delay_between_emails_max ?? 200} seconds apart`,
+              stopOnReply: campaignForm.stop_on_reply !== false,
+              extras,
+              forecast,
+              blockers: blockers.map((b) => ({
+                label: b.issue === 'Campaign name' ? 'Give the campaign a name' : b.issue,
+                where: b.issue === 'Campaign name' ? null : WIZARD_STEPS[b.step].label,
+                go: () => (b.issue === 'Campaign name' ? focusName() : setWizardStep(b.step)),
+              })),
+              startPicker,
+              saveBtn,
+              launchBtn,
+              onEditSequence: () => setWizardStep(1),
+              onEditSending: () => setWizardStep(0),
+              onEditAudience: () => setWizardStep(2),
+            };
+
             return (
-              <div className="max-w-4xl mx-auto space-y-5">
+              <div className={cn('mx-auto space-y-5', variantKey === 'C' ? 'max-w-6xl' : variantKey === 'B' ? 'max-w-3xl' : 'max-w-4xl')}>
+                <PrototypeSwitcher variants={REVIEW_VARIANTS} />
+                {variantKey === 'B' ? <ReviewVariantB {...rv} /> : variantKey === 'C' ? <ReviewVariantC {...rv} /> : <>
                 {/* Who, what, and when it is all over. */}
                 <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-review-summary>
                   <div className="px-6 pt-6 pb-5 sm:px-8 sm:pt-8">
@@ -2316,57 +2418,10 @@ export function CampaignCreatePage() {
 
                   {/* Start, and go. */}
                   <div className="flex flex-col gap-4 border-t border-[var(--border-subtle)] px-6 py-4 sm:px-8 md:flex-row md:items-center">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="text-body font-medium text-[var(--text-secondary)]">Start</span>
-                      <div role="radiogroup" aria-label="When to start" className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-0.5">
-                        {([['now', 'On launch'], ['schedule', 'Later']] as const).map(([v, l]) => (
-                          <button
-                            key={v}
-                            type="button"
-                            role="radio"
-                            aria-checked={sendMode === v}
-                            onClick={() => setSendMode(v)}
-                            className={cn(
-                              'h-8 rounded-md px-3 text-caption font-semibold transition-colors',
-                              sendMode === v ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                            )}
-                          >
-                            {l}
-                          </button>
-                        ))}
-                      </div>
-                      {sendMode === 'schedule' && (
-                        <input
-                          aria-label={`Start date and time (${campaignForm.timezone || 'local'})`}
-                          type="datetime-local"
-                          value={scheduleAt}
-                          min={formatDatetimeLocalInTimezone(new Date(Date.now() + 5 * 60000), campaignForm.timezone || 'UTC')}
-                          onChange={(e) => setScheduleAt(e.target.value)}
-                          className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
-                        />
-                      )}
-                    </div>
+                    {startPicker}
                     <div className="flex items-center gap-2 md:ml-auto">
-                      <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>
-                        <Save className="h-3.5 w-3.5" />
-                        {createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}
-                      </Button>
-                      <button
-                        disabled={launching || createCampaignMutation.isPending}
-                        {...blockedProps(firstBlocker([
-                          [blockers.length > 0, blockers.length === 1 ? 'Fix the one thing above first' : `Fix the ${blockers.length} things above first`],
-                          [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
-                        ]), () => setShowLaunchConfirm(true))}
-                        className={cn(
-                          'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-semibold transition-colors',
-                          isReady && !(sendMode === 'schedule' && !scheduleAt)
-                            ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
-                            : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
-                        )}
-                      >
-                        {sendMode === 'schedule' ? <CalendarClock className="h-4 w-4" /> : <Rocket className="h-4 w-4" />}
-                        {launching ? 'Working…' : sendMode === 'schedule' ? 'Schedule campaign' : 'Launch campaign'}
-                      </button>
+                      {saveBtn}
+                      {launchBtn}
                     </div>
                   </div>
                 </section>
@@ -2494,6 +2549,8 @@ export function CampaignCreatePage() {
                     Sending
                   </Button>
                 </div>
+
+                </>}
 
                 {/* Paused mid-launch: the copy asks for things some of these
                     contacts can't answer. Advice, not a gate — the launch is
@@ -2892,11 +2949,11 @@ function VersionLabel({ letter, text }: { letter: 'A' | 'B'; text: string }) {
 
 /* ─── Capacity chart ─────────────────────────────────────────── */
 
-interface ForecastDay { date: Date; first: number; followUps: number; open: boolean }
-interface Forecast { days: ForecastDay[]; lastDay: number; done: boolean }
+export interface ForecastDay { date: Date; first: number; followUps: number; open: boolean; byStep: number[] }
+export interface Forecast { days: ForecastDay[]; lastDay: number; done: boolean }
 
 /** "Mon 15 Dec", in the viewer's locale. */
-function fmtDay(d: Date) {
+export function fmtDay(d: Date) {
   return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
@@ -2931,6 +2988,7 @@ function forecastSends({ people, emailDays, dailyCap, sendDays, closed, start }:
     let cap = open ? dailyCap : 0;
     let first = 0;
     let followUps = 0;
+    const byStep = emailDays.map(() => 0);
     for (let s = emailDays.length - 1; s >= 0 && cap > 0; s--) {
       const q = waiting[s];
       while (q.length > 0 && q[0][0] <= d && cap > 0) {
@@ -2940,6 +2998,7 @@ function forecastSends({ people, emailDays, dailyCap, sendDays, closed, start }:
         q[0][1] -= n;
         if (q[0][1] === 0) q.shift();
         if (s === 0) first += n; else followUps += n;
+        byStep[s] += n;
         if (s + 1 < emailDays.length) {
           const due = d + Math.max(1, Math.round(emailDays[s + 1] - emailDays[s]));
           const next = waiting[s + 1];
@@ -2949,7 +3008,7 @@ function forecastSends({ people, emailDays, dailyCap, sendDays, closed, start }:
       }
     }
     if (first + followUps > 0) lastDay = d;
-    days.push({ date, first, followUps, open });
+    days.push({ date, first, followUps, open, byStep });
   }
   return { days, lastDay, done: left === 0 };
 }
@@ -2964,7 +3023,7 @@ function SendForecast({ forecast }: { forecast: Forecast }) {
   while (shown.length > 0 && shown.length < count) {
     const date = new Date(shown[shown.length - 1].date);
     date.setDate(date.getDate() + 1);
-    shown.push({ date, first: 0, followUps: 0, open: true });
+    shown.push({ date, first: 0, followUps: 0, open: true, byStep: [] });
   }
   const peak = Math.max(1, ...shown.map((d) => d.first + d.followUps));
   const hasFollowUps = shown.some((d) => d.followUps > 0);
