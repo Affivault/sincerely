@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type React from 'react';
 import toast from 'react-hot-toast';
@@ -23,12 +23,14 @@ import { cn } from '../../lib/utils';
    campaign that sends to almost nobody.
    ═══════════════════════════════════════════════════════════════════════ */
 
-export function SendLightsPicker({ value, onChange, contactIds, compact }: {
+export function SendLightsPicker({ value, onChange, contactIds, compact, onWillSend }: {
   value: SendLight[];
   onChange: (next: SendLight[]) => void;
   /** The audience, for the counts. Omit to show the choice without them. */
   contactIds?: string[];
   compact?: boolean;
+  /** Told how many of the audience these lights would email (null until counted), so a launch can refuse to fire at nobody. */
+  onWillSend?: (n: number | null) => void;
 }) {
   const ids = contactIds || [];
   const qc = useQueryClient();
@@ -73,6 +75,7 @@ export function SendLightsPicker({ value, onChange, contactIds, compact }: {
   };
 
   const willSend = counts ? value.reduce((n, l) => n + (counts[l] || 0), 0) : null;
+  useEffect(() => { onWillSend?.(willSend); }, [willSend, onWillSend]);
   // A partial response (a count left out) must not print "of NaN".
   const total = counts ? (counts.green || 0) + (counts.amber || 0) + (counts.red || 0) : null;
   const amberUnchecked = counts?.unverified || 0;

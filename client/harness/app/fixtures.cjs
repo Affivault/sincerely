@@ -313,6 +313,11 @@ function answer(method, path, q, postData) {
   // Creating and launching from the builder.
   if (method === 'POST' && path === '/campaigns') return { id: 'cmpNew', name: 'New', status: 'draft' };
   if (method === 'POST' && /^\/campaigns\/[^/]+\/launch$/.test(path) && !process.env.CONTENT) return { ok: true };
+  if (method === 'POST' && /^\/campaigns\/[^/]+\/contacts$/.test(path)) {
+    let eb = {}; try { eb = JSON.parse(postData || '{}'); } catch {}
+    const n = (eb.contact_ids || []).length;
+    return { added: n, skipped: 0, total: n, reasons: {}, skips: [] };
+  }
   // Email health of the picked people: mostly verified, a few unsure.
   if (method === 'POST' && path === '/contacts/light-counts') {
     let lb = {}; try { lb = JSON.parse(postData || '{}'); } catch {}

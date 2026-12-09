@@ -1,4 +1,4 @@
-import { REPLY_CHECK_CAMPAIGN_NAME, normalizeSendLights, DEFAULT_SEND_LIGHTS } from '@lemlist/shared';
+import { REPLY_CHECK_CAMPAIGN_NAME, normalizeSendLights, DEFAULT_SEND_LIGHTS, emptyCampaignLaunchMessage } from '@lemlist/shared';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { getPagination, formatPaginatedResponse } from '../utils/pagination.js';
@@ -717,7 +717,9 @@ export const campaignsService = {
       .eq('campaign_id', id);
 
     if (!count || count === 0) {
-      throw new AppError('Campaign must have at least one contact', 400);
+      // Not "you picked nobody": usually they did, and every one of them was
+      // turned away at enrolment (most often by the campaign's email lights).
+      throw new AppError(emptyCampaignLaunchMessage(normalizeSendLights((campaign as any).send_lights)), 400, 'NO_ENROLLED_CONTACTS');
     }
 
     // Validate SMTP account

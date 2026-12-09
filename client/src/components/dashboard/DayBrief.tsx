@@ -128,7 +128,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <p className="text-body text-[var(--text-tertiary)]">{formatLongWeekdayDate(new Date())}</p>
-            <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[32px]">
+            <h1 className="mt-1.5 text-hero font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)]">
               {greeting()}, <span className="capitalize">{name}</span>
             </h1>
           </div>
@@ -138,7 +138,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           </button>
         </div>
 
-        <p className="mt-4 max-w-[64ch] text-[16px] leading-[1.65] text-[var(--text-secondary)] sm:text-[17px]" data-brief>
+        <p className="mt-4 max-w-[64ch] text-heading leading-[1.65] text-[var(--text-secondary)]" data-brief>
           {!everSent ? (
             <>Nothing has been sent from this workspace yet. The first campaign is the next step, and Relay can draft it with you.</>
           ) : t ? (

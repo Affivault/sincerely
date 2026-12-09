@@ -94,7 +94,7 @@ export const ENROL_SKIP_LABEL: Record<EnrolSkipReason, string> = {
   not_yours: 'not in this account',
   on_open_deal: 'already on an open deal',
   light_red: 'bad email address (this campaign does not send to red)',
-  light_amber: 'risky email address (this campaign does not send to amber)',
+  light_amber: 'unsure email address (mailbox not confirmed) and this campaign only sends to verified',
   crm_contact_only: 'a CRM contact, not on any lead list',
 };
 
@@ -131,4 +131,79 @@ export function summariseEnrolment(result: EnrolResult): string {
 /** An empty result, for callers with nothing to do. */
 export function emptyEnrolResult(total = 0): EnrolResult {
   return { added: 0, skipped: 0, total, reasons: {}, skips: [] };
+}
+
+/**
+ * Why a campaign has nobody in it, and the one change that would fix it.
+ *
+ * The launch used to go ahead regardless: the builder saved, every person
+ * it had picked was turned away at the door (most often because the
+ * campaign sends to verified addresses only and none of them were), the
+ * enrolment result was thrown away, and the server then refused to launch
+ * an empty campaign with a sentence that read as "you picked nobody". The
+ * person had picked thousands. This says what happened instead, and which
+ * lights would let them in.
+ */
+export interface EmptyAudienceAdvice {
+  title: string;
+  body: string;
+  /** The lights the campaign would need to send to, when widening them is the fix. */
+  widenTo: Array<'green' | 'amber' | 'red'> | null;
+  /** How many of the turned-away people widening would let in. */
+  widenGains: number;
+}
+
+export function emptyAudienceAdvice(
+  result: EnrolResult,
+  lights: Array<'green' | 'amber' | 'red'> | null | undefined,
+): EmptyAudienceAdvice | null {
+  if (result.total > 0) return null;
+  const picked = result.added + result.skipped;
+  const breakdown = enrolSkipBreakdown(result);
+  const amber = result.reasons.light_amber || 0;
+  const current = lights && lights.length > 0 ? lights : ['green' as const];
+
+  if (picked === 0 || breakdown.length === 0) {
+    return {
+      title: 'Nobody is in this campaign yet',
+      body: 'Add people on the Audience step, then launch.',
+      widenTo: null,
+      widenGains: 0,
+    };
+  }
+
+  const why = breakdown
+    .slice(0, 3)
+    .map((b) => `${b.count.toLocaleString()} ${b.label}`)
+    .join('; ');
+  const who = `${picked.toLocaleString()} ${picked === 1 ? 'person was' : 'people were'}`;
+
+  if (amber > 0 && !current.includes('amber')) {
+    const widenTo = (['green', 'amber', 'red'] as const).filter((l) => l === 'amber' || current.includes(l));
+    return {
+      title: 'Nobody could be added, so nothing would send',
+      body: `All ${who} left out (${why}). This campaign only emails verified addresses, and `
+        + `${amber.toLocaleString()} of them are "unsure": the domain takes mail but the mailbox itself `
+        + 'was not confirmed. Include Unsure to send to them, or verify them first.',
+      widenTo: [...widenTo],
+      widenGains: amber,
+    };
+  }
+
+  return {
+    title: 'Nobody could be added, so nothing would send',
+    body: `All ${who} left out (${why}).`,
+    widenTo: null,
+    widenGains: 0,
+  };
+}
+
+/** What the server says when asked to launch a campaign nobody is enrolled in. */
+export function emptyCampaignLaunchMessage(lights: Array<'green' | 'amber' | 'red'> | null | undefined): string {
+  const greenOnly = Array.isArray(lights) && lights.length === 1 && lights[0] === 'green';
+  return greenOnly
+    ? 'Nobody is enrolled in this campaign, so there is no one to send to. This campaign only emails verified '
+      + 'addresses, and anyone you picked whose address is not verified was left out. Open the campaign, include '
+      + 'Unsure addresses (or verify them), and add the people again.'
+    : 'Nobody is enrolled in this campaign, so there is no one to send to. Add people to it, then launch.';
 }

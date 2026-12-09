@@ -163,8 +163,10 @@ console.log('\nthe dashboard uses it, including for the arrow');
      // Over the people sent to (contacts_sent), since rates are per person.
      /const headlineReply = averageRateReadout\(s\.avg_reply_rate, (s\.total_sent|sentTo)/.test(dash),
      'the dashboard still divides and renders');
+  // The sentence moved into the day brief when Home was rewritten (#643).
   is('and says "too early" rather than a figure',
-     /too early for a reply rate/.test(dash));
+     /reply=\{headlineReply\}/.test(dash)
+     && /too early for a reply rate/.test(src('components/dashboard/DayBrief.tsx')));
 
   // Two rate cells since opens left Home (reply and click); sent and
   // meetings booked are counts and carry no rate.
@@ -189,8 +191,9 @@ console.log('\nthe dashboard uses it, including for the arrow');
    * multiplied back out by its own denominator.
    */
   is('the leaderboard reads real counts, not a reconstructed numerator',
-     /rateReadout\(c\.opened, (c\.sent|reached), 'opens'\)/.test(dash)
-     && /rateReadout\(c\.replied, (c\.sent|reached), 'replies'\)/.test(dash));
+     // Opens left Home with #633; the leaderboard ranks by replies alone.
+     /rateReadout\(c\.replied, (c\.sent|reached), 'replies'\)/.test(dash)
+     && !/c\.reply_rate \* /.test(dash) && !/c\.open_rate \* /.test(dash));
   is('and its bar disappears below the sample',
      /\{barWidth != null && \(/.test(dash),
      'a two-reply campaign would still get a bar');
