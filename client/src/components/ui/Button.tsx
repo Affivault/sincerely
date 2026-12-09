@@ -32,30 +32,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     // One definition of what "blocked" means, shared with the raw
     // <button> elements that carry their own styling.
     const gate = blockedProps(blockedBy, onClick);
+    // Geist-style: flat fills, a hairline ring for the outlined one, colour
+    // as the only press feedback. See the .btn-* classes in index.css.
     const variants = {
-      primary:
-        'bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)] hover:bg-[var(--indigo-hover)] active:scale-[0.98]',
-      brand:
-        'bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)] hover:bg-[var(--indigo-hover)] active:scale-[0.98]',
+      primary: 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]',
+      brand: 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]',
       secondary:
-        'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] shadow-[var(--shadow-sm)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)] active:bg-[var(--bg-active)] active:scale-[0.98]',
+        'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] hover:bg-[var(--bg-hover)] hover:shadow-[var(--hairline-strong)] active:bg-[var(--bg-active)]',
       ghost:
         'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:bg-[var(--bg-active)]',
-      danger:
-        'bg-[var(--error)] text-white shadow-[var(--glow-indigo)] hover:brightness-95 active:scale-[0.98]',
+      danger: 'bg-[var(--error)] text-white hover:brightness-95',
     };
 
     const sizes = {
       sm: 'h-7 px-2.5 text-body gap-1',
-      md: 'h-8 px-3 text-strong gap-1.5',
-      lg: 'h-9 px-4 text-strong gap-2',
+      md: 'h-8 px-3 text-[13px] gap-1.5',
+      lg: 'h-10 px-4 text-[14px] gap-2',
     };
 
     return (
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center font-medium whitespace-nowrap rounded-md transition-[background-color,border-color,box-shadow,transform,opacity] duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-app)] disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none',
+          'inline-flex items-center justify-center font-medium whitespace-nowrap rounded-[6px] transition-[background-color,box-shadow,color,opacity] duration-100 ease-out focus:outline-none focus-visible:shadow-[var(--ring-button)] disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none',
           // Looks disabled; is not. No pointer-events-none here, which is
           // what keeps it hoverable, focusable and able to answer.
           blocked && BLOCKED_CLASS,

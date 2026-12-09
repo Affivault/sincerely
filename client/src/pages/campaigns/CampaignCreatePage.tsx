@@ -1227,8 +1227,8 @@ export function CampaignCreatePage() {
             onGo={(step, issue) => (issue === 'Campaign name' ? focusName() : setWizardStep(step))}
           />
         ) : isReady ? (
-          <span className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20" title="Ready to launch">
-            <CheckCircle2 className="h-3 w-3" />
+          <span className="inline-flex items-center gap-1.5 px-1 text-caption font-medium text-[var(--text-secondary)]" title="Ready to launch">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             <span className="hidden sm:inline">Ready to launch</span>
             <span className="sr-only sm:hidden">Ready to launch</span>
           </span>
@@ -1239,10 +1239,9 @@ export function CampaignCreatePage() {
         <button
           onClick={handleSave}
           disabled={createCampaignMutation.isPending || !campaignForm.name}
-          className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-all"
+          className="btn-secondary h-7 px-2.5"
         >
-          <Save className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}</span>
+          {createCampaignMutation.isPending ? 'Saving…' : <>Save<span className="hidden sm:inline">&nbsp;draft</span></>}
         </button>
         <button
           /*
@@ -1264,14 +1263,8 @@ export function CampaignCreatePage() {
           // Through the confirm, never straight to a launch: it is where the
           // email lights and "how many will actually be emailed" are shown.
           ]), () => { setWizardStep(3); setShowLaunchConfirm(true); })}
-          className={cn(
-            'inline-flex items-center gap-1.5 px-3 h-7 rounded-md text-body font-semibold transition-all',
-            isReady
-              ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] shadow-[var(--glow-indigo)]'
-              : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed'
-          )}
+          className={cn('h-7 px-3', isReady ? 'btn-primary' : 'btn-secondary !text-[var(--text-tertiary)] cursor-not-allowed')}
         >
-          <Rocket className="h-3.5 w-3.5" />
           {launching ? 'Launching…' : 'Launch'}
         </button>
         </>}
@@ -1608,7 +1601,7 @@ export function CampaignCreatePage() {
                           onClick={() => setShowTemplatePicker(true)}
                           className="btn-ghost h-7 px-2 text-caption"
                         >
-                          <FolderOpen className="h-3.5 w-3.5" /> From a template
+                          From a template
                         </button>
                       )}
                     </div>
@@ -2058,7 +2051,6 @@ export function CampaignCreatePage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Button variant="secondary" onClick={() => navigate('/contacts/import')}>Import a CSV</Button>
                     <Button onClick={() => setShowContactModal(true)}>
-                      <UserPlus className="h-3.5 w-3.5" />
                       Add people
                     </Button>
                   </div>
@@ -2307,7 +2299,6 @@ export function CampaignCreatePage() {
             );
             const saveBtn = (
             <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>
-              <Save className="h-3.5 w-3.5" />
               {createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}
             </Button>
             );
@@ -2325,7 +2316,6 @@ export function CampaignCreatePage() {
                   : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
               )}
             >
-              {sendMode === 'schedule' ? <CalendarClock className="h-4 w-4" /> : <Rocket className="h-4 w-4" />}
               {launching ? 'Working…' : sendMode === 'schedule' ? 'Schedule campaign' : 'Launch campaign'}
             </button>
             );
@@ -2508,7 +2498,6 @@ export function CampaignCreatePage() {
                           onClick={() => pendingAudit && finishLaunch(pendingAudit.campaignId, pendingAudit.scheduledIso)}
                           disabled={launching}
                         >
-                          <Rocket className="h-3.5 w-3.5" />
                           {launching ? 'Working…' : 'Launch anyway'}
                         </Button>
                       </div>
@@ -2574,7 +2563,6 @@ export function CampaignCreatePage() {
                       )}
                       <Button variant="secondary" onClick={() => setShowLaunchConfirm(false)}>Cancel</Button>
                       <Button onClick={() => handleSaveAndLaunch()} disabled={launching || launchWillSend === 0}>
-                        {sendMode === 'schedule' ? <CalendarClock className="h-3.5 w-3.5" /> : <Rocket className="h-3.5 w-3.5" />}
                         {launching ? 'Working…' : sendMode === 'schedule' ? 'Confirm & schedule' : 'Confirm & launch'}
                       </Button>
                     </div>
@@ -2753,7 +2741,6 @@ export function CampaignCreatePage() {
                     handleSaveAndLaunch({ send_lights: next });
                   }}
                 >
-                  <Rocket className="h-3.5 w-3.5" />
                   {launching ? 'Working…' : `Include Unsure (${emptyAudience.advice.widenGains.toLocaleString()}) and launch`}
                 </Button>
               )}
@@ -3280,9 +3267,9 @@ function IssuesMenu({ sections, total, onGo }: {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/15 transition-colors"
+        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-[6px] text-caption font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
       >
-        <AlertTriangle className="h-3 w-3" />
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         {total} {total === 1 ? 'thing' : 'things'} to fix
         <ChevronDown className={cn('h-3 w-3 transition-transform', open && 'rotate-180')} />
       </button>

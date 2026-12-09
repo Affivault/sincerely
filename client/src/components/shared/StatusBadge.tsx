@@ -25,12 +25,13 @@ export function StatusBadge({ status, type = 'campaign' }: StatusBadgeProps) {
   if (!status) return null;
   const label = status.replace(/_/g, ' ');
   const tone = (type === 'campaign' ? campaignTone : contactTone)[status] || 'neutral';
-  const pill = `${TONE[tone].bg} ${TONE[tone].text}`;
   const dot = TONE[tone].solid;
 
+  // A dot and a word. The tinted pill behind them said the same thing a
+  // third time; the colour belongs to the dot.
   return (
-    <span className={cn('inline-flex items-center h-[18px] rounded px-1.5 text-caption font-medium leading-none whitespace-nowrap', pill)}>
-      <span className={cn(DOT, dot)} />
+    <span className="inline-flex items-center gap-1.5 text-caption font-medium leading-none whitespace-nowrap text-[var(--text-secondary)]">
+      <span className={cn(DOT, 'mr-0', dot)} />
       {label.charAt(0).toUpperCase() + label.slice(1)}
     </span>
   );

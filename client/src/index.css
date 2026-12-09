@@ -100,9 +100,17 @@
     /* The same ring around a field that is wrong. It was inline too, and
        in one colour for both themes. */
     --ring-error: 0 0 0 3px rgba(178, 58, 48, 0.12);
-    /* What a filled button stands on: a lit top edge and a tight shadow
-       in its own colour, so it reads as something to press. */
-    --glow-indigo: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(36, 44, 91, 0.32);
+    /* Filled buttons are flat: colour alone says "press me". The lit top
+       edge and coloured drop shadow this used to hold are what made every
+       button read as generated; the token stays so hand-built buttons that
+       use it go flat with the rest. */
+    --glow-indigo: none;
+    /* The one edge an outlined control has: a hairline ring, not a border
+       plus a shadow, so it sits on the page instead of floating over it. */
+    --hairline: 0 0 0 1px rgba(16, 18, 24, 0.11);
+    --hairline-strong: 0 0 0 1px rgba(16, 18, 24, 0.2);
+    /* Keyboard focus: a gap in the page colour, then the brand ring. */
+    --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(90, 107, 212, 0.55);
 
     /* Category hues - pigments, for the few places a thing needs a colour
        of its own (a stage, a channel). Never decoration. */
@@ -218,7 +226,10 @@
 
     --ring-focus: 0 0 0 3px rgba(110, 126, 220, 0.22);
     --ring-error: 0 0 0 3px rgba(210, 107, 92, 0.2);
-    --glow-indigo: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --glow-indigo: none;
+    --hairline: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --hairline-strong: 0 0 0 1px rgba(255, 255, 255, 0.2);
+    --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(138, 152, 234, 0.6);
 
     --c-indigo: #8F9BE0;
     --c-violet: #B39AD0;
@@ -475,15 +486,26 @@
 }
 
 @layer components {
-  /* Shared button base — kept on each variant so utilities like w-full still work */
+  /* Buttons, after Geist: flat, 6px, text only unless an icon carries
+     meaning. No gloss, no glow, no squash on press - the colour change is
+     the feedback. Kept on each variant so utilities like w-full still work. */
   .btn-primary,
   .btn-brand,
   .btn-secondary,
   .btn-ghost,
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-1.5 px-3 h-8 text-[13px] font-medium transition-[background-color,border-color,box-shadow,transform,opacity] duration-150 ease-out;
-    border-radius: var(--radius-sm);
+    @apply inline-flex items-center justify-center gap-1.5 px-3 h-8 text-[13px] font-medium transition-[background-color,box-shadow,color,opacity] duration-100 ease-out;
+    border-radius: 6px;
     white-space: nowrap;
+    border: 0;
+  }
+  .btn-primary:focus-visible,
+  .btn-brand:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-ghost:focus-visible,
+  .btn-danger:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-button);
   }
   .btn-primary:disabled,
   .btn-brand:disabled,
@@ -492,46 +514,38 @@
   .btn-danger:disabled {
     opacity: 0.45;
     cursor: not-allowed;
-    transform: none !important;
-    box-shadow: none !important;
   }
 
   .btn-primary,
   .btn-brand {
     background: var(--indigo);
     color: #ffffff;
-    box-shadow: var(--glow-indigo);
   }
-  .btn-primary:hover,
-  .btn-brand:hover {
-    background: var(--indigo-hover);
-  }
+  .btn-primary:hover:not(:disabled),
+  .btn-brand:hover:not(:disabled),
   .btn-primary:active,
   .btn-brand:active {
     background: var(--indigo-hover);
-    transform: scale(0.98);
   }
 
   .btn-secondary {
     background: var(--bg-surface);
     color: var(--text-primary);
-    border: 1px solid var(--border-default);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.015);
+    box-shadow: var(--hairline);
   }
-  .btn-secondary:hover {
+  .btn-secondary:hover:not(:disabled) {
     background: var(--bg-hover);
-    border-color: var(--border-strong);
+    box-shadow: var(--hairline-strong);
   }
   .btn-secondary:active {
     background: var(--bg-active);
-    transform: scale(0.98);
   }
 
   .btn-ghost {
     background: transparent;
     color: var(--text-secondary);
   }
-  .btn-ghost:hover {
+  .btn-ghost:hover:not(:disabled) {
     background: var(--bg-hover);
     color: var(--text-primary);
   }
@@ -542,13 +556,9 @@
   .btn-danger {
     background: var(--error);
     color: white;
-    box-shadow: var(--glow-indigo);
   }
-  .btn-danger:hover {
+  .btn-danger:hover:not(:disabled) {
     background: color-mix(in srgb, var(--error) 88%, black);
-  }
-  .btn-danger:active {
-    transform: scale(0.98);
   }
 
   /* ── Card primitives ──
