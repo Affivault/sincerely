@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, X, AlertTriangle, CornerDownRight, Mail, Users } from 'lucide-react';
+import { Search, X, AlertTriangle, CornerDownRight, Users } from 'lucide-react';
 import { TAG_LABELS, formatDateTime, type CampaignPreview } from '@lemlist/shared';
 import { campaignsApi, type PreviewRequest } from '../../api/campaigns.api';
 import { contactsApi } from '../../api/contacts.api';
@@ -39,6 +39,9 @@ export function ContactPreviewPanel({
   campaignId,
   draft,
   audience,
+  timing,
+  stopOnReply,
+  className = 'panel p-4',
 }: {
   /** Null for a campaign the builder has not saved yet. */
   campaignId: string | null;
@@ -46,9 +49,15 @@ export function ContactPreviewPanel({
   draft?: Omit<PreviewRequest, 'contact_id'>;
   /** A few people from the audience to pick from without searching. */
   audience: AudiencePerson[];
+  /** Day each email lands and the wait before it, when the builder knows. */
+  timing?: { day: number; gap: number }[];
+  /** Whether follow-ups stop once someone replies. */
+  stopOnReply?: boolean;
+  className?: string;
 }) {
   const [chosen, setChosen] = useState<AudiencePerson | null>(null);
   const [search, setSearch] = useState('');
+  const [searchOpen, setSearching] = useState(false);
   const term = useDebounce(search.trim(), 250);
   const person = chosen ?? audience[0] ?? null;
 
@@ -86,111 +95,113 @@ export function ContactPreviewPanel({
     staleTime: 30_000,
   });
 
-  const pick = (p: AudiencePerson) => { setChosen(p); setSearch(''); };
+  const pick = (p: AudiencePerson) => { setChosen(p); setSearch(''); setSearching(false); };
   const inAudience = new Set(audience.map((p) => p.id));
-  const options = term.length >= 2 ? (found || []) as AudiencePerson[] : audience.slice(0, 8);
+  const options = term.length >= 2 ? (found || []) as AudiencePerson[] : audience.slice(0, 10);
+  const first = person ? (person.first_name || nameOf(person)) : null;
 
   return (
-    <div className="panel p-4 space-y-4" data-contact-preview>
+    <section className={cn('space-y-4', className)} data-contact-preview>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-strong font-semibold text-[var(--text-primary)]">Preview as a real contact</h2>
-          <p className="text-caption text-[var(--text-tertiary)] mt-0.5">
-            Every email, exactly as this person will get it. Tracking is left out.
+          <h2 className="text-[1.3rem] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+            {first ? `What ${first} will read` : 'Read it as someone on the list'}
+          </h2>
+          <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">
+            Every email, written out the way it will arrive. Pick someone else to check their version.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => setSearching((v) => !v)}
+          aria-expanded={searchOpen}
+          className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--indigo-text)] hover:underline"
+        >
+          <Search className="h-3.5 w-3.5" />
+          Find anyone
+        </button>
       </div>
 
-      {/* Who */}
-      <div className="space-y-2">
+      {searchOpen && (
         <div className="relative max-w-sm">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-tertiary)]" />
           <input
             type="text"
+            autoFocus
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search any contact by name, email or company..."
+            placeholder="Name, email or company"
             aria-label="Search contacts to preview as"
-            className="w-full h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-8 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none"
+            className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-8 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none"
           />
           {search && (
-            <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 icon-btn h-6 w-6">
+            <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 icon-btn h-7 w-7">
               <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
-        <Refreshing active={staleResults && term.length >= 2}>
-        <div className="flex flex-wrap gap-1.5" role="listbox" aria-label="Preview as">
-          {options.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="option"
-              aria-selected={person?.id === p.id}
-              onClick={() => pick(p)}
-              className={cn(
-                'inline-flex items-center gap-1.5 h-8 pl-0.5 pr-3 rounded-full border text-caption font-medium max-w-[16rem] transition-colors',
-                person?.id === p.id
-                  ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-              )}
-              title={p.email}
-            >
-              <Avatar name={nameOf(p)} email={p.email} size="md" />
-              <span className="truncate">{nameOf(p)}</span>
-              {term.length >= 2 && !inAudience.has(p.id) && campaignId === null && (
-                <span className="opacity-70">(not in audience)</span>
-              )}
-            </button>
-          ))}
+      )}
+
+      {/* Faces: tap one and the thread below becomes theirs. */}
+      <Refreshing active={staleResults && term.length >= 2}>
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 pt-1" role="listbox" aria-label="Preview as">
+          {options.map((p) => {
+            const on = person?.id === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="option"
+                aria-selected={on}
+                onClick={() => pick(p)}
+                title={`${nameOf(p)} <${p.email}>`}
+                className="group flex w-[4.25rem] flex-shrink-0 flex-col items-center gap-1.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)]"
+              >
+                <Avatar
+                  name={nameOf(p)}
+                  email={p.email}
+                  size="xl"
+                  className={cn('transition-[box-shadow,opacity]', on ? 'ring-2 ring-[var(--indigo)] ring-offset-2 ring-offset-transparent' : 'opacity-60 group-hover:opacity-100')}
+                />
+                <span className={cn('w-full truncate text-center text-caption', on ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}>
+                  {p.first_name || nameOf(p)}
+                </span>
+                {term.length >= 2 && !inAudience.has(p.id) && campaignId === null && (
+                  <span className="-mt-1 text-micro text-[var(--text-tertiary)]">not added</span>
+                )}
+              </button>
+            );
+          })}
           {term.length >= 2 && !searching && (found || []).length === 0 && (
-            <span className="text-caption text-[var(--text-tertiary)]">Nobody matches &ldquo;{term}&rdquo;.</span>
+            <span className="self-center text-caption text-[var(--text-tertiary)]">Nobody matches &ldquo;{term}&rdquo;.</span>
           )}
           {term.length < 2 && audience.length === 0 && (
-            <span className="text-caption text-[var(--text-tertiary)]">Add people to the campaign, or search for anyone in Contacts.</span>
+            <span className="text-caption text-[var(--text-tertiary)]">Add people to the campaign, or find anyone in Contacts.</span>
           )}
         </div>
-        </Refreshing>
-      </div>
+      </Refreshing>
 
       {person && (
         <AsyncPanel query={preview} skeleton="list" skeletonRows={3}>
-          {(data) => <PreviewBody data={data} />}
+          {(data) => <PreviewBody data={data} timing={timing} stopOnReply={stopOnReply} />}
         </AsyncPanel>
       )}
-    </div>
+    </section>
   );
 }
 
-function PreviewBody({ data }: { data: CampaignPreview }) {
+function PreviewBody({ data, timing, stopOnReply }: { data: CampaignPreview; timing?: { day: number; gap: number }[]; stopOnReply?: boolean }) {
   // An answer without a contact (an older server, a proxy error page parsed
   // as JSON) is said plainly rather than taking the campaign page down.
   if (!data?.contact || !Array.isArray(data.emails)) {
-    return <p className="text-caption text-[var(--text-tertiary)]">The preview could not be built just now. Try again in a moment.</p>;
+    return <p className="text-body text-[var(--text-tertiary)]">The preview could not be built just now. Try again in a moment.</p>;
   }
   const { contact, sender, emails, audience } = data;
+  const firstName = contact.name.split(' ')[0] || contact.name;
   return (
     <div className="space-y-3">
-      {/* From and to, once: they are the same for every email. */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-body">
-        <span className="text-[var(--text-secondary)]">
-          <span className="text-[var(--text-tertiary)]">From </span>
-          {sender
-            ? <><span className="font-medium text-[var(--text-primary)]">{sender.from_name}</span> &lt;{sender.email}&gt;</>
-            : <span className="text-[var(--error)]">no mailbox can send this campaign yet</span>}
-        </span>
-        <span className="text-[var(--text-secondary)]">
-          <span className="text-[var(--text-tertiary)]">To </span>
-          <span className="font-medium text-[var(--text-primary)]">{contact.name}</span> &lt;{contact.email}&gt;
-          {contact.company ? ` · ${contact.company}` : ''}
-        </span>
-      </div>
-      {sender && (sender.pinned || sender.rotation > 1) && (
-        <p className="text-caption text-[var(--text-tertiary)]">
-          {sender.pinned
-            ? 'Their emails so far came from this mailbox, so the follow-ups do too.'
-            : `One of ${sender.rotation} mailboxes this campaign rotates through; follow-ups stay with whichever sends the first.`}
-        </p>
+      {!sender && (
+        <p className="text-body text-[var(--error)]">No mailbox can send this campaign yet. Pick one in Sending.</p>
       )}
       {!data.enrolled && (
         <p className="text-caption text-[var(--text-tertiary)]">
@@ -198,41 +209,68 @@ function PreviewBody({ data }: { data: CampaignPreview }) {
         </p>
       )}
 
-      <ol className="space-y-3">
-        {emails.map((e) => (
-          <li key={`${e.step_id ?? 'draft'}-${e.step_order}`} className="rounded-lg border border-[var(--border-subtle)] overflow-hidden">
-            <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)]">
-              {e.thread === 'reply'
-                ? <CornerDownRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" aria-hidden />
-                : <Mail className="h-3.5 w-3.5 text-[var(--text-tertiary)]" aria-hidden />}
-              <span className="text-micro font-semibold text-[var(--text-tertiary)]">
-                Email {e.position}{e.thread === 'reply' ? ' · reply in thread' : ''}{e.variant ? ` · version ${e.variant.toUpperCase()}` : ''}
-              </span>
-              {e.sent_at && (
-                <span className="text-micro text-[var(--text-tertiary)]">· sent {formatDateTime(e.sent_at)}</span>
+      <ol>
+        {emails.map((e, i) => {
+          const t = timing?.[i];
+          return (
+            <li key={`${e.step_id ?? 'draft'}-${e.step_order}`}>
+              {i > 0 && (
+                <div className="flex items-center gap-3 py-3 text-caption text-[var(--text-tertiary)]" aria-hidden={!t}>
+                  <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+                  {t ? (t.gap <= 0 ? 'Same day' : t.gap === 1 ? 'A day later' : `${t.gap} days later`) : 'Then'}
+                  {stopOnReply ? `, if ${firstName} has not replied` : ''}
+                  <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+                </div>
               )}
-              <span className="w-full text-strong font-medium text-[var(--text-primary)] break-words">
-                {e.subject || <span className="text-[var(--text-tertiary)]">(no subject)</span>}
-              </span>
-            </div>
-            {(e.problem || e.blanks.length > 0) && (
-              <div className="flex items-start gap-2 px-3 py-2 border-b border-[var(--border-subtle)] text-caption text-[var(--text-secondary)]" data-preview-gap>
-                <AlertTriangle className="h-3.5 w-3.5 mt-px flex-shrink-0 text-[var(--warning)]" />
-                <span>
-                  {e.problem && <>{e.problem} </>}
-                  {e.blanks.length > 0 && (
-                    <>{contact.name} has no {e.blanks.map(label).join(' or ')}, so {e.blanks.length === 1 ? 'that spot is' : 'those spots are'} blank in this email.</>
-                  )}
-                </span>
-              </div>
-            )}
-            <EmailBody html={e.html} text={null} />
-          </li>
-        ))}
+              <article className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                <header className="flex items-start gap-3 px-5 pt-4">
+                  <Avatar name={sender?.from_name} email={sender?.email} size="lg" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="truncate text-body font-semibold text-[var(--text-primary)]">{sender?.from_name || 'No mailbox yet'}</span>
+                      {sender && <span className="hidden truncate text-caption text-[var(--text-tertiary)] sm:inline">{sender.email}</span>}
+                      <span className="ml-auto flex-shrink-0 text-caption tabular text-[var(--text-tertiary)]">
+                        {e.sent_at ? `Sent ${formatDateTime(e.sent_at)}` : t ? `Day ${t.day}` : `Email ${e.position}`}
+                      </span>
+                    </div>
+                    <p className="truncate text-caption text-[var(--text-tertiary)]">to {contact.name} &lt;{contact.email}&gt;</p>
+                  </div>
+                </header>
+                <h3 className="flex items-start gap-1.5 px-5 pt-3 text-strong font-semibold text-[var(--text-primary)] break-words">
+                  {e.thread === 'reply' && <CornerDownRight className="mt-1 h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" aria-label="Reply in the same thread" />}
+                  <span className="min-w-0">{e.subject || <span className="font-normal text-[var(--text-tertiary)]">(no subject)</span>}</span>
+                  {e.variant && <span className="ml-auto flex-shrink-0 rounded-full bg-[var(--bg-elevated)] px-2 text-micro font-medium text-[var(--text-secondary)]">Version {e.variant.toUpperCase()}</span>}
+                </h3>
+                {(e.problem || e.blanks.length > 0) && (
+                  <div className="mx-5 mt-3 flex items-start gap-2 rounded-lg bg-amber-500/[0.07] px-3 py-2 text-caption text-[var(--text-secondary)]" data-preview-gap>
+                    <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0 text-[var(--warning)]" />
+                    <span>
+                      {e.problem && <>{e.problem} </>}
+                      {e.blanks.length > 0 && (
+                        <>{contact.name} has no {e.blanks.map(label).join(' or ')}, so {e.blanks.length === 1 ? 'that spot is' : 'those spots are'} blank in this email.</>
+                      )}
+                    </span>
+                  </div>
+                )}
+                <div className="px-2 pb-2">
+                  <EmailBody html={e.html} text={null} />
+                </div>
+              </article>
+            </li>
+          );
+        })}
         {emails.length === 0 && (
-          <li className="text-body text-[var(--text-tertiary)]">There are no email steps to preview.</li>
+          <li className="text-body text-[var(--text-tertiary)]">There are no emails to read yet. Write one in Sequence.</li>
         )}
       </ol>
+
+      {sender && (sender.pinned || sender.rotation > 1) && (
+        <p className="text-caption text-[var(--text-tertiary)]">
+          {sender.pinned
+            ? `${firstName}'s emails so far came from this mailbox, so the follow-ups do too.`
+            : `${firstName} gets these from one of ${sender.rotation} mailboxes; the follow-ups come from whichever sends the first.`}
+        </p>
+      )}
 
       {/* Everyone else. */}
       {audience.total > 0 && audience.tags.length > 0 && (

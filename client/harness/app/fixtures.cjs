@@ -307,9 +307,29 @@ function momentsData() {
 
 const { adminAnswer } = require('./admin-fixtures.cjs');
 
-function answer(method, path, q) {
+function answer(method, path, q, postData) {
   const admin = adminAnswer(method, path.replace(/\/+$/, ''));
   if (admin !== undefined) return admin;
+  // The whole-sequence preview, rendered naively from the builder's draft.
+  if (method === 'POST' && /\/campaigns\/(?:[^/]+\/)?preview$/.test(path)) {
+    let body = {}; try { body = JSON.parse(postData || '{}'); } catch {}
+    const c = contacts.find((x) => x.id === body.contact_id) || contacts[0];
+    const fill = (t) => String(t || '').replace(/\{\{\s*([a-z_]+)(?:\|([^}]*))?\s*\}\}/gi, (_, k, fb) => (k === 'signature' ? '' : c[k] || fb || ''));
+    const emails = (body.steps || []).filter((st) => st.step_type === 'email');
+    const firstSubject = emails[0]?.subject || '';
+    return {
+      contact: { id: c.id, email: c.email, name: `${c.first_name} ${c.last_name}`, company: c.company },
+      enrolled: true,
+      sender: { from_name: 'Alex Morgan', email: 'alex@affivault.com', rotation: 3, pinned: false },
+      emails: emails.map((st, i) => {
+        const reply = i > 0 && (st.thread_mode || 'reply') === 'reply';
+        return { step_id: st.id, step_order: st.step_order, position: i + 1, thread: reply ? 'reply' : 'new', variant: null, sent_at: null, problem: null,
+          subject: fill(reply ? `Re: ${firstSubject}` : st.subject), html: fill(st.body_html) + '<p>Best,<br>Alex</p>', blanks: [] };
+      }),
+      audience: { total: 12, with_gaps: 0, tags: [], capped: false },
+      has_booking_link: false,
+    };
+  }
   if (method === 'POST' && /\/campaigns\/write-sequence$/.test(path)) {
     return { name: 'ISA platforms - affiliate partnership', rationale: 'Leads with the partner economics.', engine: 'ai', leads: 58, personalized: 52, personalize_requested: true,
       steps: [
