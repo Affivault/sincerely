@@ -22,6 +22,7 @@ import { Avatar } from '../../components/shared/Avatar';
 import { SpamWordHint } from '../../components/shared/SpamWordHint';
 import { FlowBuilder } from '../../components/campaigns/FlowBuilder';
 import { PersonalizationDropdown } from '../../components/campaigns/PersonalizationDropdown';
+import { AddPeopleDialog } from '../../components/campaigns/AddPeopleDialog';
 import { RichTextEditor } from '../../components/ui/RichTextEditor';
 import { Toggle } from '../../components/ui/Toggle';
 import type { FlowStep } from '../../components/campaigns/FlowBuilder';
@@ -35,13 +36,12 @@ import { parseDatetimeLocalInTimezone, formatDatetimeLocalInTimezone } from '../
 import {
   ArrowLeft, Mail, Clock, Save, Users, Check, Settings, Layers, UserPlus,
   CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, ChevronDown, Eye, Send, AlertTriangle, Rocket,
-  Plus, FolderOpen, ListPlus, Sparkles, Loader2, X, FileText, CalendarClock,
+  Plus, FolderOpen, Sparkles, Loader2, X, FileText, CalendarClock,
   History,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { StepType, formatDailyLimit, warmupAllowance } from '@lemlist/shared';
 import { keepPrevious } from '../../lib/listQuery';
-import { Refreshing } from '../../components/ui/Refreshing';
 import { blockedProps, BLOCKED_CLASS } from '../../lib/blockedAction';
 import type {
   CreateCampaignInput, CreateStepInput, CampaignStep, SmtpAccount, ContactWithTags,
@@ -184,11 +184,11 @@ export function CampaignCreatePage() {
   }, [editingStep]);
   const [showContactModal, setShowContactModal] = useState(false);
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([]);
-  const [contactSearch, setContactSearch] = useState('');
-  const [contactModalTab, setContactModalTab] = useState<'individual' | 'lists'>('individual');
   // The Audience step's own filters over who is already in.
   const [audienceSearch, setAudienceSearch] = useState('');
   const [audienceOnlyTag, setAudienceOnlyTag] = useState<string | null>(null);
+  // Lists added this session, so their tile can say so.
+  const [addedLists, setAddedLists] = useState<Set<string>>(new Set());
   // New campaigns open on the writing, not the settings.
   const [wizardStep, setWizardStep] = useState(1);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -298,11 +298,6 @@ export function CampaignCreatePage() {
     queryFn: smtpApi.list,
   });
 
-  const { data: contactsData, isPlaceholderData: stale } = useQuery({
-    queryKey: ['contacts', 'select', contactSearch],
-    queryFn: () => contactsApi.list({ limit: 50, search: contactSearch || undefined }),
-    ...keepPrevious,
-  });
 
   // Contact pool for the audience list. Fetched ONCE with a stable key, then
   // filtered client-side against selectedContactIds — so adding/removing a
@@ -480,11 +475,12 @@ export function CampaignCreatePage() {
         return Array.from(set);
       });
       const listName = (allLists || []).find((l: any) => l.id === listId)?.name || 'list';
+      setAddedLists((prev) => new Set(prev).add(listId));
       toast.success(fresh === 0
         ? `Everyone on "${listName}" is already in`
         : `Added ${plural(fresh, 'contact')} from "${listName}"${fresh < contactIds.length ? ` (${contactIds.length - fresh} already in)` : ''}`);
     } catch {
-      toast.error('Failed to load list contacts');
+      toast.error("Couldn't load that list. Try again.");
     }
     setAddingListId(null);
   };
@@ -1038,7 +1034,6 @@ export function CampaignCreatePage() {
     );
   }
 
-  const contacts = contactsData?.data || [];
 
   // ── Validation ──
   const emailSteps = steps.filter((s) => s.step_type === 'email');
@@ -2005,98 +2000,132 @@ export function CampaignCreatePage() {
             }
             const onlyIds = audienceOnlyTag ? gaps.get(audienceOnlyTag) : undefined;
             const q = audienceSearch.trim().toLowerCase();
-            const shown = loaded.filter((c) => (!onlyIds || onlyIds.has(c.id)) && (!q || [c.first_name, c.last_name, c.email, c.company].filter(Boolean).join(' ').toLowerCase().includes(q)));
+            const shown = loaded.filter((c) => (!onlyIds || onlyIds.has(c.id)) && (!q || [c.first_name, c.last_name, c.email, c.company, c.job_title].filter(Boolean).join(' ').toLowerCase().includes(q)));
             const lists: any[] = allLists || [];
+            const nameOf = (c: any) => [c.first_name, c.last_name].filter(Boolean).join(' ');
+            // Who they are, in a line: the companies most of them work at.
+            const byCompany = new Map<string, number>();
+            for (const c of loaded) if (c.company) byCompany.set(c.company, (byCompany.get(c.company) || 0) + 1);
+            const companies = [...byCompany.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+            const who = companies.length === 0 ? ''
+              : companies.length === 1 ? `All at ${companies[0]}.`
+              : companies.length <= 3 ? `At ${companies.slice(0, -1).join(', ')} and ${companies[companies.length - 1]}.`
+              : `At ${companies.length} companies, including ${companies.slice(0, 2).join(', ')} and ${companies[2]}.`;
             return (
-            <div className="max-w-4xl mx-auto space-y-5">
-              <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-                {/* Who, in one line - the number this step is about. */}
-                <div className="flex flex-col gap-4 px-6 pt-6 pb-5 sm:px-8 sm:pt-8 md:flex-row md:items-end">
+            <div className="max-w-4xl mx-auto space-y-6">
+              {/* Who it goes to: faces first, then the number. */}
+              <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-6 sm:px-8 sm:py-7">
+                <div className="flex flex-col gap-5 md:flex-row md:items-center">
+                  {people > 0 ? (
+                    <span className="flex -space-x-2.5 flex-shrink-0" aria-hidden>
+                      {loaded.slice(0, 5).map((c) => (
+                        <Avatar key={c.id} name={nameOf(c) || c.email} email={c.email} size="xl" className="ring-[3px] ring-[var(--bg-surface)]" />
+                      ))}
+                      {people > 5 && (
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-caption font-semibold text-[var(--text-secondary)] ring-[3px] ring-[var(--bg-surface)] tabular">
+                          +{(people - 5) > 999 ? `${Math.round((people - 5) / 100) / 10}k` : people - 5}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[var(--border-default)] text-[var(--text-tertiary)]" aria-hidden>
+                      <Users className="h-5 w-5" strokeWidth={1.6} />
+                    </span>
+                  )}
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-[1.65rem] leading-[1.25] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                      {people === 0 ? 'No one added yet' : `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'}`}
+                    <h2 className="text-[1.65rem] leading-[1.2] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                      {people === 0 ? 'Who should get this?' : `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'}`}
                     </h2>
-                    <p className="mt-1.5 text-body text-[var(--text-secondary)]">
+                    <p className="mt-1 text-body text-[var(--text-secondary)]">
                       {people === 0
-                        ? 'Add a whole list below, or pick people one by one.'
-                        : emailSteps.length
-                          ? `${emailSteps.length} email${emailSteps.length === 1 ? '' : 's'} each, ${sends.toLocaleString()} sends in all.`
-                          : 'No emails in the sequence yet.'}
+                        ? 'Start with one of your lists, or pick people one by one.'
+                        : <>{who && <>{who} </>}{emailSteps.length ? `${emailSteps.length} email${emailSteps.length === 1 ? '' : 's'} each, ${sends.toLocaleString()} sends in all.` : 'No emails in the sequence yet.'}</>}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="secondary" onClick={() => navigate('/contacts/import')}>Import CSV</Button>
-                    <Button onClick={() => { setContactModalTab('individual'); setShowContactModal(true); }}>
+                    <Button variant="secondary" onClick={() => navigate('/contacts/import')}>Import a CSV</Button>
+                    <Button onClick={() => setShowContactModal(true)}>
                       <UserPlus className="h-3.5 w-3.5" />
                       Add people
                     </Button>
                   </div>
                 </div>
                 {audienceDiff && (
-                  <p className="mx-6 mb-5 sm:mx-8 text-caption text-[var(--text-secondary)]">
+                  <p className="mt-4 text-caption text-[var(--text-secondary)]">
                     <span className="font-semibold text-amber-700 dark:text-amber-400">Not saved yet:</span>{' '}
                     {[audienceDiff.added > 0 && `${audienceDiff.added} added`, audienceDiff.removed > 0 && `${audienceDiff.removed} removed`].filter(Boolean).join(', ')}. Save the draft to keep it.
                   </p>
                 )}
               </section>
 
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]">
-                <SettingsSection
-                  title="From a list"
-                  description="Adds everyone on it. People already in the campaign are not added twice."
-                  action={<Link to="/contacts" className="text-caption font-medium text-[var(--indigo-text)] hover:underline">Manage lists</Link>}
-                >
-                  {lists.length === 0 ? (
-                    <p className="text-body text-[var(--text-tertiary)]">No lists yet. Make one in <Link to="/contacts" className="text-[var(--indigo-text)] hover:underline">People</Link>, or import a CSV.</p>
-                  ) : (
-                    <ul className="rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] max-h-[264px] overflow-y-auto" aria-label="Lists">
-                      {lists.map((list: any) => {
-                        const n = list.contact_count || 0;
-                        return (
-                          <li key={list.id} className="flex items-center gap-3 px-3 py-2.5">
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-body font-medium text-[var(--text-primary)]">{list.name}</p>
-                              {list.description && <p className="truncate text-caption text-[var(--text-tertiary)]">{list.description}</p>}
-                            </div>
-                            <span className="text-caption tabular text-[var(--text-tertiary)]">{n.toLocaleString()} {n === 1 ? 'person' : 'people'}</span>
-                            <button
-                              type="button"
-                              onClick={() => addListContacts(list.id)}
-                              disabled={addingListId === list.id || n === 0}
-                              className="inline-flex h-7 w-20 items-center justify-center gap-1 rounded-md border border-[var(--border-default)] text-caption font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-colors"
-                            >
-                              {addingListId === list.id ? <Spinner size="sm" /> : <Plus className="h-3 w-3" />}
-                              {addingListId === list.id ? 'Adding' : 'Add all'}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </SettingsSection>
+              {/* Lists, as things you can add in one go. */}
+              {lists.length > 0 && (
+                <section>
+                  <div className="mb-2.5 flex items-baseline justify-between px-1">
+                    <h3 className="text-strong font-semibold text-[var(--text-primary)]">Add a list</h3>
+                    <Link to="/contacts" className="text-caption font-medium text-[var(--indigo-text)] hover:underline">Manage lists</Link>
+                  </div>
+                  <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {lists.map((list: any) => {
+                      const n = list.contact_count || 0;
+                      const added = addedLists.has(list.id);
+                      const busy = addingListId === list.id;
+                      return (
+                        <li key={list.id} className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+                          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] text-body font-semibold text-[var(--indigo-text)]" aria-hidden>
+                            {list.name.slice(0, 1).toUpperCase()}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-body font-medium text-[var(--text-primary)]">{list.name}</p>
+                            <p className="text-caption tabular text-[var(--text-tertiary)]">{n.toLocaleString()} {n === 1 ? 'person' : 'people'}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => addListContacts(list.id)}
+                            disabled={busy || n === 0}
+                            className={cn(
+                              'inline-flex h-8 min-w-[76px] items-center justify-center gap-1 rounded-md px-3 text-caption font-semibold transition-colors disabled:opacity-50',
+                              added
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'border border-[var(--border-default)] text-[var(--text-primary)] hover:border-[var(--indigo)] hover:text-[var(--indigo-text)]',
+                            )}
+                            title={added ? 'Added. Click to add anyone new on it.' : `Add all ${n.toLocaleString()}`}
+                          >
+                            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : added ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : <Plus className="h-3.5 w-3.5" />}
+                            {busy ? 'Adding' : added ? 'Added' : 'Add'}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
 
-                <SettingsSection
-                  title="Recipients"
-                  description={people ? 'Everyone this campaign goes to. Remove anyone who should not get it.' : undefined}
-                  action={people > 0 ? (
-                    <button type="button" onClick={() => { setSelectedContactIds([]); setAudienceOnlyTag(null); }} className="text-caption font-medium text-[var(--text-tertiary)] hover:text-rose-600 dark:hover:text-rose-400">
-                      Remove everyone
-                    </button>
-                  ) : undefined}
-                >
-                  {people === 0 ? (
-                    <div className="rounded-lg border border-dashed border-[var(--border-default)] px-4 py-8 text-center">
-                      <p className="text-body font-medium text-[var(--text-primary)]">No recipients yet</p>
-                      <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">Add a list above, or pick people one by one.</p>
-                      <button type="button" onClick={() => { setContactModalTab('individual'); setShowContactModal(true); }} className="btn-secondary mt-3 inline-flex">
-                        <UserPlus className="h-3.5 w-3.5" /> Add people
-                      </button>
+              {/* Everyone it goes to. */}
+              {people > 0 && (
+                <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+                  <div className="flex flex-wrap items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-3">
+                    <h3 className="text-strong font-semibold text-[var(--text-primary)]">
+                      Recipients <span className="ml-1 font-normal text-[var(--text-tertiary)] tabular">{people.toLocaleString()}</span>
+                    </h3>
+                    <div className="relative ml-auto w-full sm:w-64">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-tertiary)]" />
+                      <input
+                        type="search"
+                        aria-label="Search recipients"
+                        value={audienceSearch}
+                        onChange={(e) => setAudienceSearch(e.target.value)}
+                        placeholder="Search recipients"
+                        className="h-8 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] pl-8 pr-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+                      />
                     </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {/* Gaps the copy will have for some people. */}
+                  </div>
+
+                  {/* Gaps the copy will have for some people. */}
+                  {gaps.size > 0 && (
+                    <div className="space-y-1 border-b border-[var(--border-subtle)] bg-amber-500/[0.05] px-5 py-2.5">
                       {[...gaps.entries()].map(([tag, ids]) => (
-                        <div key={tag} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-3 py-2" data-audience-gap>
+                        <div key={tag} className="flex flex-wrap items-center gap-x-2.5 gap-y-1" data-audience-gap>
                           <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
                           <p className="min-w-0 flex-1 text-caption text-[var(--text-primary)]">
                             <span className="font-semibold">{TAG_LABELS[tag] || tag}</span> is empty for {ids.size === 1 ? '1 person' : `${ids.size.toLocaleString()} people`}, so their emails have a gap where it goes.
@@ -2110,57 +2139,51 @@ export function CampaignCreatePage() {
                           </button>
                         </div>
                       ))}
-                      <div className="relative">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-tertiary)]" />
-                        <input
-                          type="search"
-                          aria-label="Search recipients"
-                          value={audienceSearch}
-                          onChange={(e) => setAudienceSearch(e.target.value)}
-                          placeholder={`Search ${people.toLocaleString()} ${people === 1 ? 'recipient' : 'recipients'}`}
-                          className="h-9 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] pl-9 pr-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
-                        />
-                      </div>
-                      <ul className="max-h-[420px] overflow-y-auto rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]" aria-label="Recipients">
-                        {shown.map((c: any) => {
-                          const fullName = [c.first_name, c.last_name].filter(Boolean).join(' ');
-                          return (
-                            <li key={c.id} className="group flex items-center gap-3 px-3 py-2">
-                              <Avatar name={fullName || c.email} email={c.email} size="sm" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-body text-[var(--text-primary)]">
-                                  <span className="font-medium">{fullName || c.email}</span>
-                                  {fullName && <span className="ml-2 text-[var(--text-tertiary)]">{c.email}</span>}
-                                </p>
-                              </div>
-                              {c.company && <span className="hidden sm:block max-w-[160px] truncate text-caption text-[var(--text-tertiary)]">{c.company}</span>}
-                              <button
-                                type="button"
-                                aria-label={`Remove ${fullName || c.email} from the campaign`}
-                                title="Remove from campaign"
-                                onClick={() => toggleContact(c.id)}
-                                className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] opacity-60 group-hover:opacity-100 hover:bg-rose-500/10 hover:text-rose-600 focus-visible:opacity-100 transition-[opacity,color,background-color]"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </button>
-                            </li>
-                          );
-                        })}
-                        {shown.length === 0 && (
-                          <li className="px-3 py-6 text-center text-body text-[var(--text-tertiary)]">
-                            {loaded.length === 0 ? 'Loading recipients…' : 'No one matches that search.'}
-                          </li>
-                        )}
-                      </ul>
-                      {people > loaded.length && loaded.length > 0 && (
-                        <p className="text-caption text-[var(--text-tertiary)]">
-                          Showing {loaded.length.toLocaleString()} of {people.toLocaleString()}. All {people.toLocaleString()} get the campaign.
-                        </p>
-                      )}
                     </div>
                   )}
-                </SettingsSection>
-              </div>
+
+                  <ul className="max-h-[480px] overflow-y-auto py-1.5" aria-label="Recipients">
+                    {shown.map((c: any) => {
+                      const fullName = nameOf(c);
+                      const role = [c.job_title, c.company].filter(Boolean).join(' at ');
+                      return (
+                        <li key={c.id} className="group mx-1.5 flex items-center gap-3 rounded-lg px-3.5 py-2 hover:bg-[var(--bg-hover)] transition-colors">
+                          <Avatar name={fullName || c.email} email={c.email} size="lg" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-body font-medium text-[var(--text-primary)]">{fullName || c.email}</p>
+                            <p className="truncate text-caption text-[var(--text-tertiary)]">{role || c.email}</p>
+                          </div>
+                          {role && <span className="hidden md:block max-w-[220px] truncate text-caption text-[var(--text-tertiary)]">{c.email}</span>}
+                          <button
+                            type="button"
+                            aria-label={`Remove ${fullName || c.email} from the campaign`}
+                            title="Remove from campaign"
+                            onClick={() => toggleContact(c.id)}
+                            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-rose-500/10 hover:text-rose-600 focus-visible:opacity-100 transition-[opacity,color,background-color]"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                    {shown.length === 0 && (
+                      <li className="px-5 py-8 text-center text-body text-[var(--text-tertiary)]">
+                        {loaded.length === 0 ? 'Loading recipients…' : 'No one matches that search.'}
+                      </li>
+                    )}
+                  </ul>
+                  <div className="flex items-center gap-3 border-t border-[var(--border-subtle)] px-5 py-2.5">
+                    <p className="flex-1 text-caption text-[var(--text-tertiary)]">
+                      {people > loaded.length && loaded.length > 0
+                        ? `Showing ${loaded.length.toLocaleString()} of ${people.toLocaleString()}. All of them get the campaign.`
+                        : ''}
+                    </p>
+                    <button type="button" onClick={() => { setSelectedContactIds([]); setAudienceOnlyTag(null); }} className="text-caption font-medium text-[var(--text-tertiary)] hover:text-rose-600 dark:hover:text-rose-400">
+                      Remove everyone
+                    </button>
+                  </div>
+                </section>
+              )}
 
               <div className="flex justify-between">
                 <Button variant="secondary" onClick={() => setWizardStep(1)}>
@@ -2490,123 +2513,18 @@ export function CampaignCreatePage() {
       </div>
 
       {/* Contact selection modal */}
-      <Modal isOpen={showContactModal} onClose={() => setShowContactModal(false)} title="Select contacts" size="lg">
-        <div className="space-y-4">
-          <div className="flex gap-1 p-1 bg-[var(--bg-elevated)] rounded-lg">
-            {[
-              { key: 'individual', label: 'Individual contacts', icon: UserPlus },
-              { key: 'lists', label: 'Add from lists', icon: ListPlus },
-            ].map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                onClick={() => setContactModalTab(key as any)}
-                className={cn(
-                  'flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-body font-medium transition-colors',
-                  contactModalTab === key
-                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {contactModalTab === 'individual' ? (
-            <>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-tertiary)]" />
-                <input
-                  type="text"
-                  aria-label="Search contacts"
-                  placeholder="Search by name, email, or company…"
-                  value={contactSearch}
-                  onChange={(e) => setContactSearch(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-9 pr-3 py-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
-                />
-              </div>
-              <Refreshing active={stale} className="max-h-[350px] overflow-y-auto rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-                {contacts.map((contact: ContactWithTags) => {
-                  const fullName = [contact.first_name, contact.last_name].filter(Boolean).join(' ');
-                  const isSelected = selectedContactIds.includes(contact.id);
-                  return (
-                    <label
-                      key={contact.id}
-                      className={cn(
-                        'flex cursor-pointer items-center gap-2.5 px-3 py-2 transition-colors',
-                        isSelected ? 'bg-[var(--indigo-subtle)]' : 'hover:bg-[var(--bg-hover)]'
-                      )}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggleContact(contact.id)}
-                        className="h-3.5 w-3.5 rounded border-[var(--border-default)] accent-[var(--indigo)]"
-                      />
-                      <Avatar name={fullName || contact.email} email={contact.email} size="sm" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-body font-medium text-[var(--text-primary)] truncate">{fullName || contact.email}</p>
-                        <p className="text-micro text-[var(--text-tertiary)] truncate">{contact.email}</p>
-                      </div>
-                      {contact.company && (
-                        <span className="flex items-center gap-1 text-micro text-[var(--text-tertiary)] flex-shrink-0">
-                          <Building2 className="h-3 w-3" />
-                          {contact.company}
-                        </span>
-                      )}
-                    </label>
-                  );
-                })}
-                {contacts.length === 0 && (
-                  <p className="p-6 text-center text-body text-[var(--text-tertiary)]">No contacts found</p>
-                )}
-              </Refreshing>
-            </>
-          ) : (
-            <div className="max-h-[400px] overflow-y-auto rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-              {(allLists || []).length === 0 ? (
-                <p className="p-6 text-center text-body text-[var(--text-tertiary)]">
-                  No lists found. Create lists on the Contacts page first.
-                </p>
-              ) : (
-                (allLists || []).map((list: any) => (
-                  <div key={list.id} className="flex items-center gap-3 p-3 hover:bg-[var(--bg-hover)] transition-colors">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-elevated)] text-[var(--text-secondary)] flex-shrink-0 border border-[var(--border-subtle)]">
-                      <FolderOpen className="h-4 w-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-body font-semibold text-[var(--text-primary)]">{list.name}</p>
-                      <p className="text-micro text-[var(--text-tertiary)]">
-                        {list.contact_count || 0} contact{(list.contact_count || 0) !== 1 ? 's' : ''}
-                        {list.description && ` · ${list.description}`}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => addListContacts(list.id)}
-                      disabled={addingListId === list.id || (list.contact_count || 0) === 0}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-caption font-medium border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-all flex-shrink-0"
-                    >
-                      {addingListId === list.id ? <Spinner size="sm" /> : <Plus className="h-3 w-3" />}
-                      {addingListId === list.id ? 'Adding…' : 'Add all'}
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          <div className="flex items-center justify-between pt-1">
-            <p className="text-body text-[var(--text-secondary)]">
-              <span className="font-bold text-[var(--text-primary)] tabular">{selectedContactIds.length.toLocaleString()}</span> selected
-            </p>
-            <Button onClick={() => setShowContactModal(false)}>
-              <Check className="h-3.5 w-3.5" />
-              Done
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      <AddPeopleDialog
+        isOpen={showContactModal}
+        onClose={() => setShowContactModal(false)}
+        alreadyIn={selectedContactIds}
+        lists={allLists || []}
+        addingListId={addingListId}
+        onAddList={addListContacts}
+        onAdd={(ids) => {
+          setSelectedContactIds((prev) => Array.from(new Set([...prev, ...ids])));
+          toast.success(`Added ${plural(ids.length, 'person', 'people')}`);
+        }}
+      />
 
       {/* AI generation modal */}
       <Modal
