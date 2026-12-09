@@ -222,6 +222,7 @@ export default function RichTextEditorImpl({
   const [showLink, setShowLink] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
 
+  const placedCaret = useRef(false);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -239,6 +240,9 @@ export default function RichTextEditorImpl({
     onUpdate: ({ editor: ed }) => {
       onChange?.(ed.getHTML(), ed.getText());
     },
+    // Once somebody has clicked into the text, a tag goes where their caret
+    // is; before that there is no caret worth honouring.
+    onFocus: () => { placedCaret.current = true; },
     editorProps: {
       attributes: {
         class: `outline-none prose prose-sm max-w-none text-[var(--text-primary)] ${contentClassName}`,
@@ -287,9 +291,12 @@ export default function RichTextEditorImpl({
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail?.text && editor) {
-        // atEnd: a closing block (a signature) goes after everything written,
-        // wherever the caret happens to be.
-        editor.chain().focus(detail.atEnd ? 'end' : undefined).insertContent(detail.text).run();
+        // With no caret placed yet (the menu opened straight from a fresh
+        // editor), the tag goes after what is written rather than before
+        // "Hi". A signature at the end gets a line of its own.
+        const atEnd = detail.atEnd || !placedCaret.current;
+        const ownLine = atEnd && /^\{\{\s*signature\b/i.test(detail.text);
+        editor.chain().focus(atEnd ? 'end' : undefined).insertContent(ownLine ? `<p>${detail.text}</p>` : detail.text).run();
         onChange?.(editor.getHTML(), editor.getText());
       }
     };
