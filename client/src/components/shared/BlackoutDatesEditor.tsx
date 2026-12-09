@@ -70,7 +70,10 @@ export function BlackoutDatesEditor({
         </button>
       </div>
 
-      {value.length > 0 ? (
+      {/* Nothing to say when it is empty: the holiday chips above are the
+          suggestions, and "No closed days yet" under them read as a
+          contradiction. */}
+      {value.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Closed days">
           {value.map((d) => (
             <li
@@ -90,8 +93,6 @@ export function BlackoutDatesEditor({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-caption text-[var(--text-tertiary)]">No closed days yet.</p>
       )}
     </div>
   );
