@@ -256,7 +256,7 @@ function AddStepMenu({ onAdd, last, first }: AddStepMenuProps & { last?: boolean
 }
 
 /** Plain text of an email body, for the opening lines shown in the outline. */
-function bodyText(html: string | undefined | null): string {
+export function bodyText(html: string | undefined | null): string {
   if (!html) return '';
   return html
     .replace(/<\s*br\s*\/?>/gi, ' ')
@@ -273,7 +273,7 @@ function bodyText(html: string | undefined | null): string {
 }
 
 /** Text with its {{merge fields}} drawn as quiet tokens, so they read as slots. */
-function WithFields({ text }: { text: string }) {
+export function WithFields({ text }: { text: string }) {
   const parts = text.split(/(\{\{[^}]+\}\})/g);
   return (
     <>
