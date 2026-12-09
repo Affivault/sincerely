@@ -61,7 +61,9 @@ console.log('\nwrite first, set up later');
   is('the order is Sequence, Audience, Sending, Review', /const WIZARD_ORDER = \[1, 2, 0, 3\] as const;/.test(b));
   is('a new campaign opens on the writing', /const \[wizardStep, setWizardStep\] = useState\(1\);/.test(b));
   is('Sending is set up for you', /label: 'Sending', icon: Settings, description: 'Set up for you'/.test(b));
-  is('Review says how it will send, with a way to change it', /data-review-sending/.test(b));
+  // #655 folded the sending card into the day-by-day plan, with Sending one click back.
+  is('Review says how it will send, with a way to change it',
+     /data-review-plan/.test(b) && /onClick=\{\(\) => setWizardStep\(0\)\}>\s*<ArrowLeft/.test(b));
   is('a mailbox is not named twice', !/\{a\.label\} — \{a\.email_address\}/.test(b));
 }
 

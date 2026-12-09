@@ -20,7 +20,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Avatar } from '../../components/shared/Avatar';
 import { SpamWordHint } from '../../components/shared/SpamWordHint';
-import { FlowBuilder, bodyText, WithFields } from '../../components/campaigns/FlowBuilder';
+import { FlowBuilder } from '../../components/campaigns/FlowBuilder';
 import { PersonalizationDropdown } from '../../components/campaigns/PersonalizationDropdown';
 import { AddPeopleDialog } from '../../components/campaigns/AddPeopleDialog';
 import { RichTextEditor } from '../../components/ui/RichTextEditor';
@@ -37,7 +37,7 @@ import {
   ArrowLeft, Mail, Clock, Save, Users, Check, Settings, Layers, UserPlus,
   CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, ChevronDown, Eye, Send, AlertTriangle, Rocket,
   Plus, FolderOpen, Sparkles, Loader2, X, FileText, CalendarClock,
-  History,
+  History, Pencil,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { StepType, formatDailyLimit, warmupAllowance } from '@lemlist/shared';
@@ -1212,12 +1212,15 @@ export function CampaignCreatePage() {
             onGo={(step, issue) => (issue === 'Campaign name' ? focusName() : setWizardStep(step))}
           />
         ) : isReady ? (
-          <span className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20" title="Ready to launch">
             <CheckCircle2 className="h-3 w-3" />
-            Ready to launch
+            <span className="hidden sm:inline">Ready to launch</span>
+            <span className="sr-only sm:hidden">Ready to launch</span>
           </span>
         ) : null}
 
+        {/* Review has its own Save and Launch, beside the facts they act on. */}
+        {wizardStep !== 3 && <>
         <button
           onClick={handleSave}
           disabled={createCampaignMutation.isPending || !campaignForm.name}
@@ -1256,6 +1259,7 @@ export function CampaignCreatePage() {
           <Rocket className="h-3.5 w-3.5" />
           {launching ? 'Launching…' : 'Launch'}
         </button>
+        </>}
       </header>
 
       {/* ── Wizard progress stepper ──────────────────────────── */}
@@ -2282,247 +2286,213 @@ export function CampaignCreatePage() {
               campaignForm.track_opens !== false && 'Opens tracked',
               campaignForm.track_clicks !== false && 'Clicks tracked',
               campaignForm.include_unsubscribe && 'Unsubscribe link',
-              campaignForm.stop_on_reply !== false && 'Stops on reply',
               (campaignForm.blackout_dates || []).length > 0 && plural((campaignForm.blackout_dates || []).length, 'closed day', 'closed days'),
             ].filter(Boolean) as string[];
-            const editLink = (label: string, step: number) => (
-              <button type="button" onClick={() => setWizardStep(step)} className="text-caption font-medium text-[var(--indigo-text)] hover:underline">{label}</button>
+
+            const startPicker = (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-body font-medium text-[var(--text-secondary)]">Start</span>
+              <div role="radiogroup" aria-label="When to start" className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-0.5">
+                {([['now', 'On launch'], ['schedule', 'Later']] as const).map(([v, l]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={sendMode === v}
+                    onClick={() => setSendMode(v)}
+                    className={cn(
+                      'h-8 rounded-md px-3 text-caption font-semibold transition-colors',
+                      sendMode === v ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                    )}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+              {sendMode === 'schedule' && (
+                <input
+                  aria-label={`Start date and time (${campaignForm.timezone || 'local'})`}
+                  type="datetime-local"
+                  value={scheduleAt}
+                  min={formatDatetimeLocalInTimezone(new Date(Date.now() + 5 * 60000), campaignForm.timezone || 'UTC')}
+                  onChange={(e) => setScheduleAt(e.target.value)}
+                  className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+                />
+              )}
+            </div>
             );
+            const saveBtn = (
+            <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>
+              <Save className="h-3.5 w-3.5" />
+              {createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}
+            </Button>
+            );
+            const launchBtn = (
+            <button
+              disabled={launching || createCampaignMutation.isPending}
+              {...blockedProps(firstBlocker([
+                [blockers.length > 0, blockers.length === 1 ? 'Fix the one thing above first' : `Fix the ${blockers.length} things above first`],
+                [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
+              ]), () => setShowLaunchConfirm(true))}
+              className={cn(
+                'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-semibold transition-colors',
+                isReady && !(sendMode === 'schedule' && !scheduleAt)
+                  ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
+              )}
+            >
+              {sendMode === 'schedule' ? <CalendarClock className="h-4 w-4" /> : <Rocket className="h-4 w-4" />}
+              {launching ? 'Working…' : sendMode === 'schedule' ? 'Schedule campaign' : 'Launch campaign'}
+            </button>
+            );
+            const sendingDays = forecast.days
+              .map((day, i) => ({ ...day, i }))
+              .filter((day) => day.first + day.followUps > 0);
+            const planShown = sendingDays.slice(0, 12);
+            const facts: { label: string; value: string; sub?: string; step: number }[] = [
+              { label: 'Emails', value: emailSteps.length ? `${emailSteps.length} over ${seqDays} day${seqDays === 1 ? '' : 's'}` : 'None yet', sub: campaignForm.stop_on_reply !== false ? 'Stops when someone replies' : 'Keeps going after a reply', step: 1 },
+              { label: 'From', value: mailboxCount > 1 ? `${mailboxCount} mailboxes` : sender ? senderName : 'Not set', sub: sender?.email_address, step: 0 },
+              { label: 'When', value: dayText ? dayText[0].toUpperCase() + dayText.slice(1) : 'No days picked', sub: `${windowText}, ${tzText}`, step: 0 },
+              { label: 'Pace', value: `Up to ${dailyCap.toLocaleString()} a day`, sub: `${campaignForm.delay_between_emails_min ?? 50} to ${campaignForm.delay_between_emails_max ?? 200} seconds apart`, step: 0 },
+            ];
 
             return (
-              <div className="max-w-4xl mx-auto space-y-5">
-                {/* Who, what, and when it is all over. */}
-                <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-review-summary>
-                  <div className="px-6 pt-6 pb-5 sm:px-8 sm:pt-8">
-                    <p className="text-caption font-medium text-[var(--text-tertiary)]">{campaignForm.name || 'Untitled campaign'}</p>
-                    <div className="mt-3 flex flex-col gap-5 md:flex-row md:items-center">
-                      {people > 0 ? (
-                        <span className="flex -space-x-2.5 flex-shrink-0" aria-hidden>
-                          {faces.map((c) => (
-                            <Avatar key={c.id} name={nameOf(c) || c.email} email={c.email} size="xl" className="ring-[3px] ring-[var(--bg-surface)]" />
-                          ))}
-                          {people > faces.length && (
-                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-caption font-semibold text-[var(--text-secondary)] ring-[3px] ring-[var(--bg-surface)] tabular">
-                              +{(people - faces.length) > 999 ? `${Math.round((people - faces.length) / 100) / 10}k` : people - faces.length}
-                            </span>
-                          )}
-                        </span>
-                      ) : (
-                        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[var(--border-default)] text-[var(--text-tertiary)]" aria-hidden>
-                          <Users className="h-5 w-5" strokeWidth={1.6} />
-                        </span>
-                      )}
-                      <h2 className="min-w-0 max-w-[30ch] text-[1.65rem] leading-[1.25] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                        {people > 0 && <>{people.toLocaleString()} {people === 1 ? 'person gets' : 'people get'} </>}
-                        {emailSteps.length === 0 ? (people > 0 ? 'no emails yet' : 'No emails yet') : <>{plural(emailSteps.length, 'email', 'emails')}</>}
-                        {emailSteps.length > 1 && seqDays > 1 && <> over {seqDays} days</>}
-                        {people > 0 ? '.' : <span className="text-[var(--text-tertiary)]">, to no one yet.</span>}
-                      </h2>
-                    </div>
-                    <p className="mt-4 max-w-[64ch] text-body leading-relaxed text-[var(--text-secondary)]">
-                      From {mailboxCount > 1 ? `${mailboxCount} mailboxes` : sender ? senderName : 'no mailbox yet'}, {dayText || 'on no days'}, {windowText} {tzText}.
-                      {lastDate && (forecast.lastDay === 0
-                        ? <> At up to {dailyCap.toLocaleString()} a day, it all goes out on the first day.</>
-                        : <> At up to {dailyCap.toLocaleString()} a day, the last {emailSteps.length > 1 ? 'follow-ups' : 'emails'} go out around <span className="font-medium text-[var(--text-primary)]">{fmtDay(lastDate)}</span>{emailSteps.length > 1 && campaignForm.stop_on_reply !== false ? ', for anyone who has not replied' : ''}.</>)}
-                    </p>
-                  </div>
-
-                  {blockers.length > 0 && (
-                    <div className="mx-6 mb-5 sm:mx-8 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3">
-                      <p className="text-body font-semibold text-amber-800 dark:text-amber-300">
-                        {blockers.length === 1 ? 'One thing to fix before it can go' : `${blockers.length} things to fix before it can go`}
-                      </p>
-                      <ul className="mt-1.5 space-y-0.5">
-                        {blockers.map((b) => (
-                          <li key={b.issue}>
-                            <button
-                              type="button"
-                              onClick={() => (b.issue === 'Campaign name' ? focusName() : setWizardStep(b.step))}
-                              className="group inline-flex items-center gap-1.5 text-body text-[var(--text-primary)] hover:text-[var(--indigo-text)]"
-                            >
-                              {b.issue === 'Campaign name' ? 'Give the campaign a name' : b.issue}
-                              {b.issue !== 'Campaign name' && <span className="text-caption text-[var(--text-tertiary)] group-hover:text-[var(--indigo-text)]">in {WIZARD_STEPS[b.step].label}</span>}
-                              <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)] group-hover:text-[var(--indigo-text)]" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Start, and go. */}
-                  <div className="flex flex-col gap-4 border-t border-[var(--border-subtle)] px-6 py-4 sm:px-8 md:flex-row md:items-center">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="text-body font-medium text-[var(--text-secondary)]">Start</span>
-                      <div role="radiogroup" aria-label="When to start" className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-0.5">
-                        {([['now', 'On launch'], ['schedule', 'Later']] as const).map(([v, l]) => (
-                          <button
-                            key={v}
-                            type="button"
-                            role="radio"
-                            aria-checked={sendMode === v}
-                            onClick={() => setSendMode(v)}
-                            className={cn(
-                              'h-8 rounded-md px-3 text-caption font-semibold transition-colors',
-                              sendMode === v ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                            )}
-                          >
-                            {l}
-                          </button>
-                        ))}
-                      </div>
-                      {sendMode === 'schedule' && (
-                        <input
-                          aria-label={`Start date and time (${campaignForm.timezone || 'local'})`}
-                          type="datetime-local"
-                          value={scheduleAt}
-                          min={formatDatetimeLocalInTimezone(new Date(Date.now() + 5 * 60000), campaignForm.timezone || 'UTC')}
-                          onChange={(e) => setScheduleAt(e.target.value)}
-                          className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
-                        />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 md:ml-auto">
-                      <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>
-                        <Save className="h-3.5 w-3.5" />
-                        {createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}
-                      </Button>
-                      <button
-                        disabled={launching || createCampaignMutation.isPending}
-                        {...blockedProps(firstBlocker([
-                          [blockers.length > 0, blockers.length === 1 ? 'Fix the one thing above first' : `Fix the ${blockers.length} things above first`],
-                          [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
-                        ]), () => setShowLaunchConfirm(true))}
-                        className={cn(
-                          'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-semibold transition-colors',
-                          isReady && !(sendMode === 'schedule' && !scheduleAt)
-                            ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
-                            : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
-                        )}
-                      >
-                        {sendMode === 'schedule' ? <CalendarClock className="h-4 w-4" /> : <Rocket className="h-4 w-4" />}
-                        {launching ? 'Working…' : sendMode === 'schedule' ? 'Schedule campaign' : 'Launch campaign'}
-                      </button>
-                    </div>
-                  </div>
-                </section>
-
-                {/* The sequence the way it lands in their inbox. */}
-                <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-review-inbox>
-                  <div className="flex items-baseline justify-between gap-3 px-6 pt-5 pb-2 sm:px-8">
+              <div className="mx-auto max-w-6xl space-y-6">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] xl:gap-10">
+                  {/* The decision, and the facts it rests on, kept in reach. */}
+                  <aside className="space-y-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 lg:sticky lg:top-0" data-review-summary>
                     <div>
-                      <h3 className="text-strong font-semibold text-[var(--text-primary)]">What lands in their inbox</h3>
-                      {emailSteps.length > 0 && (
-                        <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">
-                          {emailSteps.length === 1 ? 'One email' : `${emailSteps.length} emails, Day 1 to Day ${seqDays}`}
-                          {emailSteps.length > 1 && campaignForm.stop_on_reply !== false ? '. Anyone who replies gets nothing after that.' : '.'}
+                      <p className="truncate text-caption text-[var(--text-tertiary)]">{campaignForm.name || 'Untitled campaign'}</p>
+                      <button type="button" onClick={() => setWizardStep(2)} className="mt-3 flex items-center" aria-label="Edit who gets this">
+                        {people > 0 ? (
+                          <span className="flex -space-x-1" aria-hidden>
+                            {faces.map((c) => (
+                              <Avatar key={c.id} name={nameOf(c) || c.email} email={c.email} size="lg" className="ring-[3px] ring-[var(--bg-surface)]" />
+                            ))}
+                            {people > faces.length && (
+                              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-micro font-semibold text-[var(--text-secondary)] ring-[3px] ring-[var(--bg-surface)] tabular">
+                                +{(people - faces.length) > 999 ? `${Math.round((people - faces.length) / 100) / 10}k` : people - faces.length}
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-[var(--border-default)] text-[var(--text-tertiary)]">
+                            <Users className="h-4 w-4" strokeWidth={1.6} />
+                          </span>
+                        )}
+                      </button>
+                      <h2 className="mt-3 text-[1.35rem] leading-[1.25] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                        {people > 0 ? <>{people.toLocaleString()} {people === 1 ? 'person gets' : 'people get'} </> : 'Nobody gets '}
+                        {emailSteps.length === 0 ? 'any emails yet' : plural(emailSteps.length, 'email', 'emails')}.
+                      </h2>
+                      {lastDate && (
+                        <p className="mt-1 text-body text-[var(--text-secondary)]">
+                          {forecast.lastDay === 0 ? 'All out on the first day.' : <>Done around <span className="font-medium text-[var(--text-primary)]">{fmtDay(lastDate)}</span>{emailSteps.length > 1 ? ', if nobody replies.' : '.'}</>}
                         </p>
                       )}
                     </div>
-                    {editLink('Edit sequence', 1)}
-                  </div>
-                  {emailSteps.length === 0 ? (
-                    <p className="px-6 pb-6 pt-2 text-body text-[var(--text-tertiary)] sm:px-8">No emails written yet.</p>
-                  ) : (
-                    <ol className="px-3 pb-3 sm:px-5">
-                      {emailSteps.map((step, i) => {
-                        const reply = i > 0 && effectiveThreadMode(step, emailSteps[0]?.subject) === 'reply';
-                        const subject = reply ? `Re: ${baseSubject(emailSteps[0]?.subject) || 'your first subject'}` : step.subject || '';
-                        const snippet = bodyText(step.body_html);
-                        const gap = i > 0 ? Math.round(emailDays[i] - emailDays[i - 1]) : 0;
-                        return (
-                          <li key={step.id || step._clientKey || i}>
-                            {i > 0 && (
-                              <p className="ml-[1.875rem] border-l-2 border-dashed border-[var(--border-subtle)] py-1 pl-6 text-micro font-medium text-[var(--text-tertiary)]">
-                                {gap <= 0 ? 'Same day' : gap === 1 ? 'A day later' : `${gap} days later`}
-                              </p>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setWizardStep(1)}
-                              className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]"
-                            >
-                              <Avatar name={senderName} email={sender?.email_address} size="lg" className="mt-0.5" />
-                              <span className="min-w-0 flex-1">
-                                <span className="flex items-baseline gap-2">
-                                  <span className="truncate text-body font-semibold text-[var(--text-primary)]">{senderName}</span>
-                                  {step.subject_b && !reply && <span className="flex-shrink-0 rounded-full bg-[var(--bg-elevated)] px-1.5 text-micro font-medium text-[var(--text-secondary)]">A/B</span>}
-                                  <span className="ml-auto flex-shrink-0 text-caption tabular text-[var(--text-tertiary)]">Day {Math.round(emailDays[i]) + 1}</span>
-                                </span>
-                                <span className={cn('mt-0.5 block truncate text-body', reply ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]')}>
-                                  {subject ? <WithFields text={subject} /> : <span className="text-[var(--text-tertiary)]">No subject yet</span>}
-                                </span>
-                                <span className="mt-0.5 block truncate text-caption text-[var(--text-tertiary)]">
-                                  {snippet ? <WithFields text={snippet} /> : 'Nothing written yet'}
-                                </span>
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
-                </section>
 
-                {/* The last look before it goes: the whole sequence as one
-                    real person on the list gets it, rendered by the send
-                    path from what is on screen now, saved or not. */}
-                <ContactPreviewPanel
-                  campaignId={isEdit ? id! : null}
-                  audience={selectedContactsPreview}
-                  draft={previewDraft}
-                />
+                    <dl className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                      {facts.map((f) => (
+                        <div key={f.label}>
+                          <button type="button" onClick={() => setWizardStep(f.step)} className="group flex w-full items-start gap-3 py-2.5 text-left">
+                            <dt className="w-14 flex-shrink-0 pt-px text-caption text-[var(--text-tertiary)]">{f.label}</dt>
+                            <dd className="min-w-0 flex-1">
+                              <span className="block truncate text-body font-medium text-[var(--text-primary)] group-hover:text-[var(--indigo-text)]">{f.value}</span>
+                              {f.sub && <span className="block truncate text-caption text-[var(--text-tertiary)]">{f.sub}</span>}
+                            </dd>
+                            <Pencil className="mt-1 h-3 w-3 flex-shrink-0 text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" aria-hidden />
+                          </button>
+                        </div>
+                      ))}
+                    </dl>
+                    {extras.length > 0 && (
+                      <p className="-mt-2 text-caption leading-relaxed text-[var(--text-tertiary)]">{extras.join(', ')}.</p>
+                    )}
 
-                {/* How and when it goes out. */}
-                <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-review-sending>
-                  <div className="flex items-baseline justify-between gap-3 px-6 pt-5 pb-4 sm:px-8">
-                    <h3 className="text-strong font-semibold text-[var(--text-primary)]">How it goes out</h3>
-                    {editLink('Edit sending', 0)}
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 px-6 sm:grid-cols-3 sm:px-8">
-                    <div className="rounded-lg bg-[var(--bg-elevated)] px-4 py-3">
-                      <p className="text-caption text-[var(--text-tertiary)]">From</p>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        {sender && <Avatar name={senderName} email={sender.email_address} size="lg" />}
-                        <span className="min-w-0">
-                          <span className="block truncate text-body font-medium text-[var(--text-primary)]">
-                            {mailboxCount > 1 ? `${mailboxCount} mailboxes` : sender ? senderName : 'Not set'}
-                          </span>
-                          {sender && <span className="block truncate text-caption text-[var(--text-tertiary)]">{mailboxCount > 1 ? `Main: ${sender.email_address}` : sender.email_address}</span>}
-                        </span>
+                    {blockers.length > 0 && (
+                      <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-3">
+                        <p className="text-body font-semibold text-amber-800 dark:text-amber-300">
+                          {blockers.length === 1 ? 'One thing to fix first' : `${blockers.length} things to fix first`}
+                        </p>
+                        <ul className="mt-1 space-y-0.5">
+                          {blockers.map((b) => (
+                            <li key={b.issue}>
+                              <button
+                                type="button"
+                                onClick={() => (b.issue === 'Campaign name' ? focusName() : setWizardStep(b.step))}
+                                className="group inline-flex items-center gap-1 text-left text-body text-[var(--text-primary)] hover:text-[var(--indigo-text)]"
+                              >
+                                {b.issue === 'Campaign name' ? 'Give the campaign a name' : b.issue}
+                                <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)] group-hover:text-[var(--indigo-text)]" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+                      {startPicker}
+                      <div className="flex flex-col-reverse gap-2 [&>button]:w-full [&>button]:justify-center">
+                        {saveBtn}
+                        {launchBtn}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[var(--bg-elevated)] px-4 py-3">
-                      <p className="text-caption text-[var(--text-tertiary)]">When</p>
-                      <p className="mt-1.5 text-body font-medium text-[var(--text-primary)]">{dayText ? dayText[0].toUpperCase() + dayText.slice(1) : 'No days picked'}</p>
-                      <p className="truncate text-caption text-[var(--text-tertiary)]">{windowText}, {tzText}</p>
-                    </div>
-                    <div className="rounded-lg bg-[var(--bg-elevated)] px-4 py-3">
-                      <p className="text-caption text-[var(--text-tertiary)]">Pace</p>
-                      <p className="mt-1.5 text-body font-medium text-[var(--text-primary)]">Up to {dailyCap.toLocaleString()} a day</p>
-                      <p className="truncate text-caption text-[var(--text-tertiary)]">
-                        {campaignForm.delay_between_emails_min ?? 50} to {campaignForm.delay_between_emails_max ?? 200} seconds apart
-                      </p>
-                    </div>
-                  </div>
-                  {extras.length > 0 && (
-                    <ul className="flex flex-wrap gap-1.5 px-6 pt-3 sm:px-8">
-                      {extras.map((x) => (
-                        <li key={x} className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2.5 py-0.5 text-caption text-[var(--text-secondary)]">
-                          <Check className="h-3 w-3 text-[var(--text-tertiary)]" />
-                          {x}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="mt-5 border-t border-[var(--border-subtle)] px-6 py-5 sm:px-8">
-                    {people > 0 && emailSteps.length > 0 ? (
-                      <SendForecast forecast={forecast} />
-                    ) : (
-                      <p className="text-body text-[var(--text-tertiary)]">Add people and write an email to see when everything goes out.</p>
+                  </aside>
+
+                  <div className="min-w-0 space-y-10">
+                    {/* The memorable part: the whole sequence, written out for one
+                        real person on the list, rendered by the send path. */}
+                    <ContactPreviewPanel
+                      className=""
+                      campaignId={isEdit ? id! : null}
+                      audience={selectedContactsPreview}
+                      draft={previewDraft}
+                      timing={emailDays.map((d, i) => ({ day: Math.round(d) + 1, gap: i > 0 ? Math.round(d - emailDays[i - 1]) : 0 }))}
+                      stopOnReply={campaignForm.stop_on_reply !== false}
+                    />
+
+                    {/* When it all goes out, day by day. */}
+                    {planShown.length > 0 && (
+                      <section data-review-plan>
+                        <h2 className="text-strong font-semibold text-[var(--text-primary)]">When it goes out</h2>
+                        <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">
+                          Up to {dailyCap.toLocaleString()} a day, follow-ups first. Assumes nobody replies, so this is the longest it takes.
+                        </p>
+                        <ol className="mt-4">
+                          {planShown.map((day, k) => {
+                            const quiet = k > 0 ? day.i - planShown[k - 1].i - 1 : 0;
+                            return (
+                              <li key={day.i}>
+                                {quiet > 0 && (
+                                  <p className="ml-[0.3rem] border-l-2 border-dashed border-[var(--border-subtle)] py-1.5 pl-[1.4rem] text-caption text-[var(--text-tertiary)]">
+                                    {quiet === 1 ? 'A day with nothing going out' : `${quiet} days with nothing going out`}
+                                  </p>
+                                )}
+                                <div className="flex items-baseline gap-4 py-1.5">
+                                  <span className="relative top-[-1px] h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[var(--indigo)]" aria-hidden />
+                                  <span className="w-28 flex-shrink-0 text-body font-medium text-[var(--text-primary)] tabular">{fmtDay(day.date)}</span>
+                                  <span className="min-w-0 text-body text-[var(--text-secondary)]">
+                                    {day.byStep.map((n, s) => (n ? `${n.toLocaleString()} get ${s === 0 ? 'the first email' : emailSteps.length === 2 ? 'the follow-up' : `follow-up ${s}`}` : null)).filter(Boolean).join(', ')}
+                                  </span>
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                        {sendingDays.length > planShown.length && lastDate && (
+                          <p className="mt-2 text-caption text-[var(--text-tertiary)]">
+                            Then {sendingDays.length - planShown.length} more sending days, the last around {fmtDay(lastDate)}.
+                          </p>
+                        )}
+                        {!forecast.done && (
+                          <p className="mt-2 text-caption text-amber-700 dark:text-amber-300">Some emails never go out with these send days. Pick at least one day in Sending.</p>
+                        )}
+                      </section>
                     )}
                   </div>
-                </section>
+                </div>
 
                 <div className="flex justify-start">
                   <Button variant="secondary" onClick={() => setWizardStep(0)}>
@@ -2966,7 +2936,7 @@ function VersionLabel({ letter, text }: { letter: 'A' | 'B'; text: string }) {
 
 /* ─── Capacity chart ─────────────────────────────────────────── */
 
-interface ForecastDay { date: Date; first: number; followUps: number; open: boolean }
+interface ForecastDay { date: Date; first: number; followUps: number; open: boolean; byStep: number[] }
 interface Forecast { days: ForecastDay[]; lastDay: number; done: boolean }
 
 /** "Mon 15 Dec", in the viewer's locale. */
@@ -3005,6 +2975,7 @@ function forecastSends({ people, emailDays, dailyCap, sendDays, closed, start }:
     let cap = open ? dailyCap : 0;
     let first = 0;
     let followUps = 0;
+    const byStep = emailDays.map(() => 0);
     for (let s = emailDays.length - 1; s >= 0 && cap > 0; s--) {
       const q = waiting[s];
       while (q.length > 0 && q[0][0] <= d && cap > 0) {
@@ -3014,6 +2985,7 @@ function forecastSends({ people, emailDays, dailyCap, sendDays, closed, start }:
         q[0][1] -= n;
         if (q[0][1] === 0) q.shift();
         if (s === 0) first += n; else followUps += n;
+        byStep[s] += n;
         if (s + 1 < emailDays.length) {
           const due = d + Math.max(1, Math.round(emailDays[s + 1] - emailDays[s]));
           const next = waiting[s + 1];
@@ -3023,78 +2995,9 @@ function forecastSends({ people, emailDays, dailyCap, sendDays, closed, start }:
       }
     }
     if (first + followUps > 0) lastDay = d;
-    days.push({ date, first, followUps, open });
+    days.push({ date, first, followUps, open, byStep });
   }
   return { days, lastDay, done: left === 0 };
-}
-
-/** Sends per day, first emails and follow-ups, from the forecast. */
-function SendForecast({ forecast }: { forecast: Forecast }) {
-  const MAX_DAYS = 42;
-  const TRACK = 112;
-  const count = Math.min(Math.max(forecast.lastDay + 2, 14), MAX_DAYS);
-  // Pad past the last send so a short run still reads as a calendar.
-  const shown: ForecastDay[] = forecast.days.slice(0, count);
-  while (shown.length > 0 && shown.length < count) {
-    const date = new Date(shown[shown.length - 1].date);
-    date.setDate(date.getDate() + 1);
-    shown.push({ date, first: 0, followUps: 0, open: true });
-  }
-  const peak = Math.max(1, ...shown.map((d) => d.first + d.followUps));
-  const hasFollowUps = shown.some((d) => d.followUps > 0);
-  const end = forecast.lastDay >= 0 ? forecast.days[forecast.lastDay].date : null;
-  const short = (d: Date) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-
-  return (
-    <div data-send-forecast>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-body font-medium text-[var(--text-primary)]">Sends per day</p>
-        <p className="text-caption text-[var(--text-tertiary)]">
-          {!forecast.done
-            ? 'Some emails never go out with these send days. Check Sending.'
-            : end
-              ? <>Last one around <span className="font-medium text-[var(--text-secondary)]">{fmtDay(end)}</span>{forecast.lastDay + 1 > MAX_DAYS ? `, first ${MAX_DAYS / 7} weeks shown` : ''}</>
-              : null}
-        </p>
-      </div>
-      <div className="mt-4 flex items-end gap-[3px]" style={{ height: TRACK }} role="img" aria-label={`Sends per day for the first ${shown.length} days`}>
-        {shown.map((d, i) => {
-          const total = d.first + d.followUps;
-          const h = (n: number) => (n > 0 ? Math.max(3, Math.round((n / peak) * TRACK)) : 0);
-          return (
-            <div
-              key={i}
-              className="mx-auto flex h-full min-w-0 max-w-[28px] flex-1 flex-col justify-end"
-              title={`${fmtDay(d.date)}: ${!d.open ? 'no sending' : total === 0 ? 'nothing due' : [d.first && `${d.first.toLocaleString()} first`, d.followUps && `${d.followUps.toLocaleString()} follow-up${d.followUps === 1 ? '' : 's'}`].filter(Boolean).join(', ')}`}
-            >
-              {total > 0 ? (
-                <>
-                  {d.followUps > 0 && <div className={cn('bg-[var(--indigo)] opacity-40', d.first > 0 ? 'rounded-t-sm mb-px' : 'rounded-t-sm')} style={{ height: h(d.followUps) }} />}
-                  {d.first > 0 && <div className={cn('bg-[var(--indigo)]', d.followUps > 0 ? '' : 'rounded-t-sm')} style={{ height: h(d.first) }} />}
-                </>
-              ) : (
-                <div className={cn('h-[2px] rounded-full', d.open ? 'bg-[var(--border-default)]' : 'bg-[var(--border-subtle)] opacity-60')} />
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-1.5 flex gap-[3px]" aria-hidden>
-        {shown.map((d, i) => (
-          <div key={i} className="relative mx-auto h-4 min-w-0 max-w-[28px] flex-1">
-            {(i === 0 || i === forecast.lastDay || (d.date.getDay() === 1 && i > 1 && Math.abs(i - forecast.lastDay) > 1)) && (
-              <span className={cn('absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap text-micro tabular', i === forecast.lastDay && i > 0 ? 'font-medium text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)]')}>{short(d.date)}</span>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-4 text-micro text-[var(--text-tertiary)]">
-        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[var(--indigo)]" />First emails</span>
-        {hasFollowUps && <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[var(--indigo)] opacity-40" />Follow-ups</span>}
-        <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-2.5 rounded-full bg-[var(--border-subtle)]" />No sending</span>
-      </div>
-    </div>
-  );
 }
 
 /** A mailbox a campaign can send from, and what {{signature}} becomes for it. */
