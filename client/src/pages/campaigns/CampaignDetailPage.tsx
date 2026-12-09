@@ -1,14 +1,14 @@
 import { StepOutcomesPanel } from '../../components/campaigns/StepOutcomesPanel';
 import { ForecastPanel } from '../../components/campaigns/ForecastPanel';
 import { usePeek } from '../../components/peek/usePeek';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { StepWordingEditor } from '../../components/campaigns/StepWordingEditor';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { campaignsApi } from '../../api/campaigns.api';
 import { InlineEdit } from '../../components/ui/InlineEdit';
 import { analyticsApi, type AbTestStep } from '../../api/analytics.api';
-import { stepHasVariantB, abStatusLine, type AbStatus, formatDate, formatDateTime, isLinkedinStep } from '@lemlist/shared';
+import { stepHasVariantB, abStatusLine, type AbStatus, formatDate, formatDateTime, isLinkedinStep, plural } from '@lemlist/shared';
 import { LinkedinAgentNotice } from '../../components/linkedin/LinkedinAgentNotice';
 import { Spinner } from '../../components/ui/Spinner';
 import { PageSkeleton } from '../../components/ui/Skeleton';
@@ -19,6 +19,7 @@ import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { usePendingRemoval } from '../../components/ui/UndoBar';
 import { PersonalizationPanel, TimezoneCoverageNote } from '../../components/campaigns/PersonalizationPanel';
 import { CampaignHealthStrip } from '../../components/campaigns/CampaignHealthStrip';
+import { BuilderTabs } from '../../components/campaigns/BuilderTabs';
 import { ContactPreviewPanel } from '../../components/campaigns/ContactPreviewPanel';
 import { ImproveCard } from '../../components/campaigns/ImproveCard';
 import { useLaunchPreflight } from '../../components/campaigns/LaunchPreflight';
@@ -69,37 +70,33 @@ function CampaignLightsCard({ campaignId, lights }: { campaignId: string; lights
     onError: (e: any) => toast.error(e?.response?.data?.error || 'Could not save'),
   });
   return (
-    <section className="card p-4" data-campaign-lights>
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <div className="flex-1 min-w-[200px]">
-          <h2 className="text-strong font-semibold text-[var(--text-primary)]">Who gets emails</h2>
-          <p className="text-caption text-[var(--text-tertiary)]">
-            {current ? 'Checked before every email, so a change applies from the next send.' : 'Set before email health existed: every address is emailed.'}
-          </p>
-        </div>
-        {!editing && (
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {SEND_LIGHTS.map((l) => {
-              const on = !current || current.includes(l);
-              return (
-                <span
-                  key={l}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-caption font-medium border',
-                    on ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]' : 'border-dashed border-[var(--border-default)] text-[var(--text-tertiary)] line-through decoration-[var(--text-tertiary)]/60',
-                  )}
-                >
-                  <LightDot light={l} className={on ? '' : 'opacity-40'} />
-                  {LIGHT_LABEL[l]}
-                </span>
-              );
-            })}
-          </div>
-        )}
-        <button type="button" onClick={() => { setDraft(current ?? [...SEND_LIGHTS]); setEditing((v) => !v); }} className={editing ? 'btn-ghost' : 'btn-secondary'}>
+    <section data-campaign-lights>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-ui font-semibold text-[var(--text-primary)]">Who gets emails</h2>
+        <button
+          type="button"
+          onClick={() => { setDraft(current ?? [...SEND_LIGHTS]); setEditing((v) => !v); }}
+          className="text-caption font-medium text-[var(--indigo-text)] hover:underline"
+        >
           {editing ? 'Cancel' : 'Change'}
         </button>
       </div>
+      {!editing && (
+        <ul className="mt-2.5 space-y-1.5">
+          {SEND_LIGHTS.map((l) => {
+            const on = !current || current.includes(l);
+            return (
+              <li key={l} className={cn('flex items-center gap-2 text-ui', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] line-through decoration-[var(--text-tertiary)]/60')}>
+                <LightDot light={l} className={on ? '' : 'opacity-40'} />
+                {LIGHT_LABEL[l]}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="mt-2 text-caption text-[var(--text-tertiary)]">
+        {current ? 'Checked before every email, so a change applies from the next send.' : 'Set before email health existed: every address is emailed.'}
+      </p>
       {editing && (
         <div className="mt-3 space-y-3">
           <SendLightsPicker value={draft} onChange={setDraft} compact />
@@ -153,6 +150,7 @@ export function CampaignDetailPage() {
   // campaign in the list gets somewhere useful rather than an error.
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
+  const tabsId = useId();
   const [activeTab, setActiveTab] = useState<TabId>(
     initialTab === 'sequence' || initialTab === 'contacts' ? initialTab : 'overview',
   );
@@ -366,11 +364,20 @@ export function CampaignDetailPage() {
   const tabs: { id: TabId; label: string; count?: number }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'sequence', label: 'Sequence', count: campaign.steps?.length || 0 },
-    { id: 'contacts', label: 'Contacts', count: campaign.contacts_count || 0 },
+    { id: 'contacts', label: 'People', count: campaign.contacts_count || 0 },
   ];
+  const replies = analytics?.replied ?? 0;
+  const tabFacts: Record<TabId, { fact: string; tone: 'neutral' | 'ok' | 'warn' }> = {
+    overview: campaign.status === 'draft'
+      ? { fact: 'Not launched yet', tone: 'neutral' }
+      : replies > 0 ? { fact: plural(replies, 'reply', 'replies'), tone: 'ok' } : { fact: 'No replies yet', tone: 'neutral' },
+    sequence: { fact: plural(campaign.steps?.length || 0, 'step'), tone: 'neutral' },
+    contacts: { fact: plural(campaign.contacts_count || 0, 'person', 'people'), tone: 'neutral' },
+  };
+  const activeIndex = Math.max(0, tabs.findIndex((t) => t.id === activeTab));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {/* Top nav */}
       <button
         onClick={() => navigate('/campaigns')}
@@ -390,8 +397,8 @@ export function CampaignDetailPage() {
               <InlineEdit
                 value={campaign.name}
                 ariaLabel="Campaign name"
-                textClassName="page-title !overflow-visible !whitespace-normal break-words"
-                inputClassName="page-title"
+                textClassName="text-[1.75rem] leading-9 font-semibold tracking-[-0.02em] text-[var(--text-primary)] !overflow-visible !whitespace-normal break-words"
+                inputClassName="text-[1.75rem] leading-9 font-semibold tracking-[-0.02em]"
                 onSave={async (next) => {
                   if (!next.trim()) throw new Error('empty');
                   await campaignsApi.update(id!, { name: next.trim() } as any);
@@ -399,11 +406,11 @@ export function CampaignDetailPage() {
                 }}
               />
             </h1>
-            <StatusBadge status={campaign.status} type="campaign" />
           </div>
-          <p className="mt-0.5 text-body text-[var(--text-secondary)]">
-            Created {formatDate(campaign.created_at)}
-            {campaign.started_at && ` · Started ${formatDate(campaign.started_at)}`}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-[var(--text-tertiary)]">
+            <StatusBadge status={campaign.status} type="campaign" />
+            <span>Created {formatDate(campaign.created_at)}</span>
+            {campaign.started_at && <span>· Started {formatDate(campaign.started_at)}</span>}
             {campaign.status === 'scheduled' && campaign.scheduled_at && (
               <span title={formatDateTime(campaign.scheduled_at)}>
                 {' '}&middot; Starts {formatDateTime(campaign.scheduled_at)}
@@ -457,7 +464,9 @@ export function CampaignDetailPage() {
           paused_reason below covers one cause; this covers the rest — a
           mailbox that stopped authenticating, an exhausted daily allowance,
           a queue where everyone is errored, a schedule that is closed. */}
-      <CampaignHealthStrip campaignId={id!} status={campaign.status} />
+      <div className="-mt-3">
+        <CampaignHealthStrip campaignId={id!} status={campaign.status} />
+      </div>
 
       {/* LinkedIn steps are done by the extension in the user's own Chrome,
           so they quietly wait whenever it is closed. Said here, where the
@@ -499,86 +508,107 @@ export function CampaignDetailPage() {
 
       {/* Tabs, right under the name: editing the sequence used to mean
           scrolling past two charts first. */}
-      <div role="tablist" className="flex items-center gap-1 border-b border-[var(--border-subtle)] max-w-full overflow-x-auto scrollbar-none">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              'relative -mb-px flex items-center gap-1.5 h-9 px-2.5 border-b-[1.5px] text-strong font-medium whitespace-nowrap transition-colors',
-              activeTab === tab.id
-                ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
-            )}
-          >
-            {tab.label}
-            {tab.count != null && <span className="text-caption tabular text-[var(--text-tertiary)]">{tab.count.toLocaleString()}</span>}
-          </button>
-        ))}
+      <div className="border-b border-[var(--border-subtle)] -mx-1 overflow-x-auto scrollbar-none">
+        <BuilderTabs
+          numbered={false}
+          idPrefix={tabsId}
+          active={activeIndex}
+          onChange={(i) => setActiveTab(tabs[i].id)}
+          tabs={tabs.map((t, i) => ({ id: i, label: t.label, ...tabFacts[t.id] }))}
+        />
       </div>
 
+      <div role="tabpanel" id={`${tabsId}-panel-${activeIndex}`} aria-labelledby={`${tabsId}-tab-${activeIndex}`}>
       {/* Overview Tab */}
-      {activeTab === 'overview' && (
-        <div className="space-y-4">
-          {/* The five numbers, once. A bar chart of these same five sat
-              under them - each figure drawn a second time, with Replied
-              in Sent's colour - and said nothing the row did not. */}
-          {campaign.stats_unavailable && (
-            <p className="text-body text-[var(--text-secondary)]" role="status" data-stats-unavailable>
-              Stats unavailable right now - the figures could not be loaded, so none are shown rather than zeros.
-            </p>
-          )}
-          {/* Sent is emails; the rest are people, as a share of the people reached. */}
-          {analytics && analytics.sent > 0 && (
-            <div className="fact-strip grid-cols-2 sm:grid-cols-5" data-campaign-metrics>
-              <StatCard inStrip label="Sent" value={analytics.sent.toLocaleString()} hint={analytics.contacts_reached != null ? `to ${analytics.contacts_reached.toLocaleString()} contacts` : undefined} />
-              <StatCard inStrip label="Opened" value={analytics.opened.toLocaleString()} hint={`${analytics.open_rate}% of contacts reached`} />
-              <StatCard inStrip label="Clicked" value={analytics.clicked.toLocaleString()} hint={`${analytics.click_rate}% of contacts reached`} />
-              <StatCard inStrip label="Replied" value={analytics.replied.toLocaleString()} hint={`${analytics.reply_rate}% of contacts reached`} />
-              <StatCard inStrip className="col-span-2 sm:col-span-1" label="Bounced" value={analytics.bounced.toLocaleString()} hint={`${analytics.bounce_rate}% bounce rate`} />
-            </div>
-          )}
-
-          {/* Before launch, and while it runs: when it will finish and what it should return. */}
-          {['draft', 'scheduled', 'running', 'paused'].includes(campaign.status) && (
-            <ForecastPanel campaignId={id!} title={campaign.status === 'draft' ? 'If you launch now' : 'What happens next'} />
-          )}
-          {campaign.status !== 'draft' && <StepOutcomesPanel campaignId={id!} />}
-
-          {/* Relay testing and keeping what gets more replies. */}
-          {id && <ImproveCard campaignId={id} />}
-          <ContactProgressCard campaign={campaign} />
-
-          {/* Who it emails, by traffic light. Changeable while it runs: the
-              sender reads it before every email. */}
-          <CampaignLightsCard campaignId={id!} lights={(campaign as any).send_lights} />
-
-          {/* How it sends, as a record rather than a nine-row table. */}
-          <section>
-            <h2 className="mb-2 text-strong font-semibold text-[var(--text-primary)]">How it sends</h2>
-            <dl className="fact-strip grid-cols-1 sm:grid-cols-3">
-              {[
-                { label: 'Timezone', value: campaign.timezone },
-                { label: 'Send window', value: `${campaign.send_window_start || '—'} – ${campaign.send_window_end || '—'}` },
-                { label: 'Send days', value: campaign.send_days?.map((d: string) => d.charAt(0).toUpperCase() + d.slice(1)).join(', ') || 'Weekdays' },
-                { label: 'Contacts', value: String(campaign.contacts_count || campaign.total_contacts || 0) },
-                { label: 'Daily limit', value: String(campaign.daily_limit || 'Unlimited') },
-                { label: 'Gap between emails', value: `${campaign.delay_between_emails_min ?? campaign.delay_between_emails ?? 50}s – ${campaign.delay_between_emails_max ?? campaign.delay_between_emails ?? 200}s` },
-                { label: 'Stops on reply', value: campaign.stop_on_reply !== false ? 'Yes' : 'No' },
-                { label: 'Tracking', value: [campaign.track_opens !== false && 'Opens', campaign.track_clicks !== false && 'Clicks'].filter(Boolean).join(', ') || 'None' },
-                { label: 'Unsubscribe link', value: campaign.include_unsubscribe ? 'Included' : 'Not included' },
-              ].map(({ label, value }) => (
-                <div key={label} className="px-4 py-3 min-w-0">
-                  <dt className="text-caption text-[var(--text-tertiary)]">{label}</dt>
-                  <dd className="mt-0.5 text-body font-medium text-[var(--text-primary)] truncate" title={value}>{value}</dd>
+      {activeTab === 'overview' && (() => {
+        const days = (campaign.send_days || []) as string[];
+        const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+        const sortedDays = DAY_ORDER.filter((d) => days.includes(d));
+        const dayText = sortedDays.length === 0 || (sortedDays.length === 5 && !days.includes('sat') && !days.includes('sun')) ? 'weekdays'
+          : sortedDays.length === 7 ? 'every day'
+          : sortedDays.map((d) => d[0].toUpperCase() + d.slice(1)).join(', ');
+        const gapMin = campaign.delay_between_emails_min ?? campaign.delay_between_emails ?? 50;
+        const gapMax = campaign.delay_between_emails_max ?? campaign.delay_between_emails ?? 200;
+        const tracking = [campaign.track_opens !== false && 'opens', campaign.track_clicks !== false && 'clicks'].filter(Boolean).join(' and ');
+        const tz = (campaign.timezone || 'UTC').replace(/_/g, ' ');
+        return (
+        <div className="grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+          {/* ── The results, then what comes next ── */}
+          <div className="min-w-0 space-y-12">
+            {campaign.stats_unavailable && (
+              <p className="text-body text-[var(--text-secondary)]" role="status" data-stats-unavailable>
+                Stats unavailable right now - the figures could not be loaded, so none are shown rather than zeros.
+              </p>
+            )}
+            {/* Replies are what the campaign is for, so they lead; the rest
+                are the way there. Sent is emails, the rest are people. */}
+            {analytics && analytics.sent > 0 && (
+              <section className="flex flex-col gap-6 md:flex-row md:items-end md:gap-10" data-campaign-metrics>
+                <div className="flex-shrink-0">
+                  <p className="text-[3.25rem] leading-none font-semibold tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
+                    {analytics.replied.toLocaleString()}
+                  </p>
+                  <p className="mt-2 text-copy text-[var(--text-secondary)]">
+                    {analytics.replied === 1 ? 'reply' : 'replies'}, <span className="font-medium text-[var(--text-primary)]">{analytics.reply_rate}%</span> of the people reached
+                  </p>
                 </div>
-              ))}
-            </dl>
-          </section>
+                <dl className="grid flex-1 grid-cols-2 gap-y-4 sm:grid-cols-4 md:border-l md:border-[var(--border-subtle)] md:pl-10">
+                  {([
+                    ['Sent', analytics.sent, analytics.contacts_reached != null ? `to ${plural(analytics.contacts_reached, 'person', 'people')}` : 'emails'],
+                    ['Opened', analytics.opened, `${analytics.open_rate}%`],
+                    ['Clicked', analytics.clicked, `${analytics.click_rate}%`],
+                    ['Bounced', analytics.bounced, `${analytics.bounce_rate}%`],
+                  ] as const).map(([k, v, hint]) => (
+                    <div key={k} className="min-w-0">
+                      <dt className="text-caption text-[var(--text-tertiary)]">{k}</dt>
+                      <dd className="mt-0.5 text-step tabular-nums text-[var(--text-primary)]">{v.toLocaleString()}</dd>
+                      <dd className="truncate text-caption text-[var(--text-tertiary)]">{hint}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            {/* Before launch, and while it runs: when it will finish and what it should return. */}
+            {['draft', 'scheduled', 'running', 'paused'].includes(campaign.status) && (
+              <ForecastPanel campaignId={id!} title={campaign.status === 'draft' ? 'If you launch now' : 'What happens next'} />
+            )}
+            {campaign.status !== 'draft' && <StepOutcomesPanel campaignId={id!} />}
+
+            {/* Relay testing and keeping what gets more replies. */}
+            {id && <ImproveCard campaignId={id} />}
+          </div>
+
+          {/* ── About this campaign: the rail ── */}
+          <aside className="space-y-9 lg:sticky lg:top-6 lg:self-start" data-campaign-rail>
+            <ContactProgressCard campaign={campaign} />
+
+            {/* Who it emails, by traffic light. Changeable while it runs: the
+                sender reads it before every email. */}
+            <CampaignLightsCard campaignId={id!} lights={(campaign as any).send_lights} />
+
+            {/* How it sends, said once as a sentence. */}
+            <section data-how-it-sends>
+              <h2 className="text-ui font-semibold text-[var(--text-primary)]">How it sends</h2>
+              <p className="mt-2 text-ui text-[var(--text-secondary)]">
+                Sends on <span className="font-medium text-[var(--text-primary)]">{dayText}</span>,{' '}
+                <span className="font-medium text-[var(--text-primary)] tabular-nums">{campaign.send_window_start || '09:00'} to {campaign.send_window_end || '17:00'}</span>{' '}
+                {campaign.send_in_recipient_timezone ? <>in each person's time zone</> : <>{tz} time</>},{' '}
+                {campaign.daily_limit
+                  ? <>up to <span className="font-medium text-[var(--text-primary)] tabular-nums">{Number(campaign.daily_limit).toLocaleString()} a day</span></>
+                  : <>with no daily cap</>}
+                , {gapMin} to {gapMax} seconds apart.
+              </p>
+              <ul className="mt-3 space-y-1.5 text-caption text-[var(--text-secondary)]">
+                <li className="flex gap-2"><span aria-hidden className="text-[var(--text-tertiary)]">-</span>{campaign.stop_on_reply !== false ? 'Stops for anyone who replies' : 'Keeps sending after a reply'}</li>
+                <li className="flex gap-2"><span aria-hidden className="text-[var(--text-tertiary)]">-</span>{tracking ? `Tracks ${tracking}` : 'No open or click tracking'}</li>
+                <li className="flex gap-2"><span aria-hidden className="text-[var(--text-tertiary)]">-</span>{campaign.include_unsubscribe ? 'Unsubscribe link included' : 'No unsubscribe link'}</li>
+              </ul>
+            </section>
+          </aside>
         </div>
-      )}
+        );
+      })()}
 
       {editingStep && id && (
         <StepWordingEditor campaignId={id} step={editingStep.step} index={editingStep.index} isFirstEmail={(campaign.steps || []).find((s: CampaignStep) => s.step_type === 'email')?.id === editingStep.step.id} firstSubject={(campaign.steps || []).find((s: CampaignStep) => s.step_type === 'email')?.subject} onClose={() => setEditingStep(null)} />
@@ -586,11 +616,12 @@ export function CampaignDetailPage() {
 
       {/* Sequence Tab */}
       {activeTab === 'sequence' && (
-        <div className="space-y-3">
+        <div className="space-y-10">
           {(!campaign.steps || campaign.steps.length === 0) ? (
             <p className="py-8 text-center text-strong text-tertiary">No steps in this campaign.</p>
           ) : (
             <>
+              <div className="overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]" data-sequence-list>
               {campaign.steps.map((step: CampaignStep, index: number) => (
                 <SequenceStepCard
                   key={step.id}
@@ -600,11 +631,12 @@ export function CampaignDetailPage() {
                   onEditWording={['running', 'paused', 'scheduled'].includes(campaign.status) ? () => setEditingStep({ step, index }) : undefined}
                 />
               ))}
+              </div>
 
               {/* The whole sequence as one real person gets it - for a
                   running campaign, the question is usually "what did Ada
                   actually receive", and this answers it. */}
-              {id && <ContactPreviewPanel campaignId={id} audience={previewAudience} />}
+              {id && <ContactPreviewPanel className="" campaignId={id} audience={previewAudience} />}
 
               {/* Which of those steps is actually earning. Here rather than
                   only on the analytics page, because this is where somebody
@@ -615,9 +647,9 @@ export function CampaignDetailPage() {
                   running campaign too — it explains odd-reading emails
                   without waiting for a prospect to point them out. */}
               {personalization && personalization.tags.length > 0 && (
-                <div className="panel p-4">
+                <section>
                   <div className="flex items-baseline justify-between mb-3">
-                    <h2 className="text-strong font-semibold text-[var(--text-primary)]">Personalization</h2>
+                    <h2 className="text-ui font-semibold text-[var(--text-primary)]">Personalization</h2>
                     <span className="text-caption text-[var(--text-tertiary)]">
                       across {personalization.total_contacts.toLocaleString()} contact{personalization.total_contacts === 1 ? '' : 's'}
                     </span>
@@ -628,7 +660,7 @@ export function CampaignDetailPage() {
                       <TimezoneCoverageNote coverage={personalization.timezone_coverage} />
                     </div>
                   )}
-                </div>
+                </section>
               )}
             </>
           )}
@@ -701,14 +733,14 @@ export function CampaignDetailPage() {
           ) : null}
 
           {!campaignContacts?.data?.length ? (
-            <div className="flex flex-col items-center justify-center py-16 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+            <div className="flex flex-col items-center justify-center py-16 rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--bg-elevated)] mb-3">
                 <MessageSquare className="h-5 w-5 text-[var(--text-tertiary)]" />
               </span>
               <p className="text-strong text-[var(--text-secondary)]">No contacts in this campaign.</p>
             </div>
           ) : filteredContacts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+            <div className="flex flex-col items-center justify-center py-12 rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               <Search className="h-8 w-8 text-[var(--text-tertiary)] mb-3" />
               <p className="text-strong text-[var(--text-secondary)]">No contacts match your filter.</p>
               <button onClick={() => { setContactSearch(''); setContactStatusFilter(''); }} className="mt-2 text-body text-[var(--indigo-text)] hover:underline">
@@ -716,7 +748,7 @@ export function CampaignDetailPage() {
               </button>
             </div>
           ) : (
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+            <div className="rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
@@ -808,6 +840,8 @@ export function CampaignDetailPage() {
         </div>
       )}
 
+      </div>
+
       {/* Only ever on screen when the server refused a launch. */}
       {preflight.dialog}
     </div>
@@ -838,14 +872,14 @@ function ContactProgressCard({ campaign }: { campaign: any }) {
   const pending = Math.max(0, total - accounted);
 
   return (
-    <div className="panel p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em]">Contact progress</h2>
-        <span className="text-body text-[var(--text-secondary)]">{total} total</span>
+    <section data-contact-progress>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-ui font-semibold text-[var(--text-primary)]">Where people are</h2>
+        <span className="text-caption tabular-nums text-[var(--text-tertiary)]">{plural(total, 'person', 'people')}</span>
       </div>
 
       {/* Segmented progress bar */}
-      <div className="flex h-3 w-full rounded-full overflow-hidden gap-px bg-[var(--bg-elevated)] mb-4">
+      <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full gap-px bg-[var(--bg-elevated)]">
         {segments.map((seg) =>
           seg.count > 0 ? (
             <div
@@ -857,33 +891,28 @@ function ContactProgressCard({ campaign }: { campaign: any }) {
           ) : null
         )}
         {pending > 0 && (
-          <div
-            className="bg-[var(--bg-hover)]"
-            style={{ width: `${(pending / total) * 100}%` }}
-            title={`Pending: ${pending}`}
-          />
+          <div className="bg-[var(--bg-hover)]" style={{ width: `${(pending / total) * 100}%` }} title={`Not started: ${pending}`} />
         )}
       </div>
 
-      {/* Legend */}
       {/* Only what is there: "Error 0" and "Suppressed 0" are noise. */}
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
+      <ul className="mt-3 space-y-1.5">
         {segments.filter((seg) => seg.count > 0).map((seg) => (
-          <div key={seg.label} className="flex items-center gap-1.5">
-            <span className={`inline-block h-2.5 w-2.5 rounded-full ${seg.color}`} />
-            <span className="text-body text-secondary">{seg.label}</span>
-            <span className="text-body font-semibold text-primary">{seg.count}</span>
-          </div>
+          <li key={seg.label} className="flex items-center gap-2 text-ui">
+            <span className={`inline-block h-2 w-2 flex-shrink-0 rounded-full ${seg.color}`} />
+            <span className="flex-1 text-[var(--text-secondary)]">{seg.label}</span>
+            <span className="tabular-nums font-medium text-[var(--text-primary)]">{seg.count.toLocaleString()}</span>
+          </li>
         ))}
         {pending > 0 && (
-          <div className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--bg-hover)] border border-subtle" />
-            <span className="text-body text-secondary">Pending</span>
-            <span className="text-body font-semibold text-primary">{pending}</span>
-          </div>
+          <li className="flex items-center gap-2 text-ui">
+            <span className="inline-block h-2 w-2 flex-shrink-0 rounded-full bg-[var(--bg-hover)] ring-1 ring-inset ring-[var(--border-default)]" />
+            <span className="flex-1 text-[var(--text-secondary)]">Not started</span>
+            <span className="tabular-nums font-medium text-[var(--text-primary)]">{pending.toLocaleString()}</span>
+          </li>
         )}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
 
@@ -910,9 +939,8 @@ function SequenceStepCard({ step, index, ab, onEditWording }: {
   const cfg = STEP_CFG[step.step_type] || STEP_CFG.email;
 
   return (
-    <div className="card card-hover relative overflow-hidden">
-      <div className={cn('absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full', cfg.accent)} />
-      <div className="flex items-center gap-3 pl-3">
+    <div className="px-4 py-3.5 transition-colors hover:bg-[var(--bg-hover)]/50">
+      <div className="flex items-center gap-3">
         <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-caption font-bold', cfg.iconBg, cfg.iconColor)}>
           {index + 1}
         </span>
@@ -921,7 +949,7 @@ function SequenceStepCard({ step, index, ab, onEditWording }: {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <Mail className={cn('h-3.5 w-3.5 shrink-0', cfg.iconColor)} />
-              <span className="text-strong font-medium text-[var(--text-primary)] truncate">{step.thread_mode === 'reply' ? 'Reply in same thread' : (step.subject || 'Reply in same thread')}</span>
+              <span className="text-ui font-medium text-[var(--text-primary)] truncate">{step.thread_mode === 'reply' ? 'Reply in same thread' : (step.subject || 'Reply in same thread')}</span>
               {/*
                 * Gated on the shared predicate. This was `step.subject_b`
                 * alone - the third place that decided for itself what an

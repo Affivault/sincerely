@@ -15,9 +15,11 @@ export interface BuilderTab {
  * a summary of the campaign as much as navigation. Arrow keys move along
  * them (WAI-ARIA tabs, automatic activation).
  */
-export function BuilderTabs({ tabs, active, onChange, idPrefix, className }: {
+export function BuilderTabs({ tabs, active, onChange, idPrefix, className, numbered = true }: {
   tabs: BuilderTab[];
   active: number;
+  /** Steps you walk in order are numbered; views you switch between are not. */
+  numbered?: boolean;
   onChange: (id: number) => void;
   idPrefix: string;
   className?: string;
@@ -62,7 +64,7 @@ export function BuilderTabs({ tabs, active, onChange, idPrefix, className }: {
               'flex items-center gap-1.5 text-ui font-medium transition-colors',
               selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]',
             )}>
-              <span className="tabular-nums text-[var(--text-tertiary)] font-normal">{pos + 1}</span>
+              {numbered && <span className="tabular-nums text-[var(--text-tertiary)] font-normal">{pos + 1}</span>}
               {t.label}
             </span>
             <span className={cn(

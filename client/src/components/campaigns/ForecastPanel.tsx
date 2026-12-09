@@ -8,7 +8,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CalendarRange, Gauge, MessageSquareReply, Sparkles, TrendingUp } from 'lucide-react';
+import { AlertTriangle, Sparkles } from 'lucide-react';
 import type { CampaignForecast } from '@lemlist/shared';
 import { campaignsApi } from '../../api/campaigns.api';
 import { parseDay, formatWeekdayDate } from '@lemlist/shared';
@@ -19,13 +19,11 @@ function dayLabel(iso: string | null): string {
   return d ? formatWeekdayDate(d) : '—';
 }
 
-function Stat({ icon: Icon, label, value, hint }: { icon: typeof Gauge; label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="min-w-0">
-      <p className="flex items-center gap-1 text-caption font-medium text-[var(--text-tertiary)]">
-        <Icon className="h-3 w-3" />{label}
-      </p>
-      <p className="mt-0.5 truncate text-strong font-semibold text-[var(--text-primary)] tabular">{value}</p>
+      <p className="text-caption text-[var(--text-tertiary)]">{label}</p>
+      <p className="mt-0.5 truncate text-lead font-semibold text-[var(--text-primary)] tabular-nums">{value}</p>
       {hint && <p className="truncate text-caption text-[var(--text-tertiary)]">{hint}</p>}
     </div>
   );
@@ -42,25 +40,21 @@ export function ForecastView({ f }: { f: CampaignForecast }) {
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat
-          icon={CalendarRange}
           label="Last email"
           value={f.finish_day === null ? 'Beyond 4 months' : f.finish_day === 0 ? 'Today' : dayLabel(f.finish_date)}
           hint={f.finish_day !== null ? `${f.finish_day} day${f.finish_day === 1 ? '' : 's'} from now` : undefined}
         />
         <Stat
-          icon={TrendingUp}
           label="Everyone reached"
           value={f.first_touch_day === null ? 'Not within 4 months' : f.first_touch_day === 0 ? 'Today' : `In ${f.first_touch_day} days`}
           hint="first email sent to all"
         />
         <Stat
-          icon={Gauge}
           label="Per sending day"
           value={f.daily_capacity > 0 ? `~${f.daily_capacity.toLocaleString()}` : 'No cap'}
           hint={f.bottleneck === 'mailboxes' ? 'held back by mailboxes' : f.bottleneck === 'daily_limit' ? 'held back by daily limit' : `${f.total_sends.toLocaleString()} emails in all`}
         />
         <Stat
-          icon={MessageSquareReply}
           label="Expected back"
           value={`~${f.projection.replies.toLocaleString()} replies`}
           hint={`~${f.projection.positive.toLocaleString()} interested${f.projection.assumed ? ' (typical rates)' : ''}`}
@@ -130,10 +124,8 @@ export function ForecastPanel({ campaignId, title = 'What happens next' }: { cam
   });
   if (isError) return null;
   return (
-    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-      <h2 className="mb-3 flex items-center gap-1.5 text-strong font-semibold text-[var(--text-primary)]">
-        <CalendarRange className="h-4 w-4 text-[var(--indigo-text)]" /> {title}
-      </h2>
+    <section>
+      <h2 className="mb-4 text-ui font-semibold text-[var(--text-primary)]">{title}</h2>
       {isLoading || !data
         ? <div className="h-24 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
         : data.total_sends === 0 && data.finish_day === null && data.warnings.length === 0
