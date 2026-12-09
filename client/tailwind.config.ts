@@ -129,14 +129,6 @@ const config: Config = {
         display: ['22px'],
         /** The one number a screen is about. */
         hero:    ['28px'],
-        /*
-         * Campaign builder scale. These carry their own leading because the
-         * builder sets prose and headings, not dense table chrome.
-         */
-        ui:      ['13px', { lineHeight: '20px' }],
-        copy:    ['14px', { lineHeight: '22px' }],
-        lead:    ['16px', { lineHeight: '24px' }],
-        step:    ['22px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '600' }],
       },
       fontFamily: {
         sans: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],

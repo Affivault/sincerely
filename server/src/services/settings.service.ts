@@ -6,7 +6,7 @@ import { invalidateGuardSettings } from './bounce-guard.service.js';
 import { invalidateDomainLimit } from './domain-throttle.service.js';
 import { invalidateSignalGuardSettings } from './signal-guard.service.js';
 import { invalidateBlackoutDates } from './blackout.service.js';
-import { normalizeBlackoutDates, isCurrency, signatureTextToHtml } from '@lemlist/shared';
+import { normalizeBlackoutDates, isCurrency, signatureTextToHtml, normalizeDomainPace, DOMAIN_PACE_DEFAULTS } from '@lemlist/shared';
 
 export interface UserSettings {
   id: string;
@@ -58,6 +58,13 @@ export interface UserSettings {
   blackout_dates: string[];
   /** Most sends to one recipient company per hour. 0 = no limit. */
   domain_hourly_limit: number;
+  /** Every mailbox on one sending domain shares one gap and one daily cap (122). */
+  domain_pace_enabled: boolean;
+  /** Random wait between two campaign emails from one sending domain, in seconds. */
+  domain_gap_min_seconds: number;
+  domain_gap_max_seconds: number;
+  /** Campaign emails per sending domain per day. 0 = no cap. */
+  domain_daily_limit: number;
   /** Prospects move to Contacts on their own when they engage (087). Off = by hand only. */
   contact_auto_promote: boolean;
   /** Which replies count: any reply from a person, only positive ones, or none. */
@@ -126,6 +133,13 @@ const DEFAULTS: Omit<UserSettings, 'id' | 'user_id' | 'created_at' | 'updated_at
   // Five an hour to one organisation is unremarkable to a gateway and still
   // works through a large company over a day.
   domain_hourly_limit: 5,
+  // On by default, like the other safety brakes: a mailbox's own gap does
+  // not stop three mailboxes on one domain sending a burst between them.
+  // See shared/sender-domain-pace for why these numbers.
+  domain_pace_enabled: DOMAIN_PACE_DEFAULTS.enabled,
+  domain_gap_min_seconds: DOMAIN_PACE_DEFAULTS.gap_min_seconds,
+  domain_gap_max_seconds: DOMAIN_PACE_DEFAULTS.gap_max_seconds,
+  domain_daily_limit: DOMAIN_PACE_DEFAULTS.daily_limit,
   // What the app did before these were settings.
   contact_auto_promote: true,
   contact_promote_on_reply: 'any',
@@ -263,6 +277,10 @@ export const settingsService = {
       filtered.currency = code;
     }
     const wantsCurrency = 'currency' in filtered;
+    if ('domain_pace_enabled' in filtered && typeof filtered.domain_pace_enabled !== 'boolean') {
+      throw new AppError('domain_pace_enabled must be true or false', 400);
+    }
+    Object.assign(filtered, normalizeDomainPace(filtered));
     if ('relay_offer' in filtered) filtered.relay_offer = String(filtered.relay_offer ?? '').slice(0, 2000);
     if (Object.keys(filtered).length === 0) return settingsService.get(userId);
 

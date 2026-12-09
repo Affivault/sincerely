@@ -34,6 +34,7 @@ import { EmptyState } from '../../components/shared/EmptyState';
 import { BulkConnect } from '../../components/mailbox/BulkConnect';
 import { useMicrosoftMail, useConnectMicrosoft, SuggestMicrosoftMailbox, MicrosoftTeamPanel, ConnectNextBanner, takeMicrosoftReturn } from '../../components/mailbox/MicrosoftConnect';
 import { BulkPace } from '../../components/mailbox/BulkPace';
+import { DomainPaceNote } from '../../components/mailbox/DomainPaceNote';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Email accounts.
@@ -563,6 +564,7 @@ export function EmailAccountsPage() {
             )}
             <div className="mt-2.5 space-y-2.5">
               {justConnected && <ConnectNextBanner email={justConnected} onDismiss={() => setJustConnected(null)} />}
+              <DomainPaceNote emails={list.filter((a: SmtpAccount) => a.is_active && !(a as SmtpAccount & { is_seed?: boolean }).is_seed).map((a: SmtpAccount) => a.email_address)} />
               <SuggestMicrosoftMailbox connected={list.map((a: SmtpAccount) => a.email_address)} />
               <MicrosoftTeamPanel connected={list.filter((a: SmtpAccount) => a.auth_kind === 'microsoft').map((a: SmtpAccount) => a.email_address)} />
             </div>
