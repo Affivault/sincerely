@@ -129,13 +129,14 @@ export function ContactPreviewPanel({
               aria-selected={person?.id === p.id}
               onClick={() => pick(p)}
               className={cn(
-                'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-caption font-medium max-w-[16rem]',
+                'inline-flex items-center gap-1.5 h-8 pl-0.5 pr-3 rounded-full border text-caption font-medium max-w-[16rem] transition-colors',
                 person?.id === p.id
-                  ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-surface)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
+                  ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
               )}
               title={p.email}
             >
+              <Avatar name={nameOf(p)} email={p.email} size="md" />
               <span className="truncate">{nameOf(p)}</span>
               {term.length >= 2 && !inAudience.has(p.id) && campaignId === null && (
                 <span className="opacity-70">(not in audience)</span>
