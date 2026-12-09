@@ -7,8 +7,9 @@ import { campaignsApi, type WrittenSequence } from '../../api/campaigns.api';
 import { WriteWithRelay } from '../../components/campaigns/WriteWithRelay';
 import { PersonalizationPanel, TimezoneCoverageNote, countGaps, shouldPauseLaunch } from '../../components/campaigns/PersonalizationPanel';
 import { ReadinessSummary } from '../../components/delivery/ReadinessPanel';
-import { previewPersonalization, countSpinVariants, PLACEHOLDER, blankTagsFor, TAG_LABELS, SAMPLE_PREVIEW_SENDER } from '@lemlist/shared';
+import { previewPersonalization, countSpinVariants, PLACEHOLDER, blankTagsFor, TAG_LABELS, SAMPLE_PREVIEW_SENDER, pickSignature, signatureHasContent, signatureTextToHtml } from '@lemlist/shared';
 import { smtpApi } from '../../api/smtp.api';
+import { settingsApi } from '../../api/settings.api';
 import { contactsApi, listsApi } from '../../api/contacts.api';
 import { sendingSchedulesApi, type SendingSchedule } from '../../api/sending-schedules.api';
 import { templateApi } from '../../api/template.api';
@@ -40,7 +41,6 @@ import {
   Trophy,
   Globe,
   History,
-  PenLine,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { StepType, formatDailyLimit, warmupAllowance } from '@lemlist/shared';
@@ -260,9 +260,6 @@ export function CampaignCreatePage() {
   const [showAiModal, setShowAiModal] = useState(false);
   /** The email editor's two faces: writing it, or reading it as a recipient. */
   const [editorView, setEditorView] = useState<'write' | 'preview'>('write');
-  // Bumped when copy is rewritten from outside the editor (the signature added
-  // to every email), so the editor remounts on the new text.
-  const [editorRev, setEditorRev] = useState(0);
   const [aiGoal, setAiGoal] = useState('');
   const [aiTone, setAiTone] = useState('professional');
   const [aiProduct, setAiProduct] = useState('');
@@ -404,6 +401,28 @@ export function CampaignCreatePage() {
     const byId = (id?: string | null) => (id ? smtpAccounts?.find((a: any) => a.id === id) : undefined);
     return (byId(campaignForm.smtp_account_id) || byId(senderPoolIds[0]) || null) as any;
   }, [smtpAccounts, campaignForm.smtp_account_id, senderPoolIds]);
+
+  // Who signs each email. {{signature}} is filled from the mailbox an email
+  // leaves from, so a rotating campaign has as many signatures as mailboxes:
+  // the pool when there is one, else every mailbox that can send (the same
+  // set the sender picks from). A mailbox with no signature of its own falls
+  // back to the default in Settings.
+  const { data: accountSettings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.get, staleTime: 60_000 });
+  const defaultSignatureHtml = useMemo(() => signatureTextToHtml(accountSettings?.default_signature), [accountSettings?.default_signature]);
+  const signers = useMemo<Signer[]>(() => {
+    const canSend = ((smtpAccounts || []) as any[]).filter((a) => a.is_active !== false && a.is_verified !== false && !a.is_seed);
+    const set = senderPoolIds.length > 0 ? canSend.filter((a) => senderPoolIds.includes(a.id)) : canSend;
+    const first = previewSender?.id;
+    return [...set]
+      .sort((a, b) => (a.id === first ? -1 : b.id === first ? 1 : 0))
+      .map((a) => ({
+        id: a.id,
+        name: a.from_name || a.label || a.email_address,
+        email: a.email_address,
+        signature: pickSignature(a.signature_html, defaultSignatureHtml),
+        source: signatureHasContent(a.signature_html) ? 'own' : signatureHasContent(defaultSignatureHtml) ? 'default' : 'none',
+      }));
+  }, [smtpAccounts, senderPoolIds, previewSender?.id, defaultSignatureHtml]);
 
   const { data: allLists } = useQuery({
     // Keyed by kind: ['lists'] alone was shared with the import page, which
@@ -1820,9 +1839,7 @@ export function CampaignCreatePage() {
                             <RecipientPreview
                               subject={steps[editingStep].subject || '(no subject)'}
                               bodyHtml={steps[editingStep].body_html || ''}
-                              fromName={previewSender?.from_name || previewSender?.label || PLACEHOLDER.senderName}
-                              fromEmail={previewSender?.email_address || PLACEHOLDER.senderEmail}
-                              signature={previewSender?.signature_html}
+                              signers={signers}
                               people={selectedContactsPreview}
                             />
                           ) : (
@@ -1916,7 +1933,7 @@ export function CampaignCreatePage() {
                             ones most emails use. */}
                         <div className="flex flex-wrap items-center gap-1.5" data-quick-tags>
                           <span className="text-caption text-[var(--text-tertiary)]">Insert into {activeField === 'subject' ? 'subject' : 'body'}:</span>
-                          {['first_name', 'company', 'job_title', 'website', 'city'].map((t) => (
+                          {['first_name', 'company', 'job_title', 'website', 'city', 'signature'].map((t) => (
                             <button
                               key={t}
                               type="button"
@@ -1932,34 +1949,11 @@ export function CampaignCreatePage() {
                           ))}
                         </div>
 
-                        {/* The sign-off: the sending mailbox's own signature. */}
-                        <SignatureControl
-                          bodyHtml={steps[editingStep].body_html || ''}
-                          mailbox={previewSender}
-                          rotating={!campaignForm.smtp_account_id && senderPoolIds.length > 1}
-                          missingElsewhere={emailSteps.filter((e) => e !== steps[editingStep] && !hasSignatureTag(e.body_html)).length}
-                          onAddHere={() => window.dispatchEvent(new CustomEvent('rte-insert-text', { detail: { text: SIGNATURE_BLOCK, atEnd: true } }))}
-                          onAddEverywhere={() => {
-                            setSteps((all) => all.map((st) => {
-                              if (st.step_type !== 'email') return st;
-                              const b = (st as any).body_html_b as string | undefined;
-                              return {
-                                ...st,
-                                body_html: hasSignatureTag(st.body_html) ? st.body_html : `${st.body_html || ''}${SIGNATURE_BLOCK}`,
-                                // Version B of an A/B test signs off too.
-                                ...(b && !hasSignatureTag(b) ? { body_html_b: `${b}${SIGNATURE_BLOCK}` } : {}),
-                              } as typeof st;
-                            }));
-                            // The editor reads its content once; remount it on the new copy.
-                            setEditorRev((r) => r + 1);
-                          }}
-                        />
-
                         {/* Body — WYSIWYG */}
                         <Field label="Email body">
                           <div onFocusCapture={() => setActiveField('body')}>
                             <RichTextEditor
-                              key={`${editingStep}-${editorRev}`}
+                              key={editingStep}
                               initialContent={steps[editingStep].body_html || ''}
                               onChange={(html) => updateStep(editingStep, { body_html: html })}
                               placeholder="Hi {{first_name}}, I noticed that {{company}} is…"
@@ -1989,9 +1983,7 @@ export function CampaignCreatePage() {
                           <RecipientPreview
                             subject={steps[editingStep].subject || '(no subject)'}
                             bodyHtml={steps[editingStep].body_html || ''}
-                            fromName={previewSender?.from_name || previewSender?.label || PLACEHOLDER.senderName}
-                            fromEmail={previewSender?.email_address || PLACEHOLDER.senderEmail}
-                            signature={previewSender?.signature_html}
+                            signers={signers}
                             people={selectedContactsPreview}
                           />
                         )}
@@ -3174,93 +3166,23 @@ function CapacityChart({ totalSends, dailyCapacity, sendDays, estDays }: {
   );
 }
 
-/* ─── Signature ──────────────────────────────────────────────── */
-
-/** What "Add signature" puts at the end of an email. */
-const SIGNATURE_BLOCK = '<p>{{signature}}</p>';
-const hasSignatureTag = (html?: string | null) => /\{\{\s*signature\s*(\|[^}]*)?\}\}/i.test(html || '');
-
-/**
- * Sign an email off with the mailbox's own signature. `{{signature}}` is
- * filled at send time from whichever mailbox the email leaves from, so a
- * campaign that rotates through several inboxes signs each one correctly,
- * and editing a signature in Mailboxes updates every campaign that uses it.
- */
-function SignatureControl({ bodyHtml, mailbox, rotating, missingElsewhere, onAddHere, onAddEverywhere }: {
-  bodyHtml: string;
-  mailbox: { id: string; email_address?: string; signature_html?: string | null } | null;
-  rotating: boolean;
-  /** Other emails in the sequence without the signature. */
-  missingElsewhere: number;
-  onAddHere: () => void;
-  onAddEverywhere: () => void;
-}) {
-  const here = hasSignatureTag(bodyHtml);
-  const hasOne = !!mailbox?.signature_html?.replace(/<[^>]*>/g, '').trim() || /<img\b/i.test(mailbox?.signature_html || '');
-  const setUpHref = mailbox ? `/email-accounts?mailbox=${mailbox.id}` : '/email-accounts';
-
-  return (
-    <div
-      className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2.5',
-        here ? 'border-emerald-500/25 bg-emerald-500/[0.06]' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]',
-      )}
-      data-signature-control
-    >
-      <span className={cn(
-        'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md',
-        here ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]',
-      )}>
-        {here ? <Check className="h-3.5 w-3.5" /> : <PenLine className="h-3.5 w-3.5" />}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-caption font-semibold text-[var(--text-primary)]">
-          {here ? 'Signed with your signature' : 'Signature'}
-        </p>
-        <p className="text-micro text-[var(--text-tertiary)] leading-snug">
-          {!mailbox
-            ? 'Pick a mailbox to send from; each email is signed with that mailbox\'s signature.'
-            : !hasOne
-              ? <>{mailbox.email_address} has no signature yet. <Link to={setUpHref} className="font-medium text-[var(--indigo-text)] hover:underline">Set one up</Link></>
-              : rotating
-                ? 'Each email is signed by the mailbox it leaves from.'
-                : <>From {mailbox.email_address}. <Link to={setUpHref} className="font-medium text-[var(--indigo-text)] hover:underline">Edit signature</Link></>}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {!here && (
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={onAddHere}
-            className="inline-flex h-7 items-center gap-1 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-white hover:brightness-110"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add to this email
-          </button>
-        )}
-        {missingElsewhere > 0 && (
-          <button
-            type="button"
-            onClick={onAddEverywhere}
-            className="inline-flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          >
-            {here ? `Add to the other ${missingElsewhere === 1 ? 'email' : `${missingElsewhere} emails`}` : 'Add to every email'}
-          </button>
-        )}
-      </div>
-    </div>
-  );
+/** A mailbox a campaign can send from, and what {{signature}} becomes for it. */
+interface Signer {
+  id: string;
+  name: string;
+  email: string;
+  signature: string | null;
+  /** Its own signature, the Settings default, or nothing at all. */
+  source: 'own' | 'default' | 'none';
 }
 
 /* ─── Recipient Preview ──────────────────────────────────────── */
 
-function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, signature, people = [] }: {
+function RecipientPreview({ subject, bodyHtml, signers = [], people = [] }: {
   subject: string;
-  /** The sending mailbox's signature HTML, for {{signature}}. */
-  signature?: string | null;
   bodyHtml: string;
-  fromName: string;
-  fromEmail: string;
+  /** The mailboxes this email can leave from, each with its signature. */
+  signers?: Signer[];
   /** The audience so far. Empty means sample data. */
   people?: any[];
 }) {
@@ -3276,8 +3198,13 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, signature, p
   const [who, setWho] = useState(0);
   const person = people.length > 0 ? people[who % people.length] : null;
   const seed = `preview-${person?.id ?? 'sample'}-${variation}`;
-  // {{signature}} is the sending mailbox's own, as a send fills it.
-  const sender = { ...SAMPLE_PREVIEW_SENDER, signature: signature || null };
+  // Which mailbox it is sent from: a rotating campaign can be read as each
+  // of them, signature and all - {{signature}} is filled as a send fills it.
+  const [fromIdx, setFromIdx] = useState(0);
+  const signer = signers.length > 0 ? signers[fromIdx % signers.length] : null;
+  const fromName = signer?.name || PLACEHOLDER.senderName;
+  const fromEmail = signer?.email || PLACEHOLDER.senderEmail;
+  const sender = { ...SAMPLE_PREVIEW_SENDER, email: fromEmail, signature: signer?.signature || null };
   const previewHtml = previewPersonalization(bodyHtml || '', { spinSeed: seed, contact: person ?? undefined, sender });
   const previewSubject = previewPersonalization(subject || '', { spinSeed: seed, contact: person ?? undefined });
   const variants = Math.max(countSpinVariants(subject || ''), countSpinVariants(bodyHtml || ''));
@@ -3323,12 +3250,12 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, signature, p
 
   return (
     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden" data-preview-client={client}>
-      <div className="flex items-center gap-2 px-3 py-1.5 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
         <Eye className="h-3 w-3 text-[var(--indigo-text)]" />
         <span className="text-micro font-bold text-[var(--text-secondary)]">
           {person ? 'As they will see it' : 'Inbox preview'}
         </span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
           <span className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5" role="tablist" aria-label="Preview in">
             {(['gmail', 'outlook', 'phone'] as const).map((c) => (
               <button
@@ -3342,6 +3269,19 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, signature, p
               </button>
             ))}
           </span>
+          {signers.length > 1 && (
+            <span className="inline-flex items-center gap-0.5" data-preview-from title="This campaign rotates between mailboxes; each signs with its own signature">
+              <button onClick={() => setFromIdx((i) => (i - 1 + signers.length) % signers.length)} className="icon-btn h-5 w-5" aria-label="Previous sender">
+                <ChevronLeft className="h-3 w-3" />
+              </button>
+              <span className="text-micro tabular text-[var(--text-tertiary)]">
+                sender {(fromIdx % signers.length) + 1} of {signers.length}
+              </span>
+              <button onClick={() => setFromIdx((i) => (i + 1) % signers.length)} className="icon-btn h-5 w-5" aria-label="Next sender">
+                <ChevronRight className="h-3 w-3" />
+              </button>
+            </span>
+          )}
           {variants > 1 && (
             <button
               onClick={() => setVariation((v) => v + 1)}
@@ -3364,7 +3304,7 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, signature, p
               </button>
             </span>
           ) : !person && (
-            <span className="text-micro text-[var(--text-tertiary)]">sample data — add people to see it as them</span>
+            <span className="text-micro text-[var(--text-tertiary)] whitespace-nowrap">sample contact</span>
           )}
         </div>
       </div>

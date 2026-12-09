@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { useSetupChecklistHidden } from '../../lib/setupChecklistPref';
@@ -822,7 +822,9 @@ export function SettingsPage() {
                     className="input-field resize-none"
                   />
                   <p className="mt-2 text-body text-[var(--text-tertiary)]">
-                    Use {'{{signature}}'} in emails to insert this
+                    {'{{signature}}'} in a campaign email inserts the signature of the mailbox it is sent from,
+                    so it changes with the sender. This one is used for any mailbox that has no signature of its own;
+                    set those in <Link to="/email-accounts" className="font-medium text-[var(--indigo-text)] hover:underline">Mailboxes</Link>.
                   </p>
                 </div>
 

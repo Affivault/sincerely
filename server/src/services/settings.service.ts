@@ -6,7 +6,7 @@ import { invalidateGuardSettings } from './bounce-guard.service.js';
 import { invalidateDomainLimit } from './domain-throttle.service.js';
 import { invalidateSignalGuardSettings } from './signal-guard.service.js';
 import { invalidateBlackoutDates } from './blackout.service.js';
-import { normalizeBlackoutDates, isCurrency } from '@lemlist/shared';
+import { normalizeBlackoutDates, isCurrency, signatureTextToHtml } from '@lemlist/shared';
 
 export interface UserSettings {
   id: string;
@@ -438,13 +438,16 @@ export const settingsService = {
     try {
       const { data } = await supabaseAdmin
         .from('user_settings')
-        .select('first_name, last_name, company')
+        .select('first_name, last_name, company, default_signature')
         .eq('user_id', userId)
         .maybeSingle();
       if (data) {
         value = {
           name: [data.first_name, data.last_name].filter(Boolean).join(' ').trim() || null,
           company: data.company || null,
+          // The account-wide signature from Settings: what {{signature}}
+          // falls back to when the sending mailbox has none of its own.
+          signature: signatureTextToHtml(data.default_signature) || null,
         };
       }
     } catch {

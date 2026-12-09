@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, User, Building2, Briefcase, Mail, Phone, Globe, Linkedin, Hash, Sparkles, MapPin, Globe2, Shuffle, Repeat } from 'lucide-react';
+import { ChevronDown, User, Building2, Briefcase, Mail, Phone, Globe, Linkedin, Hash, Sparkles, MapPin, Globe2, Shuffle, Repeat, PenLine } from 'lucide-react';
 
 export interface MergeTag {
   label: string;
@@ -39,6 +39,7 @@ const MERGE_TAGS: MergeTag[] = [
   { label: 'Your First Name', value: '{{sender_first_name}}', icon: User, category: 'You', description: 'Just your first name' },
   { label: 'Your Company', value: '{{sender_company}}', icon: Building2, category: 'You', description: 'Your company, from Settings' },
   { label: 'Your Email', value: '{{sender_email}}', icon: Mail, category: 'You', description: 'The mailbox this sends from' },
+  { label: 'Your Signature', value: '{{signature}}', icon: PenLine, category: 'You', description: 'The signature of the mailbox that sends it, so it changes with the sender' },
 
   // Custom
   { label: 'Custom Field 1', value: '{{custom_field_1}}', icon: Hash, category: 'Custom', description: 'First custom field on the contact' },
@@ -73,6 +74,22 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  // Placed against the window, not the editor panel: the panel is narrow and
+  // clips what overflows it, which cut the menu's names in half.
+  const [place, setPlace] = useState<{ top: number; right: number; width: number; maxHeight: number } | null>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const measure = () => {
+      const r = dropdownRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const width = Math.min(416, r.right - 16);
+      setPlace({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right), width, maxHeight: Math.max(240, window.innerHeight - r.bottom - 100) });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
+    return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
+  }, [isOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -124,13 +141,15 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
       )}
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] shadow-xl z-50 animate-fade-in overflow-hidden">
+        <div
+          style={place ? { position: 'fixed', top: place.top, right: place.right, width: place.width, marginTop: 0 } : undefined}
+          className="absolute right-0 top-full mt-2 w-[min(26rem,calc(100vw-2rem))] bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] shadow-xl z-50 animate-fade-in overflow-hidden">
           {/* Search */}
           <div className="p-3 border-b border-[var(--border-subtle)]">
             <input
               type="text"
-              placeholder="Search variables..."
-              aria-label="Search variables"
+              placeholder="Search personalizations..."
+              aria-label="Search personalizations"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-9 px-3 text-strong rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] focus:border-[var(--border-default)] focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 transition-all"
@@ -138,47 +157,50 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
             />
           </div>
 
-          {/* Tags list */}
-          <div className="max-h-64 overflow-y-auto py-2">
+          {/* Tags list: one roomy row per tag - name and tag on one line,
+              what it fills in underneath, never cut off. */}
+          <div className="overflow-y-auto pb-2" style={{ maxHeight: Math.min(448, place?.maxHeight ?? 448) }}>
             {categories.map((category) => (
-              <div key={category}>
-                <p className="px-4 py-1.5 text-body font-medium text-[var(--text-tertiary)]">
+              <div key={category} className="pt-1">
+                <p className="sticky top-0 z-[1] bg-[var(--bg-surface)] px-4 pt-3 pb-1.5 text-micro font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">
                   {category}
                 </p>
-                {filteredTags
-                  .filter((t) => t.category === category)
-                  .map((tag) => (
-                    <button
-                      key={tag.value}
-                      type="button"
-                      onClick={() => handleInsert(tag)}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[var(--bg-hover)] transition-colors text-left"
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
-                        <tag.icon className="h-4 w-4" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-strong font-medium text-[var(--text-primary)]">{tag.label}</p>
-                        <p className="text-body text-[var(--text-tertiary)] truncate">{tag.description}</p>
-                      </div>
-                      <code className="text-body text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-1.5 py-0.5 rounded font-mono">
-                        {tag.value}
-                      </code>
-                    </button>
-                  ))}
+                <div className="px-2">
+                  {filteredTags
+                    .filter((t) => t.category === category)
+                    .map((tag) => (
+                      <button
+                        key={tag.value}
+                        type="button"
+                        onClick={() => handleInsert(tag)}
+                        className="w-full flex items-start gap-3 rounded-lg px-2.5 py-2.5 hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] focus:outline-none transition-colors text-left"
+                      >
+                        <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+                          <tag.icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-3">
+                            <span className="text-strong font-medium text-[var(--text-primary)] whitespace-nowrap">{tag.label}</span>
+                            <code className="min-w-0 truncate text-micro text-[var(--text-tertiary)] font-mono">{tag.value}</code>
+                          </span>
+                          <span className="mt-0.5 block text-caption text-[var(--text-tertiary)] leading-snug">{tag.description}</span>
+                        </span>
+                      </button>
+                    ))}
+                </div>
               </div>
             ))}
 
             {!search && (
-              <div className="mt-1 border-t border-[var(--border-subtle)] pt-2">
+              <div className="mt-2 mx-2 border-t border-[var(--border-subtle)] pt-2">
                 {WRITING_TIPS.map((tip) => (
-                  <div key={tip.title} className="flex items-start gap-3 px-4 py-2">
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)]">
-                      <tip.icon className="h-4 w-4" />
-                    </div>
+                  <div key={tip.title} className="flex items-start gap-3 px-2.5 py-2.5">
+                    <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-[var(--indigo-subtle)] text-[var(--indigo-text)]">
+                      <tip.icon className="h-3.5 w-3.5" />
+                    </span>
                     <div className="min-w-0">
                       <p className="text-strong font-medium text-[var(--text-primary)]">{tip.title}</p>
-                      <p className="text-body text-[var(--text-tertiary)] leading-snug">{tip.body}</p>
+                      <p className="mt-0.5 text-caption text-[var(--text-tertiary)] leading-snug">{tip.body}</p>
                     </div>
                   </div>
                 ))}
@@ -186,7 +208,7 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
             )}
 
             {filteredTags.length === 0 && (
-              <p className="px-4 py-6 text-strong text-[var(--text-tertiary)] text-center">No variables found</p>
+              <p className="px-4 py-6 text-strong text-[var(--text-tertiary)] text-center">Nothing matches &ldquo;{search}&rdquo;</p>
             )}
           </div>
         </div>

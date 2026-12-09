@@ -3,7 +3,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import {
   baseSubject, blankTagsFor, extractTags, stepHasVariantB, assignVariant,
-  TAG_LABELS, SENDER_TAGS, LINK_TAGS,
+  TAG_LABELS, SENDER_TAGS, LINK_TAGS, pickSignature,
   type CampaignPreview, type PreviewEmail, type ThreadMode, type SenderIdentity,
 } from '@lemlist/shared';
 import { interpolateMergeTags } from './sequence.service.js';
@@ -228,7 +228,7 @@ export async function previewAsContact(userId: string, input: PreviewInput): Pro
     ...identity,
     email: mailbox.account?.email_address || null,
     // {{signature}} as the send fills it: from the mailbox the email leaves from.
-    signature: mailbox.account?.signature_html || null,
+    signature: pickSignature(mailbox.account?.signature_html, identity.signature),
   };
   // {{company_size}} and the like read the company record: loaded only if used.
   const tagContact = (await withCompanyRecord(userId, contact as any,

@@ -8,7 +8,7 @@ import { fireEvent } from './webhook.service.js';
 import * as sse from './sse.service.js';
 import { checkAndAutoCompleteCampaign, htmlToText } from './sequence.service.js';
 import { autopilotAllowance, baseSubject, RELAY_ATTACHMENT_LIMIT_BYTES } from '@lemlist/shared';
-import { renderMergeTags, spin, type SenderIdentity } from '@lemlist/shared';
+import { renderMergeTags, spin, pickSignature, type SenderIdentity } from '@lemlist/shared';
 import { personaliseBookingLinks } from '../utils/booking-token.js';
 import { settingsService } from './settings.service.js';
 import { trackingBaseUrl } from './tracking-domain.service.js';
@@ -815,11 +815,13 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   // The sequence engine deferred the {{sender_*}} tags because none of this
   // was settled yet: which mailbox would win SSE selection, and so what name
   // the recipient would see. It is settled now, so fill them.
-  const senderIdentity = {
-    ...(campaign.user_id ? await settingsService.senderIdentity(campaign.user_id) : {}),
+  const accountIdentity: SenderIdentity = campaign.user_id ? await settingsService.senderIdentity(campaign.user_id) : {};
+  const senderIdentity: SenderIdentity = {
+    ...accountIdentity,
     email: smtpAccount.email_address,
-    // {{signature}}: the signature of the mailbox this email leaves from.
-    signature: smtpAccount.signature_html || null,
+    // {{signature}}: the signature of the mailbox this email leaves from,
+    // so it rotates with the sender; the Settings default when it has none.
+    signature: pickSignature(smtpAccount.signature_html, accountIdentity.signature),
   };
   const fillSenderTags = (text: string) => renderMergeTags(text, { sender: senderIdentity });
 

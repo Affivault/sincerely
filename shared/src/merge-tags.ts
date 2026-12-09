@@ -186,6 +186,14 @@ export function renderMergeTags(text: string, ctx: MergeContext): string {
   const values = buildTagValues(ctx);
   const defer = new Set((ctx.defer || []).map((t) => t.toLowerCase()));
 
+  // A signature is a block of its own (usually paragraphs or a table), and
+  // the editor puts {{signature}} inside a paragraph. A <p> in a <p> is not
+  // HTML, and mail clients repair it with stray gaps, so the paragraph
+  // around the tag becomes a plain block.
+  if (!defer.has('signature')) {
+    text = text.replace(/<p(\s[^>]*)?>(\s*\{\{\s*signature\s*(?:\|[^}]*)?\}\}\s*)<\/p>/gi, '<div$1>$2</div>');
+  }
+
   return text.replace(TAG_PATTERN, (whole, rawName: string, rawFallback?: string) => {
     const name = rawName.toLowerCase();
     if (defer.has(name)) return whole;
