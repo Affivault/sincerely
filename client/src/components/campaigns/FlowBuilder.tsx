@@ -281,7 +281,7 @@ export function WithFields({ text }: { text: string }) {
         /^\{\{[^}]+\}\}$/.test(part) ? (
           // A field reads as what goes there ("First name"), the way the
           // email will read - not as template code in a monospace box.
-          <span key={i} className="inline-block rounded-[5px] bg-[var(--indigo-subtle)] px-1.5 py-px align-baseline text-[0.88em] font-medium leading-snug text-[var(--indigo-text)]">
+          <span key={i} className="inline-block rounded-md bg-[var(--indigo-subtle)] px-1.5 py-px align-baseline text-[0.88em] font-medium leading-snug text-[var(--indigo-text)]">
             {fieldLabel(part.slice(2, -2))}
           </span>
         ) : (

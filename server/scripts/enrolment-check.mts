@@ -546,5 +546,54 @@ console.log('\nanother account’s contact list cannot shield your contact');
      result.added === 1 && !result.reasons.crm_contact_only, JSON.stringify(result));
 }
 
+console.log('\na green-only campaign whose whole audience is unsure says so, and does not launch empty');
+{
+  /*
+   * The first real launch in production: 4,847 leads picked, every one of
+   * them checked to 60 ("domain takes mail, mailbox not confirmed"), the
+   * campaign on the default of verified-only. All 4,847 were turned away at
+   * enrolment, the builder threw that result away and launched anyway, and
+   * the server answered "Campaign must have at least one contact".
+   */
+  const { emptyAudienceAdvice, emptyCampaignLaunchMessage } = await import('@lemlist/shared');
+  const checked = '2026-12-07T14:25:44Z';
+  const unsure = [1, 2, 3].map((n) => contact({
+    id: `u${n}`, email: `desk${n}@broker.example`,
+    dcs_verified_at: checked, dcs_score: 60, dcs_syntax_ok: true, dcs_domain_ok: true,
+  }));
+  world = freshWorld(unsure, { boundToList: false });
+  world.campaigns[0].send_lights = ['green'];
+
+  const result = await campaignContactsService.add(CAMPAIGN, unsure.map((u) => u.id));
+  is('nobody went in, and each was skipped as unsure',
+     result.added === 0 && result.total === 0 && result.reasons.light_amber === 3, JSON.stringify(result));
+
+  const advice = emptyAudienceAdvice(result, ['green']);
+  is('the builder is told the campaign is empty, not that nobody was picked',
+     !!advice && /3 people were left out/.test(advice.body) && /Include Unsure/.test(advice.body), JSON.stringify(advice));
+  is('and offered the one change that lets them in',
+     JSON.stringify(advice?.widenTo) === '["green","amber"]' && advice?.widenGains === 3, JSON.stringify(advice));
+  is('a campaign with people in it needs no advice', emptyAudienceAdvice({ ...result, total: 4 }, ['green']) === null);
+  is('a skip the lights cannot fix offers no widening',
+     emptyAudienceAdvice({ added: 0, skipped: 2, total: 0, reasons: { unsubscribed: 2 }, skips: [] }, ['green'])?.widenTo === null);
+
+  world.campaigns[0].send_lights = ['green', 'amber'];
+  const again = await campaignContactsService.add(CAMPAIGN, unsure.map((u) => u.id));
+  is('with Unsure included the same people are enrolled', again.added === 3 && again.total === 3, JSON.stringify(again));
+
+  const msg = emptyCampaignLaunchMessage(['green']);
+  is('the server explains an empty launch rather than "at least one contact"',
+     !/at least one contact/.test(msg) && /verified/.test(msg) && /Unsure/.test(msg), msg);
+
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../../client/src/pages/campaigns/CampaignCreatePage.tsx', import.meta.url), 'utf8');
+  is('the builder checks the enrolment before it launches', /emptyAudienceAdvice\(saved\.enrol/.test(page));
+  is('the header Launch goes through the confirm, not straight to a launch',
+     !/\]\), handleSaveAndLaunch\)\}/.test(page) && /setShowLaunchConfirm\(true\); \}\)\}/.test(page));
+  is('the confirm will not fire at nobody', /disabled=\{launching \|\| launchWillSend === 0\}/.test(page));
+  const svc = readFileSync(new URL('../src/services/campaigns.service.ts', import.meta.url), 'utf8');
+  is('launch uses the explaining message', /emptyCampaignLaunchMessage\(/.test(svc) && !/must have at least one contact/.test(svc));
+}
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

@@ -5,6 +5,9 @@ import { Check, Search, Users, X, Plus, Loader2 } from 'lucide-react';
 import type { ContactWithTags } from '@lemlist/shared';
 import { contactsApi } from '../../api/contacts.api';
 import { Avatar } from '../shared/Avatar';
+import { keepPrevious } from '../../lib/listQuery';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { blockedProps } from '../../lib/blockedAction';
 import { cn } from '../../lib/utils';
 
 /*
@@ -40,6 +43,9 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
   const [debounced, setDebounced] = useState('');
   const [picked, setPicked] = useState<Map<string, ContactWithTags>>(new Map());
   const searchRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Tab stays inside the dialog, and focus goes back where it came from.
+  useFocusTrap(panelRef, isOpen);
   // Held in a ref: the parent passes a new function each render, and the
   // reset below must run when the dialog opens, not on every render.
   const closeRef = useRef(onClose);
@@ -66,7 +72,7 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
     queryKey: ['contacts', 'picker', source, debounced],
     queryFn: () => contactsApi.list({ limit: PAGE, search: debounced || undefined, list_id: source || undefined }),
     enabled: isOpen,
-    placeholderData: (prev) => prev,
+    ...keepPrevious,
   });
   const people: ContactWithTags[] = data?.data || [];
   const total: number = (data as any)?.total ?? people.length;
@@ -101,6 +107,8 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
     <div className="fixed inset-0 z-[58] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-[rgba(24,25,29,0.32)] backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Add people"
@@ -142,7 +150,7 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
                 key={l.id}
                 active={source === l.id}
                 onClick={() => setSource(l.id)}
-                icon={<span className="flex h-3.5 w-3.5 items-center justify-center rounded-[4px] bg-[var(--indigo-subtle)] text-[9px] font-bold text-[var(--indigo-text)]">{l.name.slice(0, 1).toUpperCase()}</span>}
+                icon={<span className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[var(--indigo-subtle)] text-micro font-bold text-[var(--indigo-text)]">{l.name.slice(0, 1).toUpperCase()}</span>}
                 label={l.name}
                 count={l.contact_count ?? undefined}
               />
@@ -195,8 +203,7 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
                       type="button"
                       role="checkbox"
                       aria-checked={already || on}
-                      aria-disabled={already}
-                      onClick={() => toggle(p)}
+                      {...blockedProps(already ? 'Already in this campaign' : null, () => toggle(p))}
                       className={cn(
                         'group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors',
                         already ? 'cursor-default' : on ? 'bg-[var(--indigo-subtle)]' : 'hover:bg-[var(--bg-hover)]',

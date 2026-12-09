@@ -45,8 +45,9 @@ import { keepPrevious } from '../../lib/listQuery';
 import { blockedProps, BLOCKED_CLASS } from '../../lib/blockedAction';
 import type {
   CreateCampaignInput, CreateStepInput, CampaignStep, SmtpAccount, ContactWithTags,
-  PersonalizationAudit,
+  PersonalizationAudit, EnrolResult, EmptyAudienceAdvice,
 } from '@lemlist/shared';
+import { emptyAudienceAdvice } from '@lemlist/shared';
 
 const BROWSER_TZ = (() => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; }
@@ -709,6 +710,14 @@ export function CampaignCreatePage() {
 
   const [launching, setLaunching] = useState(false);
   const [showLaunchConfirm, setShowLaunchConfirm] = useState(false);
+  // How many of the audience the chosen lights would actually email, as the
+  // launch dialog's picker counts it. Null until it has counted.
+  const [launchWillSend, setLaunchWillSend] = useState<number | null>(null);
+  // Set when a save left the campaign with nobody in it: the launch stops
+  // and says why, instead of asking the server to launch an empty campaign.
+  const [emptyAudience, setEmptyAudience] = useState<
+    { advice: EmptyAudienceAdvice; result: EnrolResult } | null
+  >(null);
   // Set when the server refuses the launch, carrying its reasons with it.
   const [launchRefusal, setLaunchRefusal] = useState<
     (Refusal & { campaignId: string; scheduledIso: string | null }) | null
@@ -723,7 +732,9 @@ export function CampaignCreatePage() {
   const [sendMode, setSendMode] = useState<'now' | 'schedule'>('now');
   const [scheduleAt, setScheduleAt] = useState('');
 
-  const saveCampaign = async (overrides: Partial<CreateCampaignInput> = {}): Promise<string | null> => {
+  const saveCampaign = async (
+    overrides: Partial<CreateCampaignInput> = {},
+  ): Promise<{ campaignId: string; enrol: EnrolResult | null } | null> => {
     try {
       const payload = { ...campaignForm, ...overrides };
       const campaign = isEdit
@@ -759,11 +770,14 @@ export function CampaignCreatePage() {
         }
       }
 
+      // Kept, not thrown away: it is the only account of who was turned
+      // away at the door, and a launch needs to know if that was everyone.
+      let enrol: EnrolResult | null = null;
       if (selectedContactIds.length > 0) {
-        await campaignsApi.addContacts(campaignId, selectedContactIds);
+        enrol = await campaignsApi.addContacts(campaignId, selectedContactIds);
       }
 
-      return campaignId;
+      return { campaignId, enrol };
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Failed to save');
       return null;
@@ -877,7 +891,7 @@ export function CampaignCreatePage() {
     setPendingAudit(null);
   };
 
-  const handleSaveAndLaunch = async () => {
+  const handleSaveAndLaunch = async (extra: Partial<CreateCampaignInput> = {}) => {
     if (!campaignForm.name) {
       toast.error('Give the campaign a name first');
       focusName();
@@ -902,8 +916,28 @@ export function CampaignCreatePage() {
     // directly) so a failed/cancelled schedule attempt never leaks a stale
     // scheduled_at into a later, unrelated save (e.g. "Save draft").
     setLaunching(true);
-    const campaignId = await saveCampaign({ scheduled_at: scheduledIso });
-    if (!campaignId) { setLaunching(false); return; }
+    const saved = await saveCampaign({ ...extra, scheduled_at: scheduledIso });
+    if (!saved) { setLaunching(false); return; }
+    const { campaignId } = saved;
+
+    /*
+     * Everybody picked, nobody enrolled. This used to carry on and launch,
+     * and the server refused an empty campaign with "must have at least one
+     * contact" - read, reasonably, as "you selected nobody", by someone who
+     * had selected thousands that the campaign's email lights then turned
+     * away. Say what actually happened, and offer the fix.
+     */
+    if (saved.enrol) {
+      const lights = (extra.send_lights ?? campaignForm.send_lights) as SendLight[] | undefined;
+      const advice = emptyAudienceAdvice(saved.enrol, lights ?? null);
+      if (advice) {
+        queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+        setShowLaunchConfirm(false);
+        setEmptyAudience({ advice, result: saved.enrol });
+        setLaunching(false);
+        return;
+      }
+    }
 
     // Last honest look at the copy before it goes out: which merge tags does
     // this sequence use, and how many of these contacts can actually answer
@@ -1209,7 +1243,9 @@ export function CampaignCreatePage() {
             [selectedContactIds.length === 0, 'Choose who this campaign goes to'],
             [!campaignForm.smtp_account_id, 'Choose a mailbox to send from'],
             [totalIssues > 0, `${totalIssues} issue${totalIssues === 1 ? '' : 's'} still to resolve`],
-          ]), handleSaveAndLaunch)}
+          // Through the confirm, never straight to a launch: it is where the
+          // email lights and "how many will actually be emailed" are shown.
+          ]), () => { setWizardStep(3); setShowLaunchConfirm(true); })}
           className={cn(
             'inline-flex items-center gap-1.5 px-3 h-7 rounded-md text-body font-semibold transition-all',
             isReady
@@ -2568,12 +2604,18 @@ export function CampaignCreatePage() {
                         value={(campaignForm.send_lights as SendLight[] | undefined) ?? [...SEND_LIGHTS]}
                         onChange={(next) => setCampaignForm({ ...campaignForm, send_lights: next })}
                         contactIds={selectedContactIds}
+                        onWillSend={setLaunchWillSend}
                       />
                     </div>
                     <ReadinessSummary />
-                    <div className="flex justify-end gap-2 pt-2">
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      {launchWillSend === 0 && (
+                        <p className="mr-auto text-caption text-amber-700 dark:text-amber-300" data-launch-nobody>
+                          Nobody would be emailed with these lights.
+                        </p>
+                      )}
                       <Button variant="secondary" onClick={() => setShowLaunchConfirm(false)}>Cancel</Button>
-                      <Button onClick={handleSaveAndLaunch} disabled={launching}>
+                      <Button onClick={() => handleSaveAndLaunch()} disabled={launching || launchWillSend === 0}>
                         {sendMode === 'schedule' ? <CalendarClock className="h-3.5 w-3.5" /> : <Rocket className="h-3.5 w-3.5" />}
                         {launching ? 'Working…' : sendMode === 'schedule' ? 'Confirm & schedule' : 'Confirm & launch'}
                       </Button>
@@ -2730,6 +2772,38 @@ export function CampaignCreatePage() {
 
       {/* The readiness summary further up this page is information; this is
           the decision. It only appears because the server refused. */}
+      {emptyAudience && (
+        <Modal
+          isOpen
+          onClose={() => setEmptyAudience(null)}
+          title={emptyAudience.advice.title}
+        >
+          <div className="space-y-4" data-empty-audience>
+            <p className="text-strong text-[var(--text-secondary)] leading-relaxed">{emptyAudience.advice.body}</p>
+            <p className="text-caption text-[var(--text-tertiary)]">The campaign is saved as a draft. Nothing has been sent.</p>
+            <div className="flex flex-wrap justify-end gap-2 pt-1">
+              <Button variant="secondary" onClick={() => { setEmptyAudience(null); setWizardStep(2); }}>
+                Back to audience
+              </Button>
+              {emptyAudience.advice.widenTo && (
+                <Button
+                  disabled={launching}
+                  onClick={() => {
+                    const next = emptyAudience.advice.widenTo as SendLight[];
+                    setCampaignForm({ ...campaignForm, send_lights: next });
+                    setEmptyAudience(null);
+                    handleSaveAndLaunch({ send_lights: next });
+                  }}
+                >
+                  <Rocket className="h-3.5 w-3.5" />
+                  {launching ? 'Working…' : `Include Unsure (${emptyAudience.advice.widenGains.toLocaleString()}) and launch`}
+                </Button>
+              )}
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {launchRefusal && (
         <PreflightDialog
           refusal={launchRefusal}
@@ -2995,8 +3069,8 @@ function SendForecast({ forecast }: { forecast: Forecast }) {
             >
               {total > 0 ? (
                 <>
-                  {d.followUps > 0 && <div className={cn('bg-[var(--indigo)] opacity-40', d.first > 0 ? 'rounded-t-[3px] mb-px' : 'rounded-t-[3px]')} style={{ height: h(d.followUps) }} />}
-                  {d.first > 0 && <div className={cn('bg-[var(--indigo)]', d.followUps > 0 ? '' : 'rounded-t-[3px]')} style={{ height: h(d.first) }} />}
+                  {d.followUps > 0 && <div className={cn('bg-[var(--indigo)] opacity-40', d.first > 0 ? 'rounded-t-sm mb-px' : 'rounded-t-sm')} style={{ height: h(d.followUps) }} />}
+                  {d.first > 0 && <div className={cn('bg-[var(--indigo)]', d.followUps > 0 ? '' : 'rounded-t-sm')} style={{ height: h(d.first) }} />}
                 </>
               ) : (
                 <div className={cn('h-[2px] rounded-full', d.open ? 'bg-[var(--border-default)]' : 'bg-[var(--border-subtle)] opacity-60')} />

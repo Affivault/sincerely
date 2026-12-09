@@ -67,13 +67,15 @@ is('a progress pill on every page', /<ImportProgressPill \/>/.test(client('compo
 
 console.log('\n9. the dashboard says how today is going');
 is('a today endpoint, scoped to the account', /async today\(userId: string/.test(server('services/analytics.service.ts')) && /eq\('campaigns\.user_id', userId\)/.test(server('services/analytics.service.ts')));
-is('shown under the greeting', /<TodayPulse \/>/.test(client('pages/dashboard/DashboardPage.tsx')));
+// The pulse became the day brief's opening line when Home was rewritten (#643).
+is('shown under the greeting', /<DayBrief/.test(client('pages/dashboard/DashboardPage.tsx')) && /analyticsApi\.today/.test(client('components/dashboard/DayBrief.tsx')));
 
 console.log('\n10. the campaign builder');
 const flow = client('components/campaigns/FlowBuilder.tsx');
 const camp = client('pages/campaigns/CampaignCreatePage.tsx');
-is('the sequence at a glance', /data-sequence-ruler/.test(flow));
-is('the add-step menu opens where there is room (Email and Wait were cut off)', /setOpenUp\(/.test(flow) && !/showAbove \? 'bottom-full mb-1\.5'/.test(flow));
+// The ruler gave way to the day written on each card (#650).
+is('the sequence at a glance', /`Day \$\{dayOffset \+ 1\}`/.test(flow));
+is('the add-step menu opens where there is room (Email and Wait were cut off)', /setPlace\(up \?/.test(flow) && !/showAbove \? 'bottom-full mb-1\.5'/.test(flow));
 is('one-click merge tags at the cursor', /data-quick-tags/.test(camp) && /onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/.test(camp));
 is('write / preview as recipient', /data-editor-view/.test(camp) && /data-editor-preview/.test(camp));
 
