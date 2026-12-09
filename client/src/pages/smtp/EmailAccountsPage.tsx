@@ -35,6 +35,7 @@ import { BulkConnect } from '../../components/mailbox/BulkConnect';
 import { useMicrosoftMail, useConnectMicrosoft, SuggestMicrosoftMailbox, MicrosoftTeamPanel, ConnectNextBanner, takeMicrosoftReturn } from '../../components/mailbox/MicrosoftConnect';
 import { BulkPace } from '../../components/mailbox/BulkPace';
 import { DomainPaceNote } from '../../components/mailbox/DomainPaceNote';
+import { DomainPaceEditor } from '../../components/mailbox/DomainPaceEditor';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Email accounts.
@@ -601,6 +602,8 @@ export function EmailAccountsPage() {
           {/* Sits with the sending domains because it is the same job — which
               domains vouch for this email — even though this one is about the
               links inside rather than the address it came from. */}
+          {/* How fast each sending domain may send, across all its mailboxes. */}
+          <DomainPaceEditor className="mb-4" emails={list.filter((a: SmtpAccount) => a.is_active).map((a: SmtpAccount) => a.email_address)} />
           <TrackingDomainPanel />
         </div>
       )}

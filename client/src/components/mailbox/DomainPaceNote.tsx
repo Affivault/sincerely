@@ -74,7 +74,7 @@ export function DomainPaceNote({ emails }: { emails: string[] }) {
         The {where} share one pace: one campaign email per domain every {minutes(pace.gap_min_seconds)}&ndash;{minutes(pace.gap_max_seconds)} minutes
         {pace.daily_limit > 0 ? `, at most ${pace.daily_limit} a day` : ''}.
       </p>
-      <Link to="/settings?tab=ai" className="text-caption font-medium text-[var(--indigo-text)] hover:underline">
+      <Link to="/email-accounts?tab=domains" className="text-caption font-medium text-[var(--indigo-text)] hover:underline">
         Change
       </Link>
     </div>
