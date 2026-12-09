@@ -29,6 +29,8 @@ import type { FlowStep } from '../../components/campaigns/FlowBuilder';
 import { ContactPreviewPanel } from '../../components/campaigns/ContactPreviewPanel';
 import { BlackoutDatesEditor } from '../../components/shared/BlackoutDatesEditor';
 import { PreflightDialog, type Refusal } from '../../components/campaigns/LaunchPreflight';
+import { LaunchMoment } from '../../components/campaigns/LaunchMoment';
+import { BuilderTabs } from '../../components/campaigns/BuilderTabs';
 import { SendLightsPicker } from '../../components/campaigns/SendLightsPicker';
 import { DEFAULT_SEND_LIGHTS, SEND_LIGHTS, type SendLight } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
@@ -66,8 +68,8 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WIZARD_STEPS = [
   { label: 'Sending', icon: Settings, description: 'Set up for you' },
   { label: 'Sequence', icon: Layers, description: 'What you will say' },
-  { label: 'Audience', icon: Users, description: 'Who will receive it' },
-  { label: 'Review', icon: Rocket, description: 'Check & launch' },
+  { label: 'People', icon: Users, description: 'Who will receive it' },
+  { label: 'Launch', icon: Rocket, description: 'Check & launch' },
 ];
 const WIZARD_ORDER = [1, 2, 0, 3] as const;
 
@@ -102,23 +104,6 @@ function Field({ label, hint, controlId, children }: { label: React.ReactNode; h
       {body}
       {hint && <p className="text-caption text-[var(--text-tertiary)] mt-1.5">{hint}</p>}
     </div>
-  );
-}
-
-/* One section of a settings page: what it is and why on the left, the
-   controls on the right. Stacks on a phone. */
-function SettingsSection({ title, description, action, children }: {
-  title: string; description?: string; action?: React.ReactNode; children: React.ReactNode;
-}) {
-  return (
-    <section className="grid grid-cols-1 md:grid-cols-[13rem_1fr] gap-x-8 gap-y-3 px-5 py-6 sm:px-6">
-      <div>
-        <h2 className="text-strong font-semibold text-[var(--text-primary)]">{title}</h2>
-        {description && <p className="mt-1 text-caption leading-snug text-[var(--text-tertiary)]">{description}</p>}
-        {action && <div className="mt-2">{action}</div>}
-      </div>
-      <div className="min-w-0">{children}</div>
-    </section>
   );
 }
 
@@ -196,6 +181,22 @@ export function CampaignCreatePage() {
   const focusName = () => { nameRef.current?.focus(); nameRef.current?.select(); };
 
   const [senderPoolIds, setSenderPoolIds] = useState<string[]>([]);
+  const tabsId = useId();
+  // The last save's enrolment: who is actually in the campaign, which the
+  // launch moment counts (lights can turn some of the picked people away).
+  const lastEnrolRef = useRef<EnrolResult | null>(null);
+  // Set once a launch succeeds: what the launch moment shows. Captured at
+  // that instant, because the campaign refetches as no longer a draft.
+  const [launched, setLaunched] = useState<null | {
+    campaignId: string;
+    mode: 'now' | 'scheduled';
+    name: string;
+    recipients: { id: string; name: string; email: string }[];
+    total: number;
+    emailsPerPerson: number;
+    firstSendLabel: string;
+    fromLabel: string;
+  }>(null);
   const [testEmailTo, setTestEmailTo] = useState('');
   const [testSmtpId, setTestSmtpId] = useState('');
   const [sendingTest, setSendingTest] = useState(false);
@@ -261,7 +262,7 @@ export function CampaignCreatePage() {
    * campaign is not worth warning about, and neither is one that has just
    * been saved - `clear()` drops the draft, so savedAt goes with it.
    */
-  const isDirty = !draft.decision.restore
+  const isDirty = !launched && !draft.decision.restore
     && (!!campaignForm.name?.trim() || steps.length > 0 || selectedContactIds.length > 0);
   useUnsavedChangesWarning(isDirty);
 
@@ -282,11 +283,11 @@ export function CampaignCreatePage() {
   // Bounce out to the read-only detail page instead of letting the user fill
   // out the whole wizard only to hit a save error at the end.
   useEffect(() => {
-    if (isEdit && existingCampaign && existingCampaign.status !== 'draft') {
+    if (isEdit && existingCampaign && existingCampaign.status !== 'draft' && !launched) {
       toast.error('This campaign has already launched — only draft campaigns can be edited.');
       navigate(`/campaigns/${id}`, { replace: true });
     }
-  }, [isEdit, existingCampaign, id, navigate]);
+  }, [isEdit, existingCampaign, id, navigate, launched]);
 
   const { data: existingSenderPool } = useQuery({
     queryKey: ['sender-pool', id],
@@ -776,6 +777,7 @@ export function CampaignCreatePage() {
       if (selectedContactIds.length > 0) {
         enrol = await campaignsApi.addContacts(campaignId, selectedContactIds);
       }
+      lastEnrolRef.current = enrol;
 
       return { campaignId, enrol };
     } catch (err: any) {
@@ -859,10 +861,26 @@ export function CampaignCreatePage() {
       await campaignsApi.launch(campaignId, acknowledge);
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       queryClient.invalidateQueries({ queryKey: ['setup-state'] });
-      toast.success(scheduledIso
-        ? `Campaign scheduled for ${new Date(scheduledIso).toLocaleString()}`
-        : 'Campaign launched!');
-      navigate(`/campaigns/${campaignId}`);
+      // Launched: the local copy is a duplicate of what is on the server now,
+      // and must not be offered back as unsaved work next time.
+      draft.clear();
+      const people: any[] = selectedContactsPreview || [];
+      const sender = previewSender as any;
+      const mailboxes = senderPoolIds.length || (campaignForm.smtp_account_id ? 1 : 0);
+      setLaunched({
+        campaignId,
+        mode: scheduledIso ? 'scheduled' : 'now',
+        name: campaignForm.name || 'Untitled campaign',
+        recipients: people.slice(0, 12).map((c) => ({
+          id: c.id,
+          name: [c.first_name, c.last_name].filter(Boolean).join(' ') || c.email,
+          email: c.email,
+        })),
+        total: lastEnrolRef.current?.total ?? selectedContactIds.length,
+        emailsPerPerson: steps.filter((st) => st.step_type === 'email').length,
+        firstSendLabel: firstSendLabel(campaignForm, scheduleAt && scheduledIso ? scheduleAt : null),
+        fromLabel: mailboxes > 1 ? `${mailboxes} mailboxes` : sender?.email_address || 'your mailbox',
+      });
     } catch (err: any) {
       /*
        * The server refuses a launch it thinks is unsafe, and attaches the
@@ -1060,7 +1078,7 @@ export function CampaignCreatePage() {
   // index, so editing steps would shift that index out from under them.
   // Bounce out to the read-only detail page instead of letting the user fill
   // out the whole wizard only to hit a save error at the end.
-  if (isEdit && existingCampaign && existingCampaign.status !== 'draft') {
+  if (isEdit && existingCampaign && existingCampaign.status !== 'draft' && !launched) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Spinner size="lg" />
@@ -1190,9 +1208,6 @@ export function CampaignCreatePage() {
           Campaigns
         </button>
         <div className="hidden sm:block h-5 w-px bg-[var(--border-subtle)]" />
-        <span className="hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] border border-[rgba(47,63,156,0.18)] flex-shrink-0">
-          <Rocket className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
-        </span>
         <h1 className="sr-only">{isEdit ? 'Edit campaign' : 'New campaign'}</h1>
         <input
           ref={nameRef}
@@ -1262,58 +1277,30 @@ export function CampaignCreatePage() {
         </>}
       </header>
 
-      {/* ── Wizard progress stepper ──────────────────────────── */}
-      <div className="flex-shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 sm:px-6 py-3">
-        <div className="flex items-center max-w-3xl mx-auto">
-          {WIZARD_ORDER.map((i, pos) => {
-            const ws = WIZARD_STEPS[i];
-            const Icon = ws.icon;
-            const active = i === wizardStep;
-            const completed = pos < WIZARD_ORDER.indexOf(wizardStep as typeof WIZARD_ORDER[number]) && sectionStatus(i) === 'ok';
+      {/* ── Sections ─────────────────────────────────────────
+          Tabs that carry what each section holds, so the bar reads as a
+          summary of the campaign as well as a way around it. */}
+      <div className="flex-shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 sm:px-3">
+        <BuilderTabs
+          idPrefix={tabsId}
+          active={wizardStep}
+          onChange={setWizardStep}
+          tabs={WIZARD_ORDER.map((i) => {
             const status = sectionStatus(i);
-            const isLast = pos === WIZARD_ORDER.length - 1;
-            return (
-              <div key={ws.label} className={cn('flex items-center', !isLast && 'flex-1')}>
-                <button
-                  onClick={() => setWizardStep(i)}
-                  className="flex items-center gap-3 group"
-                >
-                  <div className={cn(
-                    'flex items-center justify-center h-8 w-8 rounded-full text-body font-bold transition-all',
-                    active
-                      ? 'bg-[var(--indigo)] text-white shadow-[0_2px_6px_rgba(47,63,156,0.3)] ring-4 ring-[var(--indigo-subtle)]'
-                      : completed
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20'
-                      : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] ring-1 ring-[var(--border-subtle)]'
-                  )}>
-                    {completed ? <Check className="h-4 w-4" strokeWidth={2.5} /> : <Icon className="h-4 w-4" strokeWidth={2} />}
-                  </div>
-                  <div className="text-left hidden sm:block">
-                    <p className={cn(
-                      'text-body font-semibold transition-colors',
-                      active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'
-                    )}>
-                      {ws.label}
-                    </p>
-                    <p className="text-micro text-[var(--text-tertiary)] leading-tight">
-                      {status === 'warn'
-                        ? `${sectionIssues[i].length} issue${sectionIssues[i].length === 1 ? '' : 's'}`
-                        : ws.description
-                      }
-                    </p>
-                  </div>
-                </button>
-                {!isLast && (
-                  <div className="flex-1 h-px mx-2 sm:mx-4 bg-gradient-to-r from-[var(--border-subtle)] via-[var(--border-subtle)] to-[var(--border-subtle)] relative">
-                    {completed && (
-                      <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/40 to-[var(--border-subtle)]" />
-                    )}
-                  </div>
-                )}
-              </div>
-            );
+            const n = sectionIssues[i].length;
+            const mailboxes = (senderPoolIds.length || (campaignForm.smtp_account_id ? 1 : 0));
+            const fact =
+              i === 1 ? (emailSteps.length ? plural(emailSteps.length, 'email') : 'Nothing written yet')
+              : i === 2 ? (selectedContactIds.length ? plural(selectedContactIds.length, 'person', 'people') : 'No one yet')
+              : i === 0 ? (mailboxes ? plural(mailboxes, 'mailbox', 'mailboxes') : 'No mailbox')
+              : isReady ? 'Ready' : totalIssues > 0 ? `${totalIssues} to fix` : 'Not ready';
+            const tone: 'neutral' | 'ok' | 'warn' =
+              i === 3 ? (isReady ? 'ok' : totalIssues > 0 ? 'warn' : 'neutral')
+              : n > 0 && status !== 'empty' ? 'warn'
+              : status === 'ok' ? 'ok' : 'neutral';
+            return { id: i, label: WIZARD_STEPS[i].label, fact, tone };
           })}
-        </div>
+        />
       </div>
 
       {/* ── Body: sidebar + content ─────────────────────────── */}
@@ -1322,7 +1309,13 @@ export function CampaignCreatePage() {
             header menu, and the sequence and its editor get the width. */}
 
         {/* Main */}
-        <div ref={stepScrollRef} className="flex-1 overflow-y-auto px-6 py-5 pb-16">
+        <div
+          ref={stepScrollRef}
+          role="tabpanel"
+          id={`${tabsId}-panel-${wizardStep}`}
+          aria-labelledby={`${tabsId}-tab-${wizardStep}`}
+          className="flex-1 overflow-y-auto px-6 py-5 pb-16"
+        >
 
           {/* ════════ STEP 1 — Settings ════════ */}
           {wizardStep === 0 && (() => {
@@ -1344,254 +1337,241 @@ export function CampaignCreatePage() {
             const sending = accounts.filter((a) => inRotation(a.id));
             const capacity = sending.reduce((n, a) => n + (a.daily_send_limit || 0), 0);
             const pace = sendPace(campaignForm);
-            const fieldCls = 'h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-colors';
+            // Inline controls inside the sentence: they read as words you
+            // can change, not as a form to fill in.
+            const slot = 'h-9 rounded-lg border border-transparent bg-[var(--bg-elevated)] px-2.5 text-lead font-medium text-[var(--text-primary)] tabular-nums hover:border-[var(--border-default)] focus:border-[var(--indigo)] focus:bg-[var(--bg-surface)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-colors';
+            const days = campaignForm.send_days || [];
+            const toggleDay = (day: string) => setCampaignForm({
+              ...campaignForm,
+              send_days: days.includes(day) ? days.filter((d: string) => d !== day) : [...days, day],
+            });
+            const behaviour = [
+              { key: 'stop_on_reply', on: campaignForm.stop_on_reply !== false, label: 'Stop when someone replies', desc: 'No more follow-ups to anyone who has written back.' },
+              { key: 'send_in_recipient_timezone', on: campaignForm.send_in_recipient_timezone === true, label: "Send in each person's time zone", desc: 'The hours above follow their clock, not yours.' },
+              { key: 'ab_auto_promote', on: campaignForm.ab_auto_promote === true, label: 'Pick the A/B winner automatically', desc: 'Once one version clearly wins, everyone after gets that one.' },
+              { key: 'track_opens', on: campaignForm.track_opens !== false, label: 'Track opens', desc: 'Adds an invisible pixel. Apple Mail inflates these numbers.' },
+              { key: 'track_clicks', on: campaignForm.track_clicks !== false, label: 'Track clicks', desc: 'Links go through a redirect so clicks can be counted.' },
+              { key: 'include_unsubscribe', on: campaignForm.include_unsubscribe === true, label: 'Unsubscribe link', desc: 'Adds an opt-out line to the bottom of every email.' },
+            ] as const;
+            const windowLabel = pace.windowHours % 1 ? pace.windowHours.toFixed(1) : String(pace.windowHours);
             return (
-            <div className="max-w-4xl mx-auto">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]">
+            <div className="mx-auto max-w-3xl pt-2" data-sending>
+              <h2 className="text-step text-[var(--text-primary)]">How it goes out</h2>
+              <p className="mt-1.5 text-copy text-[var(--text-secondary)]" data-pace>
+                About <span className="font-semibold text-[var(--text-primary)] tabular-nums">{pace.perHour.toLocaleString()} an hour</span>, up to{' '}
+                <span className="font-semibold text-[var(--text-primary)] tabular-nums">{Math.round(pace.perDay).toLocaleString()} a day</span>
+                {pace.cappedBy === 'limit' ? ' (your daily limit)' : ` in a ${windowLabel}-hour window`}
+                {sending.length > 0 && <>, from {plural(sending.length, 'mailbox', 'mailboxes')}{capacity ? ` that can send ${capacity.toLocaleString()} a day between them` : ''}</>}.
+              </p>
 
-                {/* ── Who it comes from ── */}
-                <SettingsSection
-                  title="Send from"
-                  description="Tick the mailboxes to rotate through. Spreading sends keeps each one under its limit and its reputation clean."
-                >
-                  {accounts.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-[var(--border-default)] px-4 py-6 text-center">
-                      <p className="text-body font-medium text-[var(--text-primary)]">No mailboxes connected yet</p>
-                      <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">Connect one to send this campaign.</p>
-                      <Link to="/email-accounts" className="btn-secondary mt-3 inline-flex">Connect a mailbox</Link>
-                    </div>
-                  ) : (
-                    <>
-                      <ul className="rounded-lg border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]" aria-label="Mailboxes">
-                        {accounts.map((a) => {
-                          const on = inRotation(a.id);
-                          const isMain = a.id === main;
-                          const name = a.from_name || (a.label && a.label !== a.email_address ? a.label : '');
-                          const unwell = (a.health_score ?? 100) < 80;
-                          const off = !a.is_active || !a.is_verified;
-                          return (
-                            <li key={a.id} className="group/mb flex items-center gap-3 px-3 py-2.5">
-                              <input
-                                type="checkbox"
-                                checked={on}
-                                onChange={() => toggleRotation(a.id)}
-                                aria-label={`Send from ${a.email_address}`}
-                                className="h-4 w-4 flex-shrink-0 rounded border-[var(--border-default)] accent-[var(--indigo)]"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className={cn('truncate text-body', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
-                                  {name ? <><span className="font-medium">{name}</span> <span className="text-[var(--text-tertiary)]">{a.email_address}</span></> : <span className="font-medium">{a.email_address}</span>}
-                                </p>
-                              </div>
-                              {off ? (
-                                <span className="text-caption font-medium text-rose-600 dark:text-rose-400">{!a.is_verified ? 'Not verified' : 'Paused'}</span>
-                              ) : unwell ? (
-                                <span className="text-caption font-medium text-amber-700 dark:text-amber-400" title="Health score - check this mailbox in Email accounts">Health {a.health_score}%</span>
-                              ) : null}
-                              <span className="w-16 text-right text-caption tabular text-[var(--text-tertiary)]">{formatDailyLimit(a.daily_send_limit)}/day</span>
-                              <span className="w-20 text-right">
-                                {isMain ? (
-                                  <span className="text-caption font-semibold text-[var(--indigo-text)]" title="Used when a mailbox has to be picked on its own, such as for test sends">Main</span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => makeMain(a.id)}
-                                    className="text-caption font-medium text-[var(--text-tertiary)] opacity-0 hover:text-[var(--text-primary)] group-hover/mb:opacity-100 focus-visible:opacity-100 transition-opacity"
-                                  >
-                                    Make main
-                                  </button>
-                                )}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <p className="mt-2 text-caption text-[var(--text-tertiary)]">
-                        {sending.length === 0
-                          ? 'Tick at least one mailbox.'
-                          : `Sending from ${sending.length === 1 ? '1 mailbox' : `${sending.length} mailboxes`}${capacity ? `, up to ${capacity.toLocaleString()} a day between them` : ''}.`}
-                      </p>
-                    </>
-                  )}
-                </SettingsSection>
-
-                {/* ── When ── */}
-                <SettingsSection
-                  title="When"
-                  description="Emails only go out inside this window, on these days."
-                  action={
-                    <Link to="/schedules" className="text-caption font-medium text-[var(--indigo-text)] hover:underline whitespace-nowrap">Saved schedules</Link>
-                  }
-                >
-                  <div className="space-y-4">
-                    {savedSchedules.length > 0 && (
-                      <Field label="Start from a saved schedule">
-                        <select
-                          onChange={(e) => {
-                            const s = savedSchedules.find((x) => x.id === e.target.value);
-                            if (s) applySchedule(s);
-                            e.target.value = '';
-                          }}
-                          className={cn(fieldCls, 'w-full')}
-                          defaultValue=""
-                        >
-                          <option value="" disabled>Choose a schedule…</option>
-                          {savedSchedules.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name}{s.is_default ? ' (default)' : ''}: {s.send_window_start}-{s.send_window_end} {s.timezone}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                    )}
-                    <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-3 items-end">
-                      <Field label="Time zone">
-                        <input
-                          type="text"
-                          value={campaignForm.timezone || 'UTC'}
-                          onChange={(e) => setCampaignForm({ ...campaignForm, timezone: e.target.value })}
-                          className={cn(fieldCls, 'w-full')}
-                        />
-                      </Field>
-                      <Field label="From">
-                        <input
-                          type="time"
-                          value={campaignForm.send_window_start || '09:00'}
-                          onChange={(e) => setCampaignForm({ ...campaignForm, send_window_start: e.target.value })}
-                          className={cn(fieldCls, 'w-full sm:w-32')}
-                        />
-                      </Field>
-                      <Field label="Until">
-                        <input
-                          type="time"
-                          value={campaignForm.send_window_end || '17:00'}
-                          onChange={(e) => setCampaignForm({ ...campaignForm, send_window_end: e.target.value })}
-                          className={cn(fieldCls, 'w-full sm:w-32')}
-                        />
-                      </Field>
-                    </div>
-                    <Field label="Days">
-                      <div className="inline-flex rounded-lg border border-[var(--border-default)] p-0.5 bg-[var(--bg-elevated)]">
-                        {DAYS.map((day, i) => {
-                          const isActive = (campaignForm.send_days || []).includes(day);
-                          return (
-                            <button
-                              key={day}
-                              type="button"
-                              aria-pressed={isActive}
-                              onClick={() => {
-                                const current = campaignForm.send_days || [];
-                                setCampaignForm({
-                                  ...campaignForm,
-                                  send_days: isActive ? current.filter((d: string) => d !== day) : [...current, day],
-                                });
-                              }}
-                              className={cn(
-                                'h-8 w-11 rounded-md text-caption font-semibold transition-colors',
-                                isActive
-                                  ? 'bg-[var(--bg-surface)] text-[var(--indigo-text)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                                  : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
-                              )}
-                            >
-                              {DAY_LABELS[i]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </Field>
-                    {/* On top of the account's own list in Settings - a
-                        launch day the client is closed, a region's holiday
-                        that only this audience keeps. */}
-                    <Field label="Closed days" hint="Nothing goes out on these, on top of the closed days in Settings.">
-                      <BlackoutDatesEditor
-                        idPrefix="campaign"
-                        value={campaignForm.blackout_dates || []}
-                        onChange={(next) => setCampaignForm({ ...campaignForm, blackout_dates: next })}
-                      />
-                    </Field>
-                  </div>
-                </SettingsSection>
-
-                {/* ── How fast ── */}
-                <SettingsSection
-                  title="Pace"
-                  description="A daily cap and a random gap between sends, so it reads like a person, not a blast."
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Daily limit" hint="0 means no cap beyond each mailbox's own." controlId="campaign-daily-limit">
-                      <div className="flex items-center gap-2">
-                        <input
-                          id="campaign-daily-limit"
-                          type="number" min="0"
-                          value={campaignForm.daily_limit ?? 50}
-                          onChange={(e) => setCampaignForm({ ...campaignForm, daily_limit: parseInt(e.target.value) || 0 })}
-                          className={cn(fieldCls, 'w-28')}
-                        />
-                        <span className="text-caption text-[var(--text-tertiary)]">emails a day</span>
-                      </div>
-                    </Field>
-                    <Field label="Gap between emails">
-                      <div className="flex items-center gap-2">
-                        <input
-                          aria-label="Shortest gap between emails, in seconds"
-                          type="number" min="0"
-                          value={campaignForm.delay_between_emails_min ?? 50}
-                          onChange={(e) => setCampaignForm({ ...campaignForm, delay_between_emails_min: parseInt(e.target.value) || 0 })}
-                          className={cn(fieldCls, 'w-20')}
-                        />
-                        <span className="text-caption text-[var(--text-tertiary)]">to</span>
-                        <input
-                          aria-label="Longest gap between emails, in seconds"
-                          type="number" min="0"
-                          value={campaignForm.delay_between_emails_max ?? 200}
-                          onChange={(e) => setCampaignForm({ ...campaignForm, delay_between_emails_max: parseInt(e.target.value) || 0 })}
-                          className={cn(fieldCls, 'w-20')}
-                        />
-                        <span className="text-caption text-[var(--text-tertiary)]">seconds</span>
-                      </div>
-                    </Field>
-                  </div>
-                  <p className="mt-3 text-caption text-[var(--text-secondary)]" data-pace>
-                    About <span className="font-semibold text-[var(--text-primary)] tabular">{pace.perHour.toLocaleString()} an hour</span>, so up to{' '}
-                    <span className="font-semibold text-[var(--text-primary)] tabular">{Math.round(pace.perDay).toLocaleString()} a day</span>
-                    {pace.cappedBy === 'limit' ? ' (your daily limit)' : ` in your ${pace.windowHours % 1 ? pace.windowHours.toFixed(1) : pace.windowHours}-hour window`}.
-                  </p>
-                </SettingsSection>
-
-                {/* ── Behaviour ── */}
-                <SettingsSection title="Behaviour" description="What happens when people reply, and what gets tracked.">
-                  <ul className="-my-2 divide-y divide-[var(--border-subtle)]">
-                    {([
-                      { key: 'stop_on_reply', on: campaignForm.stop_on_reply !== false, label: 'Stop when someone replies', desc: 'No more follow-ups to anyone who has written back.' },
-                      { key: 'send_in_recipient_timezone', on: campaignForm.send_in_recipient_timezone === true, label: "Send in each person's time zone", desc: 'The window above follows their clock, not yours.' },
-                      { key: 'ab_auto_promote', on: campaignForm.ab_auto_promote === true, label: 'Pick the A/B winner automatically', desc: 'Once one version clearly wins, everyone after gets that one.' },
-                      { key: 'track_opens', on: campaignForm.track_opens !== false, label: 'Track opens', desc: 'Adds an invisible pixel. Apple Mail inflates these numbers.' },
-                      { key: 'track_clicks', on: campaignForm.track_clicks !== false, label: 'Track clicks', desc: 'Links go through a redirect so clicks can be counted.' },
-                      { key: 'include_unsubscribe', on: campaignForm.include_unsubscribe === true, label: 'Unsubscribe link', desc: 'Adds an opt-out line to the bottom of every email.' },
-                    ] as const).map((t) => (
-                      <li key={t.key} className="flex items-center gap-4 py-3">
-                        <div className="min-w-0 flex-1">
-                          <p id={`behaviour-${t.key}`} className="text-body font-medium text-[var(--text-primary)]">{t.label}</p>
-                          <p className="text-caption text-[var(--text-tertiary)]">{t.desc}</p>
-                        </div>
-                        <Toggle
-                          checked={t.on}
-                          onChange={(v) => setCampaignForm({ ...campaignForm, [t.key]: v })}
-                          aria-labelledby={`behaviour-${t.key}`}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </SettingsSection>
+              {/* ── The sentence ── */}
+              <div className="mt-8 text-lead text-[var(--text-secondary)] leading-[2.75rem]" data-send-sentence>
+                <span>Send on </span>
+                <span role="group" aria-label="Sending days" className="inline-flex gap-0.5 align-middle rounded-lg bg-[var(--bg-elevated)] p-0.5">
+                  {DAYS.map((day, i) => {
+                    const on = days.includes(day);
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        aria-pressed={on}
+                        aria-label={day}
+                        onClick={() => toggleDay(day)}
+                        className={cn(
+                          'h-8 w-9 rounded-md text-ui font-semibold transition-colors',
+                          on
+                            ? 'bg-[var(--bg-surface)] text-[var(--indigo-text)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                            : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                        )}
+                      >
+                        {DAY_LABELS[i].slice(0, 2)}
+                      </button>
+                    );
+                  })}
+                </span>
+                <span> between </span>
+                <input
+                  type="time"
+                  aria-label="Start of the sending window"
+                  value={campaignForm.send_window_start || '09:00'}
+                  onChange={(e) => setCampaignForm({ ...campaignForm, send_window_start: e.target.value })}
+                  className={cn(slot, 'w-[8.75rem] align-middle')}
+                />
+                <span> and </span>
+                <input
+                  type="time"
+                  aria-label="End of the sending window"
+                  value={campaignForm.send_window_end || '17:00'}
+                  onChange={(e) => setCampaignForm({ ...campaignForm, send_window_end: e.target.value })}
+                  className={cn(slot, 'w-[8.75rem] align-middle')}
+                />
+                <span> {campaignForm.send_in_recipient_timezone ? 'their time, falling back to ' : ''}</span>
+                <input
+                  type="text"
+                  aria-label="Time zone"
+                  value={campaignForm.timezone || 'UTC'}
+                  onChange={(e) => setCampaignForm({ ...campaignForm, timezone: e.target.value })}
+                  className={cn(slot, 'w-48 align-middle')}
+                />
+                <span> time, no more than </span>
+                <input
+                  id="campaign-daily-limit"
+                  type="number"
+                  min="0"
+                  aria-label="Daily limit (0 means no cap beyond each mailbox's own)"
+                  value={campaignForm.daily_limit ?? 50}
+                  onChange={(e) => setCampaignForm({ ...campaignForm, daily_limit: parseInt(e.target.value) || 0 })}
+                  className={cn(slot, 'w-20 align-middle text-center')}
+                />
+                <span> a day, </span>
+                <input
+                  type="number"
+                  min="0"
+                  aria-label="Shortest gap between emails, in seconds"
+                  value={campaignForm.delay_between_emails_min ?? 50}
+                  onChange={(e) => setCampaignForm({ ...campaignForm, delay_between_emails_min: parseInt(e.target.value) || 0 })}
+                  className={cn(slot, 'w-[4.5rem] align-middle text-center')}
+                />
+                <span> to </span>
+                <input
+                  type="number"
+                  min="0"
+                  aria-label="Longest gap between emails, in seconds"
+                  value={campaignForm.delay_between_emails_max ?? 200}
+                  onChange={(e) => setCampaignForm({ ...campaignForm, delay_between_emails_max: parseInt(e.target.value) || 0 })}
+                  className={cn(slot, 'w-[4.5rem] align-middle text-center')}
+                />
+                <span> seconds apart.</span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-[var(--text-tertiary)]">
+                {days.length === 0 && <span className="font-medium text-amber-700 dark:text-amber-400">Pick at least one day.</span>}
+                {savedSchedules.length > 0 && (
+                  <label className="inline-flex max-w-full flex-wrap items-center gap-1.5">
+                    <span className="whitespace-nowrap">Or start from</span>
+                    <select
+                      onChange={(e) => {
+                        const sc = savedSchedules.find((x) => x.id === e.target.value);
+                        if (sc) applySchedule(sc);
+                        e.target.value = '';
+                      }}
+                      style={{ width: 'auto', maxWidth: '100%' }}
+                      className="h-7 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] pl-1.5 pr-7 text-caption text-[var(--text-primary)]"
+                      defaultValue=""
+                    >
+                      <option value="" disabled>a saved schedule…</option>
+                      {savedSchedules.map((sc) => (
+                        <option key={sc.id} value={sc.id}>
+                          {sc.name}{sc.is_default ? ' (default)' : ''}: {sc.send_window_start}-{sc.send_window_end} {sc.timezone}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <Link to="/schedules" className="font-medium text-[var(--indigo-text)] hover:underline">Manage schedules</Link>
               </div>
 
-              <div className="flex justify-between pt-5">
+              {/* ── Mailboxes ── */}
+              <section className="mt-12" aria-labelledby="sending-mailboxes">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 id="sending-mailboxes" className="text-ui font-semibold text-[var(--text-primary)]">From</h3>
+                  <p className="text-caption text-[var(--text-tertiary)]">
+                    {sending.length === 0 ? 'Tick at least one mailbox' : 'Sends rotate between the ticked mailboxes'}
+                  </p>
+                </div>
+                {accounts.length === 0 ? (
+                  <div className="mt-3 rounded-obj border border-dashed border-[var(--border-default)] px-4 py-8 text-center">
+                    <p className="text-copy font-medium text-[var(--text-primary)]">No mailboxes connected yet</p>
+                    <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">Connect one to send this campaign.</p>
+                    <Link to="/email-accounts" className="btn-secondary mt-3 inline-flex">Connect a mailbox</Link>
+                  </div>
+                ) : (
+                  <ul className="mt-3 overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]" aria-label="Mailboxes">
+                    {accounts.map((a) => {
+                      const on = inRotation(a.id);
+                      const isMain = a.id === main;
+                      const name = a.from_name || (a.label && a.label !== a.email_address ? a.label : '');
+                      const unwell = (a.health_score ?? 100) < 80;
+                      const off = !a.is_active || !a.is_verified;
+                      return (
+                        <li key={a.id} className={cn('group/mb flex items-center gap-3 px-4 py-3 transition-colors', !on && 'bg-[var(--bg-app)]/40')}>
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() => toggleRotation(a.id)}
+                            aria-label={`Send from ${a.email_address}`}
+                            className="h-4 w-4 flex-shrink-0 rounded border-[var(--border-default)] accent-[var(--indigo)]"
+                          />
+                          <Avatar name={name || a.email_address} email={a.email_address} size="sm" />
+                          <div className="min-w-0 flex-1">
+                            <p className={cn('truncate text-ui font-medium', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
+                              {name || a.email_address}
+                            </p>
+                            {name && <p className="truncate text-caption text-[var(--text-tertiary)]">{a.email_address}</p>}
+                          </div>
+                          {off ? (
+                            <span className="text-caption font-medium text-rose-600 dark:text-rose-400">{!a.is_verified ? 'Not verified' : 'Paused'}</span>
+                          ) : unwell ? (
+                            <span className="text-caption font-medium text-amber-700 dark:text-amber-400" title="Health score - check this mailbox in Email accounts">Health {a.health_score}%</span>
+                          ) : null}
+                          <span className="hidden sm:inline w-16 text-right text-caption tabular-nums text-[var(--text-tertiary)]">{formatDailyLimit(a.daily_send_limit)}/day</span>
+                          <span className="w-20 text-right">
+                            {isMain ? (
+                              <span className="text-caption font-semibold text-[var(--indigo-text)]" title="Used when a mailbox has to be picked on its own, such as for test sends">Main</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => makeMain(a.id)}
+                                className="text-caption font-medium text-[var(--text-tertiary)] sm:opacity-0 hover:text-[var(--text-primary)] group-hover/mb:opacity-100 focus-visible:opacity-100 transition-opacity"
+                              >
+                                Make main
+                              </button>
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              {/* ── Closed days ── */}
+              <section className="mt-12" aria-labelledby="sending-closed">
+                <h3 id="sending-closed" className="text-ui font-semibold text-[var(--text-primary)]">Days off</h3>
+                <p className="mt-0.5 mb-3 text-caption text-[var(--text-tertiary)]">Nothing goes out on these, on top of the closed days in Settings.</p>
+                <BlackoutDatesEditor
+                  idPrefix="campaign"
+                  value={campaignForm.blackout_dates || []}
+                  onChange={(next) => setCampaignForm({ ...campaignForm, blackout_dates: next })}
+                />
+              </section>
+
+              {/* ── Behaviour ── */}
+              <section className="mt-12" aria-labelledby="sending-behaviour">
+                <h3 id="sending-behaviour" className="text-ui font-semibold text-[var(--text-primary)]">Replies and tracking</h3>
+                <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+                  {behaviour.map((t) => (
+                    <li key={t.key} className="flex items-start gap-4 border-b border-[var(--border-subtle)] py-3.5">
+                      <div className="min-w-0 flex-1">
+                        <p id={`behaviour-${t.key}`} className="text-ui font-medium text-[var(--text-primary)]">{t.label}</p>
+                        <p className="mt-0.5 text-caption text-[var(--text-tertiary)] leading-snug">{t.desc}</p>
+                      </div>
+                      <Toggle
+                        checked={t.on}
+                        onChange={(v) => setCampaignForm({ ...campaignForm, [t.key]: v })}
+                        aria-labelledby={`behaviour-${t.key}`}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <div className="flex justify-between pt-10">
                 <Button variant="secondary" onClick={() => setWizardStep(2)}>
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  Audience
+                  People
                 </Button>
                 <Button onClick={() => setWizardStep(3)}>
-                  Review
+                  Launch
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -2787,6 +2767,19 @@ export function CampaignCreatePage() {
           }}
         />
       )}
+
+      <LaunchMoment
+        open={!!launched}
+        mode={launched?.mode ?? 'now'}
+        campaignName={launched?.name ?? ''}
+        recipients={launched?.recipients ?? []}
+        total={launched?.total ?? 0}
+        emailsPerPerson={launched?.emailsPerPerson ?? 0}
+        firstSendLabel={launched?.firstSendLabel ?? ''}
+        fromLabel={launched?.fromLabel ?? ''}
+        onOpenCampaign={() => launched && navigate(`/campaigns/${launched.campaignId}`)}
+        onBackToCampaigns={() => navigate('/campaigns')}
+      />
     </div>
   );
 }
@@ -2938,6 +2931,35 @@ function VersionLabel({ letter, text }: { letter: 'A' | 'B'; text: string }) {
 
 interface ForecastDay { date: Date; first: number; followUps: number; open: boolean; byStep: number[] }
 interface Forecast { days: ForecastDay[]; lastDay: number; done: boolean }
+
+/**
+ * When the first emails go out, in words: "today from 09:00, London time",
+ * "on Mon 14 Dec from 09:00, London time", or for a scheduled start the
+ * wall time picked ("Mon 14 Dec at 10:30, London time").
+ */
+function firstSendLabel(form: { send_days?: string[]; send_window_start?: string | null; send_window_end?: string | null; timezone?: string | null; send_in_recipient_timezone?: boolean }, scheduledWall: string | null): string {
+  const tz = form.send_in_recipient_timezone ? "in each person's time" : `${(form.timezone || 'UTC').split('/').pop()!.replace(/_/g, ' ')} time`;
+  const start = form.send_window_start || '09:00';
+  if (scheduledWall) {
+    const [d, t] = scheduledWall.split('T');
+    const [y, m, day] = d.split('-').map(Number);
+    return `${fmtDay(new Date(y, m - 1, day, 12))} at ${t}, ${tz}`;
+  }
+  const days = form.send_days || [];
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    if (!days.includes(DAYS[(d.getDay() + 6) % 7])) continue;
+    if (i === 0) {
+      if (hhmm >= (form.send_window_end || '17:00')) continue;
+      return hhmm >= start ? `today, starting now (${tz})` : `today from ${start}, ${tz}`;
+    }
+    return `${i === 1 ? 'tomorrow' : `on ${fmtDay(d)}`} from ${start}, ${tz}`;
+  }
+  return 'once you pick a sending day';
+}
 
 /** "Mon 15 Dec", in the viewer's locale. */
 function fmtDay(d: Date) {

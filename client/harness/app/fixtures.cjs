@@ -310,6 +310,21 @@ const { adminAnswer } = require('./admin-fixtures.cjs');
 function answer(method, path, q, postData) {
   const admin = adminAnswer(method, path.replace(/\/+$/, ''));
   if (admin !== undefined) return admin;
+  // Creating and launching from the builder.
+  if (method === 'POST' && path === '/campaigns') return { id: 'cmpNew', name: 'New', status: 'draft' };
+  if (method === 'POST' && /^\/campaigns\/[^/]+\/launch$/.test(path) && !process.env.CONTENT) return { ok: true };
+  if (method === 'POST' && /^\/campaigns\/[^/]+\/contacts$/.test(path)) {
+    let eb = {}; try { eb = JSON.parse(postData || '{}'); } catch {}
+    const n = (eb.contact_ids || []).length;
+    return { added: n, skipped: 0, total: n, reasons: {}, skips: [] };
+  }
+  // Email health of the picked people: mostly verified, a few unsure.
+  if (method === 'POST' && path === '/contacts/light-counts') {
+    let lb = {}; try { lb = JSON.parse(postData || '{}'); } catch {}
+    const n = (lb.contact_ids || []).length;
+    const amber = Math.min(2, n);
+    return { green: n - amber, amber, red: 0, unverified: amber, amber_ids: [] };
+  }
   // The whole-sequence preview, rendered naively from the builder's draft.
   if (method === 'POST' && /\/campaigns\/(?:[^/]+\/)?preview$/.test(path)) {
     let body = {}; try { body = JSON.parse(postData || '{}'); } catch {}

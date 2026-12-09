@@ -1253,3 +1253,106 @@
   from { transform: translateX(16px); opacity: 0; }
   to   { transform: translateX(0);    opacity: 1; }
 }
+
+/* ------------------------------------------------------------------------
+ * Campaign builder layer (bld-*)
+ *
+ * Quiet everywhere except the launch moment. Timings are tokens so the
+ * sequence can be retuned in one place:
+ *   --bld-ease       the house curve for small things
+ *   --bld-ease-settle a hair of overshoot, for faces landing
+ * Per-element delay comes from --bld-delay, set inline by the component.
+ * ---------------------------------------------------------------------- */
+:root {
+  --bld-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bld-ease-settle: cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+
+/* Builder tab: a 2px indigo bar that grows in from the left under the
+   selected tab. The tab owns its own text colour; this is only the bar. */
+.bld-tab {
+  position: relative;
+}
+.bld-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--indigo);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms var(--bld-ease);
+  pointer-events: none;
+}
+.bld-tab[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+
+/* Launch moment ---------------------------------------------------------- */
+@keyframes bld-face-settle {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bld-badge-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* The check path carries pathLength="1", so one unit is the whole stroke. */
+@keyframes bld-check-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes bld-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bld-ring {
+  from { opacity: 0.45; transform: scale(0.7); }
+  to   { opacity: 0;    transform: scale(1.5); }
+}
+
+.bld-face {
+  animation: bld-face-settle 420ms var(--bld-ease-settle) var(--bld-delay, 0ms) both;
+}
+.bld-badge {
+  animation: bld-badge-in 140ms var(--bld-ease) var(--bld-delay, 0ms) both;
+}
+.bld-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: bld-check-draw 260ms var(--bld-ease) calc(var(--bld-delay, 0ms) + 100ms) both;
+}
+.bld-rise {
+  animation: bld-rise 360ms var(--bld-ease) var(--bld-delay, 0ms) both;
+}
+.bld-ring {
+  border: 2px solid color-mix(in srgb, var(--indigo) 55%, transparent);
+  animation: bld-ring 900ms var(--bld-ease) var(--bld-delay, 0ms) 1 both;
+}
+
+/* Reduced motion: final states, immediately. Faces and text are fully
+   visible and in place, checks are fully drawn, the ring (decoration whose
+   final state is nothing) is gone, and the tab bar jumps rather than grows. */
+@media (prefers-reduced-motion: reduce) {
+  .bld-tab::after {
+    transition: none;
+  }
+  .bld-face,
+  .bld-badge,
+  .bld-rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .bld-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .bld-ring {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+}
