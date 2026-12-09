@@ -143,6 +143,16 @@ console.log('\nPicking a mailbox');
   is('switched off, the domain row is ignored', !!r.account);
 }
 
+console.log('\nWhere it can be changed');
+{
+  const here = dirname(fileURLToPath(import.meta.url));
+  const read = (f: string) => readFileSync(join(here, '../../client/src', f), 'utf8');
+  is('the campaign Sending step edits it', /<DomainPaceEditor/.test(read('pages/campaigns/CampaignCreatePage.tsx')));
+  is('Email accounts > Domains edits it', /<DomainPaceEditor/.test(read('pages/smtp/EmailAccountsPage.tsx')));
+  is('Settings edits it', /domain_pace_enabled: domainPace/.test(read('pages/settings/SettingsPage.tsx')));
+  is('every copy saves the one account setting', /settingsApi\.update/.test(read('components/mailbox/DomainPaceEditor.tsx')));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 assert.equal(fail, 0);
 process.exit(0);

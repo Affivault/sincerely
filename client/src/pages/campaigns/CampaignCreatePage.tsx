@@ -28,6 +28,7 @@ import { Toggle } from '../../components/ui/Toggle';
 import type { FlowStep } from '../../components/campaigns/FlowBuilder';
 import { ContactPreviewPanel } from '../../components/campaigns/ContactPreviewPanel';
 import { BlackoutDatesEditor } from '../../components/shared/BlackoutDatesEditor';
+import { DomainPaceEditor } from '../../components/mailbox/DomainPaceEditor';
 import { PreflightDialog, type Refusal } from '../../components/campaigns/LaunchPreflight';
 import { LaunchMoment } from '../../components/campaigns/LaunchMoment';
 import { BuilderTabs } from '../../components/campaigns/BuilderTabs';
@@ -1526,6 +1527,11 @@ export function CampaignCreatePage() {
                   </ul>
                 )}
               </section>
+
+              {/* ── Domain delay: one account setting, shown where it bites ── */}
+              {accounts.length > 0 && (
+                <DomainPaceEditor className="mt-4" emails={(sending.length > 0 ? sending : accounts).map((a) => a.email_address)} />
+              )}
 
               {/* ── Closed days ── */}
               <section className="mt-12" aria-labelledby="sending-closed">
