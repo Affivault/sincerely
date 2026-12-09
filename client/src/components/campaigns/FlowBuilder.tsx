@@ -22,7 +22,7 @@ import {
   AlertTriangle,
   Linkedin,
 } from 'lucide-react';
-import { StepType, ConditionField, ConditionOperator, isLinkedinStep, LINKEDIN_NOTE_MAX, LINKEDIN_WAIT_CONNECTED_MAX_DAYS } from '@lemlist/shared';
+import { StepType, ConditionField, ConditionOperator, isLinkedinStep, LINKEDIN_NOTE_MAX, LINKEDIN_WAIT_CONNECTED_MAX_DAYS, TAG_LABELS, effectiveThreadMode, baseSubject } from '@lemlist/shared';
 import type { CreateStepInput } from '@lemlist/shared';
 import { campaignsApi } from '../../api/campaigns.api';
 import { cn } from '../../lib/utils';
@@ -154,7 +154,7 @@ interface AddStepMenuProps {
   showAbove?: boolean;
 }
 
-function AddStepMenu({ onAdd, showAbove, last }: AddStepMenuProps & { last?: boolean }) {
+function AddStepMenu({ onAdd, last, first }: AddStepMenuProps & { last?: boolean; first?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const menu = usePopover(isOpen, () => setIsOpen(false));
   /*
@@ -163,16 +163,29 @@ function AddStepMenu({ onAdd, showAbove, last }: AddStepMenuProps & { last?: boo
    * the panel and Email and Wait - the first two items, the ones people want
    * - were cut off and could not be clicked.
    */
-  const [openUp, setOpenUp] = useState(false);
+  /*
+   * Placed against the window, not the sequence panel: the panel scrolls and
+   * clips, so with a short sequence beside the editor the menu was cut off
+   * at the panel's edge and its items could not be clicked.
+   */
+  const [place, setPlace] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const MENU_H = 400;
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!isOpen) {
       const r = e.currentTarget.getBoundingClientRect();
       const below = window.innerHeight - r.bottom;
-      setOpenUp(!!showAbove && below < MENU_H && r.top > below);
+      const up = below < MENU_H && r.top > below;
+      setPlace(up ? { left: r.left, bottom: window.innerHeight - r.top + 6 } : { left: r.left, top: r.bottom + 4 });
     }
     setIsOpen(!isOpen);
   };
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = () => setIsOpen(false);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => { window.removeEventListener('resize', close); window.removeEventListener('scroll', close, true); };
+  }, [isOpen]);
 
   const groups: Array<Array<{ type: StepType; icon: typeof Mail; label: string; desc: string }>> = [
     [
@@ -191,9 +204,8 @@ function AddStepMenu({ onAdd, showAbove, last }: AddStepMenuProps & { last?: boo
   ];
 
   return (
-    <div className={cn('group/add relative grid grid-cols-[64px_1fr] gap-4', last ? 'pt-3' : 'h-7')}>
-      <span />
-      <div className="relative flex items-center">
+    <div className={cn('group/add relative', last ? 'pt-3' : first ? 'h-7' : 'ml-5 h-7 border-l-2 border-dashed border-[var(--border-default)] pl-4')}>
+      <div className="relative flex h-full items-center">
         {/* Between steps the control waits for a pointer, so the document
             reads as writing and not as a diagram of plus signs. At the end
             it is always there: that is where the next step goes. */}
@@ -216,10 +228,7 @@ function AddStepMenu({ onAdd, showAbove, last }: AddStepMenuProps & { last?: boo
         {isOpen && (
           <>
             <div className="fixed inset-0 z-20" aria-hidden onClick={() => setIsOpen(false)} />
-            <div {...menu.panelProps} className={cn(
-              'absolute left-0 z-30 w-60 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-xl)] animate-fade-in',
-              openUp ? 'bottom-full mb-1.5' : 'top-full mt-1',
-            )}>
+            <div {...menu.panelProps} style={place ?? undefined} className="fixed z-30 w-60 max-h-[calc(100vh-16px)] overflow-y-auto rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-xl)] animate-fade-in">
               {groups.map((g, gi) => (
                 <div key={gi} className={cn(gi > 0 && 'mt-1 pt-1 border-t border-[var(--border-subtle)]')}>
                   {g.map(({ type, icon: Icon, label, desc }) => (
@@ -270,8 +279,10 @@ function WithFields({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         /^\{\{[^}]+\}\}$/.test(part) ? (
-          <span key={i} className="rounded bg-[var(--bg-elevated)] px-1 py-px font-mono text-[0.86em] text-[var(--text-secondary)]">
-            {part.slice(2, -2).trim()}
+          // A field reads as what goes there ("First name"), the way the
+          // email will read - not as template code in a monospace box.
+          <span key={i} className="inline-block rounded-[5px] bg-[var(--indigo-subtle)] px-1.5 py-px align-baseline text-[0.88em] font-medium leading-snug text-[var(--indigo-text)]">
+            {fieldLabel(part.slice(2, -2))}
           </span>
         ) : (
           <span key={i}>{part}</span>
@@ -279,6 +290,14 @@ function WithFields({ text }: { text: string }) {
       )}
     </>
   );
+}
+
+/** "firstName", "first_name" or "First Name" -> "First name". */
+function fieldLabel(raw: string): string {
+  const key = raw.trim().replace(/([a-z])([A-Z])/g, '$1_$2').replace(/[\s-]+/g, '_').toLowerCase();
+  if (TAG_LABELS[key]) return TAG_LABELS[key];
+  const words = key.replace(/_/g, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : raw;
 }
 
 /** When a step fires, in the words someone would use. */
@@ -304,6 +323,7 @@ function FlowNode({
   onMoveDown,
   onUpdate,
   campaignId,
+  threadSubject,
 }: {
   step: FlowStep;
   index: number;
@@ -318,6 +338,8 @@ function FlowNode({
   onMoveDown: () => void;
   onUpdate: (updates: Partial<FlowStep>) => void;
   campaignId?: string;
+  /** For a follow-up sent as a reply: the subject the thread carries. Undefined for a new email. */
+  threadSubject?: string;
 }) {
   const [showHtmlPreview, setShowHtmlPreview] = useState(false);
   const config = stepTypeConfig[step.step_type] || stepTypeConfig.email;
@@ -371,20 +393,25 @@ function FlowNode({
      * the margin on the timeline, what it says is the body. The step's
      * number is its position on the page; it does not need a badge.
      */
-    <div className="group relative grid grid-cols-[64px_1fr] gap-4">
-      <div className="relative pt-[18px] text-right">
-        <span className="text-caption font-medium tabular text-[var(--text-secondary)]" title="When this step goes out, counted from the day someone is enrolled">
-          {dayLabel(dayOffset, index)}
-        </span>
-        <span aria-hidden className={cn(
-          'absolute -right-[11.5px] top-[22px] h-[7px] w-[7px] rounded-full ring-[3px] ring-[var(--bg-surface)]',
-          isEditing ? 'bg-[var(--indigo)]' : isUnconfigured ? 'bg-amber-500' : 'bg-[var(--border-strong)]',
-        )} />
-      </div>
+    <div>
+      {/* The wait sits between the cards, where it happens: "Wait 3 days",
+          then the step. It used to be a field inside the card, with the day
+          again in a margin column and a third time on a strip above. */}
+      {(step.step_type === 'email' || isLinkedinStep(step.step_type)) && index > 0 && !timedByDelayNode && (
+        <div className="ml-5 flex flex-wrap items-center gap-2 border-l-2 border-dashed border-[var(--border-default)] py-2.5 pl-4">
+          <Clock className="h-3.5 w-3.5 text-[var(--text-tertiary)] flex-shrink-0" strokeWidth={1.8} />
+          <span className="text-body text-[var(--text-secondary)]">Wait</span>
+          <DelayUnit value={step.delay_days || 0} unit="d" onChange={(v) => onUpdate({ delay_days: v })} />
+          <DelayUnit value={step.delay_hours || 0} unit="h" onChange={(v) => onUpdate({ delay_hours: v })} />
+          <span className="text-caption text-[var(--text-tertiary)]">
+            {stepDelayInDays(step) > 0 ? 'after the last step' : 'none - straight after the last step'}
+          </span>
+        </div>
+      )}
       <div
         onClick={editable && !isEditing ? onEdit : undefined}
         className={cn(
-          'relative min-w-0 rounded-lg border bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-150',
+          'group relative min-w-0 rounded-lg border bg-[var(--bg-surface)] transition-[border-color,box-shadow] duration-150',
           editable && !isEditing && 'cursor-pointer',
           isEditing
             ? 'border-[var(--border-strong)] shadow-[var(--shadow-md)]'
@@ -396,11 +423,20 @@ function FlowNode({
           <div className="flex items-start gap-3">
             {/* Content */}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-caption text-[var(--text-tertiary)]">
+              <div className="flex flex-wrap items-center gap-x-1.5 pr-36 text-caption text-[var(--text-tertiary)]">
+                <span className={cn('font-semibold tabular', isEditing ? 'text-[var(--indigo-text)]' : 'text-[var(--text-primary)]')} title="When this step goes out, counted from the day someone is enrolled">
+                  {dayLabel(dayOffset, index)}
+                </span>
+                <span aria-hidden>·</span>
                 <Icon className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.7} />
                 <span className="font-medium">{config.label}</span>
-                {step.step_type === 'email' && step.skip_if_replied !== false && (
-                  <span title="Anyone who has replied by then does not get this one">- skipped if they have replied</span>
+                {step.step_type === 'email' && threadSubject !== undefined && (
+                  <span className="text-[var(--text-tertiary)]">· reply in thread</span>
+                )}
+                {/* Stopping on a reply is the default and the summary above
+                    says so once; only the exception is worth a word here. */}
+                {step.step_type === 'email' && step.skip_if_replied === false && (
+                  <span className="font-medium text-amber-700 dark:text-amber-400" title="This one goes out even to people who have already replied">· sends even after a reply</span>
                 )}
                 {isUnconfigured && (
                   <span
@@ -414,12 +450,22 @@ function FlowNode({
               </div>
               {step.step_type === 'email' ? (
                 <>
-                  <p className={cn('mt-1.5 text-heading font-semibold leading-snug tracking-[-0.01em] break-words', step.subject ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}>
-                    {step.subject ? <WithFields text={step.subject} /> : 'No subject yet'}
-                  </p>
-                  {step.subject_b && (
-                    <p className="mt-0.5 text-body text-[var(--text-tertiary)] break-words">
-                      <span className="font-medium text-[var(--text-secondary)]">or, for half: </span><WithFields text={step.subject_b} />
+                  {threadSubject !== undefined ? (
+                    // A reply has no subject of its own - it carries the
+                    // thread's, which is what the inbox shows.
+                    <p className="mt-1.5 text-heading font-semibold leading-snug tracking-[-0.01em] break-words text-[var(--text-secondary)]">
+                      <span className="text-[var(--text-tertiary)] font-medium">Re: </span>
+                      {threadSubject ? <WithFields text={threadSubject} /> : <span className="text-[var(--text-tertiary)]">your first subject</span>}
+                    </p>
+                  ) : (
+                    <p className={cn('mt-1.5 text-heading font-semibold leading-snug tracking-[-0.01em] break-words', step.subject ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}>
+                      {step.subject ? <WithFields text={step.subject} /> : 'No subject yet'}
+                    </p>
+                  )}
+                  {step.subject_b && threadSubject === undefined && (
+                    <p className="mt-1 flex items-baseline gap-2 text-body text-[var(--text-secondary)] break-words">
+                      <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded bg-[var(--bg-elevated)] px-1 text-micro font-semibold text-[var(--text-tertiary)]" title="Half of recipients get this subject instead">B</span>
+                      <span className="min-w-0"><WithFields text={step.subject_b} /></span>
                     </p>
                   )}
                   <p className={cn('mt-1.5 line-clamp-3 max-w-[68ch] text-body leading-relaxed', opening ? 'text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)] italic')}>
@@ -430,43 +476,6 @@ function FlowNode({
                 <p className={cn('mt-1.5 text-strong break-words', isUnconfigured ? 'text-amber-700 dark:text-amber-400' : 'text-[var(--text-primary)]')}>
                   {getStepSummary()}
                 </p>
-              )}
-
-              {/* Built-in send timing — lives on the email itself, no separate
-                  delay node needed. First email always goes out at launch, and
-                  when a Wait node sits directly above, that node owns the
-                  timing (matching the engine, which ignores the built-in wait
-                  after an explicit delay). */}
-              {step.step_type === 'email' && index > 0 && !timedByDelayNode && (
-                <div
-                  className="mt-3 inline-flex items-center gap-2"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Clock className="h-3 w-3 text-[var(--text-tertiary)] flex-shrink-0" strokeWidth={2} />
-                  <span className="text-caption text-[var(--text-secondary)]">Sends</span>
-                  <DelayUnit value={step.delay_days || 0} unit="d" onChange={(v) => onUpdate({ delay_days: v })} />
-                  <DelayUnit value={step.delay_hours || 0} unit="h" onChange={(v) => onUpdate({ delay_hours: v })} />
-                  <span className="text-caption text-[var(--text-tertiary)] whitespace-nowrap">
-                    {stepDelayInDays(step) > 0 ? 'after the previous step' : 'straight after the previous step'}
-                  </span>
-                </div>
-              )}
-
-              {/* LinkedIn timing — same control, so a channel switch doesn't
-                  change how you set the wait. */}
-              {isLinkedinStep(step.step_type) && index > 0 && !timedByDelayNode && (
-                <div
-                  className="mt-3 inline-flex items-center gap-2"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Clock className="h-3 w-3 text-[var(--text-tertiary)] flex-shrink-0" strokeWidth={2} />
-                  <span className="text-caption text-[var(--text-secondary)]">Do this</span>
-                  <DelayUnit value={step.delay_days || 0} unit="d" onChange={(v) => onUpdate({ delay_days: v })} />
-                  <DelayUnit value={step.delay_hours || 0} unit="h" onChange={(v) => onUpdate({ delay_hours: v })} />
-                  <span className="text-caption text-[var(--text-tertiary)] whitespace-nowrap">
-                    {stepDelayInDays(step) > 0 ? 'after the previous step' : 'straight after the previous step'}
-                  </span>
-                </div>
               )}
 
               {/* LinkedIn wording. An invite's note is capped by LinkedIn at
@@ -707,7 +716,10 @@ function FlowNode({
             </div>
 
             {/* Actions */}
-            <div className={cn('flex items-center gap-px transition-opacity focus-within:opacity-100', isEditing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100')} onClick={(e) => e.stopPropagation()}>
+            {/* Floated over the card's corner, not a column beside the
+                words: hidden until hover, it still took 140 pixels from
+                every line of the email. */}
+            <div className={cn('absolute right-2.5 top-2.5 flex items-center gap-px rounded-md bg-[var(--bg-surface)] pl-1 transition-opacity focus-within:opacity-100', isEditing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100')} onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 onClick={onMoveUp}
@@ -792,9 +804,8 @@ function DelayChip({ step, onUpdate, onRemove, onMoveUp, onMoveDown, isFirst, is
 }) {
   const empty = !step.delay_days && !step.delay_hours && !step.delay_minutes;
   return (
-    <div className="grid grid-cols-[64px_1fr] gap-4">
-      <span />
-      {/* A wait is a pause in the text, not a box: one line on the timeline. */}
+    <div className="ml-5 border-l-2 border-dashed border-[var(--border-default)] py-1 pl-4">
+      {/* A wait is a pause between the cards, not a box. */}
       <div className={cn(
         'group/chip relative inline-flex w-fit items-center gap-2.5 rounded-md py-1.5 pl-0 pr-1.5',
         empty && 'text-amber-700 dark:text-amber-400',
@@ -824,58 +835,6 @@ function DelayChip({ step, onUpdate, onRemove, onMoveUp, onMoveDown, isFirst, is
   );
 }
 
-/* ─── The sequence at a glance ───────────────────────────────────────
-   The step list says "Day 4" beside each step; this says it as a shape -
-   every touch on one line from Day 1 to the last, so the gaps (and the
-   bunching) are visible before anyone reads a word. Each mark opens its
-   step. Shown once there are two touches to space out. */
-function SequenceRuler({ steps, dayOffsets, totalDays, editingStep, onEdit }: {
-  steps: FlowStep[]; dayOffsets: number[]; totalDays: number; editingStep: number | null; onEdit: (i: number) => void;
-}) {
-  const touches = steps
-    .map((s, i) => ({ s, i, day: dayOffsets[i] }))
-    .filter(({ s }) => s.step_type === 'email' || isLinkedinStep(s.step_type));
-  if (touches.length < 2) return null;
-  const span = Math.max(1, totalDays);
-  // Same-day touches stack instead of hiding each other.
-  const seen = new Map<number, number>();
-  return (
-    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-4 pt-3 pb-2" data-sequence-ruler aria-label="Sequence timeline">
-      <div className="relative h-8">
-        <span aria-hidden className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-[var(--border-default)]" />
-        {touches.map(({ s, i, day }, n) => {
-          const stack = seen.get(day) || 0;
-          seen.set(day, stack + 1);
-          const left = `${(day / span) * 100}%`;
-          const email = s.step_type === 'email';
-          const active = editingStep === i;
-          return (
-            <button
-              key={s.id || s._clientKey || i}
-              type="button"
-              onClick={() => onEdit(i)}
-              title={`${email ? 'Email' : 'LinkedIn'} ${n + 1} - Day ${day + 1}${email && s.subject ? `: ${s.subject}` : ''}`}
-              aria-label={`Open step ${n + 1}, day ${day + 1}`}
-              className={cn(
-                'absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-micro font-bold transition-transform hover:scale-110',
-                email ? 'border-[var(--indigo)] bg-[var(--bg-surface)] text-[var(--indigo-text)]' : 'border-[#0A66C2] bg-[var(--bg-surface)] text-[#0A66C2]',
-                active && (email ? 'bg-[var(--indigo)] text-white' : 'bg-[#0A66C2] text-white'),
-              )}
-              style={{ left, marginTop: stack ? stack * -14 : 0 }}
-            >
-              {n + 1}
-            </button>
-          );
-        })}
-      </div>
-      <div className="mt-1 flex justify-between text-micro tabular text-[var(--text-tertiary)]">
-        <span>Day 1</span>
-        {span >= 4 && <span>Day {Math.round(span / 2) + 1}</span>}
-        <span>Day {span + 1}</span>
-      </div>
-    </div>
-  );
-}
 
 export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, campaignId }: FlowBuilderProps) {
   const makeStep = (type: StepType): FlowStep => ({
@@ -992,8 +951,7 @@ export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, cam
 
   if (steps.length === 0) {
     return (
-      <div className="py-10 grid grid-cols-[64px_1fr] gap-4">
-        <span className="pt-0.5 text-right text-caption font-medium text-[var(--text-tertiary)]">Day 1</span>
+      <div className="py-10">
         {/* A blank page with a first line to write - not a menu of node types. */}
         <div className="max-w-md">
           <p className="text-heading font-semibold text-[var(--text-primary)]">Start with the first email</p>
@@ -1038,30 +996,39 @@ export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, cam
     if (step.step_type === 'webhook_wait') cumulative += (step.webhook_timeout_hours || 72) / 24;
   });
   const emailCount = steps.filter((s) => s.step_type === 'email').length;
+  // For each follow-up sent as a reply, the subject its thread carries: the
+  // latest earlier email that went out as a new one (or the first email).
+  const threadSubjects: (string | undefined)[] = [];
+  {
+    let firstSubject: string | null | undefined;
+    let carried: string | undefined;
+    steps.forEach((s, i) => {
+      if (s.step_type !== 'email') return;
+      if (carried === undefined) {
+        firstSubject = s.subject;
+        carried = baseSubject(s.subject);
+        return;
+      }
+      if (effectiveThreadMode(s, firstSubject) === 'reply') threadSubjects[i] = carried;
+      else carried = baseSubject(s.subject);
+    });
+  }
   const totalDays = Math.round(cumulative);
 
   return (
     <div className="relative py-2">
-      {/* The timeline: one rule down the margin, between the days and the words. */}
-      <span aria-hidden className="pointer-events-none absolute left-[72px] top-6 bottom-14 w-px bg-[var(--border-subtle)]" />
       {emailCount > 0 && (
-        <div className="grid grid-cols-[64px_1fr] gap-4 pb-3">
-          <span />
-          <div className="space-y-2">
-            <p className="text-caption text-[var(--text-tertiary)]">
-              {emailCount} email{emailCount !== 1 ? 's' : ''}
-              {totalDays > 0 && <> over {totalDays + 1} days</>}, stopping for anyone who replies.
-            </p>
-            <SequenceRuler steps={steps} dayOffsets={dayOffsets} totalDays={totalDays} editingStep={editingStep} onEdit={onEditStep} />
-          </div>
-        </div>
+        <p className="pb-2 text-caption text-[var(--text-tertiary)]">
+          {emailCount} email{emailCount !== 1 ? 's' : ''}
+          {totalDays > 0 && <> over {totalDays + 1} days</>}, stopping for anyone who replies.
+        </p>
       )}
 
       {/* Steps */}
       {steps.map((step, index) => (
         <div key={step.id || step._clientKey}>
           {/* Add step between nodes */}
-          <AddStepMenu onAdd={(type) => addStep(type, index)} />
+          <AddStepMenu onAdd={(type) => addStep(type, index)} first={index === 0} />
 
           {/* Delays render as compact inline chips; everything else is a card */}
           {step.step_type === 'delay' ? (
@@ -1088,6 +1055,7 @@ export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, cam
               onMoveDown={() => moveStep(index, index + 1)}
               onUpdate={(updates) => updateStep(index, updates)}
               campaignId={campaignId}
+              threadSubject={threadSubjects[index]}
             />
           )}
         </div>
