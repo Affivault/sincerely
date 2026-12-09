@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, User, Building2, Briefcase, Mail, Phone, Globe, Linkedin, Hash, Sparkles, MapPin, Globe2, Shuffle, Repeat } from 'lucide-react';
+import { ChevronDown, User, Building2, Briefcase, Mail, Phone, Globe, Linkedin, Hash, Sparkles, MapPin, Globe2, Shuffle, Repeat, PenLine } from 'lucide-react';
 
 export interface MergeTag {
   label: string;
@@ -39,6 +39,7 @@ const MERGE_TAGS: MergeTag[] = [
   { label: 'Your First Name', value: '{{sender_first_name}}', icon: User, category: 'You', description: 'Just your first name' },
   { label: 'Your Company', value: '{{sender_company}}', icon: Building2, category: 'You', description: 'Your company, from Settings' },
   { label: 'Your Email', value: '{{sender_email}}', icon: Mail, category: 'You', description: 'The mailbox this sends from' },
+  { label: 'Your Signature', value: '{{signature}}', icon: PenLine, category: 'You', description: 'The sending mailbox\'s signature - rotates with the sender' },
 
   // Custom
   { label: 'Custom Field 1', value: '{{custom_field_1}}', icon: Hash, category: 'Custom', description: 'First custom field on the contact' },

@@ -151,7 +151,7 @@ const mailboxes = ['alex@affivault.com', 'alex@affivault.io', 'partners@affivaul
   smtp_user: e, imap_host: 'imap.gmail.com', imap_port: 993, imap_secure: true, imap_user: e, daily_send_limit: 50, sends_today: 12 + i * 7,
   auth_kind: i === 1 ? 'microsoft' : 'password',
   is_active: true, is_verified: true, is_seed: false, last_tested_at: ago(1), warmup_enabled: i === 2, last_inbox_sync_at: ago(0.01), last_inbox_sync_error: null,
-  health_score: 92 - i * 4, signature_html: i === 0 ? '<p style="margin:0"><b>Alex Morgan</b><br>CEO, AffiVault<br><a href="https://affivault.com">affivault.com</a></p>' : null, signature_auto: true, total_sent: 1200 - i * 300, warmup_mode: i === 2,
+  health_score: 92 - i * 4, signature_html: i === 0 ? '<p style="margin:0"><b>Alex Morgan</b><br>CEO, AffiVault<br><a href="https://affivault.com">affivault.com</a></p>' : i === 1 ? '<p style="margin:0"><b>Jordan Lee</b><br>Partnerships, AffiVault<br>+44 20 7946 0000</p>' : null, signature_auto: true, total_sent: 1200 - i * 300, warmup_mode: i === 2,
   // CALM=1: every mailbox at full speed, for the quiet-state screenshots.
   autopilot_state: process.env.CALM ? 'active' : ['active', 'resting', 'recovering'][i],
   autopilot_reason: process.env.CALM ? null : [null, '3 receiving servers refused it as a sender in the last 7 days', 'coming back gradually after a rest'][i],
@@ -419,7 +419,7 @@ function answer(method, path, q) {
         { provider: 's3', configured: true, connected: false, account_label: null, enabled: false, keep_days: 30, broken_reason: null, last_error: null, last_write_at: null, last_bytes: null, pending: 0, writing: false, counts: { people: 0, companies: 0, held: 0, lists: 0, log: 0 }, location: null, s3: null, snapshots: [] },
       ] };
     }
-    case '/settings': return { ...base, id: 's1', first_name: 'Alex', last_name: 'Morgan', company: 'AffiVault', job_title: 'CEO', timezone: 'Europe/London', email_notifications: true, campaign_alerts: true, reply_notifications: true, weekly_digest: true, default_signature: '', theme: 'light', sara_enabled: true, sara_auto_classify: true, sara_auto_execute: false, sara_confidence_threshold: 0.8, sara_auto_unsubscribe: true, sara_auto_bounce: true, sara_draft_replies: true, ai_tagging_enabled: true, auto_verify_contacts: true, crm_auto_deals: true, stop_all_campaigns_on_reply: true, pause_company_on_reply: false, bounce_guard_enabled: true, bounce_guard_threshold: 5, domain_hourly_limit: 20 };
+    case '/settings': return { ...base, id: 's1', first_name: 'Alex', last_name: 'Morgan', company: 'AffiVault', job_title: 'CEO', timezone: 'Europe/London', email_notifications: true, campaign_alerts: true, reply_notifications: true, weekly_digest: true, default_signature: 'Best,\nThe AffiVault team', theme: 'light', sara_enabled: true, sara_auto_classify: true, sara_auto_execute: false, sara_confidence_threshold: 0.8, sara_auto_unsubscribe: true, sara_auto_bounce: true, sara_draft_replies: true, ai_tagging_enabled: true, auto_verify_contacts: true, crm_auto_deals: true, stop_all_campaigns_on_reply: true, pause_company_on_reply: false, bounce_guard_enabled: true, bounce_guard_threshold: 5, domain_hourly_limit: 20 };
     case '/contacts': return { ...page(contacts), total: 1450, total_pages: 58, limit: 25 };
     case '/contacts/stats': return { total: 1450, verified: 1320, unverified: 110, bounced: 15, unsubscribed: 5 };
     case '/contacts/lifecycle-counts': return { prospect: 1300, contact: 130, customer: 20, total: 1450 };

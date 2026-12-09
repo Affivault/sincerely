@@ -18,6 +18,8 @@ import { selectInChunks } from '../utils/batch.js';
 import { previewWithSampleData, htmlToText } from '../services/sequence.service.js';
 import { previewAsContact } from '../services/campaign-preview.service.js';
 import { mailboxSecret } from '../services/mailbox-oauth.service.js';
+import { settingsService } from '../services/settings.service.js';
+import { pickSignature } from '@lemlist/shared';
 
 /* Writing with an AI model costs money per call (free tiers have daily caps); a stuck button or a loop should
    not. Twenty drafts an hour is far beyond anyone iterating by hand. */
@@ -331,7 +333,8 @@ export const campaignsController = {
       // endpoint — otherwise this would ship raw literal {{first_name}}-style
       // tags to the test recipient instead of a readable preview.
       const previewSubject = previewWithSampleData(subject);
-      const previewHtml = previewWithSampleData(body_html, 'preview', account.signature_html);
+      const identity = await settingsService.senderIdentity(req.userId!);
+      const previewHtml = previewWithSampleData(body_html, 'preview', pickSignature(account.signature_html, identity.signature));
       try {
         await sendViaSmtp({
           smtpHost: account.smtp_host,

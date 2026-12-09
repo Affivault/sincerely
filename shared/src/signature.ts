@@ -92,3 +92,40 @@ export function signatureUseFrom(onNew: boolean, onReplies: boolean): SignatureU
   if (onReplies) return 'replies';
   return 'none';
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   {{signature}} in campaign emails.
+
+   The tag is filled per send from the mailbox the email leaves from, so a
+   campaign rotating through several inboxes signs each email as the person
+   it actually came from. A mailbox without a signature of its own falls
+   back to the account's default signature from Settings.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/** Whether a signature would show anything: text, or an image (a logo). */
+export function signatureHasContent(html: string | null | undefined): boolean {
+  if (!html) return false;
+  if (/<img\b/i.test(html)) return true;
+  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim().length > 0;
+}
+
+/**
+ * The Settings default signature is typed into a plain box, so its line
+ * breaks have to become `<br>` to survive in an HTML email. Anything that
+ * already looks like HTML is left as written.
+ */
+export function signatureTextToHtml(text: string | null | undefined): string {
+  const t = (text || '').trim();
+  if (!t) return '';
+  if (/<(p|div|br|table|b|strong|a|img|span)\b/i.test(t)) return t;
+  return t
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\r?\n/g, '<br>');
+}
+
+/** The mailbox's own signature, else the account default, else nothing. */
+export function pickSignature(mailboxHtml: string | null | undefined, fallbackHtml?: string | null): string | null {
+  if (signatureHasContent(mailboxHtml)) return mailboxHtml as string;
+  if (signatureHasContent(fallbackHtml)) return fallbackHtml as string;
+  return null;
+}

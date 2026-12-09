@@ -73,6 +73,8 @@ function EmailPreview({ subject, bodyHtml, compact }: { subject: string; bodyHtm
     mutual_connection: 'a mutual connection',
     topic: 'sales automation',
     sender_company: SAMPLE_PREVIEW_SENDER.company || '',
+    // Filled from the sending mailbox at send time; a stand-in here.
+    signature: `${SAMPLE_PREVIEW_SENDER.name}<br>${SAMPLE_PREVIEW_SENDER.company}`,
   };
 
   const interpolate = (text: string) =>
