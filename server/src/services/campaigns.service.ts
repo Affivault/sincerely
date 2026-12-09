@@ -481,6 +481,9 @@ export const campaignsService = {
       sender_first_name: (sender.name || '').split(/\s+/)[0] || '',
       sender_company: sender.company || '',
       sender_email: 'set per mailbox',
+      // Per mailbox too; a mailbox without one leaves the spot empty, which
+      // the editor says about the mailbox rather than counting it as a gap.
+      signature: 'set per mailbox',
     };
 
     // The contact columns this campaign's copy actually reads. Only these are

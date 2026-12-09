@@ -331,7 +331,7 @@ export const campaignsController = {
       // endpoint — otherwise this would ship raw literal {{first_name}}-style
       // tags to the test recipient instead of a readable preview.
       const previewSubject = previewWithSampleData(subject);
-      const previewHtml = previewWithSampleData(body_html);
+      const previewHtml = previewWithSampleData(body_html, 'preview', account.signature_html);
       try {
         await sendViaSmtp({
           smtpHost: account.smtp_host,

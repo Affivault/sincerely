@@ -29,7 +29,7 @@
 const TAG_PATTERN = /\{\{\s*([\w.]+)\s*(?:\|([^}]*))?\}\}/g;
 
 /** Tags whose value only exists once a sending mailbox has been picked. */
-export const SENDER_TAGS = ['sender_name', 'sender_company', 'sender_email', 'sender_first_name'];
+export const SENDER_TAGS = ['sender_name', 'sender_company', 'sender_email', 'sender_first_name', 'signature'];
 
 /** Resolved by the sender at send time against a tracking id. */
 export const LINK_TAGS = ['unsubscribe_link'];
@@ -39,6 +39,12 @@ export interface SenderIdentity {
   name?: string | null;
   email?: string | null;
   company?: string | null;
+  /**
+   * The sending mailbox's signature, as HTML, for `{{signature}}`. It belongs
+   * to the mailbox rather than the account, so a campaign rotating through
+   * three inboxes signs each email as the inbox it actually left from.
+   */
+  signature?: string | null;
 }
 
 export interface MergeContext {
@@ -133,6 +139,7 @@ export function buildTagValues(ctx: MergeContext): Record<string, string> {
     sender_first_name: senderName.split(/\s+/)[0] || '',
     sender_email: str(sender.email),
     sender_company: str(sender.company),
+    signature: str(sender.signature),
   };
 
   // Custom fields are a jsonb map keyed by whatever the CSV column was
@@ -461,6 +468,7 @@ export const TAG_LABELS: Record<string, string> = {
   sender_email: 'Your email',
   sender_company: 'Your company',
   booking_link: 'Your booking link',
+  signature: 'Your signature',
   unsubscribe_link: 'Unsubscribe link',
 };
 

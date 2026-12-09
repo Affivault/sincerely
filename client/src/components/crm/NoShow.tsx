@@ -115,6 +115,7 @@ export function NoShowSettingsCard() {
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.get });
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [editingWording, setEditingWording] = useState(false);
   useEffect(() => {
     if (!settings) return;
     setSubject(settings.no_show_subject || DEFAULT_NO_SHOW_SUBJECT);
@@ -141,67 +142,110 @@ export function NoShowSettingsCard() {
   const dirty = !!settings
     && (subject !== (settings.no_show_subject || DEFAULT_NO_SHOW_SUBJECT) || body !== (settings.no_show_body || DEFAULT_NO_SHOW_BODY));
 
+  const auto = !!settings?.no_show_auto_send;
+  const custom = !!settings && !!(settings.no_show_subject || settings.no_show_body);
+
   return (
-    <section className="panel space-y-3.5 p-5" data-no-show-settings>
-      <div className="flex items-start gap-3">
-        <MailX className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-strong font-semibold text-[var(--text-primary)]">When somebody does not turn up</h2>
-          <p className="mt-0.5 text-caption text-[var(--text-secondary)]">
-            Marking a booked meeting as a no-show offers this email, with your booking page to pick a new time.
-          </p>
+    <section className="panel overflow-hidden" data-no-show-settings>
+      {/* The setting, as one decision: who sends the email. The wording is
+          a thing you change once, so it opens when asked for rather than
+          sitting on the page as a form the height of the screen. */}
+      <div className="p-5">
+        <div className="flex items-start gap-3">
+          <span className="tile tile-amber h-8 w-8"><MailX className="h-4 w-4" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-strong font-semibold text-[var(--text-primary)]">No-show follow-up</h2>
+            <p className="mt-0.5 text-body text-[var(--text-secondary)]">
+              When someone misses a booked meeting, they get an email with your booking page to pick a new time.
+            </p>
+          </div>
         </div>
-        <Toggle
-          checked={!!settings?.no_show_auto_send}
-          onChange={(on) => save.mutate({ no_show_auto_send: on })}
-          disabled={!settings || save.isPending}
-          aria-label="Send it automatically"
-        />
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="text-body font-medium text-[var(--text-primary)]">Send it automatically</p>
+            <p className="text-caption text-[var(--text-tertiary)]">
+              {auto ? 'Sent as soon as a meeting is marked as a no-show.' : 'Off: you are offered the email to read and send.'}
+            </p>
+          </div>
+          <Toggle
+            checked={auto}
+            onChange={(on) => save.mutate({ no_show_auto_send: on })}
+            disabled={!settings || save.isPending}
+            aria-label="Send it automatically"
+          />
+        </div>
       </div>
-      <p className="text-caption text-[var(--text-tertiary)]">
-        {settings?.no_show_auto_send
-          ? 'On: it is sent by itself as soon as a meeting booked through a link is marked as a no-show.'
-          : 'Off: you are offered the email to read and send. Switch on to send it automatically.'}
-      </p>
-      <Input label="Subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} />
-      <label className="block">
-        <span className="mb-1 block text-body font-medium text-[var(--text-secondary)]">Message</span>
-        <textarea
-          value={body}
-          maxLength={5000}
-          rows={9}
-          onChange={(e) => setBody(e.target.value)}
-          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none"
-        />
-      </label>
-      <p className="text-caption text-[var(--text-tertiary)]">
-        Merge tags: {NO_SHOW_TAGS.map((t) => `{{${t.tag}}}`).join(' ')} - add a fallback with a bar, like {'{{first_name|there}}'}.
-      </p>
-      {unknown.length > 0 && (
-        <Notice tone="attention">Not a tag this email knows: {unknown.map((t) => `{{${t}}}`).join(', ')}. It would be sent as typed.</Notice>
-      )}
-      <div className="flex justify-end gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => { setSubject(DEFAULT_NO_SHOW_SUBJECT); setBody(DEFAULT_NO_SHOW_BODY); }}
-        >
-          Use the default wording
-        </Button>
-        <Button
-          size="sm"
-          onClick={() => save.mutate({
-            // Stored empty when it matches the default, so a better default
-            // later reaches everybody who never changed it.
-            no_show_subject: subject === DEFAULT_NO_SHOW_SUBJECT ? '' : subject,
-            no_show_body: body === DEFAULT_NO_SHOW_BODY ? '' : body,
-          })}
-          disabled={save.isPending}
-          blockedBy={!dirty ? 'Nothing has changed' : null}
-        >
-          Save wording
-        </Button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setEditingWording(true)}
+        className="flex w-full items-center gap-3 border-t border-[var(--border-subtle)] px-5 py-3 text-left transition-colors hover:bg-[var(--bg-hover)]"
+        data-edit-wording
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-caption text-[var(--text-tertiary)]">{custom ? 'Your wording' : 'Default wording'}</span>
+          <span className="block truncate text-body text-[var(--text-primary)]">{subject}</span>
+        </span>
+        <span className="flex-shrink-0 text-body font-medium text-[var(--indigo-text)]">Edit email</span>
+      </button>
+
+      <Modal
+        isOpen={editingWording}
+        onClose={() => setEditingWording(false)}
+        title="No-show email"
+        description="Sent, or offered to you, when a meeting booked through a link is marked as a no-show."
+        size="lg"
+        footer={(
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mr-auto"
+              onClick={() => { setSubject(DEFAULT_NO_SHOW_SUBJECT); setBody(DEFAULT_NO_SHOW_BODY); }}
+            >
+              Use the default wording
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setEditingWording(false)}>Close</Button>
+            <Button
+              size="sm"
+              onClick={() => save.mutate({
+                // Stored empty when it matches the default, so a better default
+                // later reaches everybody who never changed it.
+                no_show_subject: subject === DEFAULT_NO_SHOW_SUBJECT ? '' : subject,
+                no_show_body: body === DEFAULT_NO_SHOW_BODY ? '' : body,
+              })}
+              disabled={save.isPending}
+              blockedBy={!dirty ? 'Nothing has changed' : null}
+            >
+              Save wording
+            </Button>
+          </>
+        )}
+      >
+        <div className="space-y-3.5">
+          <Input label="Subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} />
+          <label className="block">
+            <span className="mb-1 block text-body font-medium text-[var(--text-secondary)]">Message</span>
+            <textarea
+              value={body}
+              maxLength={5000}
+              rows={10}
+              onChange={(e) => setBody(e.target.value)}
+              className="input-field leading-relaxed"
+            />
+          </label>
+          <div>
+            <p className="text-caption text-[var(--text-tertiary)]">Merge tags you can use. Add a fallback with a bar, like {'{{first_name|there}}'}.</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {NO_SHOW_TAGS.map((t) => (
+                <code key={t.tag} className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-caption text-[var(--text-secondary)]">{`{{${t.tag}}}`}</code>
+              ))}
+            </div>
+          </div>
+          {unknown.length > 0 && (
+            <Notice tone="attention">Not a tag this email knows: {unknown.map((t) => `{{${t}}}`).join(', ')}. It would be sent as typed.</Notice>
+          )}
+        </div>
+      </Modal>
     </section>
   );
 }

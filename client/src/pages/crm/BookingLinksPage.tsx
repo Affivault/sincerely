@@ -3,7 +3,7 @@ import { Skeleton, SkeletonList } from '../../components/ui/Skeleton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Link2, Plus, Copy, Check, ExternalLink, Trash2, Eye, CalendarCheck,
-  Loader2, Settings2, X, Clock, Video, Phone, MapPin, Calendar as CalendarIcon,
+  Loader2, Settings2, Clock, Video, Phone, MapPin, Calendar as CalendarIcon,
   AlertTriangle, Handshake, Mail, ChevronDown, Shuffle,
 } from 'lucide-react';
 import { bookingLinksApi, publicBookingUrl } from '../../api/booking.api';
@@ -13,6 +13,9 @@ import { slugify, type BookingLink, type CalendarEventType, formatDayMonthTime }
 import { cn } from '../../lib/utils';
 import toast from 'react-hot-toast';
 import { NoShowSettingsCard } from '../../components/crm/NoShow';
+import { Modal } from '../../components/ui/Modal';
+import { Toggle } from '../../components/ui/Toggle';
+import { Notice } from '../../components/ui/Notice';
 import {
   HostPicker, HostingCard, useRoundRobinStatus, type HostDraft,
 } from '../../components/crm/RoundRobin';
@@ -41,6 +44,7 @@ export function BookingLinksPage() {
   const [editing, setEditing] = useState<BookingLink | 'new' | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const { data: links = [], isLoading } = useQuery({
     queryKey: ['booking-links'],
@@ -98,16 +102,19 @@ export function BookingLinksPage() {
     setTimeout(() => setCopied((c) => (c === slug ? null : c)), 1600);
   };
 
+  const live = links.filter((l) => l.is_active);
+  const views = links.reduce((n, l) => n + (l.views || 0), 0);
+  const booked = links.reduce((n, l) => n + (l.bookings || 0), 0);
+  // What {{booking_link}} turns into in a sequence: the first link that is live.
+  const tagLink = live[0] ?? null;
+  const editingLink = editing && editing !== 'new' ? editing : null;
+
   return (
     <div>
       <PageHeader
         icon={Link2}
         title="Booking links"
-        description={
-          links.length === 0
-            ? 'A page anybody can open to put a meeting in your diary.'
-            : `${links.filter((l) => l.is_active).length} live of ${links.length}`
-        }
+        description="A page anybody can open to put a meeting in your diary."
         actions={
           <button onClick={() => setEditing('new')} className="btn-primary" data-new-link>
             <Plus className="h-3.5 w-3.5" /> New link
@@ -116,25 +123,25 @@ export function BookingLinksPage() {
       />
 
       {readiness && !readiness.can_email && links.length > 0 && (
-        <div
-          className="mb-3 flex items-start gap-2 rounded-lg border border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.08)] px-3 py-2.5"
-          data-no-mailbox
-        >
-          <AlertTriangle className="mt-[1px] h-3.5 w-3.5 flex-shrink-0 text-[var(--warning)]" />
-          <p className="text-body text-[var(--text-primary)]">
-            No mailbox connected, so nobody gets a confirmation.{' '}
-            <span className="text-[var(--text-secondary)]">
-              Bookings still land on your calendar, but the person who booked hears nothing.
-            </span>{' '}
-            <a href="/email-accounts" className="text-[var(--indigo-text)] hover:underline">
-              Connect one
-            </a>
-          </p>
-        </div>
+        <Notice tone="attention" icon={AlertTriangle} className="mb-4" data-no-mailbox>
+          <span className="font-medium text-[var(--text-primary)]">No mailbox connected, so nobody gets a confirmation.</span>{' '}
+          Bookings still land on your calendar, but the person who booked hears nothing.{' '}
+          <a href="/email-accounts" className="font-medium text-[var(--indigo-text)] hover:underline">Connect one</a>
+        </Notice>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <section className="lg:col-span-2 self-start space-y-2.5">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-4">
+          {/* The totals, once there is more than one link to total. */}
+          {links.length > 1 && (
+            <div className="fact-strip grid-cols-2 sm:grid-cols-4" data-link-totals>
+              <Total label="Live" value={`${live.length} of ${links.length}`} />
+              <Total label="Page views" value={views.toLocaleString()} />
+              <Total label="Meetings booked" value={booked.toLocaleString()} />
+              <Total label="Views that booked" value={views > 0 ? `${Math.round((booked / views) * 100)}%` : '-'} />
+            </div>
+          )}
+
           {isLoading && (
             /* The shared placeholder rather than a bespoke one, so this
                loads identically to every other list. */
@@ -142,20 +149,32 @@ export function BookingLinksPage() {
           )}
 
           {!isLoading && links.length === 0 && (
-            <div className="panel px-5 py-10 text-center" data-empty>
-              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-elevated)]">
-                <Link2 className="h-5 w-5 text-[var(--text-tertiary)]" />
-              </span>
-              <h2 className="mt-3 text-heading font-semibold text-[var(--text-primary)]">
-                No booking links yet
-              </h2>
-              <p className="mt-1 text-body text-[var(--text-secondary)] max-w-sm mx-auto">
-                Make one and put it in a sequence. A reply that says &ldquo;sure, when?&rdquo;
-                turns into a meeting without another email.
-              </p>
-              <button onClick={() => setEditing('new')} className="btn-primary mt-4">
-                <Plus className="h-3.5 w-3.5" /> Create your first link
-              </button>
+            <div className="panel overflow-hidden" data-empty>
+              <div className="px-6 py-10 text-center">
+                <span className="tile tile-indigo mx-auto h-11 w-11"><Link2 className="h-5 w-5" /></span>
+                <h2 className="mt-4 text-heading font-semibold text-[var(--text-primary)]">No booking links yet</h2>
+                <p className="mx-auto mt-1.5 max-w-md text-body leading-relaxed text-[var(--text-secondary)]">
+                  Make one and put it in a sequence. A reply that says &ldquo;sure, when?&rdquo;
+                  turns into a meeting without another email.
+                </p>
+                <button onClick={() => setEditing('new')} className="btn-primary mt-5">
+                  <Plus className="h-3.5 w-3.5" /> Create your first link
+                </button>
+              </div>
+              {/* What happens, in the order it happens. */}
+              <ol className="grid grid-cols-1 border-t border-[var(--border-subtle)] sm:grid-cols-3 sm:divide-x divide-[var(--border-subtle)]">
+                {[
+                  ['They pick a time', 'The page offers the free time in your working hours, minus what is already in your calendar.'],
+                  ['It lands on your calendar', 'Whoever books becomes a contact, and the meeting can open a deal.'],
+                  ['They can move it themselves', 'Rescheduling and cancelling never cost you an email.'],
+                ].map(([title, text], i) => (
+                  <li key={title} className="px-5 py-4">
+                    <span className="text-caption font-semibold tabular text-[var(--indigo-text)]">{i + 1}</span>
+                    <p className="mt-1 text-body font-medium text-[var(--text-primary)]">{title}</p>
+                    <p className="mt-0.5 text-caption leading-relaxed text-[var(--text-tertiary)]">{text}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
           )}
 
@@ -163,188 +182,242 @@ export function BookingLinksPage() {
             const Loc = LOCATION_ICON[link.event_type?.location_kind || 'video'] || CalendarIcon;
             const minutes = link.duration_minutes ?? link.event_type?.duration_minutes ?? 30;
             const colour = link.event_type?.colour || '#6366f1';
-            const isOpen = typeof editing === 'object' && editing?.id === link.id;
+            const address = publicBookingUrl(link.slug).replace(/^https?:\/\//, '');
+            const justCopied = copied === link.slug;
+            const rate = link.views > 0 ? `${Math.round((link.bookings / link.views) * 100)}%` : '-';
 
             return (
-              <div
-                key={link.id}
-                data-link={link.slug}
-                className={cn(
-                  'panel px-4 py-3 transition-colors',
-                  isOpen && 'ring-1 ring-[var(--indigo)]',
-                )}
-              >
-                <div className="flex items-start gap-3">
+              <article key={link.id} data-link={link.slug} className="panel overflow-hidden">
+                <div className="flex gap-4 p-5">
+                  {/* The colour of its kind, as on the calendar. Grey while paused. */}
                   <span
-                    className="mt-0.5 h-8 w-1 flex-shrink-0 rounded-full"
-                    style={{ background: link.is_active ? colour : 'var(--border-subtle)' }}
+                    aria-hidden
+                    className="w-1 flex-shrink-0 self-stretch rounded-full"
+                    style={{ background: link.is_active ? colour : 'var(--border-default)' }}
                   />
-
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className={cn(
-                        'truncate text-strong font-semibold',
-                        link.is_active ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]',
-                      )}>
-                        {link.headline}
-                      </h2>
-                      {!link.is_active && (
-                        <span className="rounded px-1.5 py-[1px] text-micro font-medium bg-[var(--bg-elevated)] text-[var(--text-tertiary)]">
-                          Paused
+                    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                      <div className="min-w-0">
+                        <h2 className="truncate text-heading font-semibold text-[var(--text-primary)]">{link.headline}</h2>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-[var(--text-secondary)]">
+                          <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-[var(--text-tertiary)]" /> {minutes} min</span>
+                          <span className="inline-flex items-center gap-1.5"><Loc className="h-3.5 w-3.5 text-[var(--text-tertiary)]" /> {link.event_type?.name || 'No kind set'}</span>
+                          {link.assignment === 'round_robin' && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-caption font-medium bg-[var(--indigo-subtle)] text-[var(--indigo-text)]"
+                              title="Meetings are shared across teammates"
+                              data-round-robin
+                            >
+                              <Shuffle className="h-3 w-3" /> Round robin
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                      {/* The switch says what it is set to, in words. */}
+                      <div className="flex flex-shrink-0 items-center gap-2.5">
+                        <span className={cn(
+                          'inline-flex items-center gap-1.5 text-body font-medium',
+                          link.is_active ? 'text-[var(--success)]' : 'text-[var(--text-tertiary)]',
+                        )}>
+                          <span className={cn('h-1.5 w-1.5 rounded-full', link.is_active ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]')} />
+                          {link.is_active ? 'Taking bookings' : 'Paused'}
                         </span>
-                      )}
-                      {link.assignment === 'round_robin' && (
-                        <span
-                          className="flex items-center gap-1 rounded px-1.5 py-[1px] text-micro font-medium bg-[var(--indigo-subtle)] text-[var(--indigo-text)]"
-                          title="Meetings are shared across teammates"
-                          data-round-robin
-                        >
-                          <Shuffle className="h-3 w-3" /> Round robin
-                        </span>
-                      )}
-                      {link.is_active && link.round_robin_blocked && (
-                        <span
-                          className="flex items-center gap-1 rounded px-1.5 py-[1px] text-micro font-medium bg-[rgba(245,158,11,0.12)] text-[var(--warning)]"
-                          data-rr-blocked={link.round_robin_blocked}
-                        >
-                          <AlertTriangle className="h-3 w-3" />
-                          {link.round_robin_blocked === 'team_off'
-                            ? 'Not taking bookings: round robin is off for your team'
-                            : 'Not taking bookings: no host available'}
-                        </span>
-                      )}
+                        <Toggle
+                          checked={link.is_active}
+                          onChange={(v) => toggle.mutate({ id: link.id, is_active: v })}
+                          aria-label={`${link.headline} is taking bookings`}
+                        />
+                      </div>
                     </div>
 
-                    <button
-                      onClick={() => copy(link.slug)}
-                      title="Copy this address"
-                      aria-label={`Copy the address /b/${link.slug}`}
-                      className="mt-0.5 flex min-h-6 items-center gap-1 text-body text-[var(--text-secondary)] hover:text-[var(--indigo-text)]"
-                      data-copy={link.slug}
-                    >
-                      <span className="truncate">/b/{link.slug}</span>
-                      {copied === link.slug
-                        ? <Check className="h-3 w-3 flex-shrink-0 text-[var(--green,#10b981)]" />
-                        : <Copy className="h-3 w-3 flex-shrink-0" />}
-                    </button>
+                    {link.is_active && link.round_robin_blocked && (
+                      <Notice tone="attention" icon={AlertTriangle} className="mt-3" data-rr-blocked={link.round_robin_blocked}>
+                        {link.round_robin_blocked === 'team_off'
+                          ? 'Not taking bookings: round robin is off for your team'
+                          : 'Not taking bookings: no host available'}
+                      </Notice>
+                    )}
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[var(--text-tertiary)]">
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {minutes} min</span>
-                      <span className="flex items-center gap-1"><Loc className="h-3 w-3" /> {link.event_type?.name || 'No kind set'}</span>
-                      <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {link.views}</span>
+                    {/* The address, whole, and the one thing people do with it. */}
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
                       <button
-                        onClick={() => setOpened((o) => (o === link.id ? null : link.id))}
-                        disabled={link.bookings === 0}
-                        className={cn(
-                          'flex min-h-6 items-center gap-1',
-                          link.bookings > 0 && 'hover:text-[var(--indigo-text)]',
-                        )}
-                        data-open-bookings={link.slug}
+                        onClick={() => copy(link.slug)}
+                        title="Copy this address"
+                        aria-label={`Copy the address /b/${link.slug}`}
+                        className="group flex h-9 min-w-[200px] flex-1 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 text-left transition-colors hover:border-[var(--border-default)]"
+                        data-copy={link.slug}
                       >
-                        <CalendarCheck className="h-3 w-3" /> {link.bookings} booked
-                        {link.bookings > 0 && (
-                          <ChevronDown className={cn(
-                            'h-3 w-3 transition-transform',
-                            opened === link.id && 'rotate-180',
-                          )} />
-                        )}
+                        <Link2 className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />
+                        <span className="min-w-0 flex-1 truncate text-body text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">{address}</span>
+                        <span className={cn(
+                          'inline-flex flex-shrink-0 items-center gap-1 text-body font-medium',
+                          justCopied ? 'text-[var(--success)]' : 'text-[var(--indigo-text)]',
+                        )}>
+                          {justCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                          {justCopied ? 'Copied' : 'Copy link'}
+                        </span>
                       </button>
-                      {link.create_deal && (
-                        <span className="flex items-center gap-1" title="A booking opens a deal">
-                          <Handshake className="h-3 w-3" />
-                        </span>
-                      )}
-                      {link.notify_organiser && (
-                        <span className="flex items-center gap-1" title="You are emailed on every booking">
-                          <Mail className="h-3 w-3" />
-                        </span>
-                      )}
+                      <a
+                        href={`/b/${link.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Open the page for ${link.headline}`}
+                        className="btn-secondary h-9"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" /> Preview
+                      </a>
+                      <button
+                        onClick={() => setEditing(link)}
+                        aria-label={`Edit ${link.headline}`}
+                        className="btn-secondary h-9"
+                      >
+                        <Settings2 className="h-3.5 w-3.5" /> Edit
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="flex flex-shrink-0 items-center gap-1">
-                    <a
-                      href={`/b/${link.slug}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      title="Open the page"
-                      aria-label={`Open the page for ${link.headline}`}
-                      className="h-7 w-7 grid place-items-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                    <button
-                      onClick={() => setEditing(link)}
-                      title="Edit"
-                      aria-label={`Edit ${link.headline}`}
-                      className="h-7 w-7 grid place-items-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-                    >
-                      <Settings2 className="h-3.5 w-3.5" />
-                    </button>
-                    <Switch
-                      on={link.is_active}
-                      onChange={(v) => toggle.mutate({ id: link.id, is_active: v })}
-                      label={`${link.headline} is taking bookings`}
-                    />
                   </div>
                 </div>
 
-                {opened === link.id && <Bookings linkId={link.id} />}
-              </div>
+                {/* How it is doing, and what a booking sets off - in words. */}
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-muted)] px-5 py-3">
+                  <Figure icon={Eye} value={link.views.toLocaleString()} label={link.views === 1 ? 'view' : 'views'} />
+                  <button
+                    onClick={() => setOpened((o) => (o === link.id ? null : link.id))}
+                    disabled={link.bookings === 0}
+                    className={cn('inline-flex min-h-6 items-center gap-1.5 text-body', link.bookings > 0 && 'hover:text-[var(--indigo-text)]')}
+                    data-open-bookings={link.slug}
+                  >
+                    <CalendarCheck className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+                    <span className="font-semibold tabular text-[var(--text-primary)]">{link.bookings.toLocaleString()}</span>
+                    <span className="text-[var(--text-tertiary)]">booked</span>
+                    {link.bookings > 0 && (
+                      <ChevronDown className={cn('h-3.5 w-3.5 text-[var(--text-tertiary)] transition-transform', opened === link.id && 'rotate-180')} />
+                    )}
+                  </button>
+                  <span className="inline-flex items-center gap-1.5 text-body" title="Share of page views that became a booking">
+                    <span className="font-semibold tabular text-[var(--text-primary)]">{rate}</span>
+                    <span className="text-[var(--text-tertiary)]">of views book</span>
+                  </span>
+                  <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-[var(--text-tertiary)]">
+                    {link.create_deal && (
+                      <span className="inline-flex items-center gap-1.5"><Handshake className="h-3.5 w-3.5" /> Opens a deal</span>
+                    )}
+                    {link.notify_organiser && (
+                      <span className="inline-flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" /> Emails you</span>
+                    )}
+                  </span>
+                </div>
+
+                {opened === link.id && (
+                  <div className="px-5 pb-4"><Bookings linkId={link.id} /></div>
+                )}
+              </article>
             );
           })}
-        </section>
 
-        <section className="self-start">
-          {editing ? (
-            <Editor
-              key={editing === 'new' ? 'new' : editing.id}
-              link={editing === 'new' ? null : editing}
-              types={types}
-              onClose={() => setEditing(null)}
-              onArchive={(id) => archive.mutate(id)}
-            />
-          ) : (
-            <div className="panel px-4 py-5">
-              <h2 className="text-strong font-semibold text-[var(--text-primary)]">
-                How these work
-              </h2>
-              <ol className="mt-2 space-y-2 text-body leading-relaxed text-[var(--text-secondary)]">
-                <li>
-                  <strong className="text-[var(--text-primary)]">1.</strong> A link offers the
-                  free times from your{' '}
-                  <a href="/calendar/availability" className="text-[var(--indigo-text)] hover:underline">
-                    working hours
-                  </a>, minus whatever is already in your calendar.
-                </li>
-                <li>
-                  <strong className="text-[var(--text-primary)]">2.</strong> Whoever books
-                  becomes a contact, and the meeting lands on your calendar in the colour of
-                  its kind.
-                </li>
-                <li>
-                  <strong className="text-[var(--text-primary)]">3.</strong> They can move or
-                  cancel it themselves, so it never costs you an email.
-                </li>
-              </ol>
-              <p className="mt-3 text-caption text-[var(--text-tertiary)]">
-                In a sequence, <code className="rounded bg-[var(--bg-elevated)] px-1 py-[1px]">{'{{booking_link}}'}</code>{' '}
-                becomes your first live link. It blanks if none is live, so a
-                paused link never sends a dead address to a prospect.
-              </p>
-            </div>
-          )}
-        </section>
+          {/* Round-robin links this person hosts, with their own pause. */}
+          <HostingCard />
+        </div>
+
+        {/* What surrounds the links: where they are used, when they offer
+            time, and what happens when somebody does not come. */}
+        <aside className="min-w-0 space-y-4" aria-label="Booking settings">
+          <section className="panel p-5" data-sequence-tag>
+            <h2 className="text-strong font-semibold text-[var(--text-primary)]">In your sequences</h2>
+            <p className="mt-1 text-body leading-relaxed text-[var(--text-secondary)]">
+              Put this tag in an email and it becomes your first live link when the email sends.
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                try { await navigator.clipboard.writeText('{{booking_link}}'); toast.success('Tag copied'); }
+                catch { window.prompt('Copy this tag', '{{booking_link}}'); }
+              }}
+              className="mt-3 flex h-9 w-full items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 transition-colors hover:border-[var(--border-default)]"
+            >
+              <code className="text-body text-[var(--text-primary)]">{'{{booking_link}}'}</code>
+              <span className="inline-flex items-center gap-1 text-body font-medium text-[var(--indigo-text)]"><Copy className="h-3.5 w-3.5" /> Copy</span>
+            </button>
+            <p className={cn('mt-2.5 text-caption leading-relaxed', tagLink || links.length === 0 ? 'text-[var(--text-tertiary)]' : 'text-[var(--warning)]')}>
+              {tagLink
+                ? <>Right now it points to <span className="font-medium text-[var(--text-secondary)]">{tagLink.headline}</span>.</>
+                : links.length === 0
+                  ? 'It is left blank until you have a live link.'
+                  : 'No link is live, so the tag is left blank. A paused link is never sent to a prospect.'}
+            </p>
+          </section>
+
+          <section className="panel p-5">
+            <h2 className="text-strong font-semibold text-[var(--text-primary)]">When you can be booked</h2>
+            <p className="mt-1 text-body leading-relaxed text-[var(--text-secondary)]">
+              A link offers the free time in your working hours, minus whatever is already in your calendar.
+            </p>
+            <a href="/calendar/availability" className="btn-secondary mt-3">
+              <Clock className="h-3.5 w-3.5" /> Working hours
+            </a>
+          </section>
+
+          {/* What happens when somebody books and then does not come. */}
+          <NoShowSettingsCard />
+        </aside>
       </div>
 
-      {/* Round-robin links this person hosts, with their own pause. */}
-      <HostingCard />
-
-      {/* What happens when somebody books and then does not come. */}
-      <div className="mt-4">
-        <NoShowSettingsCard />
-      </div>
+      {/* Editing opens over the page: a link is a dozen fields, and they
+          were squeezed into a third of the width beside the list. */}
+      <Modal
+        isOpen={!!editing}
+        onClose={() => setEditing(null)}
+        title={editingLink ? 'Edit booking link' : 'New booking link'}
+        description={editingLink ? `/b/${editingLink.slug}` : 'A page with your free times, at an address you choose.'}
+        size="lg"
+        footer={(
+          <>
+            {editingLink && (
+              <button
+                type="button"
+                onClick={() => archive.mutate(editingLink.id)}
+                className="btn-ghost mr-auto text-[var(--error)]"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Remove link
+              </button>
+            )}
+            <button type="button" onClick={() => setEditing(null)} className="btn-secondary">Cancel</button>
+            <button type="submit" form="booking-link-form" disabled={saving} className="btn-primary">
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+              {editingLink ? 'Save changes' : 'Create link'}
+            </button>
+          </>
+        )}
+      >
+        {editing && (
+          <Editor
+            key={editing === 'new' ? 'new' : editing.id}
+            link={editingLink}
+            types={types}
+            onClose={() => setEditing(null)}
+            onSaving={setSaving}
+          />
+        )}
+      </Modal>
     </div>
+  );
+}
+
+function Total({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="px-5 py-4">
+      <p className="text-body text-[var(--text-tertiary)]">{label}</p>
+      <p className="mt-1 text-display font-semibold tabular leading-none tracking-[-0.02em] text-[var(--text-primary)]">{value}</p>
+    </div>
+  );
+}
+
+function Figure({ icon: Icon, value, label }: { icon: typeof Eye; value: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-body">
+      <Icon className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+      <span className="font-semibold tabular text-[var(--text-primary)]">{value}</span>
+      <span className="text-[var(--text-tertiary)]">{label}</span>
+    </span>
   );
 }
 
@@ -363,14 +436,14 @@ function Bookings({ linkId }: { linkId: string }) {
 
   if (isLoading) {
     return (
-      <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
+      <div className="pt-3">
         <Skeleton className="h-8" />
       </div>
     );
   }
 
   return (
-    <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 space-y-1.5" data-bookings>
+    <div className="pt-3 space-y-1.5" data-bookings>
       {data.map((b: any) => {
         const past = new Date(b.starts_at).getTime() < Date.now();
         const off = b.status === 'cancelled';
@@ -426,11 +499,12 @@ function Bookings({ linkId }: { linkId: string }) {
 
 /* ── The editor ──────────────────────────────────────────────────────── */
 
-function Editor({ link, types, onClose, onArchive }: {
+function Editor({ link, types, onClose, onSaving }: {
   link: BookingLink | null;
   types: CalendarEventType[];
   onClose: () => void;
-  onArchive: (id: string) => void;
+  /** The dialog's footer holds the submit button, so it is told when a save is in flight. */
+  onSaving: (saving: boolean) => void;
 }) {
   const qc = useQueryClient();
   const [form, setForm] = useState({
@@ -508,6 +582,8 @@ function Editor({ link, types, onClose, onArchive }: {
         return saved;
       })();
     },
+    onMutate: () => onSaving(true),
+    onSettled: () => onSaving(false),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['booking-links'] });
       toast.success(link ? 'Link saved' : 'Link created');
@@ -521,25 +597,13 @@ function Editor({ link, types, onClose, onArchive }: {
   const previewSlug = slugTouched ? form.slug : slugify(form.headline);
 
   return (
-    <div className="panel overflow-hidden" data-editor>
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)]">
-        <h2 className="text-strong font-semibold text-[var(--text-primary)]">
-          {link ? 'Edit link' : 'New booking link'}
-        </h2>
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          title="Close"
-          className="h-6 w-6 grid place-items-center rounded text-[var(--text-tertiary)] hover:bg-[var(--bg-elevated)]"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
+    <div data-editor>
       <form
-        className="px-4 py-3 space-y-3"
+        id="booking-link-form"
+        className="space-y-6"
         onSubmit={(e) => { e.preventDefault(); save.mutate(); }}
       >
+        <Group title="The page" hint="What somebody sees when they open the link.">
         <Field label="Headline" hint="What the page says at the top.">
           <input
             value={form.headline}
@@ -550,17 +614,20 @@ function Editor({ link, types, onClose, onArchive }: {
         </Field>
 
         <Field label="Address" hint="Where the link points. Permanent once you share it.">
-          <div className="flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-2">
+          <div className="flex items-center gap-1 rounded-md border border-[var(--border-control)] bg-[var(--bg-field)] pl-2.5 transition-[border-color,box-shadow] focus-within:border-[var(--indigo)] focus-within:shadow-[var(--ring-focus)]">
             <span className="text-body text-[var(--text-tertiary)] whitespace-nowrap">/b/</span>
             <input
               value={previewSlug}
               onChange={(e) => { setSlugTouched(true); setForm({ ...form, slug: e.target.value }); }}
-              className="h-8 flex-1 rounded bg-transparent text-body text-[var(--text-primary)] outline-none focus-visible:shadow-[var(--ring-focus)]"
+              className="h-8 min-w-0 flex-1 rounded bg-transparent text-strong text-[var(--text-primary)] outline-none focus-visible:shadow-none"
               data-slug
             />
           </div>
         </Field>
 
+        </Group>
+
+        <Group title="The meeting" hint="How long it is, what kind, and who takes it.">
         {showAssignment && (
           <div data-assignment>
             <span className="text-body font-medium text-[var(--text-primary)]">Who takes these meetings</span>
@@ -614,11 +681,12 @@ function Editor({ link, types, onClose, onArchive }: {
           </div>
         )}
 
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Kind of meeting" hint="Sets the colour and the default length.">
           <select
             value={form.event_type_id}
             onChange={(e) => setForm({ ...form, event_type_id: e.target.value })}
-            className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+            className="input-field"
           >
             <option value="">None</option>
             {types.filter((t) => !t.archived_at).map((t) => (
@@ -638,7 +706,7 @@ function Editor({ link, types, onClose, onArchive }: {
               ...form,
               duration_minutes: e.target.value === '' ? null : Number(e.target.value),
             })}
-            className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+            className="input-field"
           >
             <option value="">Whatever the kind says</option>
             {[15, 20, 30, 45, 60, 90, 120].map((m) => (
@@ -646,7 +714,11 @@ function Editor({ link, types, onClose, onArchive }: {
             ))}
           </select>
         </Field>
+        </div>
 
+        </Group>
+
+        <Group title="What they are asked and told">
         <Field label="Blurb" hint="A line or two under the headline. Optional.">
           <textarea
             rows={3}
@@ -679,30 +751,7 @@ function Editor({ link, types, onClose, onArchive }: {
           />
         </Field>
 
-        <Field label="When somebody books" hint="A meeting agreed is the most useful thing in a pipeline.">
-          <select
-            value={form.create_deal ? (form.deal_stage || 'lead') : 'none'}
-            onChange={(e) => setForm({
-              ...form,
-              create_deal: e.target.value !== 'none',
-              deal_stage: e.target.value === 'none' ? '' : e.target.value,
-            })}
-            className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
-            data-deal
-          >
-            <option value="none">Just book it</option>
-            <option value="lead">Open a deal at Lead</option>
-            <option value="qualified">Open a deal at Qualified</option>
-            <option value="proposal">Open a deal at Proposal</option>
-          </select>
-        </Field>
-
-        <div className="space-y-1.5 pt-1">
-          <Check2
-            on={form.notify_organiser}
-            onChange={(v) => setForm({ ...form, notify_organiser: v })}
-            label="Email me when somebody books"
-          />
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
           <Check2
             on={form.collect_company}
             onChange={(v) => setForm({ ...form, collect_company: v })}
@@ -713,32 +762,41 @@ function Editor({ link, types, onClose, onArchive }: {
             onChange={(v) => setForm({ ...form, collect_phone: v })}
             label="Ask for a phone number"
           />
+        </div>
+        </Group>
+
+        <Group title="When somebody books">
+        <Field label="In your pipeline" hint="A meeting agreed is the most useful thing in a pipeline.">
+          <select
+            value={form.create_deal ? (form.deal_stage || 'lead') : 'none'}
+            onChange={(e) => setForm({
+              ...form,
+              create_deal: e.target.value !== 'none',
+              deal_stage: e.target.value === 'none' ? '' : e.target.value,
+            })}
+            className="input-field"
+            data-deal
+          >
+            <option value="none">Just book it</option>
+            <option value="lead">Open a deal at Lead</option>
+            <option value="qualified">Open a deal at Qualified</option>
+            <option value="proposal">Open a deal at Proposal</option>
+          </select>
+        </Field>
+
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+          <Check2
+            on={form.notify_organiser}
+            onChange={(v) => setForm({ ...form, notify_organiser: v })}
+            label="Email me when somebody books"
+          />
           <Check2
             on={form.is_active}
             onChange={(v) => setForm({ ...form, is_active: v })}
             label="Taking bookings"
           />
         </div>
-
-        <div className="flex items-center gap-2 pt-1">
-          <button type="submit" disabled={save.isPending} className="btn-primary flex-1 justify-center">
-            {save.isPending
-              ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              : <Check className="h-3.5 w-3.5" />}
-            {link ? 'Save' : 'Create link'}
-          </button>
-          {link && (
-            <button
-              type="button"
-              onClick={() => onArchive(link.id)}
-              title="Remove this link"
-              aria-label="Remove this link"
-              className="btn-secondary text-[var(--error)]"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+        </Group>
       </form>
     </div>
   );
@@ -758,26 +816,16 @@ function Field({ label, hint, children }: {
   );
 }
 
-function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+/** A titled block of the editor, so a dozen fields read as four decisions. */
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <button
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      title={on ? 'Taking bookings' : 'Paused'}
-      className={cn(
-        "relative h-5 w-9 flex-shrink-0 rounded-full transition-colors after:absolute after:-inset-1 after:content-['']",
-        on ? 'bg-[var(--indigo)]' : 'bg-[var(--border-subtle)]',
-      )}
-    >
-      <span
-        className={cn(
-          'absolute top-[2px] h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
-          on ? 'translate-x-[18px]' : 'translate-x-[2px]',
-        )}
-      />
-    </button>
+    <fieldset className="space-y-3">
+      <legend className="mb-3 w-full border-b border-[var(--border-subtle)] pb-2">
+        <span className="block text-strong font-semibold text-[var(--text-primary)]">{title}</span>
+        {hint && <span className="block text-caption text-[var(--text-tertiary)]">{hint}</span>}
+      </legend>
+      {children}
+    </fieldset>
   );
 }
 

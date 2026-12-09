@@ -8,7 +8,7 @@ import { accountControls } from './account-controls.service.js';
 import { defaultBookingLinkUrl } from './booking.service.js';
 import * as sse from './sse.service.js';
 import { nowInTimezone, partsInTimezone, startOfDayInTimezone, tzWallTimeToUtc } from '../utils/timezone.js';
-import { renderMergeTags, personalize, previewPersonalization, SENDER_TAGS, LINK_TAGS } from '@lemlist/shared';
+import { renderMergeTags, personalize, previewPersonalization, SENDER_TAGS, LINK_TAGS, SAMPLE_PREVIEW_SENDER } from '@lemlist/shared';
 import { settingsService } from './settings.service.js';
 import { guardAfterBounce } from './bounce-guard.service.js';
 import * as domainThrottle from './domain-throttle.service.js';
@@ -2021,7 +2021,11 @@ export function interpolateMergeTags(text: string, contact: any, bookingLink?: s
  * The sample data and the renderer both live in `shared` now, so the campaign
  * editor's preview, a test send and a real send cannot drift apart again.
  */
-export function previewWithSampleData(text: string, spinSeed = 'preview'): string {
-  return previewPersonalization(text, { spinSeed });
+export function previewWithSampleData(text: string, spinSeed = 'preview', signature?: string | null): string {
+  return previewPersonalization(text, {
+    spinSeed,
+    // A test send signs off with the signature of the mailbox it goes from.
+    ...(signature ? { sender: { ...SAMPLE_PREVIEW_SENDER, signature } } : {}),
+  });
 }
 
