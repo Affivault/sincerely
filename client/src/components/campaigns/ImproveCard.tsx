@@ -93,7 +93,7 @@ export function ImproveCard({ campaignId }: { campaignId: string }) {
   const busy = configure.isPending || approve.isPending || stop.isPending || undo.isPending;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-improve={data.enabled ? (data.current?.status || 'idle') : 'off'}>
+    <div className="overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_1px_2px_rgba(16,18,24,0.04)]" data-improve={data.enabled ? (data.current?.status || 'idle') : 'off'}>
       <div className="flex items-start gap-3 px-4 py-3.5">
         <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] text-[var(--indigo-text)]">
           <Sparkles className="h-4 w-4" />

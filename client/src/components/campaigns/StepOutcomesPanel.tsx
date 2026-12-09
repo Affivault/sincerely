@@ -10,7 +10,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Banknote, CalendarCheck, GitBranch, Loader2, Trophy } from 'lucide-react';
+import { Banknote, GitBranch, Loader2, Trophy } from 'lucide-react';
 import { formatMoney, type StepOutcomeArm } from '@lemlist/shared';
 import { analyticsApi } from '../../api/analytics.api';
 import { campaignsApi } from '../../api/campaigns.api';
@@ -56,11 +56,9 @@ export function StepOutcomesPanel({ campaignId }: { campaignId: string }) {
   const peak = Math.max(0.1, ...data.steps.map((s) => s.meetings_per_100));
 
   return (
-    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="flex items-center gap-1.5 text-strong font-semibold text-[var(--text-primary)]">
-          <CalendarCheck className="h-4 w-4 text-[var(--indigo-text)]" /> What each step books
-        </h2>
+    <section>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-ui font-semibold text-[var(--text-primary)]">What each step books</h2>
         <p className="text-caption text-[var(--text-tertiary)]">{data.headline}</p>
       </div>
       <ul className="space-y-3">

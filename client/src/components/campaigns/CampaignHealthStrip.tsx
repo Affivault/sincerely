@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { campaignsApi } from '../../api/campaigns.api';
 import type { CampaignIssue } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
-import { Activity, AlertTriangle, ArrowRight, CheckCircle2, OctagonAlert } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, OctagonAlert } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Whether a running campaign is actually running.
@@ -72,49 +72,32 @@ export function CampaignHealthStrip({ campaignId, status }: { campaignId: string
   const style = LEVEL[data.level];
 
   return (
-    // Drawn as a notice (see ui/Notice): white, the state in the rule and the icon.
-    <div className="relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
-      <span aria-hidden className={cn('absolute left-0 inset-y-0 w-[3px]', TONE[style.tone].solid)} />
-      <div className="flex items-start gap-2.5 pl-4 pr-4 py-3">
-        <style.Icon className={cn('mt-[3px] h-3.5 w-3.5 flex-shrink-0', TONE[style.tone].icon)} strokeWidth={2} />
-        <div className="min-w-0 flex-1">
-          <p className="text-body font-semibold leading-snug text-[var(--text-primary)]">{data.summary}</p>
-
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[var(--text-tertiary)]">
-            <span className="inline-flex items-center gap-1">
-              <Activity className="h-3 w-3" />
-              <span className="font-semibold tabular-nums text-[var(--text-secondary)]">
-                {data.sent_24h.toLocaleString()}
-              </span>
-              sent in 24h
-            </span>
-            {data.pending > 0 && (
-              <span>
-                <span className="font-semibold tabular-nums text-[var(--text-secondary)]">
-                  {data.pending.toLocaleString()}
-                </span>{' '}
-                waiting
-              </span>
-            )}
-            {data.errored > 0 && (
-              <span className={TONE.attention.text}>
-                <span className="font-semibold tabular-nums">{data.errored.toLocaleString()}</span> errored
-              </span>
-            )}
-            {data.capacity_today !== null && (
-              <span>
-                <span className="font-semibold tabular-nums text-[var(--text-secondary)]">
-                  {data.capacity_today.toLocaleString()}
-                </span>{' '}
-                sends left today
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+    // A status line under the name, not another box: the dot carries the
+    // state. Only problems get a frame, because only they ask for action.
+    <div data-health={data.level}>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-[var(--text-secondary)]">
+        <span className="inline-flex items-center gap-2 font-medium text-[var(--text-primary)]">
+          <span aria-hidden className="relative flex h-2 w-2">
+            {style.tone === 'positive' && <span className={cn('absolute inset-0 rounded-full opacity-60 animate-ping motion-reduce:hidden', TONE[style.tone].solid)} />}
+            <span className={cn('relative h-2 w-2 rounded-full', TONE[style.tone].solid)} />
+          </span>
+          {data.summary}
+        </span>
+        <span className="text-[var(--text-tertiary)]" aria-hidden>·</span>
+        <span><span className="font-medium tabular-nums text-[var(--text-primary)]">{data.sent_24h.toLocaleString()}</span> sent in 24h</span>
+        {data.pending > 0 && (
+          <span><span className="font-medium tabular-nums text-[var(--text-primary)]">{data.pending.toLocaleString()}</span> waiting</span>
+        )}
+        {data.errored > 0 && (
+          <span className={TONE.attention.text}><span className="font-medium tabular-nums">{data.errored.toLocaleString()}</span> errored</span>
+        )}
+        {data.capacity_today !== null && (
+          <span><span className="font-medium tabular-nums text-[var(--text-primary)]">{data.capacity_today.toLocaleString()}</span> left today</span>
+        )}
+      </p>
 
       {data.issues.length > 0 && (
-        <ul>
+        <ul className="mt-3 overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] [&>li:first-child]:border-t-0">
           {data.issues.map((issue) => (
             <IssueRow key={issue.id} issue={issue} />
           ))}
