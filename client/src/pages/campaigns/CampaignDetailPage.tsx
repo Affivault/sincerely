@@ -422,10 +422,10 @@ export function CampaignDetailPage() {
           {campaign.status === 'draft' && (
             <>
               <button onClick={() => navigate(`/campaigns/${id}/edit`)} className="btn-secondary">
-                <Pencil className="h-3.5 w-3.5" /> Edit
+                Edit
               </button>
               <button onClick={() => preflight.launch(id!, campaign?.name)} disabled={preflight.isPending} className="btn-primary disabled:opacity-50 disabled:pointer-events-none">
-                <Play className="h-3.5 w-3.5" /> Launch
+                Launch
               </button>
             </>
           )}
@@ -434,12 +434,12 @@ export function CampaignDetailPage() {
               was to wait for it to send. */}
           {(campaign.status === 'running' || campaign.status === 'scheduled') && (
             <button onClick={() => pauseMutation.mutate()} disabled={pauseMutation.isPending} className="btn-secondary disabled:opacity-50 disabled:pointer-events-none">
-              <Pause className="h-3.5 w-3.5" /> Pause
+              Pause
             </button>
           )}
           {campaign.status === 'paused' && (
             <button onClick={() => resumeMutation.mutate()} disabled={resumeMutation.isPending} className="btn-primary disabled:opacity-50 disabled:pointer-events-none">
-              <Play className="h-3.5 w-3.5" /> Resume
+              Resume
             </button>
           )}
           {/* Ending a campaign is final, so it lives in the menu (still behind
@@ -713,9 +713,8 @@ export function CampaignDetailPage() {
                   onClick={() => resumePausedMutation.mutate(undefined)}
                   disabled={resumePausedMutation.isPending}
                   title="These contacts were held back because a colleague at their company replied positively"
-                  className="flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-colors"
+                  className="btn-secondary"
                 >
-                  <Play className="h-3.5 w-3.5" />
                   Resume {campaignContacts.data.filter(isColleaguePause).length} paused
                 </button>
               )}
@@ -1000,7 +999,7 @@ function SequenceStepCard({ step, index, ab, onEditWording }: {
             title="Fix the subject or body - people who have not reached this step get the new version"
             className="inline-flex h-7 flex-shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] px-2.5 text-caption font-medium text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]"
           >
-            <Pencil className="h-3 w-3" /> Edit
+            Edit
           </button>
         )}
 

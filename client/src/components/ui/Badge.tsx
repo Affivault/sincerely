@@ -16,14 +16,14 @@ export function Badge({ children, variant = 'default', size = 'md', dot = false,
   const tone = TONE[TONE_OF[variant]];
 
   const sizes = {
-    sm: 'h-[16px] px-1 text-micro gap-0.5',
-    md: 'h-[18px] px-1.5 text-caption gap-1',
+    sm: 'h-4 px-1.5 text-micro gap-1',
+    md: 'h-5 px-2 text-caption gap-1',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center font-medium rounded leading-none whitespace-nowrap transition-colors duration-150',
+        'inline-flex items-center font-medium rounded-full leading-none whitespace-nowrap',
         tone.bg, tone.text,
         sizes[size],
         className
