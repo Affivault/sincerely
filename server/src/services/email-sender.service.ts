@@ -818,6 +818,8 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   const senderIdentity = {
     ...(campaign.user_id ? await settingsService.senderIdentity(campaign.user_id) : {}),
     email: smtpAccount.email_address,
+    // {{signature}}: the signature of the mailbox this email leaves from.
+    signature: smtpAccount.signature_html || null,
   };
   const fillSenderTags = (text: string) => renderMergeTags(text, { sender: senderIdentity });
 

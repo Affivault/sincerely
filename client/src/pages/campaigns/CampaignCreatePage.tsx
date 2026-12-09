@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useId, Children, cloneElement, isValidElement } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, useId, Children, cloneElement, isValidElement } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDraftRecovery, useUnsavedChangesWarning } from '../../hooks/useDraftRecovery';
 import { draftAgeLabel, firstBlocker, plural, effectiveThreadMode, baseSubject } from '@lemlist/shared';
@@ -7,7 +7,7 @@ import { campaignsApi, type WrittenSequence } from '../../api/campaigns.api';
 import { WriteWithRelay } from '../../components/campaigns/WriteWithRelay';
 import { PersonalizationPanel, TimezoneCoverageNote, countGaps, shouldPauseLaunch } from '../../components/campaigns/PersonalizationPanel';
 import { ReadinessSummary } from '../../components/delivery/ReadinessPanel';
-import { previewPersonalization, countSpinVariants, PLACEHOLDER, blankTagsFor, TAG_LABELS } from '@lemlist/shared';
+import { previewPersonalization, countSpinVariants, PLACEHOLDER, blankTagsFor, TAG_LABELS, SAMPLE_PREVIEW_SENDER } from '@lemlist/shared';
 import { smtpApi } from '../../api/smtp.api';
 import { contactsApi, listsApi } from '../../api/contacts.api';
 import { sendingSchedulesApi, type SendingSchedule } from '../../api/sending-schedules.api';
@@ -40,6 +40,7 @@ import {
   Trophy,
   Globe,
   History,
+  PenLine,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { StepType, formatDailyLimit, warmupAllowance } from '@lemlist/shared';
@@ -259,6 +260,9 @@ export function CampaignCreatePage() {
   const [showAiModal, setShowAiModal] = useState(false);
   /** The email editor's two faces: writing it, or reading it as a recipient. */
   const [editorView, setEditorView] = useState<'write' | 'preview'>('write');
+  // Bumped when copy is rewritten from outside the editor (the signature added
+  // to every email), so the editor remounts on the new text.
+  const [editorRev, setEditorRev] = useState(0);
   const [aiGoal, setAiGoal] = useState('');
   const [aiTone, setAiTone] = useState('professional');
   const [aiProduct, setAiProduct] = useState('');
@@ -1818,6 +1822,7 @@ export function CampaignCreatePage() {
                               bodyHtml={steps[editingStep].body_html || ''}
                               fromName={previewSender?.from_name || previewSender?.label || PLACEHOLDER.senderName}
                               fromEmail={previewSender?.email_address || PLACEHOLDER.senderEmail}
+                              signature={previewSender?.signature_html}
                               people={selectedContactsPreview}
                             />
                           ) : (
@@ -1927,11 +1932,34 @@ export function CampaignCreatePage() {
                           ))}
                         </div>
 
+                        {/* The sign-off: the sending mailbox's own signature. */}
+                        <SignatureControl
+                          bodyHtml={steps[editingStep].body_html || ''}
+                          mailbox={previewSender}
+                          rotating={!campaignForm.smtp_account_id && senderPoolIds.length > 1}
+                          missingElsewhere={emailSteps.filter((e) => e !== steps[editingStep] && !hasSignatureTag(e.body_html)).length}
+                          onAddHere={() => window.dispatchEvent(new CustomEvent('rte-insert-text', { detail: { text: SIGNATURE_BLOCK, atEnd: true } }))}
+                          onAddEverywhere={() => {
+                            setSteps((all) => all.map((st) => {
+                              if (st.step_type !== 'email') return st;
+                              const b = (st as any).body_html_b as string | undefined;
+                              return {
+                                ...st,
+                                body_html: hasSignatureTag(st.body_html) ? st.body_html : `${st.body_html || ''}${SIGNATURE_BLOCK}`,
+                                // Version B of an A/B test signs off too.
+                                ...(b && !hasSignatureTag(b) ? { body_html_b: `${b}${SIGNATURE_BLOCK}` } : {}),
+                              } as typeof st;
+                            }));
+                            // The editor reads its content once; remount it on the new copy.
+                            setEditorRev((r) => r + 1);
+                          }}
+                        />
+
                         {/* Body — WYSIWYG */}
                         <Field label="Email body">
                           <div onFocusCapture={() => setActiveField('body')}>
                             <RichTextEditor
-                              key={editingStep}
+                              key={`${editingStep}-${editorRev}`}
                               initialContent={steps[editingStep].body_html || ''}
                               onChange={(html) => updateStep(editingStep, { body_html: html })}
                               placeholder="Hi {{first_name}}, I noticed that {{company}} is…"
@@ -1963,6 +1991,7 @@ export function CampaignCreatePage() {
                             bodyHtml={steps[editingStep].body_html || ''}
                             fromName={previewSender?.from_name || previewSender?.label || PLACEHOLDER.senderName}
                             fromEmail={previewSender?.email_address || PLACEHOLDER.senderEmail}
+                            signature={previewSender?.signature_html}
                             people={selectedContactsPreview}
                           />
                         )}
@@ -3145,10 +3174,90 @@ function CapacityChart({ totalSends, dailyCapacity, sendDays, estDays }: {
   );
 }
 
+/* ─── Signature ──────────────────────────────────────────────── */
+
+/** What "Add signature" puts at the end of an email. */
+const SIGNATURE_BLOCK = '<p>{{signature}}</p>';
+const hasSignatureTag = (html?: string | null) => /\{\{\s*signature\s*(\|[^}]*)?\}\}/i.test(html || '');
+
+/**
+ * Sign an email off with the mailbox's own signature. `{{signature}}` is
+ * filled at send time from whichever mailbox the email leaves from, so a
+ * campaign that rotates through several inboxes signs each one correctly,
+ * and editing a signature in Mailboxes updates every campaign that uses it.
+ */
+function SignatureControl({ bodyHtml, mailbox, rotating, missingElsewhere, onAddHere, onAddEverywhere }: {
+  bodyHtml: string;
+  mailbox: { id: string; email_address?: string; signature_html?: string | null } | null;
+  rotating: boolean;
+  /** Other emails in the sequence without the signature. */
+  missingElsewhere: number;
+  onAddHere: () => void;
+  onAddEverywhere: () => void;
+}) {
+  const here = hasSignatureTag(bodyHtml);
+  const hasOne = !!mailbox?.signature_html?.replace(/<[^>]*>/g, '').trim() || /<img\b/i.test(mailbox?.signature_html || '');
+  const setUpHref = mailbox ? `/email-accounts?mailbox=${mailbox.id}` : '/email-accounts';
+
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2.5',
+        here ? 'border-emerald-500/25 bg-emerald-500/[0.06]' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]',
+      )}
+      data-signature-control
+    >
+      <span className={cn(
+        'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md',
+        here ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]',
+      )}>
+        {here ? <Check className="h-3.5 w-3.5" /> : <PenLine className="h-3.5 w-3.5" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-caption font-semibold text-[var(--text-primary)]">
+          {here ? 'Signed with your signature' : 'Signature'}
+        </p>
+        <p className="text-micro text-[var(--text-tertiary)] leading-snug">
+          {!mailbox
+            ? 'Pick a mailbox to send from; each email is signed with that mailbox\'s signature.'
+            : !hasOne
+              ? <>{mailbox.email_address} has no signature yet. <Link to={setUpHref} className="font-medium text-[var(--indigo-text)] hover:underline">Set one up</Link></>
+              : rotating
+                ? 'Each email is signed by the mailbox it leaves from.'
+                : <>From {mailbox.email_address}. <Link to={setUpHref} className="font-medium text-[var(--indigo-text)] hover:underline">Edit signature</Link></>}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {!here && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onAddHere}
+            className="inline-flex h-7 items-center gap-1 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-white hover:brightness-110"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add to this email
+          </button>
+        )}
+        {missingElsewhere > 0 && (
+          <button
+            type="button"
+            onClick={onAddEverywhere}
+            className="inline-flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            {here ? `Add to the other ${missingElsewhere === 1 ? 'email' : `${missingElsewhere} emails`}` : 'Add to every email'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Recipient Preview ──────────────────────────────────────── */
 
-function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, people = [] }: {
+function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, signature, people = [] }: {
   subject: string;
+  /** The sending mailbox's signature HTML, for {{signature}}. */
+  signature?: string | null;
   bodyHtml: string;
   fromName: string;
   fromEmail: string;
@@ -3167,7 +3276,9 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, people = [] 
   const [who, setWho] = useState(0);
   const person = people.length > 0 ? people[who % people.length] : null;
   const seed = `preview-${person?.id ?? 'sample'}-${variation}`;
-  const previewHtml = previewPersonalization(bodyHtml || '', { spinSeed: seed, contact: person ?? undefined });
+  // {{signature}} is the sending mailbox's own, as a send fills it.
+  const sender = { ...SAMPLE_PREVIEW_SENDER, signature: signature || null };
+  const previewHtml = previewPersonalization(bodyHtml || '', { spinSeed: seed, contact: person ?? undefined, sender });
   const previewSubject = previewPersonalization(subject || '', { spinSeed: seed, contact: person ?? undefined });
   const variants = Math.max(countSpinVariants(subject || ''), countSpinVariants(bodyHtml || ''));
   const personName = person
@@ -3193,6 +3304,22 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, people = [] 
   const phone = client === 'phone';
   const fontDecl = `font-family:${font};`;
   const clientFont = client === 'outlook' ? "font-['Segoe_UI',Calibri,Arial,sans-serif]" : 'font-sans';
+
+  // The email's own height, measured once it has laid out (and again when a
+  // late image arrives), so the preview shows all of it.
+  const FRAME_MAX = 640;
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [frameHeight, setFrameHeight] = useState(220);
+  const fitFrame = useCallback(() => {
+    const doc = frameRef.current?.contentDocument;
+    if (!doc?.documentElement) return;
+    const h = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0);
+    if (h > 0) setFrameHeight(h + 2);
+    doc.querySelectorAll('img').forEach((img) => {
+      if (!img.complete) img.addEventListener('load', () => fitFrame(), { once: true });
+    });
+  }, []);
+  useEffect(() => { fitFrame(); }, [previewHtml, client, fitFrame]);
 
   return (
     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden" data-preview-client={client}>
@@ -3290,10 +3417,17 @@ function RecipientPreview({ subject, bodyHtml, fromName, fromEmail, people = [] 
           h1,h2,h3{margin:14px 0 8px}
         </style></head><body>${previewHtml}</body></html>`}
         sandbox="allow-same-origin"
+        ref={frameRef}
+        onLoad={fitFrame}
+        // The whole email, every line of it. This was a fixed 220px window
+        // with pointer events off, so anything longer than a few sentences -
+        // the sign-off, the signature - was cut off and could not be scrolled
+        // to. It now grows to the email; past a screen's worth it scrolls.
+        scrolling={frameHeight > FRAME_MAX ? 'yes' : 'no'}
         style={{
           width: phone ? '360px' : '100%', maxWidth: '100%', margin: phone ? '0 auto' : undefined,
-          height: phone ? '320px' : '220px', border: 'none', display: 'block',
-          backgroundColor: '#fff', pointerEvents: 'none',
+          height: `${Math.min(frameHeight, FRAME_MAX)}px`, border: 'none', display: 'block',
+          backgroundColor: '#fff',
         }}
         title="Recipient inbox preview"
       />

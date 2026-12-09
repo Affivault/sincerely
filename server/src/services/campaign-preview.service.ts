@@ -224,7 +224,12 @@ export async function previewAsContact(userId: string, input: PreviewInput): Pro
     billingService.hasFeature(userId, 'abTesting').catch(() => true),
     trackingBaseUrl(userId),
   ]);
-  const sender: SenderIdentity = { ...identity, email: mailbox.account?.email_address || null };
+  const sender: SenderIdentity = {
+    ...identity,
+    email: mailbox.account?.email_address || null,
+    // {{signature}} as the send fills it: from the mailbox the email leaves from.
+    signature: mailbox.account?.signature_html || null,
+  };
   // {{company_size}} and the like read the company record: loaded only if used.
   const tagContact = (await withCompanyRecord(userId, contact as any,
     ...emailSteps.flatMap((st: any) => [st.subject, st.subject_b, st.body_html, st.body_html_b]))) || contact;

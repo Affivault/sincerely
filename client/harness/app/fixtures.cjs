@@ -151,7 +151,7 @@ const mailboxes = ['alex@affivault.com', 'alex@affivault.io', 'partners@affivaul
   smtp_user: e, imap_host: 'imap.gmail.com', imap_port: 993, imap_secure: true, imap_user: e, daily_send_limit: 50, sends_today: 12 + i * 7,
   auth_kind: i === 1 ? 'microsoft' : 'password',
   is_active: true, is_verified: true, is_seed: false, last_tested_at: ago(1), warmup_enabled: i === 2, last_inbox_sync_at: ago(0.01), last_inbox_sync_error: null,
-  health_score: 92 - i * 4, signature_html: null, signature_auto: true, total_sent: 1200 - i * 300, warmup_mode: i === 2,
+  health_score: 92 - i * 4, signature_html: i === 0 ? '<p style="margin:0"><b>Alex Morgan</b><br>CEO, AffiVault<br><a href="https://affivault.com">affivault.com</a></p>' : null, signature_auto: true, total_sent: 1200 - i * 300, warmup_mode: i === 2,
   // CALM=1: every mailbox at full speed, for the quiet-state screenshots.
   autopilot_state: process.env.CALM ? 'active' : ['active', 'resting', 'recovering'][i],
   autopilot_reason: process.env.CALM ? null : [null, '3 receiving servers refused it as a sender in the last 7 days', 'coming back gradually after a rest'][i],

@@ -287,7 +287,9 @@ export default function RichTextEditorImpl({
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail?.text && editor) {
-        editor.chain().focus().insertContent(detail.text).run();
+        // atEnd: a closing block (a signature) goes after everything written,
+        // wherever the caret happens to be.
+        editor.chain().focus(detail.atEnd ? 'end' : undefined).insertContent(detail.text).run();
         onChange?.(editor.getHTML(), editor.getText());
       }
     };
