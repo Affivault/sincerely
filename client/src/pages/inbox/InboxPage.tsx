@@ -719,8 +719,8 @@ function AiAssistBar({ messageId, onInsert, onClose }: { messageId: string; onIn
   });
 
   return (
-    <div className="flex items-center gap-2 px-4 py-2 bg-[var(--indigo-subtle)] focus-within:shadow-[inset_0_-2px_0_var(--indigo)]">
-      <Wand2 className="h-4 w-4 text-[var(--indigo-text)] flex-shrink-0" />
+    <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <span className="flex-shrink-0 text-caption font-medium text-[var(--text-secondary)]">Relay</span>
       <input
         aria-label="Describe your reply"
         value={prompt}
@@ -742,12 +742,12 @@ function AiAssistBar({ messageId, onInsert, onClose }: { messageId: string; onIn
           }
         }}
         disabled={!prompt.trim() || aiMut.isPending}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+        className="btn-primary h-7"
       >
         {aiMut.isPending ? (
           <><Loader2 className="h-3 w-3 animate-spin" /> Writing…</>
         ) : (
-          <><Sparkles className="h-3 w-3" /> Write it</>
+          'Write it'
         )}
       </button>
       <button aria-label="Close"
@@ -1329,7 +1329,8 @@ function TimelineMessage({ msg, threadSubject, threadCampaign, isCurrent, expand
               )}
               {expanded && <span className="flex-1" />}
               {!expanded && intent && (
-                <span className={cn('hidden md:inline-flex items-center text-micro font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0', intent.bg, intent.text)}>
+                <span className="hidden md:inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] flex-shrink-0">
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[msg.sara_intent || 'other'] || INTENT_DOTS.other }} />
                   {intent.label}
                 </span>
               )}
@@ -2397,8 +2398,7 @@ function SaraCopilot({ msg, onUseDraft }: { msg: Message; onUseDraft: () => void
    * about; the email is the thing being read.
    */
   return (
-    <div className="mb-4 flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 py-2.5">
-      <Sparkles className="h-4 w-4 text-[var(--indigo-text)] flex-shrink-0" />
+    <div className="mb-4 flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 py-2.5">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-caption font-semibold text-[var(--indigo-text)]">Relay</span>
@@ -2419,9 +2419,9 @@ function SaraCopilot({ msg, onUseDraft }: { msg: Message; onUseDraft: () => void
         <button
           onClick={onUseDraft}
           title="Loads into the composer - you review it before it sends"
-          className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)] text-caption font-semibold whitespace-nowrap hover:bg-[rgba(47,63,156,0.14)] transition-colors flex-shrink-0"
+          className="btn-secondary whitespace-nowrap flex-shrink-0"
         >
-          <Wand2 className="h-3.5 w-3.5" /> Use draft
+          Use draft
         </button>
       )}
     </div>
@@ -3456,9 +3456,9 @@ export function InboxPage() {
                     setComposePrefill({ to: threadContactEmail || '', subject: `Re: ${(threadSubject || '').replace(/^((re|fwd?|fw)\s*:\s*)+/i, '')}` });
                     setShowCompose(true);
                   }}
-                  className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)] text-body font-semibold hover:bg-[rgba(47,63,156,0.14)] transition-colors"
+                  className="btn-secondary"
                 >
-                  <Pencil className="h-3.5 w-3.5" /> Write from your mailbox
+                  Write from your mailbox
                 </button>
               ) : (
               <>
@@ -3485,9 +3485,9 @@ export function InboxPage() {
               />
               <button
                 onClick={() => { setShowCompose(false); setReplyMode('reply'); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)] text-body font-semibold hover:bg-[rgba(47,63,156,0.14)] transition-colors"
+                className="btn-secondary"
               >
-                <Reply className="h-3.5 w-3.5" /> Reply
+                Reply
               </button>
               <button aria-label="Forward" onClick={() => { setShowCompose(false); setReplyMode('forward'); setForwardTo(''); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }} title="Forward" className="icon-btn h-8 w-8">
                 <Forward className="h-4 w-4" />
@@ -3533,17 +3533,15 @@ export function InboxPage() {
                         <button
                           {...tagMenu.triggerProps}
                           onClick={() => setShowTagDropdown(!showTagDropdown)}
-                          className={`flex items-center gap-1 text-caption font-semibold px-2.5 py-1 rounded-full transition-colors ${
-                            currentMsg.sara_intent
-                              ? `${(INTENT_COLORS[currentMsg.sara_intent] || INTENT_COLORS.other).bg} ${(INTENT_COLORS[currentMsg.sara_intent] || INTENT_COLORS.other).text}`
-                              : 'bg-[var(--bg-surface)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                          }`}
+                          className={cn('btn-secondary h-7 px-2.5 gap-1.5 text-caption', !currentMsg.sara_intent && '!text-[var(--text-tertiary)]')}
                         >
-                          <Tag className="h-3 w-3" />
+                          {currentMsg.sara_intent && (
+                            <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[currentMsg.sara_intent] || INTENT_DOTS.other }} />
+                          )}
                           {currentMsg.sara_intent
                             ? (INTENT_COLORS[currentMsg.sara_intent] || INTENT_COLORS.other).label
-                            : 'Add Tag'}
-                          <ChevronDown className="h-2.5 w-2.5 ml-0.5" />
+                            : 'Add tag'}
+                          <ChevronDown className="h-3 w-3 text-[var(--text-tertiary)]" />
                         </button>
                         {showTagDropdown && (
                           <>
@@ -3706,7 +3704,7 @@ export function InboxPage() {
                         href={linkedinThreadUrl(currentMsg)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)] text-body font-semibold hover:bg-[rgba(47,63,156,0.14)] transition-colors"
+                        className="btn-secondary"
                       >
                         Reply on LinkedIn <ExternalLink className="h-3.5 w-3.5" />
                       </a>
@@ -3877,14 +3875,11 @@ export function InboxPage() {
                             aria-pressed={aiOpen}
                             title="Tell Relay what to say and it writes the reply"
                             className={cn(
-                              'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-caption font-semibold transition-colors flex-shrink-0',
-                              aiOpen
-                                ? 'bg-[var(--indigo)] text-white'
-                                : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[rgba(47,63,156,0.14)]',
+                              'flex-shrink-0 h-7 px-2.5',
+                              aiOpen ? 'btn-secondary !bg-[var(--bg-hover)] !text-[var(--text-primary)]' : 'btn-ghost',
                             )}
                           >
-                            <Wand2 className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">Relay</span>
+                            Relay
                           </button>
                         )}
                         {replyMode === 'reply' && composerRoomy && <span className="h-5 w-px mx-1 bg-[var(--border-subtle)]" />}
@@ -3915,14 +3910,14 @@ export function InboxPage() {
                         </button>
 
                         {/* Send, with Schedule as its other half */}
-                        <div className="relative flex flex-shrink-0 items-stretch rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.3),0_4px_12px_-4px_rgba(47,63,156,0.5)]">
+                        <div className="relative flex flex-shrink-0 items-stretch">
                           <button
                             onClick={() => void sendReplyNow()}
                             disabled={!canSendReply}
                             title={`Send (${MOD_KEY}+Enter)`}
                             className={cn(
-                              'flex items-center gap-2 h-9 px-3.5 sm:px-4 bg-[var(--indigo)] text-white text-strong font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
-                              replyMode === 'reply' ? 'rounded-l-xl' : 'rounded-[6px]',
+                              'flex items-center gap-2 h-8 px-3.5 bg-[var(--indigo)] text-white text-body font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
+                              replyMode === 'reply' ? 'rounded-l-[6px]' : 'rounded-[6px]',
                             )}
                           >
                             {replyMut.isPending || forwardMut.isPending ? 'Sending...' : replyMode === 'reply' ? 'Send' : 'Forward'}
@@ -3938,7 +3933,7 @@ export function InboxPage() {
                               // nowhere to keep files until then.
                               disabled={replyEditor.isEmpty || replyMut.isPending || replyFiles.count > 0}
                               title={replyFiles.count > 0 ? 'Scheduled replies cannot carry attachments yet - send now, or remove the files' : 'Schedule send'}
-                              className="flex items-center justify-center w-9 h-9 rounded-r-xl border-l border-white/20 bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40"
+                              className="flex items-center justify-center w-8 h-8 rounded-r-[6px] border-l border-white/20 bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40"
                             >
                               <CalendarClock className="h-3.5 w-3.5" />
                             </button>
@@ -3963,10 +3958,10 @@ export function InboxPage() {
                   ) : (
                     /* Idle state: the reply is one click (or R) away, and so is
                        Relay's draft when it has one. */
-                    <div className="w-full flex items-center gap-1.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] p-1.5 hover:border-[rgba(47,63,156,0.35)] transition-colors">
+                    <div className="w-full flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1.5 hover:border-[var(--border-strong)] transition-colors">
                       <button
                         onClick={() => { setShowCompose(false); setReplyMode('reply'); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }}
-                        className="group flex-1 min-w-0 flex items-center gap-2.5 h-11 pl-1.5 pr-2 rounded-xl text-left hover:bg-[var(--bg-hover)] transition-colors"
+                        className="group flex-1 min-w-0 flex items-center gap-2.5 h-10 pl-1.5 pr-2 rounded-[6px] text-left hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <Avatar name={threadContactName || undefined} email={threadContactEmail || undefined} size="md" />
                         <span className="flex-1 min-w-0 truncate text-strong text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]">
@@ -3978,18 +3973,18 @@ export function InboxPage() {
                         <button
                           onClick={applySaraDraft}
                           title="Open the composer with Relay's draft loaded - you review it before it sends"
-                          className="inline-flex flex-shrink-0 items-center gap-1.5 h-9 px-3 rounded-lg bg-[var(--indigo-subtle)] text-caption font-semibold text-[var(--indigo-text)] hover:bg-[rgba(47,63,156,0.14)] transition-colors"
+                          className="btn-secondary flex-shrink-0 whitespace-nowrap"
                         >
-                          <Wand2 className="h-3.5 w-3.5" />
+                          <span className="md:hidden">Draft</span>
                           <span className="hidden md:inline">Relay's draft</span>
                         </button>
                       )}
                       <button
                         onClick={() => { setShowCompose(false); setReplyMode('forward'); setForwardTo(''); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }}
                         title="Forward"
-                        className="inline-flex flex-shrink-0 items-center gap-1.5 h-9 px-2.5 rounded-lg text-caption font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+                        className="btn-ghost flex-shrink-0"
                       >
-                        <Forward className="h-4 w-4" />
+                        <Forward className="h-4 w-4 md:hidden" />
                         <span className="hidden md:inline">Forward</span>
                       </button>
                     </div>
@@ -4141,7 +4136,7 @@ export function InboxPage() {
           </form>
 
           <button aria-label="Sync inboxes" onClick={handleRefresh} disabled={isRefreshing || isFetching} title="Sync inboxes" className="icon-btn flex-shrink-0 gap-1.5 xl:w-auto xl:px-2 xl:text-caption xl:font-medium disabled:opacity-40">
-            <RefreshCw className={cn('h-3.5 w-3.5', (isRefreshing || isFetching) && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5', (isRefreshing || isFetching) ? 'animate-spin' : 'xl:hidden')} />
             <span className="hidden xl:inline">Sync</span>
           </button>
           {/* Where "why can't I see older mail?" gets answered, next to the
@@ -4151,7 +4146,7 @@ export function InboxPage() {
             title="How far back each mailbox is kept"
             className={cn('icon-btn flex-shrink-0 gap-1.5 xl:w-auto xl:px-2 xl:text-caption xl:font-medium max-sm:!hidden', showHistory && 'text-[var(--indigo-text)]')}
           >
-            <HistoryIcon className="h-3.5 w-3.5" />
+            <HistoryIcon className="h-3.5 w-3.5 xl:hidden" />
             <span className="hidden xl:inline">History</span>
           </button>
           <button aria-label="Mark all read (entire mailbox)"
@@ -4175,12 +4170,12 @@ export function InboxPage() {
             title="Mark all read (entire mailbox)"
             className="icon-btn flex-shrink-0 gap-1.5 xl:w-auto xl:px-2 xl:text-caption xl:font-medium max-sm:!hidden"
           >
-            <CheckCheck className="h-4 w-4" />
+            <CheckCheck className="h-4 w-4 xl:hidden" />
             <span className="hidden xl:inline">Mark all read</span>
           </button>
           <button
             onClick={() => { setReplyMode(null); setShowCompose(true); }}
-            className="ml-1 flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(47,63,156,0.35)]"
+            className="btn-primary ml-1 flex-shrink-0"
           >
             Compose
           </button>
@@ -4204,7 +4199,7 @@ export function InboxPage() {
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1.5 h-7 px-2.5 rounded-full border text-caption font-medium transition-colors',
                     on
-                      ? 'border-[rgba(47,63,156,0.4)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
+                      ? 'border-[var(--border-strong)] bg-[var(--bg-hover)] text-[var(--text-primary)]'
                       : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
                   )}
                 >
@@ -4485,7 +4480,7 @@ export function InboxPage() {
                             <span className="ml-auto flex-shrink-0 text-caption text-[var(--text-tertiary)] tabular">{timeAgo(msg.received_at)}</span>
                           </span>
                           <span className={cn('mt-0.5 block line-clamp-2 text-body leading-snug', conv.hasUnread ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
-                            {msg.relay_summary && !isMail(msg) && <Sparkles className="inline h-3 w-3 -mt-0.5 mr-1 text-[var(--indigo-text)]" />}
+                            
                             {said}
                           </span>
                           {(msg.triage_decision || intent || isMail(msg) || msg.auto_reply_kind || msg.campaign_name) && (
@@ -4495,16 +4490,16 @@ export function InboxPage() {
                                   <Check className="h-2.5 w-2.5" />{TRIAGE_PILL[msg.triage_decision].label}
                                 </span>
                               ) : isMail(msg) ? (
-                                <span className="inline-flex items-center text-micro font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--text-tertiary)] flex-shrink-0">
+                                <span className="inline-flex items-center text-caption text-[var(--text-tertiary)] flex-shrink-0">
                                   {MAIL_KIND_LABELS[msg.mail_kind as Exclude<MailKind, 'person'>] || 'Mail'}
                                 </span>
                               ) : msg.auto_reply_kind ? (
-                                <span className="inline-flex items-center gap-1 text-micro font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--text-tertiary)] flex-shrink-0">
-                                  <BotIcon className="h-2.5 w-2.5" />{msg.auto_reply_kind === 'out_of_office' ? 'Away' : 'Auto'}
+                                <span className="inline-flex items-center text-caption text-[var(--text-tertiary)] flex-shrink-0">
+                                  {msg.auto_reply_kind === 'out_of_office' ? 'Away' : 'Auto'}
                                 </span>
                               ) : intent ? (
-                                <span className={cn('inline-flex items-center gap-1 text-micro font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0', intent.bg, intent.text)}>
-                                  <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />{intent.label}
+                                <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] flex-shrink-0">
+                                  <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[msg.sara_intent || 'other'] || INTENT_DOTS.other }} />{intent.label}
                                 </span>
                               ) : null}
                               {msg.campaign_name && <span className="truncate text-caption text-[var(--text-tertiary)]">{msg.campaign_name}</span>}
@@ -4619,7 +4614,7 @@ export function InboxPage() {
                                   title={[msg.subject, snippet].filter(Boolean).join(' - ') || undefined}
                                 >
                                   {showSubject && <span className="hidden sm:inline text-[var(--text-tertiary)]">- </span>}
-                                  {msg.relay_summary && !isMail(msg) && <Sparkles className="inline h-3 w-3 -mt-0.5 mr-1 text-[var(--indigo-text)]" />}
+                                  
                                   {said}
                                 </span>
                               ) : null}
@@ -4642,12 +4637,12 @@ export function InboxPage() {
                             {TRIAGE_PILL[msg.triage_decision].label}
                           </span>
                         ) : isMail(msg) ? (
-                          <span className="inline-flex items-center text-micro font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--text-tertiary)]">
+                          <span className="inline-flex items-center text-caption text-[var(--text-tertiary)]">
                             {MAIL_KIND_LABELS[msg.mail_kind as Exclude<MailKind, 'person'>] || 'Mail'}
                           </span>
                         ) : intent ? (
-                          <span className={cn('inline-flex items-center gap-1 text-micro font-semibold px-1.5 py-0.5 rounded-md', intent.bg, intent.text)}>
-                            <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
+                          <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)]">
+                            <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[msg.sara_intent || 'other'] || INTENT_DOTS.other }} />
                             {intent.label}
                           </span>
                         ) : null}
