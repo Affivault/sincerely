@@ -111,7 +111,7 @@ export function DraggableHeader({ id, layout, children }: {
       onDragEnd={() => { setDragCol(null); setDropCol(null); }}
       title="Drag to reorder · drag the edge to resize"
       className={cn(
-        'relative select-none bg-[var(--bg-muted)] border-b border-r border-[var(--border-subtle)] px-3 py-[7px] whitespace-nowrap',
+        'relative select-none bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-3 py-[7px] whitespace-nowrap',
         resizingCol === id ? 'cursor-col-resize' : 'cursor-grab active:cursor-grabbing',
         dragCol === id && 'opacity-40',
       )}

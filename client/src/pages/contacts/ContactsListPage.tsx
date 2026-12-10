@@ -2470,7 +2470,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                           onDragEnd={() => { setDragCol(null); setDropCol(null); }}
                           title="Drag to reorder · drag the edge to resize"
                           className={cn(
-                            'relative sticky top-0 z-[4] select-none bg-[var(--bg-muted)] border-b border-r border-[var(--border-subtle)] px-3 py-[7px] whitespace-nowrap',
+                            'relative sticky top-0 z-[4] select-none bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-3 py-[7px] whitespace-nowrap',
                             resizingCol === col.id ? 'cursor-col-resize' : 'cursor-grab active:cursor-grabbing',
                             dragCol === col.id && 'opacity-40',
                           )}
@@ -2585,7 +2585,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                             </div>
                           </td>
                           {activeColumns.map((col) => (
-                            <td key={col.id} className={cn('px-3 py-1.5 whitespace-nowrap overflow-hidden text-ellipsis border-b border-r border-[var(--border-subtle)]', col.tdClass)}>
+                            <td key={col.id} className={cn('px-3 py-1.5 whitespace-nowrap overflow-hidden text-ellipsis border-b border-[var(--border-subtle)]', col.tdClass)}>
                               {col.render(contact)}
                             </td>
                           ))}
