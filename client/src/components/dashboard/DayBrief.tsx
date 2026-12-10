@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { Send, MessageSquareReply, MailX, CalendarCheck, Percent, TrendingUp, TrendingDown, type LucideIcon } from 'lucide-react';
 
 import { formatLongWeekdayDate, formatTime, type RateReadout } from '@lemlist/shared';
 import { analyticsApi, type TrendDataPoint } from '../../api/analytics.api';
@@ -40,35 +41,47 @@ function Fig({ to, children }: { to: string; children: ReactNode }) {
 const n = (v: number) => v.toLocaleString();
 
 function Change({ now, before, invert }: { now: number; before: number; invert?: boolean }) {
-  if (before === 0 && now === 0) return <span>same as yesterday</span>;
-  if (before === 0) return <span>none yesterday</span>;
+  if (before === 0 && now === 0) return <span>Same as yesterday</span>;
+  if (before === 0) return <span>None yesterday</span>;
   const diff = now - before;
-  if (diff === 0) return <span>same as yesterday</span>;
+  if (diff === 0) return <span>Same as yesterday</span>;
   const good = invert ? diff < 0 : diff > 0;
+  const Arrow = diff > 0 ? TrendingUp : TrendingDown;
   return (
-    <span className={good ? 'text-emerald-700 dark:text-emerald-400' : undefined}>
-      {diff > 0 ? '+' : '−'}{n(Math.abs(diff))} vs yesterday
+    <span className="inline-flex items-center gap-1.5">
+      <span className={cn(
+        'inline-flex items-center gap-1 h-5 px-1.5 rounded-md text-caption font-semibold tabular',
+        good ? 'bg-[var(--success-bg)] text-[var(--success)]' : 'bg-[var(--error-bg)] text-[var(--error)]',
+      )}>
+        <Arrow className="h-3 w-3" />{diff > 0 ? '+' : '−'}{n(Math.abs(diff))}
+      </span>
+      vs yesterday
     </span>
   );
 }
 
-/** One column of the ledger. No icon: the label already says what it is. */
-function Cell({ to, label, value, sub, alert, quiet, className, children }: {
-  to: string; label: string; value: string; sub: ReactNode;
+/** One card of the row: label and icon, the figure, then what it compares to. */
+function Cell({ to, label, icon: Icon, value, sub, alert, quiet, className, children }: {
+  to: string; label: string; icon: LucideIcon; value: string; sub: ReactNode;
   alert?: boolean; quiet?: boolean; className?: string; children?: ReactNode;
 }) {
   return (
-    <Link to={to} className={cn('group flex min-w-0 items-end justify-between gap-4 px-5 py-4 transition-colors hover:bg-[var(--bg-muted)]', className)}>
-      <span className="min-w-0">
-        <span className="block text-body text-[var(--text-tertiary)]">{label}</span>
+    <Link to={to} className={cn('group flex min-w-0 flex-col gap-3 p-5', className)}>
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-body font-medium text-[var(--text-secondary)]">{label}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--bg-elevated)] text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--text-primary)]">
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+      </span>
+      <span className="flex items-end justify-between gap-3">
         <span className={cn(
-          'mt-1.5 block font-semibold tabular leading-none tracking-[-0.03em]',
+          'block font-bold tabular leading-none tracking-[-0.03em]',
           quiet ? 'text-heading text-[var(--text-tertiary)]' : 'text-hero',
           !quiet && (alert ? 'text-[var(--error)]' : 'text-[var(--text-primary)]'),
         )}>{value}</span>
-        <span className="mt-2 block truncate text-caption text-[var(--text-tertiary)]">{sub}</span>
+        {children}
       </span>
-      {children}
+      <span className="block truncate text-caption text-[var(--text-tertiary)]">{sub}</span>
     </Link>
   );
 }
@@ -177,12 +190,13 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
         <section
           aria-label="Today so far"
           data-today-pulse
-          className="fact-strip grid-cols-2 sm:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.7fr]"
+          className="fact-strip grid-cols-2 sm:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.5fr]"
         >
-          <Cell to="/campaigns" label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />} />
-          <Cell to="/inbox" label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />} />
+          <Cell to="/campaigns" icon={Send} label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />} />
+          <Cell to="/inbox" icon={MessageSquareReply} label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />} />
           <Cell
             to="/leads"
+            icon={MailX}
             label="Bounces"
             value={n(t.bounced)}
             alert={highBounce}
@@ -192,6 +206,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           />
           <Cell
             to="/calendar"
+            icon={CalendarCheck}
             label="Meetings today"
             value={n(t.meetings)}
             sub={next
@@ -200,6 +215,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           />
           <Cell
             to="/analytics"
+            icon={Percent}
             label="Reply rate"
             value={reply.label}
             quiet={!reply.isRate}

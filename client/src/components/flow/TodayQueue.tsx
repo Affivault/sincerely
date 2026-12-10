@@ -428,7 +428,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
       <section className="space-y-3" data-today>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)]">Today</h2>
+            <h2 className="text-title font-bold tracking-tight text-[var(--text-primary)]">Today</h2>
             <p className="text-caption text-[var(--text-tertiary)]">{summary}</p>
           </div>
           <Link to="/flow" className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]" title="The same list, full screen, with keyboard shortcuts">
