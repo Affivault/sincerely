@@ -35,8 +35,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     // Geist-style: flat fills, a hairline ring for the outlined one, colour
     // as the only press feedback. See the .btn-* classes in index.css.
     const variants = {
-      primary: 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]',
-      brand: 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]',
+      primary: 'bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)] hover:bg-[var(--indigo-hover)]',
+      brand: 'bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)] hover:bg-[var(--indigo-hover)]',
       secondary:
         'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] hover:bg-[var(--bg-hover)] hover:shadow-[var(--hairline-strong)] active:bg-[var(--bg-active)]',
       ghost:

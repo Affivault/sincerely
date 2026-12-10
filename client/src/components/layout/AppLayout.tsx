@@ -312,7 +312,8 @@ function AppContent() {
           className="pointer-events-none fixed z-[35] rounded-[var(--radius-xl)] border border-[var(--border-subtle)] transition-[left] duration-200 ease-out"
           style={{
             top: FRAME_GAP, right: FRAME_GAP, bottom: FRAME_GAP, left: sidebarW,
-            boxShadow: '0 0 0 100vmax var(--bg-app), 0 1px 2px rgba(0,0,0,0.03)',
+            // The sheet lifts off the surround: a soft drop shadow painted above the margin fill.
+            boxShadow: '0 1px 3px rgba(16,24,40,0.07), 0 10px 30px -10px rgba(16,24,40,0.12), 0 0 0 100vmax var(--bg-app)',
           }}
         />
       )}

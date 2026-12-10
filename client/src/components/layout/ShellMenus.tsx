@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { settingsApi } from '../../api/settings.api';
 import { billingApi } from '../../api/billing.api';
 import { isUnlimited } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
@@ -190,6 +191,8 @@ export function AccountMenu({ placement = 'above-left', onShortcuts, trigger }: 
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { data: usage } = useQuery({ queryKey: ['billing', 'usage'], queryFn: billingApi.usage, staleTime: 60_000 });
+  const { data: profile } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.get, staleTime: 60_000, meta: { silentError: true } });
+  const displayName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim() || user?.email?.split('@')[0] || '';
   const { open, setOpen, panelId, triggerProps, restoreFocus, onBlur } = useMenu();
   const navigate = useNavigate();
   const go = (to: string) => { setOpen(false); navigate(to); };
@@ -201,8 +204,9 @@ export function AccountMenu({ placement = 'above-left', onShortcuts, trigger }: 
       {trigger(() => setOpen((o) => !o), open, triggerProps)}
       <Popover open={open} onClose={() => setOpen(false)} placement={placement} width="w-60" id={panelId} label="Account">
         <div className="px-2.5 pt-2 pb-2.5 mb-1 border-b border-[var(--border-subtle)]">
-          <p className="text-body font-semibold text-[var(--text-primary)] truncate capitalize">{user?.email?.split('@')[0]}</p>
+          <p className="text-body font-semibold text-[var(--text-primary)] truncate">{displayName}</p>
           <p className="text-caption text-[var(--text-tertiary)] truncate">{user?.email}</p>
+          <button onClick={() => go('/settings?tab=profile')} className="mt-1 text-caption font-medium text-[var(--indigo-text)] hover:underline">Change name</button>
         </div>
 
         {usage && (

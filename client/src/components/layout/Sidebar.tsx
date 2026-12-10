@@ -9,6 +9,7 @@ import { SetupNudge } from '../setup/SetupNudge';
 import { useUnreadCount } from '../../hooks/useUnreadCount';
 import { useMomentsCount } from '../../hooks/useMomentsCount';
 import { billingApi } from '../../api/billing.api';
+import { settingsApi } from '../../api/settings.api';
 import { isUnlimited } from '@lemlist/shared';
 import { useIsOwner } from '../../hooks/useIsOwner';
 import { SECTIONS, SETTINGS_ICON, locate, isSettingsPath } from '../../lib/sections';
@@ -94,14 +95,14 @@ function UsageCard({ collapsed }: { collapsed: boolean }) {
   const isFree = usage.plan === 'free';
 
   return (
-    <div className="mx-3 mb-1 px-1.5 py-2.5">
+    <div className="mx-3 mb-2 px-3 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-caption font-medium text-[var(--text-tertiary)]">Emails this month</span>
         <span className="text-caption font-semibold text-[var(--text-secondary)] tabular-nums">
           {usage.emailsSent.toLocaleString()}<span className="text-[var(--text-tertiary)] font-normal"> / {usage.emailsLimit.toLocaleString()}</span>
         </span>
       </div>
-      <div className="mt-2 h-[3px] rounded-full bg-[var(--bg-active)] overflow-hidden">
+      <div className="mt-2 h-1.5 rounded-full bg-[var(--bg-active)] overflow-hidden">
         <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: barColor }} />
       </div>
       {isFree && (
@@ -124,7 +125,11 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
   const collapsed = collapsedPref && !narrow;
   const { openPalette } = useCommandPalette();
   const location = useLocation();
-  const workspaceName = user?.email?.split('@')[0] || 'Workspace';
+  // The name you set in Settings > Profile, not the front of your email.
+  const { data: profile } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.get, staleTime: 60_000, meta: { silentError: true } });
+  const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
+  const workspaceName = fullName || user?.email?.split('@')[0] || 'Workspace';
+  const initials = (fullName ? fullName.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : workspaceName[0]).toUpperCase();
   const unreadCount = useUnreadCount();
   const momentsCount = useMomentsCount();
 
@@ -254,18 +259,18 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
               aria-label="Account menu"
               title={collapsed ? workspaceName : undefined}
               className={cn(
-                'w-full flex items-center rounded-md transition-colors hover:bg-[var(--bg-hover)]',
-                open && 'bg-[var(--bg-hover)]',
-                collapsed ? 'justify-center h-9 w-9 mx-auto' : 'gap-2.5 px-1.5 h-11',
+                'w-full flex items-center rounded-lg transition-[background-color,box-shadow] hover:bg-[var(--bg-surface)] hover:shadow-[var(--shadow-sm)]',
+                open && 'bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]',
+                collapsed ? 'justify-center h-10 w-10 mx-auto' : 'gap-2.5 px-2 h-12',
               )}
             >
-              <span aria-hidden className="h-7 w-7 rounded-md flex items-center justify-center flex-shrink-0 bg-[var(--text-primary)] text-body font-semibold text-[var(--bg-surface)]">
-                {workspaceName[0].toUpperCase()}
+              <span aria-hidden className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[var(--indigo)] to-[var(--c-violet)] text-caption font-semibold tracking-wide text-white shadow-[var(--shadow-sm)] ring-2 ring-[var(--bg-surface)]">
+                {initials}
               </span>
               {!collapsed && (
                 <>
                   <span className="flex-1 min-w-0 text-left">
-                    <span className="block text-body font-semibold text-[var(--text-primary)] truncate leading-tight capitalize">{workspaceName}</span>
+                    <span className={cn('block text-body font-semibold text-[var(--text-primary)] truncate leading-tight', !fullName && 'capitalize')}>{workspaceName}</span>
                     <span className="block text-caption text-[var(--text-tertiary)] truncate leading-tight mt-0.5">{user?.email}</span>
                   </span>
                   <ChevronsUpDown className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />

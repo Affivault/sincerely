@@ -4181,7 +4181,7 @@ export function InboxPage() {
         {/* Intent as chips with their counts, like the tabs above, instead
             of a dropdown you had to open to learn what was in it. An intent
             with nothing in it stays out of the way unless it is the one on. */}
-        <div role="group" aria-label="Filter by intent" className="hidden md:flex items-center gap-1.5 px-4 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0 overflow-x-auto scrollbar-none">
+        <div role="group" aria-label="Filter by intent" className="hidden md:flex items-center gap-1 px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0 overflow-x-auto scrollbar-none">
           {TAG_OPTIONS
             .filter((t) => t.value === 'all' || t.value === tagFilter || (viewCounts[t.value] || 0) > 0)
             .map((t) => {
@@ -4194,15 +4194,16 @@ export function InboxPage() {
                   aria-pressed={on}
                   onClick={() => { setTagFilter(t.value); setQuickFilter('all'); setSelectedId(null); }}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 h-7 px-2.5 rounded-md border text-caption font-medium transition-colors',
+                    // A quiet toggle row: no boxes, the one that is on gets a soft fill.
+                    'inline-flex shrink-0 items-center gap-2 h-7 px-2.5 rounded-md text-body font-medium transition-colors',
                     on
-                      ? 'border-[var(--border-strong)] bg-[var(--bg-hover)] text-[var(--text-primary)]'
-                      : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                      : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                   )}
                 >
-                  {t.value !== 'all' && INTENT_DOTS[t.value] && <span className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[t.value] }} />}
+                  {t.value !== 'all' && INTENT_DOTS[t.value] && <span className="h-2 w-2 rounded-full" style={{ background: INTENT_DOTS[t.value] }} />}
                   {t.value === 'all' ? 'All intents' : t.label}
-                  {n != null && <span className="tabular text-micro opacity-75">{n > 999 ? '999+' : n}</span>}
+                  {n != null && <span className="tabular text-caption text-[var(--text-tertiary)]">{n > 999 ? '999+' : n}</span>}
                 </button>
               );
             })}
@@ -4441,7 +4442,7 @@ export function InboxPage() {
                         className={cn(
                           // shadcn Mail: each conversation is its own small card.
                           'relative flex gap-3 mx-2 mt-2 px-3 py-3 rounded-lg border cursor-pointer transition-colors',
-                          isSelected ? 'bg-[var(--bg-elevated)] border-[var(--border-strong)]' : isPicked ? 'bg-[var(--bg-hover)] border-[var(--border-subtle)]' : 'border-[var(--border-subtle)] hover:bg-[var(--bg-muted)]',
+                          isSelected ? 'bg-[var(--bg-surface)] border-[var(--border-strong)] shadow-[var(--shadow-md)]' : isPicked ? 'bg-[var(--bg-hover)] border-[var(--border-subtle)]' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-card-hover)] hover:border-[var(--border-default)]',
                         )}
                       >
                         {inTriageQueue && (
@@ -4454,34 +4455,24 @@ export function InboxPage() {
                             className="mt-1 h-3.5 w-3.5 flex-shrink-0 accent-[var(--indigo)] cursor-pointer"
                           />
                         )}
-                        <span className="relative flex-shrink-0 mt-0.5">
-                          {isOutbound ? (
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-tertiary)]">
-                              <SendHorizontal className="h-3 w-3" />
-                            </span>
-                          ) : (
-                            <Avatar name={avatarSeed} email={msg.from_email} size="md" />
-                          )}
-                          {conv.hasUnread && !isOutbound && (
-                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--indigo)] ring-2 ring-[var(--bg-surface)]" />
-                          )}
-                        </span>
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline gap-2">
+                          <span className="flex items-center gap-2">
+                            {isOutbound && <SendHorizontal className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />}
                             <span className={cn('truncate text-strong', conv.hasUnread ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-secondary)]')}>
                               {displayName}
                             </span>
                             {conv.messageCount > 1 && <span className="text-caption text-[var(--text-tertiary)] tabular flex-shrink-0">{conv.messageCount}</span>}
                             {conv.isStarred && <Star className="h-3 w-3 text-amber-500 fill-amber-500 flex-shrink-0 self-center" />}
                             <span className="flex items-center gap-1 self-center min-w-0"><ConversationMarkers conv={conv} folder={folder} assignee={hasTeam ? teammateEmail(conv.assignedTo) : undefined} />{msg.channel === 'linkedin' && <LinkedinBadge />}</span>
-                            <span className="ml-auto flex-shrink-0 text-caption text-[var(--text-tertiary)] tabular">{timeAgo(msg.received_at)}</span>
+                            {conv.hasUnread && !isOutbound && <span aria-label="Unread" className="h-2 w-2 flex-shrink-0 rounded-full bg-[var(--indigo)]" />}
+                            <span className={cn('ml-auto flex-shrink-0 text-caption tabular', conv.hasUnread ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}>{timeAgo(msg.received_at)}</span>
                           </span>
-                          <span className={cn('mt-0.5 block line-clamp-2 text-body leading-snug', conv.hasUnread ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
+                          <span className="mt-1 block line-clamp-2 text-body leading-relaxed text-[var(--text-tertiary)]">
                             
                             {said}
                           </span>
                           {(msg.triage_decision || intent || isMail(msg) || msg.auto_reply_kind || msg.campaign_name) && (
-                            <span className="mt-1.5 flex items-center gap-2 min-w-0">
+                            <span className="mt-2.5 flex items-center gap-1.5 min-w-0">
                               {msg.triage_decision ? (
                                 <span className={cn('inline-flex items-center gap-1 text-micro font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0', TRIAGE_PILL[msg.triage_decision].cls)}>
                                   <Check className="h-2.5 w-2.5" />{TRIAGE_PILL[msg.triage_decision].label}
@@ -4491,15 +4482,15 @@ export function InboxPage() {
                                   {MAIL_KIND_LABELS[msg.mail_kind as Exclude<MailKind, 'person'>] || 'Mail'}
                                 </span>
                               ) : msg.auto_reply_kind ? (
-                                <span className="inline-flex items-center text-caption text-[var(--text-tertiary)] flex-shrink-0">
+                                <span className="inline-flex items-center h-5 px-2 rounded-md border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] flex-shrink-0">
                                   {msg.auto_reply_kind === 'out_of_office' ? 'Away' : 'Auto'}
                                 </span>
                               ) : intent ? (
-                                <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] flex-shrink-0">
+                                <span className="inline-flex items-center gap-1.5 h-5 px-2 rounded-md border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-primary)] flex-shrink-0">
                                   <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[msg.sara_intent || 'other'] || INTENT_DOTS.other }} />{intent.label}
                                 </span>
                               ) : null}
-                              {msg.campaign_name && <span className="truncate text-caption text-[var(--text-tertiary)]">{msg.campaign_name}</span>}
+                              {msg.campaign_name && <span className="inline-flex items-center h-5 px-2 rounded-md bg-[var(--bg-elevated)] truncate text-caption font-medium text-[var(--text-secondary)]">{msg.campaign_name}</span>}
                             </span>
                           )}
                         </span>

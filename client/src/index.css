@@ -106,7 +106,7 @@
        edge and coloured drop shadow this used to hold are what made every
        button read as generated; the token stays so hand-built buttons that
        use it go flat with the rest. */
-    --glow-indigo: none;
+    --glow-indigo: 0 1px 2px rgba(47, 63, 156, 0.25), 0 2px 6px -1px rgba(90, 107, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     /* The one edge an outlined control has: a hairline ring, not a border
        plus a shadow, so it sits on the page instead of floating over it. */
     --hairline: 0 0 0 1px #E4E4E7, 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -141,14 +141,14 @@
 
     /* Hairline material - depth from 1px rules and contact shadows.
        Popovers alone get real elevation. */
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-    --shadow-xl: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 1px rgba(16, 24, 40, 0.03);
+    --shadow-md: 0 2px 4px -1px rgba(16, 24, 40, 0.06), 0 8px 16px -4px rgba(16, 24, 40, 0.08);
+    --shadow-lg: 0 4px 6px -2px rgba(16, 24, 40, 0.05), 0 16px 32px -8px rgba(16, 24, 40, 0.14);
+    --shadow-xl: 0 0 0 1px rgba(16, 24, 40, 0.04), 0 8px 16px -4px rgba(16, 24, 40, 0.08), 0 24px 48px -12px rgba(16, 24, 40, 0.22);
     /* A sheet resting on a sheet. At 3% it was not there at all, and a white
        card on the white page was held up by its hairline alone. */
-    --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-card-hover: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px -2px rgba(16, 24, 40, 0.06);
+    --shadow-card-hover: 0 2px 4px rgba(16, 24, 40, 0.05), 0 12px 24px -6px rgba(16, 24, 40, 0.12);
     --shadow-glow: 0 0 0 1px rgba(47, 63, 156, 0.16);
     --shadow-glow-sm: 0 0 0 1px rgba(47, 63, 156, 0.12);
 
@@ -229,7 +229,7 @@
     --ring: #71717A;
     --ring-focus: 0 0 0 3px rgba(113, 113, 122, 0.45);
     --ring-error: 0 0 0 3px rgba(210, 107, 92, 0.2);
-    --glow-indigo: none;
+    --glow-indigo: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px -1px rgba(90, 107, 212, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     --hairline: 0 0 0 1px #27272A, 0 1px 2px rgba(0, 0, 0, 0.3);
     --hairline-strong: 0 0 0 1px #3F3F46, 0 1px 2px rgba(0, 0, 0, 0.3);
     --ring-button: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(113, 113, 122, 0.7);
@@ -260,8 +260,8 @@
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 2px 4px -1px rgba(0, 0, 0, 0.3), 0 12px 24px -6px rgba(0, 0, 0, 0.45);
     --shadow-xl: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 8px -2px rgba(0, 0, 0, 0.4), 0 24px 48px -10px rgba(0, 0, 0, 0.55);
-    --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-card-hover: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+    --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 28px -8px rgba(0, 0, 0, 0.6);
     --shadow-glow: 0 0 0 1px rgba(110, 126, 220, 0.2);
     --shadow-glow-sm: 0 0 0 1px rgba(110, 126, 220, 0.14);
 
@@ -525,6 +525,7 @@
   .btn-brand {
     background: var(--indigo);
     color: #ffffff;
+    box-shadow: var(--glow-indigo);
   }
   .btn-primary:hover:not(:disabled),
   .btn-brand:hover:not(:disabled),
@@ -584,7 +585,7 @@
   a.card:hover,
   button.card:hover {
     border-color: var(--border-default);
-    background: var(--bg-muted);
+    box-shadow: var(--shadow-card-hover);
   }
   .card-hover:active,
   a.card:active,
@@ -747,6 +748,11 @@
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-card);
     overflow: hidden;
+    transition: box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .fact-strip > a:hover, .fact-strip > button:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-default);
   }
   .record-section {
     padding: 16px 2px;
