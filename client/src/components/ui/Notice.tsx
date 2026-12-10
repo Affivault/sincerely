@@ -8,8 +8,8 @@ import { TONE, type Tone } from './tone';
  * A message about the state of things - the one way the app says
  * "this has stopped", "worth a look" or "all is well".
  *
- * White, not tinted: the colour is a rule down the leading edge and the
- * icon, so a page with two notices on it is not two coloured slabs, and a
+ * White, not tinted, with no coloured edge: the icon alone carries the
+ * tone, so a page with two notices on it is not two coloured slabs, and a
  * warning reads as a warning because of the words and the mark beside them.
  *
  * `card` sits in a page's flow; `band` runs edge to edge inside a pane
@@ -50,15 +50,14 @@ export function Notice({
     <div
       role={tone === 'negative' ? 'alert' : live ? 'status' : undefined}
       className={cn(
-        'relative flex items-start gap-2.5 overflow-hidden bg-[var(--bg-surface)] pl-4 pr-3 py-2.5',
+        'relative flex items-start gap-2.5 bg-[var(--bg-surface)] px-3 py-2.5',
         variant === 'card'
-          ? 'rounded-lg border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]'
+          ? 'rounded-lg border border-[var(--border-subtle)]'
           : 'border-b border-[var(--border-subtle)] flex-shrink-0',
         className,
       )}
       {...rest}
     >
-      <span aria-hidden className={cn('absolute left-0 inset-y-0 w-[3px]', TONE[tone].solid)} />
       {Icon && <Icon aria-hidden className={cn('mt-[3px] h-3.5 w-3.5 flex-shrink-0', TONE[tone].icon)} strokeWidth={2} />}
       <div className="min-w-0 flex-1 text-body leading-relaxed text-[var(--text-primary)]">
         {title && <p className="font-semibold leading-snug">{title}</p>}
