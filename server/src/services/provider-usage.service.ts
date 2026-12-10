@@ -20,6 +20,11 @@ export function withUsage<T>(userId: string | null, action: string, fn: () => Pr
   return context.run({ userId, action }, fn);
 }
 
+/** The account the current work is for, when there is one. */
+export function currentUsageUser(): string | null {
+  return context.getStore()?.userId ?? null;
+}
+
 /** Record one paid call. Never throws and never waits: a log row must not fail the action. */
 export function recordProviderUsage(endpoint: string, providerCredits: number, provider = 'icypeas'): void {
   const ctx = context.getStore();

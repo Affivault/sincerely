@@ -9,6 +9,8 @@ import { AdminActivity } from '../../components/admin/AdminActivity';
 import { AdminSending } from '../../components/admin/AdminSending';
 import { AdminInsights } from '../../components/admin/AdminInsights';
 import { AdminSettings } from '../../components/admin/AdminSettings';
+import { AdminCosts } from '../../components/admin/AdminCosts';
+import { AdminSystem } from '../../components/admin/AdminSystem';
 
 /*
  * The admin backend. It exists for the platform owners alone: the server
@@ -31,6 +33,8 @@ export function AdminPage() {
     : pathname.startsWith('/admin/sending') ? <AdminSending />
     : pathname.startsWith('/admin/settings') ? <AdminSettings />
     : pathname.startsWith('/admin/activity') ? <AdminActivity />
+    : pathname.startsWith('/admin/costs') ? <AdminCosts />
+    : pathname.startsWith('/admin/system') ? <AdminSystem />
     : <AdminOverview />;
 
   return <AdminShell>{body}</AdminShell>;

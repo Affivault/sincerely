@@ -107,6 +107,19 @@ const envSchema = z.object({
   LLM_MAX_OUTPUT: z.coerce.number().int().positive().optional().default(4096),
   ANTHROPIC_API_KEY: z.string().optional().default(''),
   RELAY_MODEL: z.string().optional().default('claude-opus-5-5'),
+  // What the AI model costs per million tokens, for the admin Costs page.
+  // Zero on Groq's free tier; set them when the model is a paid one.
+  AI_USD_PER_MTOK_IN: z.string().optional().default('0').transform((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }),
+  AI_USD_PER_MTOK_OUT: z.string().optional().default('0').transform((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }),
+  // The model account's request allowance a day (Groq free is about 1,000),
+  // shown beside today's calls in the admin. 0 means no limit to show.
+  LLM_DAILY_LIMIT: z.coerce.number().int().min(0).optional().default(1000),
 });
 
 const parsed = envSchema.safeParse(process.env);

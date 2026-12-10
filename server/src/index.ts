@@ -23,6 +23,7 @@ import { startCrmSyncScheduler } from './jobs/schedulers/crm-sync.scheduler.js';
 import { startDriveBackupScheduler } from './jobs/schedulers/drive-backup.scheduler.js';
 import { startMailboxSigninScheduler } from './jobs/schedulers/mailbox-signin.scheduler.js';
 import { startEngagementScheduler } from './jobs/schedulers/engagement.scheduler.js';
+import { platformSettings } from './services/platform-settings.service.js';
 
 const port = parseInt(env.PORT, 10);
 
@@ -40,6 +41,9 @@ const server = app.listen(port, () => {
   console.log(`Server running on port ${port}`);
   console.log(`API: ${env.API_BASE_URL}/api/v1`);
   console.log(`Health: ${env.API_BASE_URL}/health`);
+
+  // Read the owners' settings now, so their switches hold from the first request.
+  void platformSettings.get().catch(() => { /* the defaults stand until the next read */ });
 
   // Start background workers
   try {

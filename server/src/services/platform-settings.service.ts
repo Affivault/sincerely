@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '../config/supabase.js';
 import {
   CREDIT_PRICES, PLANS,
-  type CreditAction, type PlanId, type PlanOverride, type PlatformSettings, type PublicPlatformInfo, type SignupMode,
+  type CreditAction, type PlanId, type PlatformSwitchId, type PlanOverride, type PlatformSettings, type PublicPlatformInfo, type SignupMode,
 } from '@lemlist/shared';
 
 /*
@@ -20,7 +20,7 @@ import {
  */
 
 const REFRESH_MS = 30_000;
-const KEYS = ['plans', 'credit_prices', 'signups', 'announcement', 'kill_switch', 'app_links'] as const;
+const KEYS = ['plans', 'credit_prices', 'signups', 'announcement', 'kill_switch', 'app_links', 'switches', 'fixed_costs'] as const;
 type Key = typeof KEYS[number];
 
 const DEFAULT_PLANS: Record<PlanId, Required<PlanOverride>> = Object.fromEntries(
@@ -35,6 +35,8 @@ export const EMPTY_SETTINGS: PlatformSettings = {
   announcement: null,
   kill_switch: null,
   app_links: {},
+  switches: {},
+  fixed_costs: [],
 };
 
 let current: PlatformSettings = structuredClone(EMPTY_SETTINGS);
@@ -67,6 +69,8 @@ async function load(): Promise<void> {
     stamps[row.key as Key] = { by: row.updated_by ?? null, at: row.updated_at };
   }
   if (!next.signups || !['open', 'invite', 'closed'].includes(next.signups.mode)) next.signups = { mode: 'open', allow: [] };
+  if (!next.switches || typeof next.switches !== 'object' || Array.isArray(next.switches)) next.switches = {};
+  if (!Array.isArray(next.fixed_costs)) next.fixed_costs = [];
   current = next;
   updated = stamps;
   ready = true;
@@ -110,6 +114,17 @@ export const platformSettings = {
 
   async sendingKilled(): Promise<boolean> {
     return !!(await this.get()).kill_switch;
+  },
+
+  /**
+   * Have the owners turned this part of the platform off for everyone? Reads
+   * the last snapshot so it can sit on hot paths (every AI call, every
+   * Icypeas call); the timer keeps it within half a minute.
+   */
+  isOff(id: PlatformSwitchId): boolean {
+    // The last read, never a new one: server start reads the settings and the
+    // timer keeps them fresh, and a read from here would sit on every call.
+    return !!current.switches?.[id];
   },
 
   async signupMode(): Promise<SignupMode> {

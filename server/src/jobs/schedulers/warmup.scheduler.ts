@@ -1,5 +1,12 @@
 import { warmupService } from '../../services/warmup.service.js';
 import { beat } from '../../utils/heartbeat.js';
+import { platformSettings } from '../../services/platform-settings.service.js';
+
+/** Warm-up stops with the admin's warm-up switch, and with stop-all-sending: both promise nothing goes out. */
+async function warmupStopped(): Promise<boolean> {
+  const s = await platformSettings.get();
+  return !!s.kill_switch || !!s.switches?.warmup;
+}
 
 /**
  * Warm-up Scheduler
@@ -21,6 +28,7 @@ async function sendTick() {
   if (sendRunning) return; // never overlap — a slow SMTP batch just delays the next tick
   sendRunning = true;
   try {
+    if (await warmupStopped()) return;
     const sent = await warmupService.runWarmupTick();
     if (sent > 0) console.log(`[Warmup] sent ${sent} warm-up email(s) this tick`);
   } catch (err: any) {
@@ -35,6 +43,7 @@ async function engageTick() {
   if (engageRunning) return; // never overlap — sequential IMAP connects can run long
   engageRunning = true;
   try {
+    if (await warmupStopped()) return;
     const r = await warmupService.runEngagementTick();
     if (r.opened + r.replied + r.rescued > 0) {
       console.log(`[Warmup] engaged — opened ${r.opened}, replied ${r.replied}, rescued ${r.rescued}`);

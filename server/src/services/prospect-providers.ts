@@ -8,6 +8,7 @@
 
 import { env } from '../config/env.js';
 import { icypeasCallCredits, recordProviderUsage } from './provider-usage.service.js';
+import { platformSettings } from './platform-settings.service.js';
 import { PROSPECT_FILTER_FIELDS, expandProspectLocations, prospectValueLabel } from '@lemlist/shared';
 import type { CompanySearchFilters, CompanySearchResponse, DirectoryCompany, ProspectPerson, ProspectProviderId, ProspectSearchFilters } from '@lemlist/shared';
 
@@ -89,7 +90,14 @@ const ICYPEAS_PENDING = new Set(['NONE', 'SCHEDULED', 'IN_PROGRESS']);
 const ICYPEAS_NOT_FOUND = new Set(['NOT_FOUND', 'DEBITED_NOT_FOUND', 'NOT_DEBITED']);
 const ICYPEAS_FOUND = new Set(['FOUND', 'DEBITED']);
 
+/** The owners' own balance check, which still runs while lookups are switched off. */
+const ICYPEAS_BALANCE_PATH = '/a/actions/subscription-information';
+
 export async function icypeas(path: string, body?: unknown, method: 'POST' | 'GET' = 'POST'): Promise<any> {
+  // The admin switch: no paid lookup leaves the building while it is off.
+  if (path !== ICYPEAS_BALANCE_PATH && platformSettings.isOff('prospecting')) {
+    throw new Error('Provider error: prospecting is paused on Sincerely right now, try again later');
+  }
   const data = await http(`${ICYPEAS_BASE}${path}`, {
     method,
     // Their auth header carries the bare API key, no "Bearer" prefix.
@@ -501,7 +509,7 @@ export async function icypeasAwait(searchId: string, kind: 'email-search' | 'ema
  * number found is used and the keys are logged when none is.
  */
 export async function icypeasBalance(email: string): Promise<number | null> {
-  const data = await icypeas('/a/actions/subscription-information', { email });
+  const data = await icypeas(ICYPEAS_BALANCE_PATH, { email });
   const seen = new Set<any>();
   const walk = (v: any, depth: number): number | null => {
     if (!v || typeof v !== 'object' || depth > 4 || seen.has(v)) return null;

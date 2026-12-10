@@ -109,6 +109,11 @@ const EXEMPT: Record<string, string> = {
   'inbox_messages.body_text':
     'migration 073, kept optional: a trigram index over full message bodies is '
     + 'hundreds of megabytes and is a decision rather than a default',
+  'admin_audit_log.target_email':
+    'owners-only Activity search over changes made by hand from the admin backend: '
+    + 'a few rows a day, read a hundred at a time, never worth an index',
+  'admin_audit_log.actor_email':
+    'owners-only Activity search, as target_email: two possible values, a handful of rows a day',
 };
 
 console.log('\nthe scan found real search predicates');

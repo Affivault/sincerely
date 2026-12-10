@@ -224,6 +224,8 @@ export interface AdminNote { note: string }
 export interface AdminAuditResponse {
   entries: AdminAuditEntry[];
   controls_ready: boolean;
+  /** More entries are older than the last one here: ask again with before=<its created_at>. */
+  has_more?: boolean;
 }
 
 /* ─── Platform settings: changed by the owners without a deploy ────────── */
@@ -263,6 +265,35 @@ export interface PlatformSettings {
   /** While set, nothing sends on the whole platform. */
   kill_switch: { reason: string; at: string; by: string } | null;
   app_links: AppLinks;
+  /** Parts of the platform the owners have turned off for everyone. A key that is present is off. */
+  switches: PlatformSwitches;
+  /** What running the business costs each month outside per-use providers (hosting, tools). */
+  fixed_costs: FixedCost[];
+}
+
+/* Platform switches: one part of the product off for every account at once,
+   without a deploy. Absent means on. */
+export type PlatformSwitchId = 'ai' | 'prospecting' | 'warmup' | 'public_api';
+
+export interface PlatformSwitchDef {
+  id: PlatformSwitchId;
+  label: string;
+  /** What stops while it is off, in the owners' terms. */
+  off: string;
+}
+
+export const PLATFORM_SWITCHES: PlatformSwitchDef[] = [
+  { id: 'ai', label: 'AI writing and reply reading', off: 'No model is called. Replies are sorted by keyword rules and nothing is drafted by AI.' },
+  { id: 'prospecting', label: 'Paid data lookups (Icypeas)', off: 'People and company searches, email finding, Enrich and deep checks are refused, so nothing costs Icypeas credits.' },
+  { id: 'warmup', label: 'Warm-up network', off: 'No warm-up email is sent or engaged with. Campaign sending is not affected.' },
+  { id: 'public_api', label: 'Public API', off: 'Every API key call (Zapier, Make, n8n, scripts) is answered with 503 until it is back on.' },
+];
+
+export type PlatformSwitches = Partial<Record<PlatformSwitchId, { reason: string; at: string; by: string }>>;
+
+export interface FixedCost {
+  name: string;
+  usd_month: number;
 }
 
 /** GET /admin/settings: what is set, beside the defaults it overrides. */
@@ -376,4 +407,79 @@ export type AdminBulkAction = 'hold_sending' | 'release_sending' | 'pause_campai
 export interface AdminBulkResult {
   done: number;
   failed: Array<{ id: string; email: string | null; error: string }>;
+}
+
+/* ─── Costs: what running the business costs, beside what it brings in ── */
+
+export interface AdminCostDay {
+  day: string;
+  revenue_usd: number;
+  icypeas_usd: number;
+  ai_usd: number;
+  ai_calls: number;
+  ai_failed: number;
+}
+
+export interface AdminCostsReport {
+  days: number;
+  from: string;
+  /** False until migration 123 is run: AI calls are not recorded yet. */
+  ai_ready: boolean;
+  totals: {
+    revenue_usd: number;
+    stripe_fees_usd: number;
+    icypeas_usd: number;
+    icypeas_credits: number;
+    ai_usd: number;
+    ai_calls: number;
+    ai_failed: number;
+    ai_tokens: number;
+    /** The fixed monthly costs, prorated to the period. */
+    fixed_usd: number;
+    profit_usd: number;
+    margin: number | null;
+  };
+  daily: AdminCostDay[];
+  icypeas_by_action: Array<{ action: string; calls: number; credits: number; cost_usd: number }>;
+  ai_by_feature: Array<{ feature: string; calls: number; failed: number; tokens: number; cost_usd: number }>;
+  top_accounts: Array<{ user_id: string; email: string; icypeas_usd: number; ai_calls: number; ai_usd: number; revenue_usd: number }>;
+  fixed_costs: FixedCost[];
+  ai_engine: { provider: string | null; model: string | null; usd_per_mtok_in: number; usd_per_mtok_out: number; daily_limit: number | null; today_calls: number };
+}
+
+/* ─── System: is every part of the platform up, from the owners' side ──── */
+
+export type AdminServiceState = 'ok' | 'warn' | 'down' | 'off';
+
+export interface AdminServiceRow {
+  id: string;
+  name: string;
+  state: AdminServiceState;
+  detail: string;
+}
+
+export interface AdminJobRow {
+  id: string;
+  label: string;
+  what: string;
+  every_ms: number;
+  health: 'ok' | 'late' | 'stalled' | 'never' | 'failing';
+  last_ok_at: string | null;
+  last_error: string | null;
+  last_error_at: string | null;
+  duration_ms: number | null;
+}
+
+export interface AdminSystemReport {
+  checked_at: string;
+  uptime_s: number;
+  version: string | null;
+  services: AdminServiceRow[];
+  jobs: AdminJobRow[];
+  heartbeats_persisted: boolean;
+  queue: { due_now: number; running_campaigns: number; active_mailboxes: number };
+  ai: { calls: number; failed: number; last_ok_at: string | null; last_error: string | null; last_error_at: string | null; since: string };
+  switches: PlatformSwitches;
+  kill_switch: PlatformSettings['kill_switch'];
+  config_problems: string[];
 }
