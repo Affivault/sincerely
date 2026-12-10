@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Clock, ExternalLink, Send, Sparkles, X } from 'lucide-react';
 import { replyIntentLabel, type FlowItem } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
+import { ReplyContext, ReplySenderPicker } from './ReplySender';
 import { useOverlayStack } from '../../hooks/useOverlayStack';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 
@@ -20,8 +21,11 @@ import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 const SWIPE = 90;
 
-export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
+export function ReplyDeck({ items, senders, onSender, onSend, onSnooze, onOpen, onClose }: {
   items: FlowItem[];
+  /** The mailbox chosen per reply, shared with the Today list. */
+  senders: Record<string, string>;
+  onSender: (item: FlowItem, id: string) => void;
   onSend: (item: FlowItem, text: string) => void;
   onSnooze: (item: FlowItem) => void;
   onOpen: (item: FlowItem) => void;
@@ -40,7 +44,8 @@ export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
   useFocusTrap(panelRef, true, { topmost });
 
   const next = () => { setDx(0); setIndex((i) => i + 1); };
-  const send = () => { if (item && text.trim()) { onSend(item, text); next(); } };
+  const canSend = !!text.trim() && !!(item && (senders[item.key] || item.reply?.mailbox));
+  const send = () => { if (item && canSend) { onSend(item, text); next(); } };
   const later = () => { if (item) { onSnooze(item); next(); } };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -98,6 +103,7 @@ export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
                 )}
               </div>
               {item.reply?.company && <p className="text-caption text-[var(--text-tertiary)]">{item.reply.company}</p>}
+              {item.reply && <div className="mt-1"><ReplyContext reply={item.reply} compact /></div>}
             </div>
             <div className="max-h-[38%] overflow-y-auto px-4 py-3 text-body text-[var(--text-secondary)]">
               {item.reply?.snippet || item.reply?.subject}
@@ -113,6 +119,11 @@ export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
                 placeholder="Write a reply, or open the conversation"
                 className="min-h-[120px] w-full flex-1 resize-none rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
               />
+              {item.reply && (
+                <div className="mt-2">
+                  <ReplySenderPicker reply={item.reply} value={senders[item.key] || null} onChange={(id) => onSender(item, id)} id={`deck-sender-${item.reply.message_id}`} />
+                </div>
+              )}
               <button onClick={() => onOpen(item)} className="mt-2 inline-flex items-center gap-1 self-start text-caption font-medium text-[var(--indigo-text)]">
                 Open the conversation <ExternalLink className="h-3 w-3" />
               </button>
@@ -126,7 +137,7 @@ export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
             <button onClick={next} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)]">
               <X className="h-4 w-4" /> Skip
             </button>
-            <button onClick={send} disabled={!text.trim()} className={cn('inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--indigo)] text-body font-semibold text-white', !text.trim() && 'opacity-50')}>
+            <button onClick={send} disabled={!canSend} className={cn('inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--indigo)] text-body font-semibold text-white', !canSend && 'opacity-50')}>
               Send
             </button>
           </div>

@@ -102,7 +102,7 @@ console.log('\nevery writer is held to it');
     is(`${fn} is checked and sent back once if it falls short`, new RegExp(`label: '${fn}' \\},`).test(ai));
   }
   is('a draft that falls short goes back with the list of what is wrong', /Your previous draft broke the writing standard/.test(ai));
-  is('the cleaner of the two drafts is kept', /problemsIn\(copy\(second\)\)\.length <= problems\.length \? second : first/.test(ai));
+  is('the cleaner of the two drafts is kept', /check\(second\)\.length <= problems\.length \? second : first/.test(ai) && /const check = \(out: T\) => \[\.\.\.problemsIn\(copy\(out\)\)/.test(ai));
   is('dashes are stripped from everything Relay writes', (ai.match(/stripDashes\(/g) || []).length >= 7);
   is('a first line still carrying a stock phrase is dropped for the fallback', /writingProblems\(line, \{ maxWords: 30 \}\)\.length \? '' : line/.test(ai));
   is('sequences follow the playbook', /sequencePlaybook\(input\.steps\)/.test(ai));

@@ -34,8 +34,13 @@ export const saraController = {
   async approve(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { messageId } = req.params;
-      const { edited_reply } = req.body;
-      await saraService.approveReply(messageId, req.userId!, edited_reply);
+      const { edited_reply, smtp_account_id } = req.body || {};
+      await saraService.approveReply(
+        messageId,
+        req.userId!,
+        typeof edited_reply === 'string' ? edited_reply : undefined,
+        typeof smtp_account_id === 'string' && smtp_account_id ? smtp_account_id : null,
+      );
       res.status(204).send();
     } catch (err) { next(err); }
   },

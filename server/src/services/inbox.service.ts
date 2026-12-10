@@ -1,5 +1,6 @@
 import { settingsService } from './settings.service.js';
 import { aiAvailable, draftReply } from './ai.service.js';
+import { relayConversation } from './relay-context.service.js';
 import { stripQuoted, htmlToText as plainFromHtml, NON_PERSON_KINDS } from '../utils/mail-kind.js';
 import { mailSortService, mailKindReady, PEOPLE_FILTER } from './mail-sort.service.js';
 import crypto from 'node:crypto';
@@ -910,7 +911,7 @@ export const inboxService = {
     if (!original) throw new AppError('Message not found', 404);
     refuseLinkedinReply(original);
 
-    const smtpAccount = await findSmtpAccount(userId, smtpAccountId || original.smtp_account_id);
+    const smtpAccount = await findSmtpAccount(userId, smtpAccountId || original.smtp_account_id, original.direction === 'outbound' ? null : original.to_email);
     let smtpPassword: string;
     try {
       smtpPassword = await mailboxSecret(smtpAccount.smtp_pass_encrypted);
@@ -1011,7 +1012,7 @@ export const inboxService = {
       .single();
     if (!original) throw new AppError('Message not found', 404);
 
-    const smtpAccount = await findSmtpAccount(userId, smtpAccountId || original.smtp_account_id);
+    const smtpAccount = await findSmtpAccount(userId, smtpAccountId || original.smtp_account_id, original.direction === 'outbound' ? null : original.to_email);
     let smtpPassword: string;
     try {
       smtpPassword = await mailboxSecret(smtpAccount.smtp_pass_encrypted);
@@ -1177,7 +1178,7 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
     if (!original) throw new AppError('Message not found', 404);
     refuseLinkedinReply(original);
 
-    const smtpAccount = await findSmtpAccount(userId, smtpAccountId || original.smtp_account_id);
+    const smtpAccount = await findSmtpAccount(userId, smtpAccountId || original.smtp_account_id, original.direction === 'outbound' ? null : original.to_email);
     const domain = smtpAccount.email_address?.split('@')[1] || 'usesincerely.com';
     const newMessageId = `<${crypto.randomUUID()}@${domain}>`;
 
@@ -1341,16 +1342,20 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
     // Claude, when configured: the whole conversation, what you sell, and
     // how you sound. The canned replies below are the fallback.
     if (aiAvailable()) {
-      const thread = await this.getThread(userId, messageId).catch(() => [] as any[]);
+      // The whole conversation, including the campaign email that started
+      // it (campaign sends are not inbox messages), then the message itself.
+      const before = await relayConversation(msg).catch(() => ({ transcript: '' }));
+      const latest = stripQuoted(msg.body_text || plainFromHtml(msg.body_html || '')).text.slice(0, 3000);
       const settings = await settingsService.get(userId).catch(() => null);
       const account = msg.smtp_account_id
         ? (await supabaseAdmin.from('smtp_accounts').select('from_name, label').eq('id', msg.smtp_account_id).maybeSingle()).data
         : null;
       const written = await draftReply({
         instruction: prompt,
-        thread: thread.slice(-8).map((m: any) =>
-          `${m.direction === 'outbound' ? 'We wrote' : 'They wrote'} (${String(m.received_at || '').slice(0, 10)}): ${stripQuoted(m.body_text || plainFromHtml(m.body_html || '')).text.slice(0, 1500)}`,
-        ).join('\n\n'),
+        thread: [
+          before.transcript,
+          `${msg.direction === 'outbound' ? 'We wrote' : 'They wrote'} (${String(msg.received_at || '').slice(0, 10)}), the message to answer:\n${latest}`,
+        ].filter(Boolean).join('\n\n---\n\n'),
         contact: msg.contacts ? { first_name: msg.contacts.first_name, company: msg.contacts.company } : null,
         offer: (settings as any)?.relay_offer || '',
         tone: (settings as any)?.relay_tone || 'friendly',
@@ -1464,7 +1469,7 @@ function sentNotes(sent: { attachmentsDropped?: boolean } | undefined, recorded:
   return warnings.length ? { warnings } : {};
 }
 
-async function findSmtpAccount(userId: string, preferredId?: string | null): Promise<any> {
+async function findSmtpAccount(userId: string, preferredId?: string | null, addressedTo?: string | null): Promise<any> {
   if (preferredId) {
     const { data } = await supabaseAdmin
       .from('smtp_accounts')
@@ -1474,15 +1479,50 @@ async function findSmtpAccount(userId: string, preferredId?: string | null): Pro
       .maybeSingle();
     if (data) return data;
   }
+  // No mailbox on the message (mail synced before it was recorded, or one
+  // since removed): the mailbox they wrote to, before any other. Picking
+  // "the first active mailbox" answered people from an address they had
+  // never heard of.
+  const to = String(addressedTo || '').trim().toLowerCase();
+  if (to) {
+    // A user has a handful of mailboxes: compare them here rather than ask
+    // the database for a case-insensitive match it has no index for.
+    const { data: own } = await supabaseAdmin
+      .from('smtp_accounts')
+      .select('*')
+      .eq('user_id', userId);
+    const match = (own || []).find((m: any) => String(m.email_address || '').trim().toLowerCase() === to);
+    if (match) return match;
+  }
   const { data } = await supabaseAdmin
     .from('smtp_accounts')
     .select('*')
     .eq('user_id', userId)
     .eq('is_active', true)
+    .order('created_at', { ascending: true })
     .limit(1)
     .maybeSingle();
   if (!data) throw new AppError('No SMTP account available. Add one in SMTP Accounts settings.', 400);
   return data;
+}
+
+/**
+ * Which mailbox a reply to this message will go from, without sending
+ * anything - the same choice inboxService.reply makes, so what Home shows
+ * is what is sent. An explicit choice must be the user's own mailbox.
+ */
+export async function replyMailboxFor(userId: string, original: { smtp_account_id?: string | null; direction?: string | null; to_email?: string | null }, chosenId?: string | null): Promise<any> {
+  if (chosenId) {
+    const { data } = await supabaseAdmin
+      .from('smtp_accounts')
+      .select('*')
+      .eq('id', chosenId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!data) throw new AppError('That mailbox is not one of yours. Pick another one to send from.', 400);
+    return data;
+  }
+  return findSmtpAccount(userId, original.smtp_account_id, original.direction === 'outbound' ? null : original.to_email);
 }
 
 /** A scheduled send left 'sending' this long was cut off, not slow. */

@@ -45,7 +45,12 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
 }) as typeof fetch;
 const answer = (content: string, finish = 'stop'): Reply => ({ status: 200, body: { choices: [{ finish_reason: finish, message: { content } }] } });
 
-const reading = { intent: 'interested', confidence: 0.9, summary: 'Wants pricing.', next_step: 'Send pricing.', needs_reply: true };
+const reading = {
+  understanding: { our_outreach: 'Offered a faster way to book demos.', what_they_said: 'Likes it and asks the price.', questions: ['What does it cost?'], tone: 'brief' },
+  intent: 'interested', confidence: 0.9, summary: 'Wants pricing.', needs_reply: true,
+  plan: { goal: 'Answer price, offer a call.', answers: ['Offer to send pricing for their team size.'], call_to_action: 'Ask for team size.', avoid: 'Do not invent a price.' },
+  next_step: 'Send pricing.',
+};
 const input = { subject: 'Re: hello', freshText: 'Sounds good, what does it cost?' };
 
 console.log('\nwhich model');
