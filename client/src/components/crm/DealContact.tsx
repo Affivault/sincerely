@@ -41,7 +41,7 @@ function kindIcon(a: DealContactActivity) {
   return a.last.by === 'them' ? Reply : Send;
 }
 
-/** One line for a deal card: a quiet line while fresh, a tinted pill once it cools. */
+/** One line for a deal card: quiet while fresh, coloured text once it cools. */
 export function DealContactLine({ activity, className }: { activity?: DealContactActivity | null; className?: string }) {
   if (!activity) return null;
   const s = PACE_STYLE[activity.pace];
@@ -54,14 +54,14 @@ export function DealContactLine({ activity, className }: { activity?: DealContac
       title={`${activity.sentence}. ${s.label}.`}
       className={cn(
         'inline-flex min-w-0 max-w-full items-center gap-1 text-micro',
-        loud ? cn('rounded-full px-1.5 py-0.5 font-medium', s.tint) : s.text,
+        s.text, loud && 'font-medium',
         className,
       )}
     >
       <Icon className="h-3 w-3 flex-shrink-0" />
       <span className="truncate">{dealContactShort(activity)}</span>
       {waiting && !loud && (
-        <span className="flex-shrink-0 rounded-full bg-[var(--indigo-subtle)] px-1.5 font-semibold text-[var(--indigo-text)]">Your turn</span>
+        <span className="flex-shrink-0 font-medium text-[var(--text-primary)]">· Your turn</span>
       )}
     </span>
   );

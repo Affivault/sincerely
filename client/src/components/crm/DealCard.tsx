@@ -1,4 +1,4 @@
-import { Building2, CalendarClock, Clock, Trophy, XCircle } from 'lucide-react';
+import { Building2, Clock, Trophy, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar } from '../shared/Avatar';
 import { usePeek } from '../peek/usePeek';
@@ -40,9 +40,9 @@ export function dealCompanyId(d: Deal): string | null {
 }
 
 const LABEL_TONE: Record<DealLabel, string> = {
-  hot: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
-  warm: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  cold: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
+  hot: 'bg-rose-500',
+  warm: 'bg-amber-500',
+  cold: 'bg-sky-500',
 };
 
 function closeInfo(iso: string | null, open: boolean): { label: string; late: boolean } | null {
@@ -115,7 +115,7 @@ export function DealCard({
         {deal.stage === 'won' && <Trophy aria-label="Won" className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />}
         {deal.stage === 'lost' && <XCircle aria-label="Lost" className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500" />}
         {deal.label && (
-          <span className={cn('flex-shrink-0 rounded-full px-1.5 py-0.5 text-micro font-semibold capitalize', LABEL_TONE[deal.label])}>{deal.label}</span>
+          <span className="mt-[3px] inline-flex flex-shrink-0 items-center gap-1 text-micro font-medium capitalize text-[var(--text-secondary)]"><span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', LABEL_TONE[deal.label])} />{deal.label}</span>
         )}
       </div>
 
@@ -173,7 +173,7 @@ export function DealCard({
           {rot.rotting && (
             <span
               title={`No movement for ${rot.days} days. Deals here are expected to move within ${rot.limit}.`}
-              className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-rose-500/10 px-1.5 py-0.5 text-micro font-medium tabular-nums text-rose-600 dark:text-rose-400"
+              className="inline-flex flex-shrink-0 items-center gap-0.5 text-micro font-medium tabular-nums text-rose-600 dark:text-rose-400"
             >
               <Clock className="h-2.5 w-2.5" />{rot.days}d
             </span>
@@ -183,7 +183,7 @@ export function DealCard({
               title={close.late ? 'Past its expected close date' : 'Expected close'}
               className={cn('inline-flex flex-shrink-0 items-center gap-0.5 text-micro tabular-nums', close.late ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-[var(--text-tertiary)]')}
             >
-              <CalendarClock className="h-3 w-3" />{close.label}
+              {close.label}
             </span>
           )}
         </div>
