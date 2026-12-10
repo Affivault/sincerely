@@ -32,7 +32,7 @@ import { cn } from '../../lib/utils';
 import { STAGE_TONE } from '../../lib/stageColors';
 import toast from 'react-hot-toast';
 import { EmptyState } from '../../components/shared/EmptyState';
-import { AlertTriangle, Check, ChevronDown, Clock, Handshake, Info, Layers, Plus, Settings2, Star, Trash2, Trophy, XCircle } from 'lucide-react';
+import { Check, ChevronDown, Handshake, Info, Layers, Plus, Settings2, Star, Trash2, Trophy, XCircle } from 'lucide-react';
 import {
   dealStageLabel,
   isOpen,
@@ -568,7 +568,7 @@ function PipelineBoard({
               onDragOver={(e) => { e.preventDefault(); if (dragId) setOver({ col: col.id, index: items.length }); }}
               onDrop={(e) => { e.preventDefault(); if (dragId && over) commit(over.col, over.index); endDrag(); }}
               className={cn(
-                'flex-shrink-0 w-72 rounded-2xl border flex flex-col h-full min-h-0 transition-colors',
+                'flex-shrink-0 w-72 rounded-lg border flex flex-col h-full min-h-0 transition-colors',
                 dropHere
                   ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)]'
                   : col.kind === 'won'
@@ -583,11 +583,11 @@ function PipelineBoard({
               <header className="flex-shrink-0 px-3 pt-3 pb-2">
                 <div className="flex items-center gap-2">
                   {col.kind === 'stage' ? (
-                    <span className={cn('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-micro font-semibold tabular-nums', col.color ? STAGE_TONE[col.color].solid : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]')}>{colIndex + 1}</span>
+                    <span aria-hidden className={cn('h-2 w-2 flex-shrink-0 rounded-full', col.color ? STAGE_TONE[col.color].dot : 'bg-[var(--indigo)]')} />
                   ) : col.kind === 'won' ? (
-                    <Trophy className="h-4 w-4 flex-shrink-0 text-emerald-500" />
+                    <span aria-hidden className="h-2 w-2 flex-shrink-0 rounded-full bg-emerald-500" />
                   ) : (
-                    <XCircle className="h-4 w-4 flex-shrink-0 text-rose-500" />
+                    <span aria-hidden className="h-2 w-2 flex-shrink-0 rounded-full bg-rose-500" />
                   )}
                   <h3 className="min-w-0 truncate text-strong font-semibold text-[var(--text-primary)]" title={col.description || undefined}>{col.name}</h3>
                   {col.description && (
@@ -595,7 +595,7 @@ function PipelineBoard({
                       <Info className="h-3 w-3" />
                     </span>
                   )}
-                  <span className="flex-shrink-0 rounded-full bg-[var(--bg-surface)] px-1.5 text-micro font-semibold tabular-nums text-[var(--text-secondary)] shadow-[var(--shadow-sm)]">{items.length}</span>
+                  <span className="flex-shrink-0 text-caption tabular-nums text-[var(--text-tertiary)]">{items.length}</span>
                   <span className="flex-1" />
                   {col.kind === 'stage' && (
                     <>
@@ -621,8 +621,8 @@ function PipelineBoard({
                     <span className="text-micro tabular-nums text-[var(--text-tertiary)]" title="Weighted by each deal's odds">{fmtMoney(weighted)} weighted</span>
                   )}
                   {stalled > 0 && (
-                    <span className="ml-auto inline-flex items-center gap-0.5 text-micro font-semibold tabular-nums text-rose-600 dark:text-rose-400" title="Deals that have not moved for longer than this stage allows">
-                      <Clock className="h-2.5 w-2.5" />{stalled} stalled
+                    <span className="ml-auto inline-flex items-center gap-1.5 text-micro font-medium tabular-nums text-[var(--text-secondary)]" title="Deals that have not moved for longer than this stage allows">
+                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-rose-500" />{stalled} stalled
                     </span>
                   )}
                 </div>
@@ -1091,13 +1091,13 @@ export function DealsPage() {
         {openDeals.length > 0 && (noNextStep > 0 || lateNextStep > 0) && (
           <div className="flex flex-wrap items-center gap-1.5 text-caption">
             {lateNextStep > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-1 font-medium text-rose-600 dark:text-rose-400">
-                <Clock className="h-3 w-3" /> {lateNextStep} late next step{lateNextStep === 1 ? '' : 's'}
+              <span className="inline-flex items-center gap-1.5 px-1 font-medium text-[var(--text-secondary)]">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-rose-500" />{lateNextStep} late next step{lateNextStep === 1 ? '' : 's'}
               </span>
             )}
             {noNextStep > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-1 font-medium text-amber-700 dark:text-amber-400" title="Open deals with no task or meeting planned. Use Plan on the card.">
-                <AlertTriangle className="h-3 w-3" /> {noNextStep} with no next step
+              <span className="inline-flex items-center gap-1.5 px-1 font-medium text-[var(--text-secondary)]" title="Open deals with no task or meeting planned. Use Plan on the card.">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />{noNextStep} with no next step
               </span>
             )}
           </div>

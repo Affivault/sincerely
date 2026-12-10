@@ -4,7 +4,7 @@ import { funnel, pipelineArr, summarisePipeline, DEAL_STAGES, formatMoney } from
 import type { Deal, DealStage } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
 import {
-  AlertTriangle, CalendarClock, ChevronDown, ChevronUp, Clock, Target, TrendingUp, Trophy,
+  AlertTriangle, ChevronDown, ChevronUp, Clock, Target, TrendingUp, Trophy,
 } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -63,7 +63,7 @@ function Figure({
       <p
         className={cn(
           'mt-1.5 text-display font-medium leading-none tabular-nums tracking-[-0.02em]',
-          accent ? 'text-[var(--indigo-text)]' : 'text-[var(--text-primary)]',
+          'text-[var(--text-primary)]',
         )}
       >
         {value}
@@ -75,14 +75,14 @@ function Figure({
 
 /** A clickable count of something that needs attention, or nothing at all. */
 function Flag({
-  count, value, label, tone, onClick, icon: Icon,
+  count, value, label, tone, onClick,
 }: {
   count: number;
   value: number;
   label: string;
   tone: 'rose' | 'amber';
   onClick: () => void;
-  icon: typeof AlertTriangle;
+  icon?: typeof AlertTriangle;
 }) {
   if (count === 0) return null;
   return (
@@ -90,13 +90,10 @@ function Flag({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-caption font-medium transition-colors',
-        tone === 'rose'
-          ? 'bg-rose-500/10 text-rose-600 hover:bg-rose-500/[0.16] dark:text-rose-400'
-          : 'bg-amber-500/10 text-amber-700 hover:bg-amber-500/[0.16] dark:text-amber-400',
+        'inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
       )}
     >
-      <Icon className="h-3.5 w-3.5" />
+      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', tone === 'rose' ? 'bg-rose-500' : 'bg-amber-500')} />
       <span className="font-semibold tabular-nums">{count}</span>
       {label}
       <span className="text-[var(--text-tertiary)]">· {money(value)}</span>
@@ -112,7 +109,7 @@ function Chip({ label, value, accent }: { label: string; value: string; accent?:
       <span
         className={cn(
           'text-strong font-semibold tabular-nums',
-          accent ? 'text-[var(--indigo-text)]' : 'text-[var(--text-primary)]',
+          'text-[var(--text-primary)]',
         )}
       >
         {value}
@@ -278,8 +275,7 @@ export function PipelineHeader({
             onClick={onShowOverdue}
           />
           {s.closingSoonCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1.5 text-caption font-medium text-[var(--text-secondary)]">
-              <CalendarClock className="h-3.5 w-3.5" />
+            <span className="inline-flex h-7 items-center gap-1.5 px-2 text-caption font-medium text-[var(--text-secondary)]">
               <span className="font-semibold tabular-nums">{s.closingSoonCount}</span>
               closing in 30 days
               <span className="text-[var(--text-tertiary)]">· {money(s.closingSoon, currency)}</span>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { AlertTriangle, CalendarClock, Flag, ListTodo, Mail, Phone, RotateCcw, Users } from 'lucide-react';
+import { CalendarClock, Flag, ListTodo, Mail, Phone, RotateCcw, Users } from 'lucide-react';
 import { crmApi } from '../../api/crm.api';
 import { usePopover } from '../../hooks/usePopover';
 import { cn } from '../../lib/utils';
@@ -138,14 +138,9 @@ export function NextActivity({ deal, info, compact }: { deal: Deal; info: NextSt
   const closed = deal.stage === 'won' || deal.stage === 'lost';
   if (closed) return null;
 
-  const Icon = info ? TYPE_ICON[info.type] || ListTodo : AlertTriangle;
-  const tone = !info
-    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20'
-    : info.dayDiff < 0
-      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'
-      : info.dayDiff === 0
-        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20'
-        : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]';
+  // A dot carries the urgency; the words stay ink. Amber: nothing planned.
+  // Red: late. Green: today. Grey: later.
+  const dot = !info ? 'bg-amber-500' : info.dayDiff < 0 ? 'bg-rose-500' : info.dayDiff === 0 ? 'bg-emerald-500' : 'bg-[var(--text-tertiary)]';
 
   return (
     <span className="relative inline-flex" onClick={(e) => e.stopPropagation()}>
@@ -155,9 +150,9 @@ export function NextActivity({ deal, info, compact }: { deal: Deal; info: NextSt
         ref={(el) => { triggerProps.ref(el); btn.current = el; }}
         onClick={() => setOpen((v) => !v)}
         title={info ? `${info.title} - ${`${formatWeekdayShort(info.at)} ${formatDayMonthTime(info.at)}`}` : 'No next step planned. Plan one.'}
-        className={cn('inline-flex h-6 max-w-full items-center gap-1 rounded-full px-2 text-micro font-semibold transition-colors', tone)}
+        className="inline-flex h-6 max-w-full items-center gap-1.5 whitespace-nowrap text-caption font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline underline-offset-2"
       >
-        <Icon className="h-3 w-3 flex-shrink-0" />
+        <span aria-hidden className={cn('h-1.5 w-1.5 flex-shrink-0 rounded-full', dot)} />
         {info ? (
           <span className="truncate">{whenLabel(info)}{!compact && <span className="font-medium opacity-80"> · {info.title}</span>}</span>
         ) : (
