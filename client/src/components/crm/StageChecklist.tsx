@@ -58,7 +58,7 @@ export function StageChecklist({ deal, stage, index }: { deal: Deal; stage: Pipe
           {stage.description && <p className="text-caption text-[var(--text-secondary)]">{stage.description}</p>}
         </div>
         {total > 0 && done === total && (
-          <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-micro font-semibold text-emerald-700 dark:text-emerald-400">
+          <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-micro font-medium text-emerald-700 dark:text-emerald-400">
             <Check className="h-3 w-3" /> Ready to move on
           </span>
         )}

@@ -12,10 +12,7 @@ import {
   ActivityModal, TASK_TYPE_ICON, TASK_TYPE_TONE, PRIORITY_TONE,
   dueLabel, DUE_TONE, startOfDay,
 } from '../../components/crm/CrmPrimitives';
-import {
-  CheckSquare, Plus, Handshake, User, CalendarDays, ListTodo, Flame, Check,
-  Linkedin, Copy, ArrowRight,
-} from 'lucide-react';
+import { CheckSquare, Handshake, User, ListTodo, Check, Linkedin, Copy, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { CrmTask, TaskType } from '@lemlist/shared';
 import { TASK_TYPES, isLinkedinStep } from '@lemlist/shared';
@@ -406,7 +403,7 @@ export function TasksPage() {
         }
         actions={
           <button onClick={openNew} className="btn-primary">
-            <Plus className="h-3.5 w-3.5" /> Schedule activity
+            Schedule activity
           </button>
         }
       />

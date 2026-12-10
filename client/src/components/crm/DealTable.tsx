@@ -265,7 +265,7 @@ export function DealTable({
                       {rot.rotting && (
                         <span
                           title={`No movement for ${rot.days} days — ${pipes.stageLabel(d)} deals are expected to move within ${rot.limit}`}
-                          className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-rose-500/10 px-1.5 py-0.5 text-micro font-semibold text-rose-600 dark:text-rose-400"
+                          className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-rose-500/10 px-1.5 py-0.5 text-micro font-medium text-rose-600 dark:text-rose-400"
                         >
                           <Clock className="h-2.5 w-2.5" /> Stalled
                         </span>

@@ -2,10 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  AlertCircle, ArrowRight, Check, ClipboardPaste, FileSpreadsheet, FileText, History,
-  Loader2, Pause, Play, RefreshCw, Sheet, Trash2, Undo2, Upload,
-} from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, ClipboardPaste, FileSpreadsheet, FileText, History, Loader2, Pause, Play, RefreshCw, Sheet, Trash2, Undo2 } from 'lucide-react';
 import {
   IMPORT_TARGET_GROUPS, IMPORT_TARGET_LABELS, formatDateTime, formatDayMonthTime,
   type ImportTarget,
@@ -96,10 +93,10 @@ export function ImportHistoryPage() {
         actions={
           <div className="flex items-center gap-1.5">
             <button type="button" className="btn-secondary" onClick={() => setParams({ sheet: 'new' })}>
-              <Sheet className="h-3.5 w-3.5" /> Sync a Google Sheet
+              Sync a Google Sheet
             </button>
             <Link to="/contacts/import" className="btn-primary">
-              <Upload className="h-3.5 w-3.5" /> Import a file
+              Import a file
             </Link>
           </div>
         }
@@ -223,7 +220,7 @@ function SheetSyncsSection({ onConnect }: { onConnect: () => void }) {
   if (!isLoading && syncs.length === 0) {
     return (
       <section className="card flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4" data-sheet-syncs-empty>
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-emerald-700 dark:text-emerald-400 flex-shrink-0">
           <FileSpreadsheet className="h-4 w-4" />
         </span>
         <div className="flex-1 min-w-[220px]">
@@ -273,7 +270,7 @@ function SheetSyncsSection({ onConnect }: { onConnect: () => void }) {
     <section className="card overflow-hidden" aria-label="Synced Google Sheets" data-sheet-syncs>
       <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border-subtle)]">
         <h2 className="text-strong font-semibold text-[var(--text-primary)]">Synced sheets</h2>
-        <button type="button" className="btn-ghost ml-auto" onClick={onConnect}><Sheet className="h-3.5 w-3.5" /> Add another</button>
+        <button type="button" className="btn-ghost ml-auto" onClick={onConnect}>Add another</button>
       </header>
       {isLoading ? (
         <div className="p-6 flex justify-center"><Loader2 className="h-4 w-4 animate-spin text-[var(--text-tertiary)]" /></div>

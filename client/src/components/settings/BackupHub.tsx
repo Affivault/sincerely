@@ -2,10 +2,7 @@ import { useEffect, useMemo, useState, type ElementType, type ReactNode } from '
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  AlertCircle, Box, Check, ChevronDown, Cloud, Database, FileSpreadsheet, FolderOpen, KeyRound, Loader2,
-  RefreshCw, ShieldCheck, Unplug,
-} from 'lucide-react';
+import { AlertCircle, Box, Check, ChevronDown, Cloud, Database, FileSpreadsheet, FolderOpen, KeyRound, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import {
   BACKUP_PROVIDERS, BACKUP_FILES, KEEP_DAYS_CHOICES, formatBackupBytes, formatDateTime, formatDayMonth, s3ConfigProblems,
   type BackupProvider, type BackupProviderMeta, type DriveBackupStatus, type FileBackupProvider, type FileBackupStatus,
@@ -194,7 +191,7 @@ function CoverageMap({ summaries, liveCount, newest, people, loading, onPick }: 
       <div className="mt-5 grid grid-cols-1 sm:grid-cols-[minmax(150px,200px)_1fr] items-center gap-x-0 gap-y-4">
         {/* Sincerely, where the data lives */}
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)]">
+          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -399,9 +396,9 @@ function FileDestination({ provider, status, unavailable }: { provider: FileBack
           </select>
         </label>
         {provider === 's3' && (
-          <button type="button" className="btn-ghost" onClick={() => setEditingS3(true)}><KeyRound className="h-3.5 w-3.5" /> Change bucket or keys</button>
+          <button type="button" className="btn-ghost" onClick={() => setEditingS3(true)}>Change bucket or keys</button>
         )}
-        <button type="button" className="btn-ghost ml-auto" onClick={disconnect}><Unplug className="h-3.5 w-3.5" /> Disconnect</button>
+        <button type="button" className="btn-ghost ml-auto" onClick={disconnect}>Disconnect</button>
       </div>
 
       {status.location && (

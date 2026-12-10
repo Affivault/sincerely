@@ -364,7 +364,6 @@ export function SmtpGuidePage() {
                 onClick={() => domainInput && checkDomainMutation.mutate(domainInput)}
                 disabled={!domainInput || checkDomainMutation.isPending}
               >
-                <Search className="h-4 w-4" />
                 {checkDomainMutation.isPending ? 'Checking…' : 'Check DNS'}
               </Button>
             </div>
@@ -546,7 +545,6 @@ export function SmtpGuidePage() {
           to="/email-accounts"
           className="btn-primary inline-flex items-center gap-2 px-4 py-2 bg-[var(--text-primary)] text-[var(--bg-app)] text-strong font-medium rounded-md hover:opacity-90 transition-opacity"
         >
-          <Mail className="h-4 w-4" />
           Add SMTP Account
         </Link>
       </div>

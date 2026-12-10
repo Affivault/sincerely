@@ -11,20 +11,7 @@ import { PageHeader } from '../../components/shared/PageHeader';
 import { Avatar } from '../../components/shared/Avatar';
 import { cn } from '../../lib/utils';
 import { formatDate } from '@lemlist/shared';
-import {
-  Users,
-  UserPlus,
-  Trash2,
-  Mail,
-  Crown,
-  Shield,
-  User,
-  Check,
-  Copy,
-  Pencil,
-  X,
-  XCircle,
-} from 'lucide-react';
+import { Users, Trash2, Mail, Crown, Shield, User, Check, Copy, Pencil, X, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { RoundRobinTeamCard } from '../../components/crm/RoundRobin';
@@ -143,7 +130,7 @@ export function TeamPage() {
       <>
         <div>
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-20 px-8 flex flex-col items-center justify-center text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 border border-red-500/20 mb-5">
+            <span className="flex h-16 w-16 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] mb-5">
               <XCircle className="h-7 w-7 text-red-600 dark:text-red-400" strokeWidth={1.5} />
             </span>
             <h1 className="text-heading font-semibold text-[var(--text-primary)] mb-1.5">Couldn't load your team</h1>
@@ -181,7 +168,7 @@ export function TeamPage() {
         actions={
           isOwner && (
             <Button size="sm" onClick={() => setShowInviteModal(true)}>
-              <UserPlus className="h-3.5 w-3.5" /> Invite member
+              Invite member
             </Button>
           )
         }

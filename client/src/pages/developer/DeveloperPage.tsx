@@ -4,27 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { webhookApi } from '../../api/webhook.api';
 import { apikeyApi } from '../../api/apikey.api';
 import { WebhookEventType, type WebhookDelivery, formatDateTime, plural } from '@lemlist/shared';
-import {
-  Code2,
-  Webhook,
-  Key,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  Copy,
-  Eye,
-  EyeOff,
-  Shield,
-  Clock,
-  Zap,
-  X,
-  RefreshCw,
-  Chrome,
-  Info,
-  BookOpen,
-  Activity,
-} from 'lucide-react';
+import { Code2, Webhook, Key, Trash2, CheckCircle2, XCircle, Copy, Eye, EyeOff, Shield, Clock, Zap, X, RefreshCw, Chrome, Info, BookOpen, Activity } from 'lucide-react';
 import { ApiReference } from './ApiReference';
 import { RequestLog } from './RequestLog';
 import { cn } from '../../lib/utils';
@@ -369,7 +349,6 @@ export function DeveloperPage() {
               onClick={() => setShowCreateWebhook(true)}
               className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:opacity-90 transition-all shadow-[var(--glow-indigo)]"
             >
-              <Plus className="h-3.5 w-3.5" />
               Add webhook
             </button>
           </div>
@@ -442,9 +421,8 @@ export function DeveloperPage() {
               <button
                 onClick={() => createEndpointMutation.mutate()}
                 disabled={!webhookUrl || webhookEvents.length === 0 || createEndpointMutation.isPending}
-                className="flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
+                className="flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
               >
-                <Plus className="h-4 w-4" />
                 Create webhook
               </button>
             </div>
@@ -591,9 +569,8 @@ export function DeveloperPage() {
               <button
                 onClick={connectExtension}
                 disabled={connectingExtension}
-                className="flex-shrink-0 flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
+                className="flex-shrink-0 flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
               >
-                <Key className="h-4 w-4" />
                 {connectingExtension ? 'Connecting…' : extensionConnected ? 'Reconnect' : 'Connect extension'}
               </button>
             </div>
@@ -611,9 +588,8 @@ export function DeveloperPage() {
               </button>
             <button
               onClick={() => setShowCreateKey(true)}
-              className="flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white hover:bg-[var(--indigo-hover)] transition-colors"
+              className="flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white hover:bg-[var(--indigo-hover)] transition-colors"
             >
-              <Plus className="h-4 w-4" />
               Create key
             </button>
             </div>
@@ -758,9 +734,8 @@ export function DeveloperPage() {
               <button
                 onClick={() => createKeyMutation.mutate()}
                 disabled={!keyName || createKeyMutation.isPending}
-                className="flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
+                className="flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
               >
-                <Key className="h-4 w-4" />
                 Generate key
               </button>
             </div>

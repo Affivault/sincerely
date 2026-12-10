@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertTriangle, Ban, Check, Copy, CreditCard, ExternalLink, Eye, Gauge, History, Mail, NotebookPen, PauseCircle, RefreshCw, X,
-} from 'lucide-react';
+import { AlertTriangle, Ban, Check, Copy, CreditCard, ExternalLink, Gauge, History, Mail, NotebookPen, PauseCircle, RefreshCw, X } from 'lucide-react';
 import { PLANS, formatCredits, formatDate, formatDateTime, isUnlimited, type AdminAccountDetail, type PlanId } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Avatar } from '../shared/Avatar';
@@ -152,7 +150,7 @@ function PanelHeader({ id, data, onClose }: { id: string; data: AdminAccountDeta
       </div>
       <div className="mt-3 flex items-center gap-2 flex-wrap">
         <Button size="sm" variant="secondary" disabled={viewMut.isPending} onClick={() => viewMut.mutate(undefined, { onSuccess: (r) => startViewAs(r) })}>
-          <Eye className="h-3.5 w-3.5" /> View as them
+          View as them
         </Button>
         {sub?.stripe_customer_id && (
           <>

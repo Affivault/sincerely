@@ -142,9 +142,9 @@ function QuickActivity({ contactId, contactName, onDone, onDetail }: {
         <button
           onClick={() => title.trim() && create.mutate()}
           disabled={!title.trim() || create.isPending}
-          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
+          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
         >
-          <CheckSquare className="h-3.5 w-3.5" /> {create.isPending ? 'Saving…' : 'Schedule'}
+          {create.isPending ? 'Saving…' : 'Schedule'}
         </button>
       </div>
     </div>
@@ -221,9 +221,9 @@ function QuickMeeting({ contactId, contactName, contactEmail, onDone, onDetail }
         <button
           onClick={() => create.mutate()}
           disabled={create.isPending}
-          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
+          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
         >
-          <CalendarPlus className="h-3.5 w-3.5" /> {create.isPending ? 'Saving…' : 'Book'}
+          {create.isPending ? 'Saving…' : 'Book'}
         </button>
       </div>
     </div>
@@ -549,9 +549,9 @@ export function ContactHistory({
                 <button
                   onClick={() => noteDraft.trim() && addNote.mutate(noteDraft.trim())}
                   disabled={!noteDraft.trim() || addNote.isPending}
-                  className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--indigo-hover)] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--indigo-hover)] transition-colors"
                 >
-                  <StickyNote className="h-3.5 w-3.5" /> {addNote.isPending ? 'Saving…' : 'Save note'}
+                  {addNote.isPending ? 'Saving…' : 'Save note'}
                 </button>
               </div>
             </>
@@ -594,7 +594,7 @@ export function ContactHistory({
 
       {/* ── Pinned: the standing context ── */}
       {pinned.length > 0 && (
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2 shadow-[inset_3px_0_0_theme(colors.amber.500)]">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
           {pinned.map((n) => (
             <div key={n.id} className="flex items-start gap-2">
               <Pin className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />

@@ -3,24 +3,7 @@ import { SkeletonList } from '../../components/ui/Skeleton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { assetApi } from '../../api/asset.api';
 import type { AssetTemplate, AssetTemplateLayer, CreateAssetTemplateInput } from '@lemlist/shared';
-import {
-  Image,
-  Plus,
-  Trash2,
-  Copy,
-  Eye,
-  Layers,
-  Type,
-  Square,
-  ImageIcon,
-  Palette,
-  RefreshCw,
-  Save,
-  X,
-  Wand2,
-  Code,
-  ChevronRight,
-} from 'lucide-react';
+import { Image, Trash2, Eye, Layers, Type, Square, ImageIcon, Save, X, Wand2, Code, ChevronRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useConfirm } from '../../components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
@@ -238,7 +221,6 @@ export function AssetBuilderPage() {
           onClick={() => startNew()}
           className="btn-primary flex items-center gap-2 rounded-lg px-4 py-2 text-strong font-medium transition-all shadow-sm"
         >
-          <Plus className="h-4 w-4" />
           New Template
         </button>
       </div>
@@ -358,7 +340,6 @@ export function AssetBuilderPage() {
                     disabled={createMutation.isPending || updateMutation.isPending}
                     className="btn-primary flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-body font-medium transition-all"
                   >
-                    <Save className="h-3.5 w-3.5" />
                     Save
                   </button>
                   <button

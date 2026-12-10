@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { AtSign, Check, Download, Linkedin, Loader2, MailX, Sparkles, Trash2, Upload } from 'lucide-react';
+import { AtSign, Check, Download, Linkedin, Loader2, MailX, Sparkles, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CREDIT_PRICES, type HeldPerson } from '@lemlist/shared';
 import { contactsApi } from '../../api/contacts.api';
@@ -139,11 +139,9 @@ export function HeldPeoplePanel({ listId, lifecycle, search, noun, kind }: {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={downloadAll} disabled={total === 0} className="btn-ghost" title="Download everyone here as a CSV to find their emails">
-            <Download className="h-3.5 w-3.5" />
             Download<span className="hidden sm:inline"> to research</span>
           </button>
           <button type="button" onClick={() => navigate(`/contacts/import?as=${kind}`)} className="btn-secondary" title="Re-import the file with emails added - they move in automatically">
-            <Upload className="h-3.5 w-3.5" />
             Re-import<span className="hidden sm:inline"> with emails</span>
           </button>
         </div>

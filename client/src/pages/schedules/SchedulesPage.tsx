@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { CalendarClock, Moon, Plus, Star, Trash2, Pencil, X, Check } from 'lucide-react';
+import { CalendarClock, Moon, Star, Trash2, Pencil, X, Check } from 'lucide-react';
 import { sendingSchedulesApi, type SendingSchedule, type SendingScheduleInput } from '../../api/sending-schedules.api';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { Card } from '../../components/shared/Card';
@@ -114,7 +114,7 @@ export function SchedulesPage() {
         meta={schedules.length > 0 ? <span className="tabular">{schedules.length} schedule{schedules.length === 1 ? '' : 's'}</span> : undefined}
         actions={
           <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus className="h-3.5 w-3.5" /> New schedule
+            New schedule
           </Button>
         }
       />
@@ -130,7 +130,7 @@ export function SchedulesPage() {
           <h2 className="text-heading font-semibold text-[var(--text-primary)] mb-1">No schedules yet</h2>
           <p className="text-body text-[var(--text-secondary)] mb-3 max-w-md mx-auto">Create a reusable send-time window to apply to campaigns in one click.</p>
           <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus className="h-3.5 w-3.5" /> Create your first schedule
+            Create your first schedule
           </Button>
         </Card>
       ) : (

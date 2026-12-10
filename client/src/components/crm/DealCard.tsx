@@ -173,7 +173,7 @@ export function DealCard({
           {rot.rotting && (
             <span
               title={`No movement for ${rot.days} days. Deals here are expected to move within ${rot.limit}.`}
-              className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-rose-500/10 px-1.5 py-0.5 text-micro font-semibold tabular-nums text-rose-600 dark:text-rose-400"
+              className="inline-flex flex-shrink-0 items-center gap-0.5 rounded-full bg-rose-500/10 px-1.5 py-0.5 text-micro font-medium tabular-nums text-rose-600 dark:text-rose-400"
             >
               <Clock className="h-2.5 w-2.5" />{rot.days}d
             </span>

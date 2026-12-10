@@ -2,9 +2,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  AlertCircle, CheckCircle, Clock3, ExternalLink, FileSpreadsheet, History, Loader2, RefreshCw, ShieldCheck, Unplug,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock3, ExternalLink, FileSpreadsheet, History, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { formatDateTime, formatDayMonthTime } from '@lemlist/shared';
 import { backupApi } from '../../api/backup.api';
 import { Toggle } from '../ui/Toggle';
@@ -126,7 +124,7 @@ export function DriveBackupPanel({ embedded = false }: { embedded?: boolean } = 
       ) : !s.connected ? (
         <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
           <div className="flex flex-wrap items-start gap-4 p-5">
-            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-emerald-700 dark:text-emerald-400">
               <FileSpreadsheet className="h-5 w-5" />
             </span>
             <div className="flex-1 min-w-[240px]">
@@ -207,7 +205,7 @@ export function DriveBackupPanel({ embedded = false }: { embedded?: boolean } = 
                 Refresh everything now
               </button>
               <button type="button" className="btn-ghost ml-auto" onClick={disconnect}>
-                <Unplug className="h-3.5 w-3.5" /> Disconnect
+                Disconnect
               </button>
             </div>
           </section>

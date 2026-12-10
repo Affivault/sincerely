@@ -429,8 +429,8 @@ export function EmailAccountsPage() {
               </Link>
             )}
             {tab === 'domains'
-              ? <Button size="sm" onClick={() => setAddDomainOpen(true)}><Plus className="h-3.5 w-3.5" /> Add domain</Button>
-              : <Button size="sm" onClick={openAdd}><Plus className="h-3.5 w-3.5" /> Connect mailbox</Button>}
+              ? <Button size="sm" onClick={() => setAddDomainOpen(true)}>Add domain</Button>
+              : <Button size="sm" onClick={openAdd}>Connect mailbox</Button>}
           </>
         }
       />
@@ -438,7 +438,7 @@ export function EmailAccountsPage() {
       {/* Fetch failures render the same "connect your first mailbox"/"add a domain" empty
           states as a genuinely empty account below — surface the real cause instead. */}
       {(accountsError || domainsError) && (
-        <div className="w-full mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 shadow-[inset_3px_0_0_theme(colors.red.500)]">
+        <div className="w-full mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5">
           <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400 flex-shrink-0" />
           <span className="text-body text-[var(--text-secondary)] flex-1">
             Couldn't load your {accountsError && domainsError ? 'mailboxes or domains' : accountsError ? 'mailboxes' : 'domains'} — this isn't necessarily empty, something went wrong fetching it.
@@ -460,7 +460,7 @@ export function EmailAccountsPage() {
       {setupComplete && unauthedMailboxes > 0 && (
         <button
           onClick={() => setTab('domains')}
-          className="w-full mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-left hover:bg-[var(--bg-hover)] transition-colors shadow-[inset_3px_0_0_theme(colors.amber.500)]"
+          className="w-full mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-left hover:bg-[var(--bg-hover)] transition-colors"
         >
           <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
           <span className="text-body text-[var(--text-secondary)]">
@@ -501,7 +501,7 @@ export function EmailAccountsPage() {
         list.length === 0 ? (
           <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <div className="px-6 pb-6 pt-8 text-center">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--indigo-subtle)]"><Plug className="h-5 w-5 text-[var(--indigo-text)]" /></span>
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]"><Plug className="h-5 w-5 text-[var(--indigo-text)]" /></span>
               <h2 className="mt-3 text-title font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Connect the mailbox you send from</h2>
               <p className="mx-auto mt-1 max-w-md text-body text-[var(--text-tertiary)]">
                 Pick your provider, add the password, and Sincerely tests sending and receiving before anything is saved. Two minutes, start to finish.
@@ -611,12 +611,12 @@ export function EmailAccountsPage() {
       {tab === 'domains' && (
         domains.length === 0 ? (
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] mb-3"><Globe className="h-5 w-5 text-[var(--indigo-text)]" /></span>
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] mb-3"><Globe className="h-5 w-5 text-[var(--indigo-text)]" /></span>
             <p className="text-heading font-semibold text-[var(--text-primary)]">Authenticate your sending domain</p>
             <p className="text-body text-[var(--text-tertiary)] mt-1 max-w-md mx-auto">
               We generate the exact SPF, DKIM and DMARC records to paste into your DNS — the single biggest factor in reaching the inbox.
             </p>
-            <Button className="mt-4" onClick={() => { if (firstUnauthed) setNewDomain(domainOf(firstUnauthed.email_address)); setAddDomainOpen(true); }}><Plus className="h-3.5 w-3.5" /> Add domain</Button>
+            <Button className="mt-4" onClick={() => { if (firstUnauthed) setNewDomain(domainOf(firstUnauthed.email_address)); setAddDomainOpen(true); }}>Add domain</Button>
             <p className="text-caption text-[var(--text-tertiary)] mt-3">
               Not sure why this matters? <button onClick={() => setShowExplainer(true)} className="text-[var(--indigo-text)] hover:underline">2-minute explainer</button>
             </p>

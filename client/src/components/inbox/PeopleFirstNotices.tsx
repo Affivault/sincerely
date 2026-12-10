@@ -101,7 +101,7 @@ function RelayReviewBanner() {
               <div className="flex gap-2 flex-shrink-0">
                 <Button size="sm" variant="secondary" onClick={() => dismiss.mutate(r.contact_id)} disabled={dismiss.isPending}>Keep unsubscribed</Button>
                 <Button size="sm" onClick={() => restore.mutate(r.contact_id)} disabled={restore.isPending}>
-                  <UserCheck className="h-3.5 w-3.5" /> Restore
+                  Restore
                 </Button>
               </div>
             </div>
@@ -152,7 +152,7 @@ export function MailKindBar({ messageId, kind }: { messageId: string; kind: Mail
       <button
         onClick={() => move.mutate('person')}
         disabled={move.isPending}
-        className="ml-auto inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+        className="ml-auto inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
       >
         {move.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserCheck className="h-3 w-3" />}
         This is a person

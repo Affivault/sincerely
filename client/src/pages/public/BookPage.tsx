@@ -1,10 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import {
-  Clock, Video, Phone, MapPin, Globe, Calendar as CalendarIcon,
-  ChevronLeft, ChevronRight, Check, Loader2, ArrowLeft, Download, AlertCircle,
-} from 'lucide-react';
+import { Clock, Video, Phone, MapPin, Globe, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Check, Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { publicBookingApi, type WireSlot } from '../../api/booking.api';
 import { WEEKDAY_SHORT, PLACEHOLDER, formatLongWeekdayDate, formatMonthYear } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
@@ -216,7 +213,6 @@ export function BookPage() {
               href={publicBookingApi.icsUrl(booked.manage_token)}
               className="btn-secondary"
             >
-              <Download className="h-3.5 w-3.5" />
               Add to calendar
             </a>
             <a href={`/booking/${booked.manage_token}`} className="btn-secondary">

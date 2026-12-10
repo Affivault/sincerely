@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Check, Copy, Eye, Link2, Share2, Trophy, X } from 'lucide-react';
+import { Check, Copy, Eye, Trophy, X } from 'lucide-react';
 import { RESULTS_PERIODS, RESULTS_PERIOD_LABELS, type ResultsPeriodKey, type ResultsShare } from '@lemlist/shared';
 import { resultsApi, sharedResultsUrl } from '../../api/results.api';
 import { PageHeader } from '../../components/shared/PageHeader';
@@ -43,7 +43,7 @@ export function ResultsPage() {
         description="What your outreach produced - meetings, pipeline and revenue - and how it compares."
         actions={
           <Button variant="secondary" onClick={() => setSharing(true)} disabled={!data}>
-            <Share2 className="h-4 w-4" /> Share
+            Share
           </Button>
         }
       />
@@ -58,7 +58,7 @@ export function ResultsPage() {
         {isLoading ? (
           <PageSkeleton variant="panels" bleed={false} />
         ) : isError || !data ? (
-          <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-body text-[var(--text-primary)] shadow-[inset_3px_0_0_theme(colors.rose.500)]">
+          <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-body text-[var(--text-primary)]">
             <span className="flex-1">The results could not be worked out just now.</span>
             <Button size="sm" variant="secondary" onClick={() => refetch()}>Try again</Button>
           </div>
@@ -112,7 +112,7 @@ function ShareDialog({ period, periodLabel, onClose }: { period: ResultsPeriodKe
       footer={
         <div className="flex w-full justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{url ? 'Done' : 'Cancel'}</Button>
-          {!url && <Button onClick={() => create.mutate()} disabled={create.isPending || !title.trim()}><Link2 className="h-4 w-4" /> Make link</Button>}
+          {!url && <Button onClick={() => create.mutate()} disabled={create.isPending || !title.trim()}>Make link</Button>}
         </div>
       }
     >

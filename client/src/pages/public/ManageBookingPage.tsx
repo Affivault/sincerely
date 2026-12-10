@@ -1,9 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  Clock, Check, Loader2, AlertCircle, Download, CalendarX, CalendarClock, ArrowLeft,
-} from 'lucide-react';
+import { Clock, Check, Loader2, AlertCircle, CalendarX, ArrowLeft } from 'lucide-react';
 import { publicBookingApi, type WireSlot } from '../../api/booking.api';
 import { cn } from '../../lib/utils';
 import { PublicShell } from './PublicShell';
@@ -289,13 +287,13 @@ export function ManageBookingPage() {
           <>
             <div className="mt-4 flex flex-wrap gap-2">
               <a href={publicBookingApi.icsUrl(token)} className="btn-secondary">
-                <Download className="h-3.5 w-3.5" /> Add to calendar
+                Add to calendar
               </a>
               <button onClick={() => setMode('move')} className="btn-secondary">
-                <CalendarClock className="h-3.5 w-3.5" /> Move it
+                Move it
               </button>
               <button onClick={() => setMode('cancel')} className="btn-ghost text-[var(--error)]">
-                <CalendarX className="h-3.5 w-3.5" /> Cancel
+                Cancel
               </button>
             </div>
             <p className="mt-3 text-caption text-[var(--text-tertiary)]">

@@ -3,9 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  Zap, Globe, Plus, X, Sparkles, Send, ListPlus, ExternalLink, Loader2, Eye, Clock3, Undo2, Building2, Handshake, UserMinus, Users, Check,
-} from 'lucide-react';
+import { Zap, Globe, X, ExternalLink, Loader2, Eye, Clock3, Undo2, Building2, Handshake, UserMinus, Users, Check } from 'lucide-react';
 import { SIGNAL_KIND_LABELS, type Signal, type SignalKind, type SignalPerson, type SignalTopic } from '@lemlist/shared';
 import { signalsApi, type MomentsResponse } from '../../api/signals.api';
 import { PageHeader } from '../../components/shared/PageHeader';
@@ -78,12 +76,12 @@ export function MomentsPage() {
         {isLoading ? (
           <PageSkeleton variant="panels" bleed={false} />
         ) : isError || !data ? (
-          <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-body text-[var(--text-primary)] shadow-[inset_3px_0_0_theme(colors.rose.500)]">
+          <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-body text-[var(--text-primary)]">
             <span className="flex-1">Moments could not be loaded just now.</span>
             <Button size="sm" variant="secondary" onClick={() => refetch()}>Try again</Button>
           </div>
         ) : !data.settings.ready ? (
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-body text-amber-800 shadow-[inset_3px_0_0_theme(colors.amber.500)]" data-moments-migration>
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-body text-amber-800" data-moments-migration>
             Moments are still being switched on for your account. This page fills in on its own once they are. <ForOwner>migration 083</ForOwner>
           </div>
         ) : (
@@ -148,7 +146,7 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
   return (
     <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4" data-moment={m.kind}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--indigo)]/10 text-[var(--indigo-text)]">
+        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)]">
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -211,8 +209,8 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {to && (
               <>
-                <Button size="sm" onClick={() => onWrite(to)}><Send className="h-3.5 w-3.5" /> Write email</Button>
-                <Button size="sm" variant="secondary" onClick={() => onAdd(to)}><ListPlus className="h-3.5 w-3.5" /> Add to campaign</Button>
+                <Button size="sm" onClick={() => onWrite(to)}>Write email</Button>
+                <Button size="sm" variant="secondary" onClick={() => onAdd(to)}>Add to campaign</Button>
               </>
             )}
             <Button size="sm" variant="ghost" onClick={onDismiss}><X className="h-3.5 w-3.5" /> Not relevant</Button>
@@ -275,7 +273,7 @@ function WatchSettings({ data }: { data: MomentsResponse }) {
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-moments-watch>
       <div className="flex items-start gap-3 px-4 py-3.5">
-        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--indigo)]/10 text-[var(--indigo-text)]"><Globe className="h-4 w-4" /></span>
+        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)]"><Globe className="h-4 w-4" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-strong font-semibold text-[var(--text-primary)]">Watch company websites</p>
           <p className="text-caption text-[var(--text-tertiary)]">
@@ -311,9 +309,9 @@ function WatchSettings({ data }: { data: MomentsResponse }) {
                 placeholder="Add your own, e.g. Opening a new warehouse"
                 className="h-8 min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-field)] px-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)]"
               />
-              <Button size="sm" variant="secondary" type="submit" disabled={adding.trim().length < 3}><Plus className="h-3.5 w-3.5" /> Add</Button>
+              <Button size="sm" variant="secondary" type="submit" disabled={adding.trim().length < 3}>Add</Button>
             </form>
-            <Button size="sm" variant="ghost" onClick={() => suggest.mutate()} disabled={suggest.isPending}><Sparkles className="h-3.5 w-3.5" /> Suggest from what I sell</Button>
+            <Button size="sm" variant="ghost" onClick={() => suggest.mutate()} disabled={suggest.isPending}>Suggest from what I sell</Button>
           </div>
         </div>
       )}

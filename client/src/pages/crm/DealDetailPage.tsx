@@ -27,10 +27,7 @@ import { PageSkeleton } from '../../components/ui/Skeleton';
 import { usePendingRemoval } from '../../components/ui/UndoBar';
 import { usePeek } from '../../components/peek/usePeek';
 import { cn } from '../../lib/utils';
-import {
-  AlertTriangle, ArrowLeft, Building2, CalendarClock, CalendarPlus, CheckSquare,
-  Clock, Handshake, Pencil, Trash2, TrendingUp,
-} from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Building2, CalendarClock, CalendarPlus, CheckSquare, Clock, Handshake, Trash2, TrendingUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -253,7 +250,7 @@ export function DealDetailPage() {
               {rot.rotting && isOpen(deal.stage) && (
                 <span
                   title={`No movement for ${rot.days} days — ${stageMeta?.label.toLowerCase()} deals are expected to move within ${rot.limit}`}
-                  className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-micro font-semibold text-rose-600 dark:text-rose-400"
+                  className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-micro font-medium text-rose-600 dark:text-rose-400"
                 >
                   <Clock className="h-3 w-3" /> Stalled {rot.days}d
                 </span>
@@ -295,7 +292,7 @@ export function DealDetailPage() {
             ))}
           </div>
           <Button variant="secondary" onClick={() => setEditing(true)}>
-            <Pencil className="h-4 w-4" /> Edit
+            Edit
           </Button>
           <button
             type="button"

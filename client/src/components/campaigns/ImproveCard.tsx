@@ -2,7 +2,7 @@ import { ForOwner } from '../ui/ForOwner';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { CheckCircle2, Circle, FlaskConical, Pencil, RotateCcw, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Circle, RotateCcw, Sparkles, X } from 'lucide-react';
 import {
   IMPROVE, IMPROVE_ELEMENT_LABELS, runningLine,
   type Experiment, type ImproveStatus,
@@ -95,7 +95,7 @@ export function ImproveCard({ campaignId }: { campaignId: string }) {
   return (
     <div className="overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_1px_2px_rgba(16,18,24,0.04)]" data-improve={data.enabled ? (data.current?.status || 'idle') : 'off'}>
       <div className="flex items-start gap-3 px-4 py-3.5">
-        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] text-[var(--indigo-text)]">
+        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)]">
           <Sparkles className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -151,7 +151,7 @@ export function ImproveCard({ campaignId }: { campaignId: string }) {
                 </div>
                 {h.status === 'won' && (
                   <Button size="sm" variant="ghost" disabled={busy} onClick={() => undo.mutate(h.id)}>
-                    <RotateCcw className="h-3.5 w-3.5" /> Undo
+                    Undo
                   </Button>
                 )}
               </li>
@@ -205,11 +205,11 @@ function Proposal({ e, busy, onApprove, onSkip }: {
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" disabled={busy || empty} onClick={() => onApprove(editing ? (e.element === 'subject' ? { subject } : { body_html: body }) : undefined)}>
-          <FlaskConical className="h-3.5 w-3.5" /> {editing ? 'Start test with my edit' : 'Approve and start test'}
+          {editing ? 'Start test with my edit' : 'Approve and start test'}
         </Button>
         {!editing && (
           <Button size="sm" variant="secondary" disabled={busy} onClick={() => setEditing(true)}>
-            <Pencil className="h-3.5 w-3.5" /> Edit
+            Edit
           </Button>
         )}
         <Button size="sm" variant="ghost" disabled={busy} onClick={editing ? () => setEditing(false) : onSkip}>

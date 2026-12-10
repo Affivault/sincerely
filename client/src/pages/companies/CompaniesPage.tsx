@@ -18,11 +18,7 @@ import { useColumnLayout, GUTTER_W } from '../../components/table/useColumnLayou
 import { SortableHeader, DraggableHeader, ResizeHandle } from '../../components/table/TableParts';
 import { cn } from '../../lib/utils';
 import { formatDate, formatMoney } from '@lemlist/shared';
-import {
-  Building2, Plus, Users, Handshake, Globe, MapPin, Factory,
-  Linkedin, CircleDollarSign, CalendarPlus, ExternalLink, Download,
-  UserSearch,
-} from 'lucide-react';
+import { Building2, Users, Handshake, Globe, MapPin, Factory, Linkedin, CircleDollarSign, CalendarPlus, ExternalLink, UserSearch } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { Company } from '@lemlist/shared';
 import { keepPrevious } from '../../lib/listQuery';
@@ -319,11 +315,11 @@ export function CompaniesPage() {
                 className="btn-secondary"
                 title="Export the companies shown below as a CSV file"
               >
-                <Download className="h-3.5 w-3.5" /> Export
+                Export
               </button>
             )}
             <button onClick={() => setShowNew(true)} className="btn-primary">
-              <Plus className="h-3.5 w-3.5" /> New company
+              New company
             </button>
           </div>
         }

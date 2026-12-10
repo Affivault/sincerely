@@ -135,7 +135,7 @@ export function BillingPage() {
             <button
               onClick={onManageBilling}
               disabled={busy === 'portal'}
-              className="flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-strong font-medium border border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] text-strong font-medium border border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               {busy === 'portal' ? 'Opening…' : 'Manage billing'}
@@ -154,7 +154,7 @@ export function BillingPage() {
                 {usage ? usage.planName : '—'}
               </h2>
               {isTrialing && (
-                <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <span className="text-micro font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
                   Trial
                 </span>
               )}
@@ -235,7 +235,7 @@ export function BillingPage() {
                   <Icon className={cn('h-4 w-4', featured ? 'text-white' : 'text-[var(--indigo-text)]')} />
                 </span>
                 {isCurrent && (
-                  <span className="flex items-center gap-1 text-micro font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center gap-1 text-micro font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                     <Check className="h-3 w-3" /> Current
                   </span>
                 )}

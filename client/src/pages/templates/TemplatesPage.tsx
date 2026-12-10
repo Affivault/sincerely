@@ -12,26 +12,7 @@ import { RichTextEditor } from '../../components/ui/RichTextEditor';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { Card } from '../../components/shared/Card';
 import { SpamWordHint } from '../../components/shared/SpamWordHint';
-import {
-  Mail,
-  Plus,
-  Trash2,
-  Copy,
-  Pencil,
-  Search,
-  Layers,
-  ChevronRight,
-  Clock,
-  Send,
-  ArrowRight,
-  Sparkles,
-  Tag,
-  Eye,
-  Rocket,
-  FileText,
-  X,
-  Check,
-  MoreHorizontal, History } from 'lucide-react';
+import { Mail, Plus, Trash2, Copy, Pencil, Search, Layers, ChevronRight, Clock, Sparkles, Tag, Eye, FileText, X, History } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type {
   EmailTemplate,
@@ -255,7 +236,7 @@ function DetailShell({ title, category, isPreset, meta, onUse, onEdit, onDuplica
         </div>
         <div className="flex items-center gap-1.5 flex-shrink-0">
           <button className="btn-primary" onClick={onUse}>
-            <Rocket className="h-3.5 w-3.5" /> Use in campaign
+            Use in campaign
           </button>
           <button aria-label="Edit" className="icon-btn" title="Edit" onClick={onEdit}><Pencil className="h-4 w-4" /></button>
           <button aria-label="Duplicate" className="icon-btn" title="Duplicate" onClick={onDuplicate}><Copy className="h-4 w-4" /></button>
@@ -330,7 +311,7 @@ function EmailEditorModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Email Template Editor" size="2xl">
       {draft.offer && (
         <div
-          className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 shadow-[inset_3px_0_0_theme(colors.amber.500)]"
+          className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2"
           data-draft-offer
         >
           <History className="h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
@@ -897,7 +878,7 @@ export function TemplatesPage() {
         }
         actions={
           <button className="btn-primary" onClick={openCreate}>
-            <Plus className="h-3.5 w-3.5" /> New {tab === 'emails' ? 'email template' : 'sequence'}
+            New {tab === 'emails' ? 'email template' : 'sequence'}
           </button>
         }
       />
@@ -989,7 +970,7 @@ export function TemplatesPage() {
                 </p>
                 {isEmpty && (
                   <button className="btn-secondary mx-auto mt-3" onClick={openCreate}>
-                    <Plus className="h-3.5 w-3.5" /> Create your first
+                    Create your first
                   </button>
                 )}
               </div>
@@ -1084,7 +1065,7 @@ export function TemplatesPage() {
             <div className="panel min-h-[540px] flex flex-col items-center justify-center text-center p-8">
               {isEmpty && hasPresets ? (
                 <>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] mb-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] mb-3">
                     <Sparkles className="h-5 w-5 text-[var(--indigo-text)]" />
                   </span>
                   <h2 className="text-heading font-semibold text-[var(--text-primary)]">Start from a proven {tab === 'emails' ? 'template' : 'sequence'}</h2>
@@ -1092,7 +1073,7 @@ export function TemplatesPage() {
                     {(tab === 'emails' ? presets?.emails?.length : presets?.sequences?.length) ?? 0} preset {tab} ship with your library — pick one from the list, duplicate it, and make it yours.
                   </p>
                   <button className="btn-primary mt-4" onClick={openCreate}>
-                    <Plus className="h-3.5 w-3.5" /> Or create from scratch
+                    Or create from scratch
                   </button>
                 </>
               ) : (
@@ -1105,7 +1086,7 @@ export function TemplatesPage() {
                     Build reusable {tab === 'emails' ? 'emails' : 'multi-step sequences'} once and drop them into any campaign.
                   </p>
                   <button className="btn-primary mt-4" onClick={openCreate}>
-                    <Plus className="h-3.5 w-3.5" /> New {tab === 'emails' ? 'email template' : 'sequence'}
+                    New {tab === 'emails' ? 'email template' : 'sequence'}
                   </button>
                 </>
               )}

@@ -147,7 +147,7 @@ export function ReplyTriage({ messageId, contactId, decision, leadId }: {
   if (settled) {
     const copy = SETTLED_LABEL[settled.decision];
     return (
-      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 shadow-[inset_3px_0_0_theme(colors.emerald.500)]">
+      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
         <div className="flex items-start gap-2">
           <Check className="mt-[3px] h-3.5 w-3.5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div className="min-w-0 flex-1">
@@ -216,7 +216,7 @@ export function ReplyTriage({ messageId, contactId, decision, leadId }: {
               ? 'This thread is not linked to a contact yet, so there is nobody to make a lead about.'
               : d.effect}
             className={cn(
-              'group w-full flex items-center gap-2 h-9 px-3 rounded-lg text-body font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
+              'group w-full flex items-center gap-2 h-9 px-3 rounded-[6px] text-body font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
               primary
                 ? 'border border-[rgba(47,63,156,0.25)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[rgba(47,63,156,0.14)]'
                 : d.id === 'not_interested'

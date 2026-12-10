@@ -175,7 +175,7 @@ export function UpgradeNag() {
             {/* Header */}
             <div className="px-6 pt-5 pb-4 border-b border-[var(--border-subtle)]">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] border border-[rgba(47,63,156,0.18)] flex-shrink-0 mt-0.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0 mt-0.5">
                   <Sparkles className="h-[18px] w-[18px] text-[var(--indigo-text)]" />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -202,7 +202,7 @@ export function UpgradeNag() {
 
               {/* Why the modal opened (limit hit) */}
               {reason && (
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)] shadow-[inset_3px_0_0_theme(colors.amber.500)]">
+                <div className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)]">
                   <Lock className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
                   <span>{reason}</span>
                 </div>

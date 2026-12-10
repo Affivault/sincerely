@@ -964,10 +964,10 @@ export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, cam
               onClick={() => addStep(StepType.Email)}
               className="btn-primary"
             >
-              <Mail className="h-3.5 w-3.5" /> Write the first email
+              Write the first email
             </button>
             <button type="button" onClick={() => addStep(StepType.LinkedinConnect)} className="btn-ghost">
-              <Linkedin className="h-3.5 w-3.5" /> Start on LinkedIn
+              Start on LinkedIn
             </button>
           </div>
         </div>

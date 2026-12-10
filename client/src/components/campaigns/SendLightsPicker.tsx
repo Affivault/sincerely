@@ -162,7 +162,7 @@ export function SendLightsPicker({ value, onChange, contactIds, compact, onWillS
             </button>
           ) : (
             <button type="button" className="btn-primary h-7" onClick={verifyUnsure} data-verify-unsure>
-              <ShieldCheck className="h-3.5 w-3.5" /> Verify {unsure.toLocaleString()} now
+              Verify {unsure.toLocaleString()} now
             </button>
           )}
         </div>

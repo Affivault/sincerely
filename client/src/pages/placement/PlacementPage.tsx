@@ -2,10 +2,7 @@ import { useMemo, useState, useId } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
-  Target, Inbox, ShieldAlert, HelpCircle, Loader2, Plus, RefreshCw,
-  CheckCircle2, AlertTriangle, Mail, ChevronRight, Info, Play,
-} from 'lucide-react';
+import { Target, Inbox, ShieldAlert, HelpCircle, Loader2, Plus, RefreshCw, CheckCircle2, AlertTriangle, Mail, ChevronRight, Info } from 'lucide-react';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { AsyncPanel } from '../../components/ui/AsyncPanel';
 import { Button } from '../../components/ui/Button';
@@ -556,7 +553,7 @@ export function PlacementPage() {
             disabled={readableSeeds.length === 0}
             title={readableSeeds.length === 0 ? 'Add a seed mailbox with an IMAP server first' : undefined}
           >
-            <Play className="h-3.5 w-3.5" /> Run a test
+            Run a test
           </Button>
         }
       />

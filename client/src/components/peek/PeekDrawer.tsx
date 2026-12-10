@@ -21,10 +21,7 @@ import { AddToCampaignModal } from '../shared/AddToCampaignModal';
 import { isTypingTarget } from '../../lib/keyboard';
 import { addRecentItem } from '../../lib/recentItems';
 import { openModals } from '../ui/Modal';
-import {
-  X, ExternalLink, Mail, Building2, Briefcase, Phone, Linkedin, Globe,
-  Handshake, ArrowRight, Users, MapPin, Factory, Copy, Check, ChevronUp, ChevronDown, Megaphone, Sparkles, Loader2,
-} from 'lucide-react';
+import { X, ExternalLink, Mail, Building2, Briefcase, Phone, Linkedin, Globe, Handshake, ArrowRight, Users, MapPin, Factory, Copy, Check, ChevronUp, ChevronDown, Sparkles, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { type DealStage, formatLongDate, formatMoney, emailState, STATE_LIGHT, CREDIT_PRICES } from '@lemlist/shared';
 import { usePipelines } from '../../hooks/usePipelines';
@@ -276,7 +273,6 @@ function ContactPeek({ id, onClose }: { id: string; onClose: () => void }) {
       <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 border-b border-[var(--border-subtle)]" data-peek-actions>
         {((contact as any).lifecycle || 'prospect') === 'prospect' && (
           <button type="button" onClick={() => setCampaignOpen(true)} className="btn-primary">
-            <Megaphone className="h-3.5 w-3.5" />
             Add to campaign
           </button>
         )}
@@ -291,7 +287,6 @@ function ContactPeek({ id, onClose }: { id: string; onClose: () => void }) {
           {enrich.isPending ? 'Enriching...' : 'Enrich'}
         </button>
         <a href={`mailto:${contact.email}`} className="btn-secondary">
-          <Mail className="h-3.5 w-3.5" />
           Email
         </a>
       </div>
@@ -421,7 +416,7 @@ function DealPeek({ id, onClose }: { id: string; onClose: () => void }) {
           sits on top of the right end of the "Full page" link and swallows
           the click that was meant to open the record. */}
       <div className="flex items-start gap-3 px-4 py-4 border-b border-[var(--border-subtle)]">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] flex-shrink-0">
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
           <Handshake className="h-5 w-5 text-[var(--indigo-text)]" />
         </span>
         <div className="flex-1 min-w-0">

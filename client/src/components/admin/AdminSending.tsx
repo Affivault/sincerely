@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertOctagon, CheckCircle2, Globe, Inbox, OctagonX, PauseCircle, PlayCircle, ShieldAlert } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, Globe, Inbox, OctagonX, ShieldAlert } from 'lucide-react';
 import { formatDateTime, type AdminMailboxRow } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
@@ -62,7 +62,7 @@ export function AdminSending() {
             </div>
             {kill ? (
               <Button variant="secondary" disabled={killMut.isPending} onClick={() => confirm({ title: 'Turn sending back on?', body: 'Every account starts sending again on its next run.', confirmLabel: 'Turn sending on' }, () => killMut.mutate(false))}>
-                <PlayCircle className="h-4 w-4" /> Turn sending on
+                Turn sending on
               </Button>
             ) : (
               <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -94,8 +94,8 @@ export function AdminSending() {
                     <p className="text-caption text-red-600 dark:text-red-400">{r.reasons.join(', ')} <span className="text-[var(--text-tertiary)]">of {r.sent.toLocaleString()} sent</span></p>
                   </div>
                   {r.held
-                    ? <Button size="sm" variant="secondary" disabled={holdMut.isPending} onClick={() => holdMut.mutate({ id: r.id, hold: false })}><PlayCircle className="h-3.5 w-3.5" /> Lift hold</Button>
-                    : <Button size="sm" variant="secondary" disabled={holdMut.isPending} onClick={() => confirm({ title: 'Hold all their sending?', body: `Nothing ${r.email} sends goes out until you lift it.`, confirmLabel: 'Hold sending' }, () => holdMut.mutate({ id: r.id, hold: true }))}><PauseCircle className="h-3.5 w-3.5" /> Hold sending</Button>}
+                    ? <Button size="sm" variant="secondary" disabled={holdMut.isPending} onClick={() => holdMut.mutate({ id: r.id, hold: false })}>Lift hold</Button>
+                    : <Button size="sm" variant="secondary" disabled={holdMut.isPending} onClick={() => confirm({ title: 'Hold all their sending?', body: `Nothing ${r.email} sends goes out until you lift it.`, confirmLabel: 'Hold sending' }, () => holdMut.mutate({ id: r.id, hold: true }))}>Hold sending</Button>}
                 </li>
               ))}
             </ul>

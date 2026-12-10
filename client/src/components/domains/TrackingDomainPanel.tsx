@@ -90,7 +90,7 @@ export function TrackingDomainPanel() {
   return (
     <div className="panel p-4">
       <div className="flex items-start gap-3 mb-3">
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--indigo-subtle)]">
+        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <Link2 className="h-4 w-4 text-[var(--indigo-text)]" />
         </span>
         <div className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export function TrackingDomainPanel() {
           </p>
         </div>
         {record?.verified && (
-          <span className="inline-flex items-center gap-1 flex-shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-micro font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 flex-shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-micro font-medium text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="h-3 w-3" /> Active
           </span>
         )}

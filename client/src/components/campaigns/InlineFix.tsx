@@ -109,7 +109,7 @@ export function InlineFix({ check, onFixed }: { check: ReadinessCheck; onFixed: 
         onClick={run}
         disabled={busy}
         data-inline-fix={kind}
-        className="mt-[1px] inline-flex flex-shrink-0 items-center gap-1 rounded-md bg-[var(--indigo)] px-2 py-1 text-caption font-semibold text-white hover:bg-[var(--indigo-hover)] disabled:opacity-60 transition-colors"
+        className="mt-[1px] inline-flex flex-shrink-0 items-center gap-1 rounded-[6px] bg-[var(--indigo)] px-2 py-1 text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-60 transition-colors"
       >
         {busy
           ? <Loader2 className="h-3 w-3 animate-spin" />

@@ -89,7 +89,7 @@ export function SavePerson({ email, name, company }: { email: string; name?: str
         <button
           onClick={() => save.mutate('prospect')}
           disabled={save.isPending}
-          className="inline-flex items-center justify-center gap-1.5 h-8 rounded-lg bg-[var(--indigo)] text-caption font-semibold text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 h-8 rounded-[6px] bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
         >
           {save.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />} Save as lead
         </button>

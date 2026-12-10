@@ -114,7 +114,7 @@ function SetupSteps({ data }: { data: LinkedinStatus }) {
       title: 'Connect it to your Sincerely account',
       body: linked ? 'Connected.' : bridge.present ? (
         <button onClick={bridge.connect} disabled={bridge.connecting} className="btn-primary mt-1">
-          <Chrome className="h-3.5 w-3.5" /> {bridge.connecting ? 'Connecting…' : 'Connect extension'}
+          {bridge.connecting ? 'Connecting…' : 'Connect extension'}
         </button>
       ) : 'One click once it is installed: we create its key and hand it over, nothing to copy.',
     },
@@ -430,7 +430,6 @@ export function LinkedinPage() {
                   disabled={saveQuick.isPending}
                   className="btn-primary"
                 >
-                  <Play className="h-3.5 w-3.5" />
                   {loggedOut ? "I've signed in, resume" : "I've checked LinkedIn, resume"}
                 </button>
                 <a
