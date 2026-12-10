@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Send, MessageSquareReply, MailX, CalendarCheck, Percent, TrendingUp, TrendingDown, type LucideIcon } from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 
 import { formatLongWeekdayDate, formatTime, type RateReadout } from '@lemlist/shared';
 import { analyticsApi, type TrendDataPoint } from '../../api/analytics.api';
@@ -31,7 +31,7 @@ function Fig({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link
       to={to}
-      className="font-semibold tabular text-[var(--text-primary)] underline decoration-[var(--border-strong)] decoration-1 underline-offset-[3px] transition-colors hover:text-[var(--indigo-text)] hover:decoration-[var(--indigo)]"
+      className="font-semibold tabular text-[var(--text-primary)] underline decoration-[var(--indigo)] decoration-2 underline-offset-[5px] transition-colors hover:text-[var(--indigo-text)]"
     >
       {children}
     </Link>
@@ -48,36 +48,28 @@ function Change({ now, before, invert }: { now: number; before: number; invert?:
   const good = invert ? diff < 0 : diff > 0;
   const Arrow = diff > 0 ? TrendingUp : TrendingDown;
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={cn(
-        'inline-flex items-center gap-1 h-5 px-1.5 rounded-md text-caption font-semibold tabular',
-        good ? 'bg-[var(--success-bg)] text-[var(--success)]' : 'bg-[var(--error-bg)] text-[var(--error)]',
-      )}>
+    <span className="inline-flex items-center gap-1">
+      <span className={cn('inline-flex items-center gap-0.5 font-semibold tabular', good ? 'text-[var(--success)]' : 'text-[var(--error)]')}>
         <Arrow className="h-3 w-3" />{diff > 0 ? '+' : '−'}{n(Math.abs(diff))}
       </span>
-      vs yesterday
+      on yesterday
     </span>
   );
 }
 
-/** One card of the row: label and icon, the figure, then what it compares to. */
-function Cell({ to, label, icon: Icon, value, sub, alert, quiet, className, children }: {
-  to: string; label: string; icon: LucideIcon; value: string; sub: ReactNode;
+/** One cell of the ledger: what it counts, the figure, then the comparison. */
+function Cell({ to, label, value, sub, alert, quiet, className, children }: {
+  to: string; label: string; value: string; sub: ReactNode;
   alert?: boolean; quiet?: boolean; className?: string; children?: ReactNode;
 }) {
   return (
-    <Link to={to} className={cn('group flex min-w-0 flex-col gap-3 p-5', className)}>
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-body font-medium text-[var(--text-secondary)]">{label}</span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--bg-elevated)] text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--text-primary)]">
-          <Icon className="h-3.5 w-3.5" />
-        </span>
-      </span>
+    <Link to={to} className={cn('group flex min-w-0 flex-col justify-between gap-4 px-5 pt-4 pb-4', className)}>
+      <span className="text-body font-medium text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]">{label}</span>
       <span className="flex items-end justify-between gap-3">
         <span className={cn(
-          'block font-bold tabular leading-none tracking-[-0.03em]',
-          quiet ? 'text-heading text-[var(--text-tertiary)]' : 'text-hero',
-          !quiet && (alert ? 'text-[var(--error)]' : 'text-[var(--text-primary)]'),
+          'figure block',
+          quiet && 'opacity-50',
+          alert ? 'text-[var(--error)]' : 'text-[var(--text-primary)]',
         )}>{value}</span>
         {children}
       </span>
@@ -98,7 +90,7 @@ function Spark({ values }: { values: number[] }) {
   ]);
   const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="h-10 w-full max-w-[150px] flex-shrink overflow-visible">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="h-10 w-full max-w-[180px] flex-shrink overflow-visible">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--indigo)" stopOpacity="0.18" />
@@ -136,13 +128,13 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
   const next = t?.next_meeting ?? null;
 
   return (
-    <div className="space-y-5" data-day-brief>
+    <div className="space-y-6" data-day-brief>
       <header className="pt-1 sm:pt-3">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
-            <p className="text-body text-[var(--text-tertiary)]">{formatLongWeekdayDate(new Date())}</p>
-            <h1 className="mt-1.5 text-hero font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)]">
-              {greeting()}, <span className="capitalize">{name}</span>
+            <p className="text-strong font-medium text-[var(--text-tertiary)]">{formatLongWeekdayDate(new Date())}</p>
+            <h1 className="greeting mt-2">
+              {greeting()}, <span className="capitalize">{name}</span>.
             </h1>
           </div>
           {/* A phone has the create button in its top bar already. */}
@@ -151,7 +143,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           </button>
         </div>
 
-        <p className="mt-4 max-w-[64ch] text-heading leading-[1.65] text-[var(--text-secondary)]" data-brief>
+        <p className="brief mt-5 max-w-[60ch]" data-brief>
           {!everSent ? (
             <>Nothing has been sent from this workspace yet. The first campaign is the next step, and Relay can draft it with you.</>
           ) : t ? (
@@ -175,7 +167,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           )}
         </p>
         {everSent && (
-          <p className="mt-2 max-w-[64ch] text-strong text-[var(--text-tertiary)]" title={reply.hint}>
+          <p className="mt-3 max-w-[64ch] text-strong text-[var(--text-tertiary)]" title={reply.hint}>
             {activeCampaigns > 0 ? n(activeCampaigns) : 'No'} active {activeCampaigns === 1 ? 'campaign' : 'campaigns'} and {n(contacts)} contacts
             {reply.isRate
               ? <>, averaging a <span className="font-medium tabular text-[var(--text-secondary)]">{reply.label}</span> reply rate over the last {period} days.</>
@@ -192,11 +184,10 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           data-today-pulse
           className="fact-strip grid-cols-2 sm:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.5fr]"
         >
-          <Cell to="/campaigns" icon={Send} label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />} />
-          <Cell to="/inbox" icon={MessageSquareReply} label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />} />
+          <Cell to="/campaigns" label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />} />
+          <Cell to="/inbox" label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />} />
           <Cell
             to="/leads"
-            icon={MailX}
             label="Bounces"
             value={n(t.bounced)}
             alert={highBounce}
@@ -206,7 +197,6 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           />
           <Cell
             to="/calendar"
-            icon={CalendarCheck}
             label="Meetings today"
             value={n(t.meetings)}
             sub={next
@@ -215,7 +205,6 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           />
           <Cell
             to="/analytics"
-            icon={Percent}
             label="Reply rate"
             value={reply.label}
             quiet={!reply.isRate}

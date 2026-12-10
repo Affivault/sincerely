@@ -30,45 +30,45 @@
      * can act on. There is no second brand colour. Status hues are pigment,
      * not neon: moss, ochre, brick.
      */
-    --bg-app: #FAFAFA;
+    --bg-app: #ECEEF5;
     --bg-surface: #FFFFFF;
     /* The sheet the work sits on, behind the cards. A breath of paper in
        it, so a white card is a thing lying on the page rather than an
        outline drawn on more white. */
     --bg-canvas: #FFFFFF;
     /* Floating action bars (the selection bar): dark in both themes. */
-    --bg-floating: #18181B;
-    --bg-elevated: #F4F4F5;
-    --bg-hover: #F4F4F5;
-    --bg-active: #E4E4E7;
-    --bg-muted: #FAFAFA;
-    --bg-inset: #F4F4F5;
+    --bg-floating: #12163A;
+    --bg-elevated: #F3F4F9;
+    --bg-hover: #F3F4F9;
+    --bg-active: #E6E8F1;
+    --bg-muted: #F8F9FC;
+    --bg-inset: #F3F4F9;
     /* What you type into. White on paper: a field filled with the page's
        own grey read as switched off, most of all inside a white dialog.
        After dark it stays a well, a step below the surface around it. */
     --bg-field: #FFFFFF;
 
-    --border-subtle: #E4E4E7;
-    --border-default: #E4E4E7;
-    --border-strong: #D4D4D8;
+    --border-subtle: #E5E7F0;
+    --border-default: #E5E7F0;
+    --border-strong: #D3D7E4;
 
-    --text-primary: #09090B;
+    --text-primary: #12163A;
     /* Tertiary and muted were 3.0-3.4:1 and 1.8:1 on paper - under the 4.5:1
        WCAG asks of text. Tertiary now passes on every surface (4.6-5.2:1);
        secondary moves down a step so the two still read as two tiers.
        Muted is for icons, dots and disabled things, held to 3:1. */
-    --text-secondary: #3F3F46;
-    --text-tertiary: #71717A;
-    --text-muted: #A1A1AA;
+    --text-secondary: #3B4166;
+    --text-tertiary: #676D90;
+    --text-muted: #A3A8C3;
     /* What a form control's edge is drawn in: 3:1 against the page (1.4.11). */
-    --border-control: #D4D4D8;
+    --border-control: #D3D7E4;
     /* A field under the pointer: one step firmer, not a jump to ink. */
-    --border-control-hover: #A1A1AA;
+    --border-control-hover: #A3A9C2;
 
-    --accent: #18181B;
-    --accent-hover: #27272A;
-    --accent-muted: #52525B;
-    --accent-subtle: #F4F4F5;
+    --accent: #12163A;
+    --accent-hover: #1E2350;
+    --accent-muted: #4D5378;
+    --accent-subtle: #F3F4F9;
 
     /*
      * The ink. Still called --indigo because eleven hundred places read it
@@ -97,8 +97,8 @@
      * follows the theme like everything else.
      */
     /* shadcn's ring: a neutral edge and a soft halo, not a brand colour. */
-    --ring: #A1A1AA;
-    --ring-focus: 0 0 0 3px rgba(161, 161, 170, 0.35);
+    --ring: #8F96B8;
+    --ring-focus: 0 0 0 3px rgba(90, 107, 212, 0.18);
     /* The same ring around a field that is wrong. It was inline too, and
        in one colour for both themes. */
     --ring-error: 0 0 0 3px rgba(178, 58, 48, 0.12);
@@ -109,10 +109,10 @@
     --glow-indigo: 0 1px 2px rgba(47, 63, 156, 0.25), 0 2px 6px -1px rgba(90, 107, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     /* The one edge an outlined control has: a hairline ring, not a border
        plus a shadow, so it sits on the page instead of floating over it. */
-    --hairline: 0 0 0 1px #E4E4E7, 0 1px 2px rgba(0, 0, 0, 0.05);
-    --hairline-strong: 0 0 0 1px #D4D4D8, 0 1px 2px rgba(0, 0, 0, 0.05);
+    --hairline: 0 0 0 1px #E5E7F0, 0 1px 2px rgba(0, 0, 0, 0.05);
+    --hairline-strong: 0 0 0 1px #D3D7E4, 0 1px 2px rgba(0, 0, 0, 0.05);
     /* Keyboard focus: a gap in the page colour, then the brand ring. */
-    --ring-button: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(161, 161, 170, 0.6);
+    --ring-button: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(90, 107, 212, 0.55);
 
     /* Category hues - pigments, for the few places a thing needs a colour
        of its own (a stage, a channel). Never decoration. */
@@ -135,9 +135,9 @@
     --error: #B23A30;
     --error-bg: #FCF3F1;
     --error-border: #F5DDD7;
-    --info: #52525B;
-    --info-bg: #F4F4F5;
-    --info-border: #E4E4E7;
+    --info: #4D5378;
+    --info-bg: #F3F4F9;
+    --info-border: #E5E7F0;
 
     /* Hairline material - depth from 1px rules and contact shadows.
        Popovers alone get real elevation. */
@@ -180,44 +180,49 @@
     --dur-slow: 280ms;
 
     --glass-bg: rgba(255, 255, 255, 0.92);
-    --glass-border: #E4E4E7;
+    --glass-border: #E5E7F0;
     --noise: none;
 
     --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-data: 'Geist Mono', 'SF Mono', Consolas, monospace;
+
+    /* The desk the sheet rests on, and the rail on it: deep ink blue in
+       both themes, so every page is a white letter on a blue desk. */
+    --bg-desk: #141A45;
+    --desk-edge: rgba(8, 10, 32, 0.35);
 
     color-scheme: light;
   }
 
   .dark {
     /* The same desk after dark: graphite with a trace of the ink in it. */
-    --bg-app: #09090B;
-    --bg-surface: #09090B;
-    --bg-canvas: #09090B;
-    --bg-floating: #27272A;
-    --bg-elevated: #18181B;
-    --bg-hover: #18181B;
-    --bg-active: #27272A;
-    --bg-muted: #0C0C0E;
-    --bg-inset: #18181B;
-    --bg-field: #0F0F11;
+    --bg-app: #0B0D1A;
+    --bg-surface: #10132A;
+    --bg-canvas: #10132A;
+    --bg-floating: #20254A;
+    --bg-elevated: #181C38;
+    --bg-hover: #181C38;
+    --bg-active: #222748;
+    --bg-muted: #0E1126;
+    --bg-inset: #181C38;
+    --bg-field: #0D1024;
 
-    --border-subtle: #27272A;
-    --border-default: #27272A;
-    --border-strong: #3F3F46;
+    --border-subtle: #232845;
+    --border-default: #232845;
+    --border-strong: #323858;
 
-    --text-primary: #FAFAFA;
-    --text-secondary: #D4D4D8;
-    --text-tertiary: #A1A1AA;
-    --text-muted: #71717A;
-    --border-control: #3F3F46;
-    --border-control-hover: #52525B;
+    --text-primary: #EEF0FA;
+    --text-secondary: #C9CDE3;
+    --text-tertiary: #9BA1C2;
+    --text-muted: #6B7196;
+    --border-control: #323858;
+    --border-control-hover: #4A5178;
 
-    --accent: #FAFAFA;
-    --accent-hover: #E4E4E7;
-    --accent-muted: #A1A1AA;
-    --accent-subtle: #18181B;
+    --accent: #EEF0FA;
+    --accent-hover: #D9DCEE;
+    --accent-muted: #9BA1C2;
+    --accent-subtle: #181C38;
 
     --indigo: #5A6BD4;
     --indigo-hover: #4B5BC2;
@@ -226,13 +231,13 @@
     --indigo-grad: #5A6BD4;
     --indigo-grad-hover: #4B5BC2;
 
-    --ring: #71717A;
-    --ring-focus: 0 0 0 3px rgba(113, 113, 122, 0.45);
+    --ring: #6B7196;
+    --ring-focus: 0 0 0 3px rgba(110, 126, 220, 0.28);
     --ring-error: 0 0 0 3px rgba(210, 107, 92, 0.2);
     --glow-indigo: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px -1px rgba(90, 107, 212, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    --hairline: 0 0 0 1px #27272A, 0 1px 2px rgba(0, 0, 0, 0.3);
-    --hairline-strong: 0 0 0 1px #3F3F46, 0 1px 2px rgba(0, 0, 0, 0.3);
-    --ring-button: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(113, 113, 122, 0.7);
+    --hairline: 0 0 0 1px #232845, 0 1px 2px rgba(0, 0, 0, 0.3);
+    --hairline-strong: 0 0 0 1px #323858, 0 1px 2px rgba(0, 0, 0, 0.3);
+    --ring-button: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(110, 126, 220, 0.6);
 
     --c-indigo: #8F9BE0;
     --c-violet: #B39AD0;
@@ -276,10 +281,48 @@
 
     --gradient-page: none;
 
-    --glass-bg: rgba(9, 9, 11, 0.92);
-    --glass-border: #27272A;
+    --glass-bg: rgba(16, 19, 42, 0.92);
+    --glass-border: #232845;
+
+    --bg-desk: #070917;
+    --desk-edge: rgba(0, 0, 0, 0.6);
 
     color-scheme: dark;
+  }
+
+  /*
+   * The rail: the sidebar sits on the ink-blue desk, so inside it every
+   * surface, edge and word token is re-pointed at white on ink. Anything
+   * drawn with the usual tokens (rows, the search field, the usage card)
+   * comes out right without a class of its own.
+   */
+  .rail {
+    --bg-app: var(--bg-desk);
+    --bg-surface: rgba(255, 255, 255, 0.06);
+    --bg-field: rgba(255, 255, 255, 0.06);
+    --bg-elevated: rgba(255, 255, 255, 0.08);
+    --bg-hover: rgba(255, 255, 255, 0.07);
+    --bg-active: rgba(255, 255, 255, 0.12);
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-default: rgba(255, 255, 255, 0.14);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(232, 235, 255, 0.80);
+    --text-tertiary: rgba(214, 219, 255, 0.60);
+    --text-muted: rgba(214, 219, 255, 0.40);
+    --indigo-text: #B9C2FF;
+    --shadow-sm: none;
+    color: var(--text-primary);
+  }
+  /* A menu opened from the rail is a solid ink sheet, not see-through. */
+  .rail .menu-panel {
+    --bg-surface: #20275C;
+    --bg-hover: rgba(255, 255, 255, 0.08);
+    background: #20275C;
+  }
+  .dark .rail .menu-panel {
+    --bg-surface: #161B40;
+    background: #161B40;
   }
 
   html {
@@ -737,22 +780,61 @@
    * between blocks, so the column reads as one set of notes about the
    * record instead of a stack of boxes.
    */
-  /* shadcn: a row of separate cards, not one ledger. */
+  /* One sheet, ruled into cells: the hairlines are the gap showing the
+     sheet's edge colour through, so it holds however the grid wraps. */
   .fact-strip {
     display: grid;
-    gap: 1rem;
-  }
-  .fact-strip > * {
-    background: var(--bg-surface);
+    gap: 1px;
+    background: var(--border-subtle);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-card);
     overflow: hidden;
-    transition: box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .fact-strip > * {
+    background: var(--bg-surface);
+    transition: background-color var(--dur-base) var(--ease-out);
   }
   .fact-strip > a:hover, .fact-strip > button:hover {
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--border-default);
+    background: var(--bg-muted);
+  }
+  /* Home's greeting and the figures of a ledger: the display face, big. */
+  .greeting {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.012em;
+    font-variation-settings: 'opsz' 96;
+    color: var(--text-primary);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+  .brief {
+    font-size: 17px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    color: var(--text-secondary);
+  }
+  .figure {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-variation-settings: 'opsz' 96;
+  }
+  @media (max-width: 640px) {
+    .greeting { font-size: 34px; }
+    .brief { font-size: 15px; }
+    .figure { font-size: 32px; }
   }
   .record-section {
     padding: 16px 2px;
@@ -933,11 +1015,11 @@
   /* The title of a page: one size, one weight, everywhere. */
   .page-title {
     font-family: var(--font-display);
-    /* shadcn: text-3xl font-bold tracking-tight. */
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    font-size: 30px;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'opsz' 96;
     color: var(--text-primary);
   }
 

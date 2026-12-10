@@ -113,7 +113,7 @@ function Popover({ open, onClose, placement, width, id, label, children }: {
         id={id}
         role="group"
         aria-label={label}
-        className={cn('absolute z-[61] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-1 shadow-[var(--shadow-xl)] animate-slide-in', PLACEMENT[placement], width)}
+        className={cn('menu-panel absolute z-[61] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] p-1 shadow-[var(--shadow-xl)] animate-slide-in', PLACEMENT[placement], width)}
       >
         {children}
       </div>
