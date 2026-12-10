@@ -4018,7 +4018,8 @@ export function InboxPage() {
           {/* Only the tabs scroll. When the whole bar was one overflow
               container, adding a tab pushed Compose off the right edge of a
               1440px window — a primary action, gone, with nothing to say so. */}
-          <div className="flex items-center gap-1 h-[46px] sm:h-full basis-full sm:basis-auto flex-1 min-w-0 overflow-x-auto scrollbar-none">
+          <div className="flex items-center h-[46px] sm:h-full basis-full sm:basis-auto flex-1 min-w-0 overflow-x-auto scrollbar-none">
+          <div className="inline-flex items-center gap-0.5 h-9 p-1 rounded-lg bg-[var(--bg-elevated)] flex-shrink-0">
           {([
             // "All", not "Inbox": the place above is already called Inbox.
             // Four tabs, not seven slices of the same replies: everything,
@@ -4040,21 +4041,21 @@ export function InboxPage() {
                 key={tabItem.id}
                 onClick={() => setView(tabItem.id)}
                 className={cn(
-                  'relative flex items-center gap-1.5 h-full px-3 text-strong font-medium whitespace-nowrap transition-colors flex-shrink-0',
-                  isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+                  'relative flex items-center gap-1.5 h-7 px-3 rounded-md text-strong font-medium whitespace-nowrap transition-[color,background-color,box-shadow] flex-shrink-0',
+                  isActive ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 {tabItem.label}
                 {tabItem.count != null && tabItem.count > 0 && (
                   <span className={cn(
                     'flex h-[17px] min-w-[17px] items-center justify-center rounded-md px-1 text-micro font-semibold tabular',
-                    isActive && !tabItem.muted ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]'
+                    isActive && !tabItem.muted ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-active)] text-[var(--text-secondary)]'
                   )}>{tabItem.count > 999 ? '999+' : tabItem.count}</span>
                 )}
-                <span className={cn('absolute left-2 right-2 bottom-0 h-[2px] rounded-t-full transition-opacity', isActive ? 'bg-[var(--indigo)] opacity-100' : 'opacity-0')} />
               </button>
             );
           })}
+          </div>
           </div>
 
           {/* The folders you open now and then, behind one button - so the
@@ -4080,13 +4081,12 @@ export function InboxPage() {
                     {...moreMenu.triggerProps}
                     onClick={() => setMoreOpen((o) => !o)}
                     className={cn(
-                      'relative flex items-center gap-1 h-[46px] sm:h-full px-3 text-strong font-medium whitespace-nowrap transition-colors',
-                      current ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
+                      'relative self-center flex items-center gap-1 h-8 px-3 rounded-md text-strong font-medium whitespace-nowrap transition-colors',
+                      current ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                     )}
                   >
                     {current ? current.label : 'More'}
                     <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', moreOpen && 'rotate-180')} />
-                    <span className={cn('absolute left-2 right-2 bottom-0 h-[2px] rounded-t-full transition-opacity', current ? 'bg-[var(--indigo)] opacity-100' : 'opacity-0')} />
                   </button>
                   {moreOpen && (
                     <>
@@ -4125,7 +4125,7 @@ export function InboxPage() {
                 value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
                 placeholder="Search…"
-                className="w-full sm:w-[180px] sm:focus:w-[240px] pl-8 pr-7 h-8 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
+                className="w-full sm:w-[200px] sm:focus:w-[260px] pl-8 pr-7 h-9 rounded-md bg-[var(--bg-field)] border border-[var(--border-control)] shadow-[var(--shadow-sm)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] focus:shadow-[var(--ring-focus)] transition-all"
               />
               {search && (
                 <button aria-label="Clear search" type="button" onClick={() => { setSearch(''); setSearchInput(''); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-[var(--bg-hover)]">
@@ -4135,19 +4135,17 @@ export function InboxPage() {
             </div>
           </form>
 
-          <button aria-label="Sync inboxes" onClick={handleRefresh} disabled={isRefreshing || isFetching} title="Sync inboxes" className="icon-btn flex-shrink-0 gap-1.5 xl:w-auto xl:px-2 xl:text-caption xl:font-medium disabled:opacity-40">
-            <RefreshCw className={cn('h-3.5 w-3.5', (isRefreshing || isFetching) ? 'animate-spin' : 'xl:hidden')} />
-            <span className="hidden xl:inline">Sync</span>
+          <button aria-label="Sync inboxes" onClick={handleRefresh} disabled={isRefreshing || isFetching} title="Sync inboxes" className="icon-btn h-9 w-9 flex-shrink-0 disabled:opacity-40">
+            <RefreshCw className={cn('h-4 w-4', (isRefreshing || isFetching) && 'animate-spin')} />
           </button>
           {/* Where "why can't I see older mail?" gets answered, next to the
               button people press when they think mail is missing. */}
           <button aria-label="How far back each mailbox is kept"
             onClick={() => setShowHistory((v) => !v)}
             title="How far back each mailbox is kept"
-            className={cn('icon-btn flex-shrink-0 gap-1.5 xl:w-auto xl:px-2 xl:text-caption xl:font-medium max-sm:!hidden', showHistory && 'text-[var(--indigo-text)]')}
+            className={cn('icon-btn h-9 w-9 flex-shrink-0 max-sm:!hidden', showHistory && 'bg-[var(--bg-elevated)] text-[var(--text-primary)]')}
           >
-            <HistoryIcon className="h-3.5 w-3.5 xl:hidden" />
-            <span className="hidden xl:inline">History</span>
+            <HistoryIcon className="h-4 w-4" />
           </button>
           <button aria-label="Mark all read (entire mailbox)"
             onClick={() => {
@@ -4168,10 +4166,9 @@ export function InboxPage() {
             }}
             disabled={markAllReadMut.isPending}
             title="Mark all read (entire mailbox)"
-            className="icon-btn flex-shrink-0 gap-1.5 xl:w-auto xl:px-2 xl:text-caption xl:font-medium max-sm:!hidden"
+            className="icon-btn h-9 w-9 flex-shrink-0 max-sm:!hidden"
           >
-            <CheckCheck className="h-4 w-4 xl:hidden" />
-            <span className="hidden xl:inline">Mark all read</span>
+            <CheckCheck className="h-4 w-4" />
           </button>
           <button
             onClick={() => { setReplyMode(null); setShowCompose(true); }}
@@ -4442,11 +4439,11 @@ export function InboxPage() {
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectMessage(msg); } }}
                         data-inbox-row={msg.id}
                         className={cn(
-                          'relative flex gap-3 px-4 py-3 border-b border-[var(--border-subtle)] cursor-pointer transition-colors',
-                          isSelected ? 'bg-[var(--bg-active)]' : isPicked ? 'bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-muted)]',
+                          // shadcn Mail: each conversation is its own small card.
+                          'relative flex gap-3 mx-2 mt-2 px-3 py-3 rounded-lg border cursor-pointer transition-colors',
+                          isSelected ? 'bg-[var(--bg-elevated)] border-[var(--border-strong)]' : isPicked ? 'bg-[var(--bg-hover)] border-[var(--border-subtle)]' : 'border-[var(--border-subtle)] hover:bg-[var(--bg-muted)]',
                         )}
                       >
-                        {isSelected && <span aria-hidden className="absolute left-0 inset-y-0 w-[2px] bg-[var(--indigo)]" />}
                         {inTriageQueue && (
                           <input
                             type="checkbox"
