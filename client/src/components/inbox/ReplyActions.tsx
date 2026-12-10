@@ -157,12 +157,12 @@ export function ReplyActions({ target, compact }: { target: ReplyTarget; compact
         {openDeal ? (
           <Link
             to="/deals"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 text-caption font-semibold text-emerald-600 transition-opacity hover:opacity-80 dark:text-emerald-400"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             title={`Already in the pipeline as “${openDeal.title}”`}
           >
-            <Briefcase className="h-3 w-3" />
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             In pipeline
-            <ExternalLink className="h-2.5 w-2.5 opacity-70" />
+            <ExternalLink className="h-3 w-3 text-[var(--text-tertiary)]" />
           </Link>
         ) : (
           <ActionButton icon={Briefcase} label="Create deal" onClick={() => setSheet('deal')} primary />
@@ -209,20 +209,17 @@ export function ReplyActions({ target, compact }: { target: ReplyTarget; compact
 }
 
 function ActionButton({
-  icon: Icon, label, onClick, primary,
-}: { icon: typeof Briefcase; label: string; onClick: () => void; primary?: boolean }) {
+  label, onClick, primary,
+}: { icon?: typeof Briefcase; label: string; onClick: () => void; primary?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-caption font-semibold transition-colors',
-        primary
-          ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[rgba(47,63,156,0.14)]'
-          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
+        'h-7 px-2.5 text-caption',
+        primary ? 'btn-secondary' : 'btn-ghost !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]',
       )}
     >
-      <Icon className="h-3 w-3" />
       {label}
     </button>
   );
