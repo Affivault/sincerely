@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AtSign, Download, Globe, Inbox } from 'lucide-react';
+import { AtSign, Globe, Inbox } from 'lucide-react';
 import type { SenderResultRow, SenderResultsReport } from '@lemlist/shared';
 import { analyticsApi } from '../../api/analytics.api';
 import { AsyncPanel } from '../ui/AsyncPanel';
@@ -84,7 +84,7 @@ export function SenderResults() {
           ))}
           {query.data && (
             <Button variant="secondary" size="sm" onClick={() => senderCsv(query.data!, view)}>
-              <Download className="h-3.5 w-3.5" /> Export
+              Export
             </Button>
           )}
         </div>

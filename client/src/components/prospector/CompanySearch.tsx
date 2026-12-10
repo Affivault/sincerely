@@ -127,7 +127,7 @@ export function CompanySearch({ onFindPeople, onOpen, icypeas = false }: { onFin
             <span className="flex-1" />
             <Button size="sm" variant="secondary" onClick={() => setSelected(new Set())}>Clear</Button>
             <Button size="sm" onClick={() => onFindPeople([...selected])}>
-              <Users className="h-3 w-3" /> Find people at {selected.size}
+              Find people at {selected.size}
             </Button>
           </div>
         )}
@@ -214,7 +214,7 @@ export function CompanySearch({ onFindPeople, onOpen, icypeas = false }: { onFin
                       <td className="py-2.5 pr-4 pl-3">
                         <div className="flex justify-end">
                           <Button size="sm" variant="secondary" disabled={!c.domain} onClick={() => c.domain && onFindPeople([c.domain])} title={c.domain ? 'Search people who work here' : 'No website, so nobody here can be emailed'}>
-                            <Users className="h-3 w-3" /> Find people
+                            Find people
                           </Button>
                         </div>
                       </td>

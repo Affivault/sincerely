@@ -13,7 +13,7 @@ import { PageHeader } from '../../components/shared/PageHeader';
 import { Card } from '../../components/shared/Card';
 import { cn } from '../../lib/utils';
 import { formatDate } from '@lemlist/shared';
-import { ShieldOff, Plus, Trash2, Upload, Search, X, Filter, Download } from 'lucide-react';
+import { ShieldOff, Trash2, Search, X, Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { DEFAULT_PAGE_SIZE } from '../../lib/constants';
 import { keepPrevious } from '../../lib/listQuery';
@@ -172,13 +172,13 @@ export function SuppressionPage() {
               disabled={exporting || !data?.total}
               title="Export the full suppression list (matching the current search/filter) as a CSV file"
             >
-              <Download className="h-3.5 w-3.5" /> {exporting ? 'Exporting…' : 'Export'}
+              {exporting ? 'Exporting…' : 'Export'}
             </Button>
             <Button variant="secondary" size="sm" onClick={() => setShowBulkModal(true)}>
-              <Upload className="h-3.5 w-3.5" /> Import
+              Import
             </Button>
             <Button size="sm" onClick={() => setShowAddModal(true)}>
-              <Plus className="h-3.5 w-3.5" /> Add email
+              Add email
             </Button>
           </>
         }

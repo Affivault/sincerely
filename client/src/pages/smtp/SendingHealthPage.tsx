@@ -2,9 +2,7 @@ import { ForOwner } from '../../components/ui/ForOwner';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Activity, AlertTriangle, ArrowRight, CheckCircle2, Flame, Gauge, Mail, RefreshCw, ShieldAlert, ShieldCheck, Target,
-} from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, CheckCircle2, Flame, Mail, RefreshCw, ShieldAlert, ShieldCheck, Target } from 'lucide-react';
 import {
   AUTOPILOT_STATE_LABELS, SENDING_HEALTH_LABELS, DAILY_LIMIT_PRESETS, GAP_PRESETS, PROVIDER_LABELS, formatGap, formatDailyLimit, formatTime, plural,
   type MailboxHealth, type SendingHealthReport, type SendingHealthStatus, type SendingHealthDay,
@@ -285,7 +283,7 @@ export function SendingHealthPage() {
               <RefreshCw className={cn('h-3.5 w-3.5', query.isFetching && 'animate-spin')} />
             </button>
             <Button size="sm" onClick={() => setPace({ ids: selected.size ? [...selected] : undefined })} disabled={!report || report.mailboxes.length === 0}>
-              <Gauge className="h-3.5 w-3.5" /> {selected.size ? `Set pace for ${selected.size} selected` : 'Set pace for all'}
+              {selected.size ? `Set pace for ${selected.size} selected` : 'Set pace for all'}
             </Button>
           </>
         }

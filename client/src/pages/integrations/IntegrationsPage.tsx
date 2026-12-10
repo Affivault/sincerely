@@ -538,7 +538,6 @@ function ProviderModal({
                 onClick={onOAuthStart}
                 className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:opacity-90 transition-all shadow-[var(--glow-indigo)]"
               >
-                <Sparkles className="h-3.5 w-3.5" />
                 Connect with {meta.name}
               </button>
               <p className="text-caption text-[var(--text-tertiary)]">

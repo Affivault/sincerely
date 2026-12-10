@@ -32,10 +32,7 @@ import { cn } from '../../lib/utils';
 import { STAGE_TONE } from '../../lib/stageColors';
 import toast from 'react-hot-toast';
 import { EmptyState } from '../../components/shared/EmptyState';
-import {
-  AlertTriangle, BarChart3, Check, ChevronDown, Clock, Download, Handshake,
-  Info, Layers, Plus, Settings2, Star, Trash2, Trophy, XCircle,
-} from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, Clock, Handshake, Info, Layers, Plus, Settings2, Star, Trash2, Trophy, XCircle } from 'lucide-react';
 import {
   dealStageLabel,
   isOpen,
@@ -1059,15 +1056,15 @@ export function DealsPage() {
           <>
             {deals.length > 0 && (
               <Button variant="secondary" onClick={() => navigate('/deals/insights')} title="Where deals die, why, and which sources are worth working">
-                <BarChart3 className="h-4 w-4" /> Win / loss
+                Win / loss
               </Button>
             )}
             {deals.length > 0 && (
               <Button variant="secondary" onClick={() => exportDealsCsv(visibleDeals, pipes.stageLabel, (d) => pipes.pipelineOf(d)?.name || '')} title="Export the deals shown below as a CSV file">
-                <Download className="h-4 w-4" /> Export
+                Export
               </Button>
             )}
-            <Button variant="primary" onClick={() => setDealModal(active && pipes.ready ? { pipeline_id: active.id, stage_id: active.stages[0]?.id, stage: active.stages[0]?.phase } : null)}><Plus className="h-4 w-4" /> New deal</Button>
+            <Button variant="primary" onClick={() => setDealModal(active && pipes.ready ? { pipeline_id: active.id, stage_id: active.stages[0]?.id, stage: active.stages[0]?.phase } : null)}>New deal</Button>
           </>
         }
       />
@@ -1094,12 +1091,12 @@ export function DealsPage() {
         {openDeals.length > 0 && (noNextStep > 0 || lateNextStep > 0) && (
           <div className="flex flex-wrap items-center gap-1.5 text-caption">
             {lateNextStep > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-1 font-semibold text-rose-600 dark:text-rose-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-1 font-medium text-rose-600 dark:text-rose-400">
                 <Clock className="h-3 w-3" /> {lateNextStep} late next step{lateNextStep === 1 ? '' : 's'}
               </span>
             )}
             {noNextStep > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-1 font-semibold text-amber-700 dark:text-amber-400" title="Open deals with no task or meeting planned. Use Plan on the card.">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-1 font-medium text-amber-700 dark:text-amber-400" title="Open deals with no task or meeting planned. Use Plan on the card.">
                 <AlertTriangle className="h-3 w-3" /> {noNextStep} with no next step
               </span>
             )}

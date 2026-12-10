@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Target, Info, Banknote, Users, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Target, Info, Users, TrendingUp, AlertTriangle } from 'lucide-react';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { AsyncPanel } from '../../components/ui/AsyncPanel';
 import { segmentsApi } from '../../api/segments.api';
@@ -157,7 +157,7 @@ export function SegmentsPage() {
         description="Not who replies — who buys. Everyone you reached, grouped by what they have in common, against what each group actually earned."
         actions={
           <Link to="/analytics/revenue" className="btn-secondary">
-            <Banknote className="h-3.5 w-3.5" /> Revenue by campaign
+            Revenue by campaign
           </Link>
         }
       />
@@ -234,7 +234,7 @@ export function SegmentsPage() {
           </div>
 
           {report.compared === 0 && report.rows.length > 0 && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[inset_3px_0_0_theme(colors.amber.500)]">
+            <div className="flex items-start gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
               <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0 text-amber-500" />
               <p className="text-caption leading-relaxed text-[var(--text-secondary)]">
                 Nothing here has closed enough to compare yet. The revenue-per-contact column is still

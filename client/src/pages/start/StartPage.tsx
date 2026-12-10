@@ -4,10 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import Papa from 'papaparse';
 import toast from 'react-hot-toast';
-import {
-  Rocket, Check, Mail, Globe, Users, Sparkles, Send, Loader2, Copy, RefreshCw, Upload,
-  ArrowRight, ChevronRight, Inbox, PenLine,
-} from 'lucide-react';
+import { Rocket, Check, Mail, Globe, Users, Sparkles, Send, Loader2, Copy, RefreshCw, Upload, ArrowRight, ChevronRight } from 'lucide-react';
 import {
   emailDomain, isFreeMailDomain, planImport, prepareImport,
   type DnsRecordInstruction, type SendingDomain, type SmtpAccount,
@@ -210,7 +207,7 @@ function MailboxStep({ mailboxes }: { mailboxes: SmtpAccount[] }) {
         Outlook and Microsoft 365 connect with Microsoft sign-in; for other providers, pick yours and add an app password. Sincerely signs in, sends itself a test and reads the inbox before anything is saved, so a mailbox that shows here works.
       </p>
       <Button onClick={() => setConnecting(true)}>
-        <Mail className="h-4 w-4" /> {mailboxes.length ? 'Connect another mailbox' : 'Connect a mailbox'}
+        {mailboxes.length ? 'Connect another mailbox' : 'Connect a mailbox'}
       </Button>
       {connecting && (
         <Suspense fallback={null}>
@@ -479,10 +476,10 @@ function SequenceStep({ listId }: { listId: string | null }) {
       {!listId && <p className="text-caption text-amber-700 dark:text-amber-400">Add your leads first, so Relay knows who it is writing to.</p>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => navigate(`/campaigns/new?write=1${q}`)} disabled={!listId}>
-          <Sparkles className="h-4 w-4" /> Write it with Relay
+          Write it with Relay
         </Button>
         <Button variant="secondary" onClick={() => navigate(`/campaigns/new?${q.slice(1)}`)} disabled={!listId}>
-          <PenLine className="h-4 w-4" /> I will write it myself
+          I will write it myself
         </Button>
       </div>
     </div>
@@ -500,7 +497,7 @@ function LaunchStep({ launched }: { launched: boolean }) {
         </p>
         <div className="flex flex-wrap gap-2">
           <Link to="/inbox" className="btn-primary inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-body font-semibold">
-            <Inbox className="h-4 w-4" /> Open the inbox
+            Open the inbox
           </Link>
           <Link to="/campaigns" className="btn-secondary inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-body font-medium">
             Watch the campaign <ArrowRight className="h-4 w-4" />

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
 import {
   ENGAGEMENT_STEPS, PERSON_FILTER_FIELDS, sanitizePersonFilters,
   type PersonFilterKey, type PersonFilters,
@@ -74,7 +74,6 @@ export function PersonFiltersMenu({ value, onChange, lifecycle }: {
         className={cn('btn-secondary', count > 0 && 'border-[var(--indigo)]/50 text-[var(--indigo-text)]')}
         data-person-filters
       >
-        <SlidersHorizontal className="h-3.5 w-3.5" />
         Filters
         {count > 0 && <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-[var(--indigo)] px-1 text-micro font-semibold text-white tabular">{count}</span>}
         <ChevronDown className={cn('h-3 w-3 opacity-60 transition-transform', open && 'rotate-180')} />

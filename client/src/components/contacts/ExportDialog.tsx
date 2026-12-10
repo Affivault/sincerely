@@ -160,7 +160,6 @@ export function ExportDialog({ isOpen, onClose, noun, selectedIds, view, viewCou
           <div className="flex items-center gap-2">
             <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
             <button type="button" onClick={run} disabled={busy || columns.length === 0} className="btn-primary" data-export-run>
-              <Download className="h-3.5 w-3.5" />
               {busy ? 'Exporting...' : `Download ${format === 'xlsx' ? 'Excel' : 'CSV'}`}
             </button>
           </div>

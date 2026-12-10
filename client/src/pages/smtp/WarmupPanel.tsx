@@ -121,7 +121,7 @@ function SetupGuide({ summary, onAddMailbox, onEnable }: {
   return (
     <Card padding="md" className="mb-3">
       <div className="flex items-start gap-2.5 mb-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/12 flex-shrink-0"><Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" /></span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0"><Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" /></span>
         <div>
           <p className="text-strong font-semibold text-[var(--text-primary)]">Get warm-up running — 3 quick steps</p>
           <p className="text-body text-[var(--text-secondary)] mt-0.5">Warm-up builds your sender reputation automatically. Here's exactly what it needs from you.</p>
@@ -198,7 +198,7 @@ function NetworkCard({ summary }: { summary: WarmupSummary }) {
   return (
     <Card padding="md" className="mb-3" data-warmup-network={joined.length > 0 ? 'joined' : 'off'}>
       <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--indigo)]/10 flex-shrink-0">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
           <Users className="h-4 w-4 text-[var(--indigo)]" />
         </span>
         <div className="flex-1 min-w-0">
@@ -285,7 +285,7 @@ export function WarmupPanel({ onAddMailbox }: { onAddMailbox?: () => void }) {
         */}
       {data.total_warming > 0 && data.pool_quality !== 'mixed' && (
         <div
-          className="mb-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[inset_3px_0_0_theme(colors.amber.500)]"
+          className="mb-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3"
           data-pool-quality={data.pool_quality}
         >
           <p className="text-body font-medium text-[var(--text-primary)]">

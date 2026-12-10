@@ -79,7 +79,7 @@ export function Profile360({
       onClick={onEnrich}
       disabled={enriching}
       title={`Looks up their LinkedIn profile, their company and checks their email. Costs ${creditsLabel(CREDIT_PRICES.enrich)}, refunded if nothing is found.`}
-      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--indigo)] text-white text-caption font-semibold hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[6px] bg-[var(--indigo)] text-white text-caption font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-60"
     >
       {enriching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
       {enriching ? 'Enriching…' : `${enrichment ? 'Enrich again' : 'Enrich'} · ${creditsLabel(CREDIT_PRICES.enrich)}`}

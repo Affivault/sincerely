@@ -334,7 +334,7 @@ export function PipelineEditor({
             className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1 -ml-2 text-heading font-semibold text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-tertiary)] hover:border-[var(--border-subtle)] focus:border-[var(--indigo)] focus-visible:shadow-[var(--ring-focus)]"
           />
           {pipeline?.is_default ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-1 text-caption font-semibold text-amber-700 dark:text-amber-400">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-1 text-caption font-medium text-amber-700 dark:text-amber-400">
               <Star className="h-3 w-3 fill-current" /> Default
             </span>
           ) : (

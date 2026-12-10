@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { Skeleton, SkeletonList } from '../../components/ui/Skeleton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  Link2, Plus, Copy, Check, ExternalLink, Trash2, Eye, CalendarCheck,
-  Loader2, Settings2, Clock, Video, Phone, MapPin, Calendar as CalendarIcon,
-  AlertTriangle, Handshake, Mail, ChevronDown, Shuffle,
-} from 'lucide-react';
+import { Link2, Copy, Check, ExternalLink, Eye, CalendarCheck, Loader2, Clock, Video, Phone, MapPin, Calendar as CalendarIcon, AlertTriangle, Handshake, Mail, ChevronDown, Shuffle } from 'lucide-react';
 import { bookingLinksApi, publicBookingUrl } from '../../api/booking.api';
 import { calendarApi } from '../../api/calendar.api';
 import { PageHeader } from '../../components/shared/PageHeader';
@@ -117,7 +113,7 @@ export function BookingLinksPage() {
         description="A page anybody can open to put a meeting in your diary."
         actions={
           <button onClick={() => setEditing('new')} className="btn-primary" data-new-link>
-            <Plus className="h-3.5 w-3.5" /> New link
+            New link
           </button>
         }
       />
@@ -158,7 +154,7 @@ export function BookingLinksPage() {
                   turns into a meeting without another email.
                 </p>
                 <button onClick={() => setEditing('new')} className="btn-primary mt-5">
-                  <Plus className="h-3.5 w-3.5" /> Create your first link
+                  Create your first link
                 </button>
               </div>
               {/* What happens, in the order it happens. */}
@@ -271,7 +267,7 @@ export function BookingLinksPage() {
                         aria-label={`Edit ${link.headline}`}
                         className="btn-secondary h-9"
                       >
-                        <Settings2 className="h-3.5 w-3.5" /> Edit
+                        Edit
                       </button>
                     </div>
                   </div>
@@ -352,7 +348,7 @@ export function BookingLinksPage() {
               A link offers the free time in your working hours, minus whatever is already in your calendar.
             </p>
             <a href="/calendar/availability" className="btn-secondary mt-3">
-              <Clock className="h-3.5 w-3.5" /> Working hours
+              Working hours
             </a>
           </section>
 
@@ -377,7 +373,7 @@ export function BookingLinksPage() {
                 onClick={() => archive.mutate(editingLink.id)}
                 className="btn-ghost mr-auto text-[var(--error)]"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Remove link
+                Remove link
               </button>
             )}
             <button type="button" onClick={() => setEditing(null)} className="btn-secondary">Cancel</button>

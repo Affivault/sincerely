@@ -27,10 +27,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  CalendarClock, CheckCircle2, MailWarning, Plug, Clock, Handshake, Inbox, Keyboard, ListChecks,
-  MessageSquareReply, RefreshCw, Send, Sparkles, Sun, Video, Waves, Zap, Maximize2,
-} from 'lucide-react';
+import { CalendarClock, MailWarning, Clock, Handshake, Inbox, Keyboard, ListChecks, MessageSquareReply, RefreshCw, Send, Sparkles, Sun, Video, Waves, Zap, Maximize2 } from 'lucide-react';
 import {
   DEAL_ACTION_LABEL, formatTime, type FlowItem, type FlowKind, replyIntentLabel, formatMoney } from '@lemlist/shared';
 import { flowApi } from '../../api/flow.api';
@@ -43,7 +40,7 @@ import { MomentWriteDialog } from '../moments/MomentDialogs';
 import { ReplyDeck } from './ReplyDeck';
 import { useDeferredAction } from '../ui/UndoBar';
 import { usePeek } from '../peek/usePeek';
-import { DealHealthDot, ACTION_ICON } from '../crm/DealHealth';
+import { DealHealthDot } from '../crm/DealHealth';
 import { MeetingBrief, MeetingOutcome } from './MeetingBrief';
 import { AwayCard } from './AwayCard';
 import { acceptsShortcut, isControlActivation } from '../../lib/keyboard';
@@ -422,7 +419,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
       className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--indigo)] py-2.5 text-body font-semibold text-white md:hidden"
       data-open-deck
     >
-      <MessageSquareReply className="h-4 w-4" /> Go through {replies.length} {replies.length === 1 ? 'reply' : 'replies'}
+      Go through {replies.length} {replies.length === 1 ? 'reply' : 'replies'}
     </button>
   ) : null;
 
@@ -518,7 +515,6 @@ function FlowCard({
   let title = '';
   let sub: React.ReactNode = null;
   let primaryLabel = 'Open';
-  let PrimaryIcon: typeof Send = Send;
   let doneLabel = 'Done';
 
   if (item.reply) {
@@ -528,14 +524,12 @@ function FlowCard({
     sub = r.snippet ? <span title={r.subject || undefined}>{r.snippet}</span> : <span>{r.subject || '(no subject)'}</span>;
     // The row never sends. It shows the draft; Send sits under the text.
     primaryLabel = draft.trim() ? 'Review reply' : 'Write reply';
-    PrimaryIcon = MessageSquareReply;
     doneLabel = 'Handled';
   } else if (item.deal) {
     const d = item.deal;
     title = d.title;
     sub = <>{d.company ? `${d.company} · ` : ''}{money(d.value, d.currency)} · {item.why}</>;
     primaryLabel = DEAL_ACTION_LABEL[d.health.next_action] || 'Open deal';
-    PrimaryIcon = ACTION_ICON[d.health.next_action];
     doneLabel = 'Tomorrow';
   } else if (item.meeting) {
     const m = item.meeting;
@@ -544,28 +538,24 @@ function FlowCard({
       ? <>Ended {formatRelativeTime(m.ends_at || m.starts_at)}{m.contact_name ? ` · with ${m.contact_name}` : ''}</>
       : <>{formatTime(m.starts_at)} · {formatTimeUntil(m.starts_at)}{m.contact_name ? ` · with ${m.contact_name}` : ''}</>;
     primaryLabel = m.needs_outcome ? 'Log outcome' : expanded ? 'Hide brief' : 'Prep';
-    PrimaryIcon = m.needs_outcome ? CheckCircle2 : Sparkles;
     doneLabel = m.needs_outcome ? 'Log outcome' : 'Tomorrow';
   } else if (item.mailbox) {
     const mb = item.mailbox;
     title = mb.email_address;
     sub = <><span className="font-medium text-rose-600 dark:text-rose-400">{mb.broken === 'sending' ? 'Sign-in refused' : 'Not receiving'}</span> · {mb.reason}</>;
     primaryLabel = mb.broken === 'sending' ? 'Reconnect' : 'Fix it';
-    PrimaryIcon = Plug;
     doneLabel = 'Tomorrow';
   } else if (item.moment) {
     const m = item.moment;
     title = m.headline;
     sub = <>{m.contact_name ? `Write to ${m.contact_name} · ` : m.company ? `${m.company} · ` : ''}{m.detail || ''}</>;
     primaryLabel = m.contact_id ? 'Write email' : 'Open';
-    PrimaryIcon = m.contact_id ? Send : Zap;
     doneLabel = 'Done';
   } else if (item.task) {
     const t = item.task;
     title = t.title;
     sub = <>{t.overdue ? 'Overdue' : 'Due today'}{t.due_date ? ` · ${formatRelativeTime(t.due_date)}` : ''}{t.contact_name ? ` · ${t.contact_name}` : ''}</>;
     primaryLabel = 'Complete';
-    PrimaryIcon = CheckCircle2;
   }
 
   const urgent = item.rank >= 85;
@@ -647,16 +637,15 @@ function FlowCard({
           <button
             onClick={onPrimary}
             className={cn(
-              'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-caption font-semibold transition-colors disabled:opacity-60',
+              'inline-flex h-8 items-center gap-1.5 rounded-[6px] px-3 text-caption font-medium transition-colors disabled:opacity-60',
               // One filled action on the list at a time: the row you are on.
               // Six identical blue buttons stacked down a page is a wall,
               // and it says every row is the most important one.
               selected
-                ? 'bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)] hover:bg-[var(--indigo-hover)]'
+                ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                 : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]',
             )}
           >
-            <PrimaryIcon className="h-3.5 w-3.5" />
             {primaryLabel}<Kbd on={keys}>enter</Kbd>
           </button>
           )}
@@ -689,10 +678,10 @@ function FlowCard({
               <button
                 onClick={onSend}
                 disabled={!draft.trim()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-semibold text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
                 data-send-reply
               >
-                <Send className="h-3.5 w-3.5" /> Send reply
+                Send reply
               </button>
             </div>
           </div>

@@ -36,12 +36,7 @@ import { SendLightsPicker } from '../../components/campaigns/SendLightsPicker';
 import { DEFAULT_SEND_LIGHTS, SEND_LIGHTS, type SendLight } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
 import { parseDatetimeLocalInTimezone, formatDatetimeLocalInTimezone } from '../../lib/timezone';
-import {
-  ArrowLeft, Mail, Clock, Save, Users, Check, Settings, Layers, UserPlus,
-  CheckCircle2, Search, Building2, ChevronLeft, ChevronRight, ChevronDown, Eye, Send, AlertTriangle, Rocket,
-  Plus, FolderOpen, Sparkles, Loader2, X, FileText, CalendarClock,
-  History, Pencil,
-} from 'lucide-react';
+import { ArrowLeft, Mail, Clock, Save, Users, Check, Settings, Layers, Search, ChevronLeft, ChevronRight, ChevronDown, Eye, Send, AlertTriangle, Rocket, Plus, Sparkles, Loader2, X, History, Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { StepType, formatDailyLimit, warmupAllowance } from '@lemlist/shared';
 import { keepPrevious } from '../../lib/listQuery';
@@ -1600,7 +1595,7 @@ export function CampaignCreatePage() {
                         onClick={() => setShowWriter(true)}
                         className="btn-ghost h-7 px-2 text-caption"
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-[var(--indigo-text)]" /> Write with Relay
+                        Write with Relay
                       </button>
                       {sequenceTemplates.length > 0 && (
                         <button
@@ -1621,7 +1616,7 @@ export function CampaignCreatePage() {
                         onClick={() => setShowWriter(true)}
                         className="mb-4 w-full flex items-center gap-3 rounded-xl border border-[rgba(47,63,156,0.3)] bg-[var(--indigo-subtle)] px-4 py-3 text-left hover:border-[var(--indigo)] transition-colors"
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--indigo)] text-white flex-shrink-0"><Sparkles className="h-4 w-4" /></span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0"><Sparkles className="h-4 w-4" /></span>
                         <span className="min-w-0">
                           <span className="block text-body font-semibold text-[var(--text-primary)]">Let Relay write the first draft</span>
                           <span className="block text-caption text-[var(--text-secondary)]">Pick a list and say what you sell - you get a short sequence to edit, not a blank page.</span>
@@ -1662,7 +1657,6 @@ export function CampaignCreatePage() {
                             onClick={() => setShowAiModal(true)}
                             className="btn-ghost h-7 px-2 text-caption"
                           >
-                            <Sparkles className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
                             Rewrite with AI
                           </button>
                           <button
@@ -2316,7 +2310,7 @@ export function CampaignCreatePage() {
                 [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
               ]), () => setShowLaunchConfirm(true))}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-semibold transition-colors',
+                'inline-flex h-9 items-center gap-2 rounded-[6px] px-4 text-strong font-medium transition-colors',
                 isReady && !(sendMode === 'schedule' && !scheduleAt)
                   ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',

@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  AlertTriangle, CalendarClock, Flag, ListTodo, Mail, Phone, Plus, RotateCcw, Users,
-} from 'lucide-react';
+import { AlertTriangle, CalendarClock, Flag, ListTodo, Mail, Phone, RotateCcw, Users } from 'lucide-react';
 import { crmApi } from '../../api/crm.api';
 import { usePopover } from '../../hooks/usePopover';
 import { cn } from '../../lib/utils';
@@ -264,7 +262,7 @@ function QuickPlanner({ deal, panelProps, pos, onDone }: {
         disabled={save.isPending}
         className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--indigo)] text-body font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        <Plus className="h-3.5 w-3.5" /> {save.isPending ? 'Saving…' : 'Add to the plan'}
+        {save.isPending ? 'Saving…' : 'Add to the plan'}
       </button>
     </div>
   );

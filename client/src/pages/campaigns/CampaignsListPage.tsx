@@ -20,13 +20,7 @@ import { PageHeader } from '../../components/shared/PageHeader';
 import { SearchInput } from '../../components/shared/SearchInput';
 import { PageTabs } from '../../components/shared/Toolbar';
 import { formatRelativeTime, cn } from '../../lib/utils';
-import {
-  Megaphone, Plus, Send, Mail, MousePointerClick, MessageSquare, Copy,
-  Folder, FolderPlus, FolderOpen, X, Pencil, Trash2,
-  BarChart3, Layers, Play, Pause, Search, AlertTriangle, MoreVertical,
-  ChevronUp, ChevronDown, ChevronsUpDown, ChevronRight,
-  Clock, Gauge, Calendar, ArrowUpRight, Ban, Users, CheckCircle2, Download,
-} from 'lucide-react';
+import { Megaphone, Plus, Send, Mail, MousePointerClick, MessageSquare, Copy, Folder, FolderPlus, FolderOpen, Pencil, Trash2, BarChart3, Layers, Play, Pause, Search, AlertTriangle, MoreVertical, ChevronUp, ChevronDown, ChevronsUpDown, ChevronRight, Clock, Gauge, Calendar, ArrowUpRight, Ban, Users, CheckCircle2, Download } from 'lucide-react';
 
 /* Shared column template so the header and every row stay perfectly aligned */
 /*
@@ -341,7 +335,7 @@ export function CampaignsListPage() {
           <>
             {activeFolderId && activeFolderId !== 'all' && activeFolderId !== null && (
               <Button variant="secondary" onClick={() => setFolderAnalyticsId(activeFolderId)}>
-                <BarChart3 className="h-4 w-4" /> Folder analytics
+                Folder analytics
               </Button>
             )}
             {visibleCampaigns.length > 0 && (
@@ -361,12 +355,12 @@ export function CampaignsListPage() {
                     ]),
                 )}
               >
-                <Download className="h-4 w-4" /> Export
+                Export
               </Button>
             )}
             {/* Same size as every other list page's header buttons. */}
             <Button onClick={() => setShowStartChooser(true)}>
-              <Plus className="h-4 w-4" /> New campaign
+              New campaign
             </Button>
           </>
         }
@@ -1350,7 +1344,7 @@ function StartCampaignModal({ onClose }: { onClose: () => void }) {
         onClick={() => { onClose(); navigate('/campaigns/new'); }}
         className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] flex-shrink-0">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
           <Plus className="h-4 w-4 text-[var(--indigo-text)]" />
         </span>
         <span className="flex-1 min-w-0">
@@ -1398,7 +1392,7 @@ function StartCampaignModal({ onClose }: { onClose: () => void }) {
                 onClick={() => useSequence(t)}
                 className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 flex-shrink-0">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
                   <Layers className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 </span>
                 <span className="flex-1 min-w-0">
@@ -1416,7 +1410,7 @@ function StartCampaignModal({ onClose }: { onClose: () => void }) {
                 onClick={() => useEmail(t)}
                 className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] flex-shrink-0">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
                   <Mail className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
                 </span>
                 <span className="flex-1 min-w-0">

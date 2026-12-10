@@ -3,10 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  ChevronRight, Folder, FolderPlus, FolderMinus, MoreHorizontal, PanelLeftClose, Pencil, Pin, PinOff,
-  Plus, Search, ShieldOff, Trash2, Users, X, Megaphone, ArrowDownAZ, Palette, Check, Radar, Contact2,
-} from 'lucide-react';
+import { ChevronRight, Folder, FolderPlus, FolderMinus, MoreHorizontal, PanelLeftClose, Pencil, Pin, PinOff, Search, ShieldOff, Trash2, Users, X, Megaphone, ArrowDownAZ, Palette, Check, Radar, Contact2 } from 'lucide-react';
 import type { ContactList, ListKind } from '@lemlist/shared';
 import { UNLISTED_LIST_ID } from '@lemlist/shared';
 import { listsApi } from '../../api/contacts.api';
@@ -289,9 +286,9 @@ export function ListsRail({
         <button
           type="button"
           onClick={onCreateList}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:bg-[var(--indigo-hover)] transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
         >
-          <Plus className="h-3.5 w-3.5" /> New {noun} list
+          New {noun} list
         </button>
         <button
           type="button"

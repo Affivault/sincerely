@@ -11,10 +11,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  AlertTriangle, ArrowDownLeft, ArrowUpRight, Briefcase, Building2, CalendarClock, CheckCircle2,
-  ExternalLink, Handshake, ListChecks, Loader2, MessageSquare, Video,
-} from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Handshake, ListChecks, Loader2, MessageSquare } from 'lucide-react';
 import { DEAL_STAGES, formatDate, formatMoney, type DealStage } from '@lemlist/shared';
 import { briefApi } from '../../api/flow.api';
 import { crmApi } from '../../api/crm.api';
@@ -117,7 +114,7 @@ export function MeetingBrief({ eventId }: { eventId: string }) {
           <Section icon={AlertTriangle} title="What they pushed back on">
             <ul className="space-y-1.5">
               {b.objections.map((o, i) => (
-                <li key={i} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-caption text-[var(--text-secondary)] shadow-[inset_3px_0_0_theme(colors.amber.500)]">
+                <li key={i} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-caption text-[var(--text-secondary)]">
                   "{o.snippet}"
                 </li>
               ))}
@@ -151,7 +148,7 @@ export function MeetingBrief({ eventId }: { eventId: string }) {
         {b.event.conferencing_url && (
           <a href={b.event.conferencing_url} target="_blank" rel="noreferrer"
              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-medium hover:opacity-90">
-            <Video className="h-3.5 w-3.5" /> Join
+            Join
           </a>
         )}
       </div>

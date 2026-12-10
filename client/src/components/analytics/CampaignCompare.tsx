@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Columns3, Download, Search, X } from 'lucide-react';
+import { Columns3, Search, X } from 'lucide-react';
 import { COMPARE_MAX, COMPARE_MIN, type CampaignComparisonRow } from '@lemlist/shared';
 import { analyticsApi, type CampaignListItem } from '../../api/analytics.api';
 import { AsyncPanel } from '../ui/AsyncPanel';
@@ -128,7 +128,7 @@ export function CampaignCompare({ campaigns }: { campaigns: CampaignListItem[] }
                     <p className="mt-0.5 text-caption text-[var(--text-secondary)]">All time. Rates are of the people each campaign reached.</p>
                   </div>
                   <Button variant="secondary" size="sm" onClick={() => comparisonCsv(rows)}>
-                    <Download className="h-3.5 w-3.5" /> Export
+                    Export
                   </Button>
                 </div>
                 <div className="overflow-x-auto">

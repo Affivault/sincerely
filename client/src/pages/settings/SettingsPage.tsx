@@ -17,31 +17,7 @@ import { Chip } from '../../components/ui/Chip';
 import { BlackoutDatesEditor } from '../../components/shared/BlackoutDatesEditor';
 import { BackupHub } from '../../components/settings/BackupHub';
 import { SignInMethods } from '../../components/settings/SignInMethods';
-import {
-  User,
-  Mail,
-  Bell,
-  Shield,
-  Key,
-  Globe,
-  Palette,
-  Save,
-  CheckCircle,
-  AlertCircle,
-  Sun,
-  Moon,
-  Monitor,
-  Sparkles,
-  Zap,
-  Info,
-  Loader2,
-  Settings as SettingsIcon,
-  Trash2,
-  Eye,
-  EyeOff,
-  Banknote,
-  HardDrive,
-} from 'lucide-react';
+import { User, Mail, Bell, Shield, Key, Globe, Palette, Save, CheckCircle, AlertCircle, Sun, Moon, Monitor, Sparkles, Zap, Info, Loader2, Settings as SettingsIcon, Eye, EyeOff, Banknote, HardDrive } from 'lucide-react';
 
 type Tab = 'profile' | 'account' | 'notifications' | 'preferences' | 'ai' | 'backup';
 
@@ -690,7 +666,6 @@ export function SettingsPage() {
                     </p>
                     {!showDeleteModal ? (
                       <Button variant="danger" size="sm" onClick={() => setShowDeleteModal(true)}>
-                        <Trash2 className="h-3.5 w-3.5" />
                         Delete account
                       </Button>
                     ) : (
@@ -947,7 +922,7 @@ export function SettingsPage() {
                   </p>
                 </div>
 
-                <div className="relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[inset_3px_0_0_var(--indigo)]">
+                <div className="relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
                   <div className="flex items-start gap-3">
                     <Sparkles className="h-5 w-5 text-[var(--indigo-text)] mt-0.5 flex-shrink-0" />
                     <div>
@@ -1266,7 +1241,7 @@ export function SettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={saveMutation.isPending || !hasChanges}
-                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-all ${
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-all ${
                   hasChanges ? 'shadow-[0_2px_8px_rgba(47,63,156,0.35)] hover:opacity-90' : 'opacity-50 cursor-not-allowed'
                 }`}
               >

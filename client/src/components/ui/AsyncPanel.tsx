@@ -111,7 +111,7 @@ export function InlineError({ error, onRetry, className, compact }: {
               type="button"
               onClick={onRetry}
               className={cn(
-                'mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]',
+                'mt-2.5 inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]',
                 compact ? 'h-7 px-2.5 text-caption' : 'h-8 px-3 text-body',
               )}
               data-retry

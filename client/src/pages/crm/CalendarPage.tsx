@@ -493,13 +493,13 @@ export function CalendarPage() {
         actions={
           <div className="flex items-center gap-2">
             <button onClick={() => { setTaskModal(null); setTaskModalOpen(true); }} className="btn-secondary">
-              <CheckSquare className="h-3.5 w-3.5" /> Activity
+              Activity
             </button>
             <button
               onClick={() => setEventModal({ event: { starts_at: nextHour().toISOString() } as Partial<CrmEvent> })}
               className="btn-primary"
             >
-              <Plus className="h-3.5 w-3.5" /> Book meeting
+              Book meeting
             </button>
           </div>
         }
@@ -515,7 +515,7 @@ export function CalendarPage() {
           <h2 className="text-heading font-semibold text-[var(--text-primary)] tracking-[-0.01em] min-w-[190px]">{periodLabel}</h2>
           <button
             onClick={() => setAnchor(startOfDay(new Date()))}
-            className="h-8 px-3 rounded-lg border border-[var(--border-subtle)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+            className="h-8 px-3 rounded-[6px] border border-[var(--border-subtle)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
           >
             Today
           </button>

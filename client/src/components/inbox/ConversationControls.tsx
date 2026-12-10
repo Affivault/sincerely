@@ -105,7 +105,7 @@ export function SnoozeMenu({ snoozedUntil, onSnooze, pending }: {
                 <button
                   type="submit"
                   disabled={!custom || new Date(custom).getTime() <= Date.now()}
-                  className="h-8 px-2.5 rounded-lg bg-[var(--indigo)] text-white text-caption font-semibold hover:bg-[var(--indigo-hover)] disabled:opacity-40"
+                  className="h-8 px-2.5 rounded-[6px] bg-[var(--indigo)] text-white text-caption font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40"
                 >
                   Snooze
                 </button>

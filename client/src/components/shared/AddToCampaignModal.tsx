@@ -116,7 +116,7 @@ export function AddToCampaignModal({
           <p className="text-strong font-medium text-[var(--text-primary)]">No active campaigns yet</p>
           <p className="text-body text-[var(--text-tertiary)] mt-1 mb-4">Create one and these leads will be waiting.</p>
           <Button onClick={() => { onClose(); navigate('/campaigns/new'); }}>
-            <Plus className="h-3.5 w-3.5" /> New campaign
+            New campaign
           </Button>
         </div>
       ) : (

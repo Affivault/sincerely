@@ -13,25 +13,7 @@ import { PageHeader } from '../../components/shared/PageHeader';
 import { Card } from '../../components/shared/Card';
 import { StatCard } from '../../components/shared/StatCard';
 import { cn } from '../../lib/utils';
-import {
-  Globe,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  RefreshCw,
-  Copy,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Shield,
-  Mail,
-  HelpCircle,
-  Server,
-  Sparkles,
-  ClipboardCopy,
-} from 'lucide-react';
+import { Globe, Trash2, CheckCircle2, XCircle, AlertTriangle, RefreshCw, Copy, Check, ChevronDown, ChevronRight, Shield, Mail, HelpCircle, Server, Sparkles } from 'lucide-react';
 import { ProviderLogo } from '../../components/mailbox/ProviderLogo';
 import toast from 'react-hot-toast';
 import type { SendingDomain, DomainVerifyResponse, DnsRecordInstruction } from '@lemlist/shared';
@@ -443,7 +425,7 @@ export function DomainDetailPanel({
         <div className="flex items-center gap-2 shrink-0">
           {records.length > 0 && (
             <Button variant="secondary" size="sm" onClick={copyAll} title="Copy every record as tab-separated lines">
-              <ClipboardCopy className="h-3.5 w-3.5" /> Copy all
+              Copy all
             </Button>
           )}
           <Button
@@ -633,7 +615,7 @@ export function DomainsPage() {
               <HelpCircle className="h-3.5 w-3.5" /> Setup guide
             </Link>
             <Button size="sm" onClick={() => setShowAddModal(true)}>
-              <Plus className="h-3.5 w-3.5" /> Add domain
+              Add domain
             </Button>
           </>
         }
@@ -651,7 +633,7 @@ export function DomainsPage() {
       {/* Info banner */}
       <Card variant="premium" padding="md" className="mb-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--indigo-subtle)] border border-[rgba(47,63,156,0.18)] flex-shrink-0">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
             <Shield className="h-4 w-4 text-[var(--indigo-text)]" />
           </span>
           <div className="min-w-0">

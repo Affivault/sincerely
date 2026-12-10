@@ -154,7 +154,7 @@ export function SetupChecklist() {
               {data.done_count}/{data.steps.length}
             </span>
             {/* The same steps, walked on one page and mostly done in place. */}
-            <Link to="/start" className="inline-flex items-center gap-1 rounded-lg bg-[var(--indigo)] px-2.5 h-7 text-caption font-semibold text-white hover:bg-[var(--indigo-hover)]" data-guided-start>
+            <Link to="/start" className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--indigo)] px-2.5 h-7 text-caption font-medium text-white hover:bg-[var(--indigo-hover)]" data-guided-start>
               Guided setup <ArrowRight className="h-3 w-3" />
             </Link>
             <button

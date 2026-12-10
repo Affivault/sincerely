@@ -75,7 +75,7 @@ export function NoShowFollowUpDialog({ eventId, onClose }: { eventId: string; on
             disabled={send.isPending || !preview.data}
             blockedBy={sentAt ? 'Already sent for this meeting' : !subject.trim() || !body.trim() ? 'Write a subject and a message' : null}
           >
-            <Send className="h-3.5 w-3.5" /> {send.isPending ? 'Sending...' : 'Send it'}
+            {send.isPending ? 'Sending...' : 'Send it'}
           </Button>
         </div>
       }

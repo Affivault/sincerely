@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+
 import { formatLongWeekdayDate, formatTime, type RateReadout } from '@lemlist/shared';
 import { analyticsApi, type TrendDataPoint } from '../../api/analytics.api';
 import { cn } from '../../lib/utils';
@@ -134,7 +134,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           </div>
           {/* A phone has the create button in its top bar already. */}
           <button className="btn-primary hidden sm:inline-flex" onClick={onNew}>
-            <Plus className="h-3.5 w-3.5" /> New campaign
+            New campaign
           </button>
         </div>
 

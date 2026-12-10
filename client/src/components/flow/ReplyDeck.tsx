@@ -127,7 +127,7 @@ export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
               <X className="h-4 w-4" /> Skip
             </button>
             <button onClick={send} disabled={!text.trim()} className={cn('inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--indigo)] text-body font-semibold text-white', !text.trim() && 'opacity-50')}>
-              <Send className="h-4 w-4" /> Send
+              Send
             </button>
           </div>
           <p className="mt-2 text-center text-micro text-[var(--text-tertiary)]">Swipe left for tomorrow. Replies only go when you tap Send.</p>

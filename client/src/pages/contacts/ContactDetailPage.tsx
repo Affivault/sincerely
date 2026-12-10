@@ -33,28 +33,7 @@ import { usePendingRemoval } from '../../components/ui/UndoBar';
 import { Button } from '../../components/ui/Button';
 import { Avatar } from '../../components/shared/Avatar';
 import { cn } from '../../lib/utils';
-import {
-  ArrowLeft,
-  Trash2,
-  Mail,
-  Building2,
-  Briefcase,
-  Phone,
-  Linkedin,
-  Globe,
-  Send,
-  FolderOpen,
-  Plus,
-  X,
-  ArrowRightLeft,
-  Check,
-  Copy,
-  CalendarPlus,
-  ArrowUpRight,
-  Ban,
-  ExternalLink,
-  Sparkles, Megaphone, MapPin, Loader2,
-} from 'lucide-react';
+import { ArrowLeft, Trash2, Mail, Building2, Briefcase, Phone, Linkedin, Globe, Send, FolderOpen, Plus, X, ArrowRightLeft, Check, Copy, CalendarPlus, ArrowUpRight, Ban, ExternalLink, Sparkles, Megaphone, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CREDIT_PRICES, creditsLabel, deepCheckSkipped } from '@lemlist/shared';
 
@@ -397,21 +376,21 @@ export function ContactDetailPage() {
             title={coldEmailable
               ? undefined
               : 'Cold campaigns only send to lead lists. Add this person to a lead list first.'}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[var(--bg-surface)] disabled:hover:text-[var(--text-secondary)]"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[var(--bg-surface)] disabled:hover:text-[var(--text-secondary)]"
           >
             <Send className="h-3.5 w-3.5" /> Add to campaign
           </button>
           <button
             onClick={() => setEventModal({ ...eventPrefill, type: 'meeting' })}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
           >
             <CalendarPlus className="h-3.5 w-3.5" /> Book meeting
           </button>
           <button
             onClick={() => setDealModal({ contact_name: fullName || contact.email, contact_email: contact.email, contact_id: contact.id, company: contact.company || null })}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
           >
-            <Plus className="h-3.5 w-3.5" /> New deal
+            New deal
           </button>
           <MoreMenu
             label="More actions for this contact"
@@ -807,7 +786,6 @@ export function ContactDetailPage() {
                   }
                 }}
               >
-                <ArrowRightLeft className="h-4 w-4" />
                 {moveContactMutation.isPending ? 'Moving…' : 'Move'}
               </Button>
             </>

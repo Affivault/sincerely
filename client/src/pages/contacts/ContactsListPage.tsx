@@ -34,64 +34,7 @@ import { PageHeader } from '../../components/shared/PageHeader';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { Avatar } from '../../components/shared/Avatar';
 import { formatRelativeTime, cn } from '../../lib/utils';
-import {
-  Plus,
-  Upload,
-  Download,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  ChevronDown,
-  ChevronsUpDown,
-  Search,
-  X,
-  Users,
-  FolderOpen,
-  Folder,
-  FolderPlus,
-  FolderMinus,
-  Pencil,
-  ArrowRight,
-  ShieldCheck,
-  ShieldX,
-  Shield,
-  ShieldOff,
-  RotateCcw,
-  Filter,
-  Copy,
-  Check,
-  ExternalLink,
-  Columns3,
-  Linkedin,
-  Loader2,
-  Tag as TagIcon,
-  ArrowRightLeft,
-  GripVertical,
-  Eye,
-  Megaphone,
-  EyeOff,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Mail,
-  Building2,
-  MapPin,
-  Briefcase,
-  Phone,
-  Globe,
-  List,
-  Clock,
-  Activity, Radar,
-  Sparkles,
-  UserPlus,
-  Flame,
-  PenLine,
-  Contact2,
-  Handshake,
-  Send,
-  BadgeCheck,
-  Undo2,
-} from 'lucide-react';
+import { Plus, Trash2, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, ChevronsUpDown, Search, X, Users, FolderOpen, Folder, Pencil, ArrowRight, ShieldCheck, ShieldX, Shield, RotateCcw, Filter, Copy, Check, ExternalLink, Columns3, Linkedin, Loader2, Tag as TagIcon, ArrowRightLeft, GripVertical, Eye, Megaphone, EyeOff, PanelLeftOpen, Mail, Building2, MapPin, Briefcase, Phone, Globe, List, Clock, Activity, Radar, Sparkles, UserPlus, Flame, PenLine, Contact2, Handshake, Send, BadgeCheck, Undo2 } from 'lucide-react';
 
 type ContactSortKey = 'first_name' | 'email' | 'company' | 'dcs_score' | 'created_at' | 'engagement_score';
 type StatusFilter = '' | 'valid' | 'risky' | 'invalid' | 'not_found' | 'unverified';
@@ -1921,20 +1864,16 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
           <div className="flex flex-wrap items-center gap-2">
             {listKind === 'lead' && (
               <button onClick={() => navigate('/prospector')} className="btn-secondary" title="Search for new leads to add">
-                <Radar className="h-3.5 w-3.5" />
                 Find leads
               </button>
             )}
             <button onClick={() => navigate(`/contacts/import?as=${listKind}`)} className="btn-secondary">
-              <Upload className="h-3.5 w-3.5" />
               Import CSV
             </button>
             <button onClick={handleExport} className="btn-secondary">
-              <Download className="h-3.5 w-3.5" />
               Export
             </button>
             <button onClick={() => setShowCreateModal(true)} className="btn-primary">
-              <Plus className="h-3.5 w-3.5" />
               Add {noun}
             </button>
           </div>

@@ -258,7 +258,7 @@ export function CompanyDetailPage() {
         <div className="flex items-center gap-2 flex-shrink-0">
           {website && (
             <a href={website} target="_blank" rel="noreferrer" className="btn-secondary">
-              <Globe className="h-3.5 w-3.5" /> Website
+              Website
             </a>
           )}
           <button
@@ -494,7 +494,7 @@ export function CompanyDetailPage() {
                 <p className="text-caption text-[var(--text-tertiary)] mt-0.5 max-w-sm">
                   Deals created from a conversation with anyone here will show up in this list.
                 </p>
-                <button type="button" onClick={() => setNewDeal(true)} className="btn-secondary mt-3"><Plus className="h-3.5 w-3.5" /> New deal</button>
+                <button type="button" onClick={() => setNewDeal(true)} className="btn-secondary mt-3">New deal</button>
               </div>
             ) : (
               <div className="divide-y divide-[var(--border-subtle)]">

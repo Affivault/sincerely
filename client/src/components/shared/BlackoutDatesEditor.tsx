@@ -64,7 +64,7 @@ export function BlackoutDatesEditor({
           type="button"
           onClick={add}
           disabled={!picked || full}
-          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md border border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-[6px] border border-[var(--border-subtle)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="h-3.5 w-3.5" /> Add
         </button>

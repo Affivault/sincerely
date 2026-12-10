@@ -41,13 +41,7 @@ import {
   Tooltip, Legend, ResponsiveContainer,
   AreaChart, Area,
 } from 'recharts';
-import {
-  Send, Mail, MousePointerClick, MessageSquare, AlertTriangle,
-  Calendar, Target, Users, ChevronDown, Download, ShieldOff,
-  ShieldCheck, Activity, TrendingUp, TrendingDown, BarChart3,
-  FlaskConical, Layers, Thermometer, ArrowRight, Trophy,
-  ChevronUp, ChevronsUpDown, Eye, Search, Filter, Clock, Zap, Columns3, AtSign,
-} from 'lucide-react';
+import { Send, Mail, MousePointerClick, MessageSquare, AlertTriangle, Target, Users, ChevronDown, ShieldOff, ShieldCheck, Activity, TrendingUp, TrendingDown, BarChart3, FlaskConical, Layers, Thermometer, ArrowRight, Trophy, ChevronUp, ChevronsUpDown, Eye, Search, Columns3, AtSign } from 'lucide-react';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
@@ -326,7 +320,7 @@ function VariantCard({ variant, label, subject, stats, isWinner }: {
         : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
     )}>
       {isWinner && (
-        <div className="absolute top-3 right-3 flex items-center gap-1 text-micro font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+        <div className="absolute top-3 right-3 flex items-center gap-1 text-micro font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
           <Trophy className="h-3 w-3" /> Winner
         </div>
       )}
@@ -809,7 +803,7 @@ function ContactsTab({ contacts }: { contacts: CampaignContact[] }) {
                   <td className="py-2.5 px-3 text-right tabular-nums text-body text-[var(--text-secondary)]">{c.clicked}</td>
                   <td className="py-2.5 px-3 text-center">
                     {c.replied ? (
-                      <span className="inline-flex items-center gap-1 text-micro font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-micro font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full">
                         <MessageSquare className="h-2.5 w-2.5" /> Yes
                       </span>
                     ) : (
@@ -1054,7 +1048,7 @@ export function AnalyticsDashboardPage() {
               size="sm"
               onClick={() => downloadCsv(`/analytics/export/overview?days=${days}`, `overview-${dateRange}.csv`)}
             >
-              <Download className="h-3.5 w-3.5" /> Export
+              Export
             </Button>
           </>
         }
@@ -1265,7 +1259,7 @@ export function AnalyticsDashboardPage() {
                     {campaignList!.length} campaigns
                   </span>
                   <Button variant="secondary" size="sm" onClick={() => leaderboardCsv(campaignList!)}>
-                    <Download className="h-3.5 w-3.5" /> Export
+                    Export
                   </Button>
                 </div>
               </div>
@@ -1374,7 +1368,7 @@ export function AnalyticsDashboardPage() {
                       size="sm"
                       onClick={() => downloadCsv(`/analytics/export/campaigns/${selectedId}`, `campaign-${selectedId}.csv`)}
                     >
-                      <Download className="h-3.5 w-3.5" /> Export
+                      Export
                     </Button>
                   </div>
                 </div>
@@ -1499,7 +1493,7 @@ export function AnalyticsDashboardPage() {
                       <div className="mb-4 flex items-center justify-between gap-2">
                         <h3 className="text-strong font-semibold text-[var(--text-primary)]">Step-by-step breakdown</h3>
                         <Button variant="secondary" size="sm" onClick={() => stepsCsv(selectedCampaign?.name || 'campaign', funnelData)}>
-                          <Download className="h-3.5 w-3.5" /> Export
+                          Export
                         </Button>
                       </div>
                       <div className="relative overflow-x-auto">
@@ -1569,7 +1563,7 @@ export function AnalyticsDashboardPage() {
                             </span>
                             <h3 className="text-strong font-semibold text-[var(--text-primary)]">Step {step.step_number} — A/B Test</h3>
                             {step.winner ? (
-                              <span className="ml-auto text-caption font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                              <span className="ml-auto text-caption font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                                 Variant {step.winner.toUpperCase()} wins
                               </span>
                             ) : !step.has_enough_data ? (
@@ -1636,7 +1630,6 @@ export function AnalyticsDashboardPage() {
                                   onClick={() => promoteVariant.mutate({ stepId: step.step_id, variant: step.winner! })}
                                   disabled={promoteVariant.isPending}
                                 >
-                                  <Trophy className="h-3 w-3" />
                                   Send only {step.winner.toUpperCase()} from now on
                                 </Button>
                               </div>

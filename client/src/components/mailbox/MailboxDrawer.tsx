@@ -18,10 +18,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  X, CheckCircle2, XCircle, Loader2, Plug, Settings2, Trash2, Send, Inbox,
-  KeyRound, Flame, Gauge, History, Signature, Reply, ShieldCheck, ShieldAlert, ArrowRight,
-} from 'lucide-react';
+import { X, CheckCircle2, XCircle, Loader2, Plug, Trash2, Send, Inbox, KeyRound, Flame, Gauge, History, Signature, Reply, ShieldCheck, ShieldAlert, ArrowRight } from 'lucide-react';
 import type { SmtpAccount, InboxSyncProgress, SyncWindowMonths, SendingDomain } from '@lemlist/shared';
 import {
   resolveMailboxState, mailboxScore, warmupAllowance, formatDailyLimit,
@@ -442,7 +439,7 @@ export function MailboxDrawer({
             onClick={() => onEdit(account)}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3.5 text-body font-semibold text-white hover:opacity-90"
           >
-            <Settings2 className="h-4 w-4" /> Edit settings
+            Edit settings
           </button>
           <span className="flex-1" />
           <button

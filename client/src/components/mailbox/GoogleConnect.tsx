@@ -137,7 +137,7 @@ function GoogleAdminModal({ isOpen, onClose, email }: { isOpen: boolean; onClose
         <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 font-sans text-caption leading-relaxed text-[var(--text-secondary)]">{text.replace(/\r\n/g, '\n')}</pre>
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={copy}><Copy className="h-3.5 w-3.5" /> Copy text</button>
-          <a className="btn-primary" href={mailto} onClick={() => setTimeout(onClose, 300)}><Send className="h-3.5 w-3.5" /> Open in my email app</a>
+          <a className="btn-primary" href={mailto} onClick={() => setTimeout(onClose, 300)}>Open in my email app</a>
         </div>
       </div>
     </Modal>

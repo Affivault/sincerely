@@ -6,13 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { contactsApi, listsApi, tagsApi, type BulkImportResult, type ImportPreflight } from '../../api/contacts.api';
 import { importsApi } from '../../api/imports.api';
 import { cn } from '../../lib/utils';
-import {
-  ArrowLeft, Upload, FileText, X, Check, AlertTriangle,
-  ArrowRight, Users, Loader2, CheckCircle2, XCircle, Eye,
-  FolderOpen, RotateCcw, Download, AlertCircle, MailCheck, Plus,
-  SlidersHorizontal, ChevronDown, Sparkles, Send, ClipboardPaste, Search,
-  Building2, User, Tag as TagIcon, Undo2, Bookmark, MailX, RefreshCw, History,
-} from 'lucide-react';
+import { ArrowLeft, Upload, FileText, X, Check, AlertTriangle, ArrowRight, Users, Loader2, CheckCircle2, XCircle, Eye, FolderOpen, RotateCcw, Download, AlertCircle, MailCheck, Plus, SlidersHorizontal, ChevronDown, Sparkles, Send, ClipboardPaste, Building2, User, Tag as TagIcon, Undo2, Bookmark, MailX, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { blockedProps, BLOCKED_CLASS } from '../../lib/blockedAction';
 import { downloadCsv, csvDate } from '../../lib/csv';
@@ -797,7 +791,7 @@ export function BulkImportPage() {
             </span>
             <button type="button" onClick={() => navigate(`/contacts/imports?sheet=new&as=${importAs}`)} className="btn-secondary">Connect a sheet</button>
             <button type="button" onClick={() => navigate('/contacts/imports')} className="btn-ghost">
-              <History className="h-3.5 w-3.5" /> Import history
+              Import history
             </button>
           </div>
 
@@ -848,7 +842,7 @@ export function BulkImportPage() {
         <div className="space-y-4">
           {/* File info bar */}
           <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--indigo)]/10 text-[var(--indigo-text)] flex-shrink-0">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)] flex-shrink-0">
               <FileText className="h-4 w-4" />
             </span>
             <div className="flex-1 min-w-0">
@@ -882,7 +876,7 @@ export function BulkImportPage() {
           {mappingValid && prepared && (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4" data-import-summary>
               <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex-shrink-0">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-emerald-600 dark:text-emerald-400 flex-shrink-0">
                   <Sparkles className="h-4 w-4" />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -1174,7 +1168,7 @@ export function BulkImportPage() {
           {/* List assignment */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
             <div className="flex items-start gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--indigo)]/10 text-[var(--indigo-text)] flex-shrink-0 mt-0.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)] flex-shrink-0 mt-0.5">
                 <FolderOpen className="h-4 w-4" />
               </span>
               <div className="flex-1 min-w-0">
@@ -1310,7 +1304,7 @@ export function BulkImportPage() {
           <div className="sticky bottom-0 z-10 -mx-1 px-1 py-3 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_-8px_16px_-12px_rgba(0,0,0,0.25)]" data-import-actions>
             <button
               onClick={reset}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all flex-shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all flex-shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Pick a different file</span>
@@ -1335,11 +1329,10 @@ export function BulkImportPage() {
                 [!listChoiceValid, 'Choose a list, name a new one, or switch to "No list"'],
               ]), startImport)}
               className={cn(
-                'inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:bg-[var(--indigo-hover)] transition-all shadow-[var(--glow-indigo)]',
+                'inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
                 (!mappingValid || (importableCount === 0 && !(keepHeld && holdable.length > 0)) || !listChoiceValid) && BLOCKED_CLASS,
               )}
             >
-              <Users className="h-3.5 w-3.5" />
               {importableCount === 0 && keepHeld && holdable.length > 0
                 ? `Keep ${holdable.length.toLocaleString()} without an email`
                 : `Import ${importableCount.toLocaleString()} ${importableCount === 1 ? pageWord.slice(0, -1) : pageWord}`}
@@ -1578,7 +1571,6 @@ export function BulkImportPage() {
                 {setAsideCount.toLocaleString()} {setAsideCount === 1 ? 'row was' : 'rows were'} not imported (no email, not an address, or marked by your old tool).
               </p>
               <button type="button" onClick={downloadSetAside} className="btn-secondary flex-shrink-0">
-                <Download className="h-3.5 w-3.5" />
                 Download them
               </button>
             </div>
@@ -1618,7 +1610,7 @@ export function BulkImportPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={reset}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Import another file
@@ -1642,7 +1634,7 @@ export function BulkImportPage() {
               {targetListId && completedResult.imported > 0 && filedAs === 'prospect' && (
                 <button
                   onClick={() => navigate(`/campaigns/new?list=${targetListId}`)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
                   data-start-campaign
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -1655,7 +1647,7 @@ export function BulkImportPage() {
                   const base = filedAs === 'contact' ? '/contacts' : '/leads';
                   navigate(targetListId ? `${base}?list=${targetListId}` : base);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:bg-[var(--indigo-hover)] transition-all shadow-[var(--glow-indigo)]"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
               >
                 {filedAs === 'contact' ? 'View contacts' : 'View leads'}
                 <ArrowRight className="h-3.5 w-3.5" />

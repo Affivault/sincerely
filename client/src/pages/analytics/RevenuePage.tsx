@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Banknote, TrendingUp, Reply, Info, Download } from 'lucide-react';
+import { Banknote, TrendingUp, Reply, Info } from 'lucide-react';
 import { analyticsApi, type CampaignRevenueRow } from '../../api/analytics.api';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { EmptyState } from '../../components/shared/EmptyState';
@@ -112,7 +112,7 @@ export function RevenuePage() {
         description="What your outreach earned, not just what it sent."
         actions={sorted.length > 0 && (
           <Button variant="secondary" onClick={() => exportRevenueCsv(sorted)} title="Export the table below as a CSV file">
-            <Download className="h-4 w-4" /> Export
+            Export
           </Button>
         )}
       />

@@ -14,10 +14,7 @@ import { SetupChecklist } from '../../components/setup/SetupChecklist';
 import { InlineEmpty } from '../../components/shared/EmptyState';
 import { PipelineSnapshot } from '../../components/dashboard/PipelineSnapshot';
 import { rateReadout, averageRateReadout, rateBarWidth, type RateReadout, formatDayMonth } from '@lemlist/shared';
-import {
-  Send, MousePointerClick, MessageSquare, CalendarCheck,
-  ChevronRight, ArrowUp, ArrowDown, Download, Megaphone, Activity, Sparkles,
-} from 'lucide-react';
+import { Send, MousePointerClick, MessageSquare, CalendarCheck, ChevronRight, ArrowUp, ArrowDown, Megaphone, Activity } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { cn } from '../../lib/utils';
@@ -526,7 +523,7 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Segmented label="Period" options={PERIODS} value={period} onChange={setPeriodPersist} />
             <button onClick={exportReport} disabled={exporting} className="btn-secondary disabled:opacity-50" title="Export CSV report">
-              <Download className="h-3.5 w-3.5" /> {exporting ? 'Exporting…' : 'Export'}
+              {exporting ? 'Exporting…' : 'Export'}
             </button>
           </div>
         </div>
@@ -578,7 +575,7 @@ function FirstSendPanel({ contacts, verified, bounced, onWrite }: {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn-primary" onClick={onWrite} disabled={contacts === 0}>
-              <Sparkles className="h-3.5 w-3.5" /> Write it with Relay
+              Write it with Relay
             </button>
             <Link to={contacts > 0 ? '/campaigns/new' : '/contacts'} className="btn-secondary">
               {contacts > 0 ? 'Start from scratch' : 'Add leads'}

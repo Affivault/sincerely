@@ -17,9 +17,7 @@ import { SearchInput } from '../../components/shared/SearchInput';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { usePeek } from '../../components/peek/usePeek';
 import { cn } from '../../lib/utils';
-import {
-  Archive, ArrowRight, Briefcase, Clock, Download, Inbox, RotateCcw, Sparkles, Trash2,
-} from 'lucide-react';
+import { Archive, ArrowRight, Briefcase, Clock, Inbox, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { keepPrevious } from '../../lib/listQuery';
@@ -263,7 +261,7 @@ export function LeadsPage() {
                 className="btn-secondary"
                 title="Export the leads shown below as a CSV file"
               >
-                <Download className="h-3.5 w-3.5" /> Export
+                Export
               </button>
             )}
           </>
@@ -366,7 +364,7 @@ export function LeadsPage() {
                         {stale && (
                           <span
                             title={`Open for more than ${LEAD_STALE_DAYS} days — somebody answered and nobody answered back`}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-micro font-semibold text-amber-700 dark:text-amber-400"
+                            className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-micro font-medium text-amber-700 dark:text-amber-400"
                           >
                             <Clock className="h-2.5 w-2.5" /> Waiting
                           </span>

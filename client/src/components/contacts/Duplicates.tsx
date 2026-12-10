@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Copy, GitMerge, Users } from 'lucide-react';
+import { Copy, Users } from 'lucide-react';
 import {
   DUPLICATE_REASON_LABEL, MERGE_FIELDS, MERGE_FIELD_LABEL, LIFECYCLE_LABEL,
   bestLifecycle, defaultMergeChoices, mergeFieldValues, formatDate, plural,
@@ -102,7 +102,6 @@ export function MergeDialog({ group, onClose, onMerged }: {
           <div className="flex gap-2">
             <Button variant="secondary" onClick={onClose}>Cancel</Button>
             <Button onClick={() => merge.mutate()} disabled={merge.isPending} blockedBy={others.length === 0 ? 'Choose a record to keep' : null}>
-              <GitMerge className="h-3.5 w-3.5" />
               {merge.isPending ? 'Merging...' : `Merge into one`}
             </Button>
           </div>
@@ -212,7 +211,7 @@ export function DuplicateGroupCard({ group, onMerge, onDismiss, dismissing }: {
         ))}
       </ul>
       <div className="mt-3 flex items-center gap-2">
-        <Button size="sm" onClick={onMerge}><GitMerge className="h-3.5 w-3.5" /> Review and merge</Button>
+        <Button size="sm" onClick={onMerge}>Review and merge</Button>
         <Button size="sm" variant="ghost" onClick={onDismiss} disabled={dismissing} title="Stop suggesting these as the same person">
           Not the same person
         </Button>

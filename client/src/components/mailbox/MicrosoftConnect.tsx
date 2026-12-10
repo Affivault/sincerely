@@ -202,7 +202,7 @@ export function AdminHelpButton({ mailboxes = [], label = 'Send the steps to my 
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={cn('btn-ghost', className)} data-admin-help>
-        <Send className="h-3.5 w-3.5" /> {label}
+        {label}
       </button>
       <AdminHelpModal isOpen={open} onClose={() => setOpen(false)} mailboxes={mailboxes} />
     </>

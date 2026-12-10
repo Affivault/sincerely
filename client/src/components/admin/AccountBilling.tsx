@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarPlus, CreditCard, Gift, Percent, ShieldCheck, Undo2 } from 'lucide-react';
+import { CreditCard, Percent, ShieldCheck } from 'lucide-react';
 import { PLANS, formatCredits, formatDate, formatDateTime, isUnlimited, type AdminAccountDetail, type PlanId } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
@@ -138,14 +138,14 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
                 </Row>
                 <Row title="Extend free time" sub={stripe.status === 'trialing' ? 'Pushes the trial’s end out.' : 'Their next charge moves out by these days; the time between is free.'}>
                   <input type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} aria-label="Days" className={cn(inputBase, 'w-20')} />
-                  <Button size="sm" variant="secondary" disabled={trialMut.isPending || !(Number(days) >= 1)} onClick={() => trialMut.mutate(undefined)}><CalendarPlus className="h-3.5 w-3.5" /> Add days</Button>
+                  <Button size="sm" variant="secondary" disabled={trialMut.isPending || !(Number(days) >= 1)} onClick={() => trialMut.mutate(undefined)}>Add days</Button>
                 </Row>
                 <Row title="Discount" sub={stripe.discount ? `Now: ${stripe.discount}. A new one replaces it.` : 'A percentage off their invoices. 0 months means forever.'}>
                   <input type="number" min={1} max={100} value={percent} onChange={(e) => setPercent(e.target.value)} aria-label="Percent off" className={cn(inputBase, 'w-16')} />
                   <span className="text-caption text-[var(--text-tertiary)]">% for</span>
                   <input type="number" min={0} max={36} value={months} onChange={(e) => setMonths(e.target.value)} aria-label="Months" className={cn(inputBase, 'w-16')} />
                   <span className="text-caption text-[var(--text-tertiary)]">mo</span>
-                  <Button size="sm" variant="secondary" disabled={discountMut.isPending} onClick={() => discountMut.mutate(undefined)}><Percent className="h-3.5 w-3.5" /> Apply</Button>
+                  <Button size="sm" variant="secondary" disabled={discountMut.isPending} onClick={() => discountMut.mutate(undefined)}>Apply</Button>
                   {stripe.discount && <Button size="sm" variant="ghost" disabled={undiscountMut.isPending} onClick={() => undiscountMut.mutate(undefined)}>Remove</Button>}
                 </Row>
               </div>
@@ -159,7 +159,7 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
             <Row title="Give account credit" sub="Money on their Stripe balance, taken off their next invoices. For a free month, give one month’s price.">
               <input type="number" min={0.01} step={0.01} value={credit} onChange={(e) => setCredit(e.target.value)} placeholder={stripe?.price_usd ? String(stripe.price_usd) : '$'} aria-label="Amount in dollars" className={cn(inputBase, 'w-24')} />
               <input type="text" value={creditNote} onChange={(e) => setCreditNote(e.target.value)} placeholder="Why" aria-label="Why" maxLength={300} className={cn(inputBase, 'w-36')} />
-              <Button size="sm" variant="secondary" disabled={creditMut.isPending || !(Number(credit) > 0) || !creditNote.trim()} onClick={() => confirm({ title: `Give ${usd(Number(credit))} credit?`, body: `${a.email}: “${creditNote.trim()}”. It comes off their next invoices.`, confirmLabel: 'Give credit' }, () => creditMut.mutate(undefined))}><Gift className="h-3.5 w-3.5" /> Give</Button>
+              <Button size="sm" variant="secondary" disabled={creditMut.isPending || !(Number(credit) > 0) || !creditNote.trim()} onClick={() => confirm({ title: `Give ${usd(Number(credit))} credit?`, body: `${a.email}: “${creditNote.trim()}”. It comes off their next invoices.`, confirmLabel: 'Give credit' }, () => creditMut.mutate(undefined))}>Give</Button>
             </Row>
           </div>
         )}
@@ -180,7 +180,7 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
                 <span className="shrink-0 text-caption text-[var(--text-tertiary)] tabular hidden sm:inline">{formatDateTime(p.paid_at)}</span>
                 {p.kind !== 'refund' && p.amount_usd > 0 && (
                   <Button size="sm" variant="ghost" onClick={() => { setRefunding({ ref: p.stripe_ref, max: p.amount_usd }); setRefundAmount(''); }}>
-                    <Undo2 className="h-3.5 w-3.5" /> Refund
+                    Refund
                   </Button>
                 )}
               </li>

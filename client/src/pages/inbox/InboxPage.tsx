@@ -40,72 +40,8 @@ import { Refreshing } from '../../components/ui/Refreshing';
 import { useOptimisticRow } from '../../lib/optimistic';
 import { AttachButton, AttachmentChips, useOutgoingAttachments } from '../../components/inbox/OutgoingAttachments';
 import { AssignMenu, AssigneeBadge, NudgeMenu, NudgeSelect, SnoozeMenu } from '../../components/inbox/ConversationControls';
-import {
-  Search,
-  Star,
-  Archive,
-  ArchiveRestore,
-  Reply,
-  Forward,
-  Send,
-  X,
-  Inbox,
-  SendHorizontal,
-  MailOpen,
-  Sparkles,
-  RefreshCw,
-  Pencil,
-  MailPlus,
-  ArrowLeft,
-  Check,
-  CheckCheck,
-  Eye,
-  EyeOff,
-  ChevronDown,
-  ChevronRight,
-  AtSign,
-  Tag,
-  Wand2,
-  Loader2,
-  Clock,
-  Maximize2,
-  Minimize2,
-  Calendar,
-  MessageSquare,
-  XCircle,
-  AlertTriangle,
-  Sun,
-  CloudSun,
-  Briefcase,
-  CalendarClock,
-  ChevronLeft,
-  ChevronUp,
-  Copy,
-  PanelRight,
-  PanelRightClose,
-  Building2,
-  ArrowUpRight,
-  ArrowDownLeft,
-  BadgeCheck,
-  Megaphone,
-  PenLine,
-  Handshake,
-  Plus,
-  Users as UsersIcon,
-  Bot as BotIcon,
-  // Aliased: the bare name collides with the DOM's own History interface,
-  // which resolves first and fails as a JSX component.
-  History as HistoryIcon,
-  ArrowRight,
-  Paperclip,
-  AlarmClock,
-  BellRing,
-  Linkedin,
-  ExternalLink,
-  Trash2,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react';
+import { Search, Star, Archive, ArchiveRestore, Reply, Forward, Send, X, Inbox, SendHorizontal, MailOpen, Sparkles, RefreshCw, Pencil, MailPlus, ArrowLeft, Check, CheckCheck, Eye, EyeOff, ChevronDown, ChevronRight, AtSign, Tag, Wand2, Loader2, Clock, Maximize2, Minimize2, Calendar, XCircle, AlertTriangle, Sun, CloudSun, Briefcase, CalendarClock, ChevronLeft, ChevronUp, Copy, PanelRight, PanelRightClose, Building2, ArrowUpRight, ArrowDownLeft, BadgeCheck, Megaphone, PenLine, Plus, Users as UsersIcon, Bot as BotIcon, // which resolves first and fails as a JSX component.
+  History as HistoryIcon, ArrowRight, Paperclip, AlarmClock, BellRing, Linkedin, ExternalLink, Trash2, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 import {
   DEAL_STAGES, TRIAGE_DECISIONS, BULK_TRIAGE_LIMIT,
@@ -720,7 +656,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 // nowhere to keep files until then, so it carries none.
                 disabled={!canSend || files.count > 0}
                 title={files.count > 0 ? 'Scheduled emails cannot carry attachments yet - send now, or remove the files' : 'Schedule send'}
-                className={`flex items-center gap-1.5 h-9 px-3 rounded-lg text-strong font-medium transition-all disabled:opacity-40 ${
+                className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-strong font-medium transition-all disabled:opacity-40 ${
                   showSchedule
                     ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] border border-[rgba(47,63,156,0.25)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -751,9 +687,8 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 onSend({ to, subject, body: b.body, body_html: b.body_html, smtp_account_id: senderId || undefined, attachments, nudge_days: nudgeDays });
               }}
               disabled={!canSend}
-              className="flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--indigo)] text-white text-strong font-semibold hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+              className="flex items-center gap-2 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
             >
-              <Send className="h-3.5 w-3.5" />
               {sending ? 'Sending…' : 'Send'}
             </button>
           </div>
@@ -807,7 +742,7 @@ function AiAssistBar({ messageId, onInsert, onClose }: { messageId: string; onIn
           }
         }}
         disabled={!prompt.trim() || aiMut.isPending}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
       >
         {aiMut.isPending ? (
           <><Loader2 className="h-3 w-3 animate-spin" /> Writing…</>
@@ -1185,9 +1120,8 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
           <CustomTimePicker value={selectedTime} onChange={setSelectedTime} />
           <button
             onClick={handleConfirmSchedule}
-            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-[var(--indigo)] text-white text-strong font-semibold hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
           >
-            <CalendarClock className="h-3.5 w-3.5" />
             Schedule for {selectedDateLabel} · {selectedTimeLabel}
           </button>
         </div>
@@ -1923,7 +1857,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
             <button
               type="submit"
               disabled={!title.trim() || create.isPending}
-              className="h-8 flex-1 rounded-lg bg-[var(--indigo)] text-caption font-semibold text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
+              className="h-8 flex-1 rounded-[6px] bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
             >
               {create.isPending ? 'Creating…' : 'Create deal'}
             </button>
@@ -2463,7 +2397,7 @@ function SaraCopilot({ msg, onUseDraft }: { msg: Message; onUseDraft: () => void
    * about; the email is the thing being read.
    */
   return (
-    <div className="mb-4 flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[inset_3px_0_0_var(--indigo)] pl-4 pr-2 py-2.5">
+    <div className="mb-4 flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 py-2.5">
       <Sparkles className="h-4 w-4 text-[var(--indigo-text)] flex-shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
@@ -3987,11 +3921,10 @@ export function InboxPage() {
                             disabled={!canSendReply}
                             title={`Send (${MOD_KEY}+Enter)`}
                             className={cn(
-                              'flex items-center gap-2 h-9 px-3.5 sm:px-4 bg-[var(--indigo)] text-white text-strong font-semibold whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
-                              replyMode === 'reply' ? 'rounded-l-xl' : 'rounded-xl',
+                              'flex items-center gap-2 h-9 px-3.5 sm:px-4 bg-[var(--indigo)] text-white text-strong font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
+                              replyMode === 'reply' ? 'rounded-l-xl' : 'rounded-[6px]',
                             )}
                           >
-                            <Send className="h-3.5 w-3.5" />
                             {replyMut.isPending || forwardMut.isPending ? 'Sending...' : replyMode === 'reply' ? 'Send' : 'Forward'}
                           </button>
                           {replyMode === 'reply' && (
@@ -4247,9 +4180,9 @@ export function InboxPage() {
           </button>
           <button
             onClick={() => { setReplyMode(null); setShowCompose(true); }}
-            className="ml-1 flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:bg-[var(--indigo-hover)] transition-colors flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(47,63,156,0.35)]"
+            className="ml-1 flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(47,63,156,0.35)]"
           >
-            <Pencil className="h-3.5 w-3.5" /> Compose
+            Compose
           </button>
         </div>
 
@@ -4341,7 +4274,7 @@ export function InboxPage() {
                     disabled={bulkTriageMut.isPending}
                     title={d.effect}
                     className={cn(
-                      'inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-body font-semibold transition-colors disabled:opacity-40',
+                      'inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] text-body font-medium transition-colors disabled:opacity-40',
                       d.id === 'interested'
                         ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                         : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',

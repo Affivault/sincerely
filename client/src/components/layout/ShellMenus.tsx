@@ -173,7 +173,7 @@ export function CreateButton({ toggle, open, compact, triggerProps }: { toggle: 
       aria-expanded={open}
       title="Create"
       className={cn(
-        'flex flex-shrink-0 items-center justify-center rounded-md bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)] transition-colors hover:bg-[var(--indigo-hover)]',
+        'flex flex-shrink-0 items-center justify-center rounded-[6px] bg-[var(--indigo)] text-white transition-colors hover:bg-[var(--indigo-hover)]',
         compact ? 'h-7 w-7' : 'h-8 w-8',
       )}
     >
