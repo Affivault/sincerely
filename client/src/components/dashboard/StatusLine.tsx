@@ -42,30 +42,35 @@ export function StatusLine() {
   // "3 things need a look - starting with: X" reads as a title and a detail.
   const [title, detail] = lead ? splitHeadline(lead.text) : ['Everything is running', ''];
   const tint = {
-    negative: { dot: 'text-[var(--error)]', box: 'border-[var(--error-border)]' },
-    attention: { dot: 'text-[var(--warning)]', box: 'border-[var(--warning-border)]' },
-    positive: { dot: 'text-[var(--success)]', box: 'border-[var(--border-subtle)]' },
+    negative: { box: 'border-[var(--error-border)] bg-[var(--error-bg)]', icon: 'bg-[var(--bg-surface)] text-[var(--error)]' },
+    attention: { box: 'border-[var(--warning-border)] bg-[var(--warning-bg)]', icon: 'bg-[var(--bg-surface)] text-[var(--warning)]' },
+    positive: { box: 'border-[var(--border-subtle)] bg-[var(--bg-surface)]', icon: 'bg-[var(--success-bg)] text-[var(--success)]' },
   }[tone];
-  // One quiet line on the sheet: an icon in the tone, what it is, the
-  // detail beside it, and a link to act. No tinted slab across the page.
   return (
     <div
       role="status"
       data-status-line={lead?.tone || 'calm'}
-      className={cn('flex min-h-11 items-center gap-3 rounded-lg border bg-[var(--bg-surface)] px-3.5 py-2 shadow-[var(--shadow-sm)]', tint.box)}
+      className={cn('flex items-center gap-4 rounded-xl border px-4 py-3.5 shadow-[var(--shadow-card)]', tint.box)}
     >
-      <Icon className={cn('h-4 w-4 flex-shrink-0', tint.dot)} />
-      <p className="min-w-0 flex-1 truncate text-strong text-[var(--text-secondary)]">
-        <span className="font-semibold text-[var(--text-primary)]">{title}</span>
-        {detail && <span className="ml-2">{detail}</span>}
-        {pilot.length > 0 && (
-          <Link to="/email-accounts?tab=autopilot" className="ml-3 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]" data-autopilot-note>
-            <span className="font-medium text-[var(--text-secondary)]">Autopilot</span> {pilot.join(', ')}{lead ? '' : '. Your campaigns keep sending.'}
-          </Link>
+      <span className={cn('flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg shadow-[var(--shadow-sm)]', tint.icon)}>
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-strong font-semibold text-[var(--text-primary)] truncate">{title}</p>
+        {(detail || pilot.length > 0) && (
+          <p className="mt-0.5 text-body text-[var(--text-secondary)] truncate">
+            {detail}
+            {detail && pilot.length > 0 && <span className="mx-1.5 text-[var(--text-muted)]">·</span>}
+            {pilot.length > 0 && (
+              <Link to="/email-accounts?tab=autopilot" className="hover:text-[var(--text-primary)]" data-autopilot-note>
+                <span className="font-medium text-[var(--text-primary)]">Autopilot</span> {pilot.join(', ')}{lead ? '' : '. Your campaigns keep sending.'}
+              </Link>
+            )}
+          </p>
         )}
-      </p>
+      </div>
       {lead && (
-        <Link to={lead.to} className="inline-flex flex-shrink-0 items-center gap-1 text-strong font-semibold text-[var(--indigo-text)] hover:underline underline-offset-4">
+        <Link to={lead.to} className="btn-secondary flex-shrink-0">
           Review <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       )}

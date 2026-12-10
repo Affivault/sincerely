@@ -158,7 +158,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       id={SIDEBAR_ID}
       aria-label="Sidebar"
       className={cn(
-        'rail fixed bottom-0 left-0 z-40 flex flex-col bg-[var(--bg-desk)] transition-[width,transform,visibility] duration-200 ease-out',
+        'fixed bottom-0 left-0 z-40 flex flex-col bg-[var(--bg-app)] transition-[width,transform,visibility] duration-200 ease-out',
         narrow ? 'w-[264px] border-r border-[var(--border-subtle)] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[232px]',
         // Invisible as well as off-screen, so a closed drawer's links are out of the Tab order.
         narrow && !drawerOpen && 'invisible -translate-x-full shadow-none',
@@ -177,7 +177,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
               </button>
             ) : (
               <>
-                <SincerelyLogo inverted />
+                <SincerelyLogo />
                 <button onClick={toggle} type="button" aria-label="Collapse sidebar" aria-expanded aria-controls={SIDEBAR_ID} title="Collapse sidebar" className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
                   <PanelLeftClose aria-hidden className="h-4 w-4" />
                 </button>
@@ -264,7 +264,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
                 collapsed ? 'justify-center h-10 w-10 mx-auto' : 'gap-2.5 px-2 h-12',
               )}
             >
-              <span aria-hidden className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[var(--indigo)] to-[var(--c-violet)] text-caption font-semibold tracking-wide text-white shadow-[var(--shadow-sm)] ring-2 ring-white/15">
+              <span aria-hidden className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[var(--indigo)] to-[var(--c-violet)] text-caption font-semibold tracking-wide text-white shadow-[var(--shadow-sm)] ring-2 ring-[var(--bg-surface)]">
                 {initials}
               </span>
               {!collapsed && (

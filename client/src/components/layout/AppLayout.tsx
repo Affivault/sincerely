@@ -274,7 +274,7 @@ function AppContent() {
 
   return (
     <div
-      className="min-h-screen bg-[var(--bg-desk)]"
+      className="min-h-screen bg-[var(--bg-app)]"
       style={{ backgroundImage: 'var(--noise), var(--gradient-page)' }}
     >
       {/* First stop in the Tab order, so a keyboard user can jump the sidebar
@@ -309,12 +309,11 @@ function AppContent() {
       {!narrow && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-[35] rounded-[var(--radius-xl)] transition-[left] duration-200 ease-out"
+          className="pointer-events-none fixed z-[35] rounded-[var(--radius-xl)] border border-[var(--border-subtle)] transition-[left] duration-200 ease-out"
           style={{
             top: FRAME_GAP, right: FRAME_GAP, bottom: FRAME_GAP, left: sidebarW,
             // The sheet lifts off the surround: a soft drop shadow painted above the margin fill.
-            // A white letter on an ink-blue desk: an edge, a long soft drop, then the desk itself.
-            boxShadow: '0 0 0 1px var(--desk-edge), 0 30px 60px -30px rgba(0,0,0,0.55), 0 0 0 100vmax var(--bg-desk)',
+            boxShadow: '0 1px 3px rgba(16,24,40,0.07), 0 10px 30px -10px rgba(16,24,40,0.12), 0 0 0 100vmax var(--bg-app)',
           }}
         />
       )}

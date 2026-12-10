@@ -128,7 +128,7 @@ function Head({ title, desc, action }: { title: string; desc?: string; action?: 
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
       <div className="min-w-0">
-        <h2 className="font-display text-heading font-semibold text-[var(--text-primary)] tracking-[-0.015em] leading-tight truncate">{title}</h2>
+        <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em] leading-tight truncate">{title}</h2>
         {desc && <p className="text-body text-[var(--text-tertiary)] leading-tight mt-0.5 truncate">{desc}</p>}
       </div>
       {action && <div className="flex-shrink-0">{action}</div>}

@@ -133,7 +133,7 @@ const config: Config = {
       fontFamily: {
         sans: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],
         /** Titles. The same family as the UI, set tighter and heavier. */
-        display: ['"Bricolage Grotesque"', 'Geist', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"Geist Mono"', 'JetBrains Mono', 'Consolas', 'monospace'],
       },
       boxShadow: {

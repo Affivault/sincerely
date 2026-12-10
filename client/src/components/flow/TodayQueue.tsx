@@ -302,6 +302,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
     <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Show">
       {kinds.map((k) => {
         const n = k === 'all' ? total : counts[k];
+        const Icon = k === 'all' ? Waves : KIND_META[k].icon;
         return (
           <button
             key={k}
@@ -309,13 +310,14 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
             aria-selected={filter === k}
             onClick={() => { setFilter(k); setCursor(0); }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full font-medium transition-colors',
-              mode === 'home' ? 'h-7 px-3 text-body' : 'h-8 px-3.5 text-body',
+              'inline-flex items-center gap-1.5 rounded-md border font-medium transition-colors shadow-[var(--shadow-sm)]',
+              mode === 'home' ? 'h-7 px-2.5 text-caption' : 'h-8 px-3 text-body',
               filter === k
-                ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
             )}
           >
+            <Icon className={cn('h-3.5 w-3.5', filter === k ? 'opacity-80' : 'opacity-60')} />
             {k === 'all' ? 'Everything' : KIND_META[k].label}
             <span className="tabular text-caption opacity-70">{n}</span>
           </button>
@@ -426,7 +428,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
       <section className="space-y-3" data-today>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="section-title">Today</h2>
+            <h2 className="text-title font-bold tracking-tight text-[var(--text-primary)]">Today</h2>
             <p className="text-caption text-[var(--text-tertiary)]">{summary}</p>
           </div>
           <Link to="/flow" className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]" title="The same list, full screen, with keyboard shortcuts">

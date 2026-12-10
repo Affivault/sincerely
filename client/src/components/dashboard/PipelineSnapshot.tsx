@@ -53,7 +53,7 @@ export function PipelineSnapshot() {
     return (
       <section className="panel overflow-hidden" data-pipeline-snapshot="empty">
         <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-          <h2 className="font-display text-heading font-semibold text-[var(--text-primary)] tracking-[-0.015em] leading-tight">Pipeline</h2>
+          <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em] leading-tight">Pipeline</h2>
           <Link to="/deals" className="text-body font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex min-h-6 items-center gap-0.5 transition-colors">
             Deals <ChevronRight className="h-3.5 w-3.5" />
           </Link>
@@ -81,7 +81,7 @@ export function PipelineSnapshot() {
   return (
     <section className="panel overflow-hidden" data-pipeline-snapshot>
       <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-        <h2 className="font-display text-heading font-semibold text-[var(--text-primary)] tracking-[-0.015em] leading-tight">Pipeline</h2>
+        <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em] leading-tight">Pipeline</h2>
         <Link to="/deals" className="text-body font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex min-h-6 items-center gap-0.5 transition-colors">
           Deals <ChevronRight className="h-3.5 w-3.5" />
         </Link>
