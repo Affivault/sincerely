@@ -22,6 +22,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod/v4';
 import { env } from '../config/env.js';
+import { platformSettings } from './platform-settings.service.js';
+import { recordAiCall } from './ai-usage.service.js';
 import { WRITING_STANDARD, sequencePlaybook, sequenceJobs, JOB_WORDS, writingProblems, stripDashes } from '@lemlist/shared';
 
 /* ── Which model ────────────────────────────────────────────────────────
@@ -79,14 +81,31 @@ interface StructuredOpts<T> {
  * null: the caller's fallback is always better than an exception in the
  * middle of an inbox sync.
  */
+/** What one call used, filled in by the provider function for the usage log. */
+interface Meter { input: number; output: number; error: string | null }
+
 async function structured<T>(opts: StructuredOpts<T>): Promise<T | null> {
+  // The owners' switch: every caller already falls back to rules on null.
+  if (platformSettings.isOff('ai')) return null;
   const provider = aiProvider();
-  if (provider === 'llm') return llmStructured(opts);
-  if (provider === 'anthropic') return anthropicStructured(opts);
-  return null;
+  if (!provider) return null;
+  const meter: Meter = { input: 0, output: 0, error: null };
+  const started = Date.now();
+  const out = provider === 'llm' ? await llmStructured(opts, meter) : await anthropicStructured(opts, meter);
+  recordAiCall({
+    feature: opts.label,
+    provider,
+    model: provider === 'llm' ? env.LLM_MODEL : env.RELAY_MODEL,
+    ok: out !== null,
+    inputTokens: meter.input,
+    outputTokens: meter.output,
+    ms: Date.now() - started,
+    error: out === null ? meter.error || 'no usable answer' : null,
+  });
+  return out;
 }
 
-async function anthropicStructured<T>(opts: StructuredOpts<T>): Promise<T | null> {
+async function anthropicStructured<T>(opts: StructuredOpts<T>, meter: Meter): Promise<T | null> {
   const c = getClient();
   if (!c) return null;
   try {
@@ -101,12 +120,16 @@ async function anthropicStructured<T>(opts: StructuredOpts<T>): Promise<T | null
       messages: [{ role: 'user', content: opts.user }],
       output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
     });
+    meter.input = response.usage?.input_tokens ?? 0;
+    meter.output = response.usage?.output_tokens ?? 0;
     if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
       console.warn(`[Relay AI] ${opts.label}: stopped (${response.stop_reason})`);
+      meter.error = `stopped (${response.stop_reason})`;
       return null;
     }
     return (response.parsed_output as T | null) ?? null;
   } catch (err) {
+    meter.error = err instanceof Anthropic.APIError ? `API error ${err.status ?? ''}`.trim() : ((err as Error)?.message || 'request failed');
     if (err instanceof Anthropic.AuthenticationError) {
       console.error('[Relay AI] ANTHROPIC_API_KEY was rejected - falling back to rules');
     } else if (err instanceof Anthropic.RateLimitError) {
@@ -151,7 +174,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function llmStructured<T>(opts: StructuredOpts<T>): Promise<T | null> {
+async function llmStructured<T>(opts: StructuredOpts<T>, meter: Meter): Promise<T | null> {
   if (!env.LLM_API_KEY) return null;
   const shape = jsonSchemaOf(opts.schema as z.ZodType<unknown>);
   if (!shape) return null;
@@ -182,31 +205,42 @@ ${shape}`;
       });
       if (res.status === 401 || res.status === 403) {
         console.error('[Relay AI] LLM_API_KEY was rejected - falling back to rules');
+        meter.error = 'API key rejected';
         return null;
       }
       if (res.status === 402) {
         console.error('[Relay AI] the LLM account is out of credit - falling back to rules');
+        meter.error = 'out of credit';
         return null;
       }
       if (res.status === 429 || res.status >= 500) {
         console.warn(`[Relay AI] ${opts.label}: LLM ${res.status}${attempt < LLM_RETRIES ? ', retrying' : ''}`);
         if (attempt < LLM_RETRIES) { await wait(1000 * 2 ** attempt); continue; }
+        meter.error = res.status === 429 ? 'rate limited (429)' : `server error ${res.status}`;
         return null;
       }
       if (!res.ok) {
         const detail = (await res.text().catch(() => '')).slice(0, 300);
         console.warn(`[Relay AI] ${opts.label}: LLM error ${res.status}: ${detail}`);
+        meter.error = `error ${res.status}`;
         return null;
       }
-      const data = (await res.json()) as { choices?: { finish_reason?: string; message?: { content?: string | null } }[] };
+      const data = (await res.json()) as {
+        choices?: { finish_reason?: string; message?: { content?: string | null } }[];
+        usage?: { prompt_tokens?: number; completion_tokens?: number };
+      };
+      meter.input = data.usage?.prompt_tokens ?? 0;
+      meter.output = data.usage?.completion_tokens ?? 0;
       const choice = data.choices?.[0];
       if (choice?.finish_reason === 'length') {
         console.warn(`[Relay AI] ${opts.label}: stopped (max_tokens)`);
+        meter.error = 'stopped (max_tokens)';
         return null;
       }
       const content = (choice?.message?.content || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
       if (!content) {
         console.warn(`[Relay AI] ${opts.label}: LLM returned nothing`);
+        meter.error = 'empty answer';
         return null;
       }
       let raw: unknown;
@@ -214,11 +248,13 @@ ${shape}`;
         raw = JSON.parse(content);
       } catch {
         console.warn(`[Relay AI] ${opts.label}: LLM answer was not JSON`);
+        meter.error = 'answer was not JSON';
         return null;
       }
       const parsed = opts.schema.safeParse(raw);
       if (!parsed.success) {
         console.warn(`[Relay AI] ${opts.label}: LLM answer did not match the schema`);
+        meter.error = 'answer did not match the schema';
         return null;
       }
       return parsed.data;
@@ -226,6 +262,7 @@ ${shape}`;
       const msg = (err as Error)?.message || String(err);
       if (attempt < LLM_RETRIES) { await wait(1000 * 2 ** attempt); continue; }
       console.warn(`[Relay AI] ${opts.label}: LLM request failed: ${msg}`);
+      meter.error = `request failed: ${msg}`.slice(0, 200);
       return null;
     }
   }

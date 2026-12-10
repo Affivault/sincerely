@@ -24,6 +24,10 @@
  *     the stop-all-sending switch stops every account; bad settings are refused
  *   - bulk actions are bounded, need what each action needs, and one account
  *     failing does not stop the rest; alert switches are kept
+ *   - a platform switch needs a reason to go off, holds until it is turned
+ *     back on, and is logged; prospecting off stops every paid Icypeas call
+ *     but not the owners' balance check; fixed costs are checked
+ *   - ADMIN_EMAILS can narrow the owners but never add anyone
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -396,6 +400,60 @@ console.log('\nBulk actions and alerts');
   const a = await adminInsightsService.alertSettings();
   is('alert switches are kept', a.ready && a.enabled.new_paying === true && a.enabled.icypeas_low === false && a.enabled.payment_failed === true && !('bogus' in a.enabled));
   platformRows = {};
+}
+
+console.log('\nPlatform switches and fixed costs');
+{
+  const { adminPlatformService } = await import('../src/services/admin-platform.service.js');
+  const { platformSettings } = await import('../src/services/platform-settings.service.js');
+  platformRows = {}; audit = []; platformSettings.reset();
+  try { await adminPlatformService.setSwitch(OWNER, 'ai', false, ' '); is('turning a switch off needs a reason', false); }
+  catch (e: any) { is('turning a switch off needs a reason', e?.statusCode === 400); }
+  try { await adminPlatformService.setSwitch(OWNER, 'everything', false, 'x'); is('an unknown switch is refused', false); }
+  catch (e: any) { is('an unknown switch is refused', e?.statusCode === 400); }
+  await adminPlatformService.setSwitch(OWNER, 'prospecting', false, 'Icypeas bill spike');
+  await adminPlatformService.setSwitch(OWNER, 'ai', false, 'model down');
+  is('a switch turned off is off', platformSettings.isOff('prospecting') && platformSettings.isOff('ai') && !platformSettings.isOff('warmup'));
+  is('with who and why', (await platformSettings.get()).switches.prospecting?.reason === 'Icypeas bill spike' && (await platformSettings.get()).switches.prospecting?.by === OWNER);
+  is('and it is in the activity log', audit.some((a) => a.action === 'setting_switches' && a.details?.switch === 'prospecting' && a.details?.on === false));
+
+  const { icypeas } = await import('../src/services/prospect-providers.js');
+  const realFetch = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (url: string) => { seen.push(String(url)); return new Response(JSON.stringify({ success: true, credits: 42 }), { status: 200 }); }) as typeof fetch;
+  let refused = '';
+  try { await icypeas('/find-people', { query: {} }); } catch (e: any) { refused = e?.message || ''; }
+  is('prospecting off: a paid Icypeas call is refused before it leaves', /paused/.test(refused) && !seen.some((u) => u.includes('icypeas')));
+  await icypeas('/a/actions/subscription-information', { email: 'x@y.z' }).catch(() => null);
+  is('but the owners can still read the Icypeas balance', seen.some((u) => u.includes('subscription-information')));
+  globalThis.fetch = realFetch;
+
+  await adminPlatformService.setSwitch(OWNER, 'prospecting', true);
+  is('turned back on, it is on, and the others stay as they were', !platformSettings.isOff('prospecting') && platformSettings.isOff('ai'));
+  await adminPlatformService.setSwitch(OWNER, 'ai', true);
+  is('with every switch on, the setting is gone', !platformRows.switches);
+
+  try { await adminPlatformService.saveFixedCosts(OWNER, [{ name: '', usd_month: 7 }]); is('a fixed cost needs a name', false); }
+  catch (e: any) { is('a fixed cost needs a name', e?.statusCode === 400); }
+  try { await adminPlatformService.saveFixedCosts(OWNER, [{ name: 'Render', usd_month: -1 }]); is('and an amount of 0 or more', false); }
+  catch (e: any) { is('and an amount of 0 or more', e?.statusCode === 400); }
+  await adminPlatformService.saveFixedCosts(OWNER, [{ name: ' Render ', usd_month: '25.005' }, { name: '', usd_month: '' }, { name: 'Supabase', usd_month: 25 }]);
+  const fixed = (await platformSettings.get()).fixed_costs;
+  is('fixed costs are kept, trimmed, blank rows dropped', fixed.length === 2 && fixed[0].name === 'Render' && fixed[0].usd_month === 25.01 && fixed[1].usd_month === 25, JSON.stringify(fixed));
+  platformRows = {}; platformSettings.reset();
+}
+
+console.log('\nThe owner list cannot be widened from the environment');
+{
+  const src = readFileSync(join(root, 'server/src/config/admin.ts'), 'utf8');
+  const { execFileSync } = await import('node:child_process');
+  const probe = (envList: string) => execFileSync(process.execPath, ['--import', 'tsx', '-e',
+    "import('./src/config/admin.ts').then((m) => console.log(JSON.stringify(m.ADMIN_EMAILS)))"],
+  { cwd: join(root, 'server'), env: { ...process.env, ADMIN_EMAILS: envList }, encoding: 'utf8' }).trim();
+  is('the two owners are the default', JSON.parse(probe('')).length === 2 && /steven@usesincerely\.com/.test(src) && /affivault@gmail\.com/.test(src));
+  is('an outsider in ADMIN_EMAILS is ignored', !JSON.parse(probe('intruder@example.com,steven@usesincerely.com')).includes('intruder@example.com'));
+  is('but the list can be narrowed to one owner', JSON.stringify(JSON.parse(probe('affivault@gmail.com'))) === JSON.stringify(['affivault@gmail.com']));
+  is('and a list of only outsiders falls back to the two owners', JSON.parse(probe('intruder@example.com')).length === 2);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

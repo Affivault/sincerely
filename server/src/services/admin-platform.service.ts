@@ -7,6 +7,7 @@ import {
   type AccountOverrides, type AdminSendingReport, type AdminSettingsResponse, type Announcement, type CreditAction,
   type PlanId, type PlanOverride, type PlatformSettings,
   APP_LINK_HOSTS, type AppLinkId, type AppLinks,
+  PLATFORM_SWITCHES, type FixedCost, type PlatformSwitchId,
 } from '@lemlist/shared';
 import { accountControls } from './account-controls.service.js';
 import { adminAccountsService, getUser, writeControls } from './admin-accounts.service.js';
@@ -167,6 +168,36 @@ export const adminPlatformService = {
     const why = String(reason || '').trim().slice(0, 300);
     if (on && !why) throw new AppError('Say why, for the record.', 400);
     await save(actor, 'kill_switch', on ? { reason: why, at: new Date().toISOString(), by: actor } : null, on ? { on, reason: why } : { on });
+    return this.settings();
+  },
+
+  /** Turn one part of the platform off for everyone, or back on. Off needs a reason, for the record. */
+  async setSwitch(actor: string, id: unknown, on: boolean, reason?: string) {
+    const def = PLATFORM_SWITCHES.find((s) => s.id === id);
+    if (!def) throw new AppError('No such switch.', 400);
+    const why = String(reason || '').trim().slice(0, 300);
+    if (!on && !why) throw new AppError('Say why, for the record.', 400);
+    const current = { ...(await platformSettings.get()).switches };
+    if (on) delete current[def.id as PlatformSwitchId];
+    else current[def.id as PlatformSwitchId] = { reason: why, at: new Date().toISOString(), by: actor };
+    await save(actor, 'switches', Object.keys(current).length ? current : null, { switch: def.id, on, ...(on ? {} : { reason: why }) });
+    return this.settings();
+  },
+
+  /** The fixed monthly costs: hosting, tools, anything paid whether or not anyone uses the product. */
+  async saveFixedCosts(actor: string, input: unknown) {
+    const list = Array.isArray(input) ? input : [];
+    if (list.length > 50) throw new AppError('At most 50 fixed costs.', 400);
+    const costs: FixedCost[] = [];
+    for (const raw of list) {
+      const name = String((raw as any)?.name ?? '').trim().slice(0, 60);
+      const usd = Math.round(Number((raw as any)?.usd_month) * 100) / 100;
+      if (!name && !(raw as any)?.usd_month) continue;
+      if (!name) throw new AppError('Every cost needs a name.', 400);
+      if (!Number.isFinite(usd) || usd < 0 || usd > 1_000_000) throw new AppError(`"${name}" needs a monthly amount from 0 to 1,000,000.`, 400);
+      costs.push({ name, usd_month: usd });
+    }
+    await save(actor, 'fixed_costs', costs.length ? costs : null, { count: costs.length, total_usd: Math.round(costs.reduce((a, c) => a + c.usd_month, 0) * 100) / 100 });
     return this.settings();
   },
 

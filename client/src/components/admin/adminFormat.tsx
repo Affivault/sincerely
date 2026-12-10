@@ -1,5 +1,5 @@
 import { Crown } from 'lucide-react';
-import { PLANS, type PlanId, formatDate, formatCredits } from '@lemlist/shared';
+import { PLANS, PLATFORM_SWITCHES, type PlanId, formatDate, formatCredits } from '@lemlist/shared';
 import type { AdminAuditEntry } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
 
@@ -120,6 +120,12 @@ export function describeAudit(e: AdminAuditEntry): string {
       const on = Object.entries(d.enabled || {}).filter(([, v]) => v).length;
       return `Changed the email alerts (${on} on)`;
     }
+    case 'setting_app_links': return 'Changed the Zapier, Make and n8n links';
+    case 'setting_switches': {
+      const name = PLATFORM_SWITCHES.find((x) => x.id === d.switch)?.label || d.switch;
+      return d.on ? `Turned ${name} back on for everyone` : `Turned ${name} off for everyone: “${d.reason}”`;
+    }
+    case 'setting_fixed_costs': return d.count ? `Set the fixed costs: ${d.count} item${d.count === 1 ? '' : 's'}, ${usd(Number(d.total_usd) || 0)} a month` : 'Cleared the fixed costs';
     case 'setting_kill_switch': return d.on ? `Stopped all sending on the platform: “${d.reason}”` : 'Turned sending back on for the platform';
     default: return e.action;
   }

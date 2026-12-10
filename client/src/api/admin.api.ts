@@ -1,7 +1,7 @@
 import { apiClient } from './client';
 import type {
   AccountOverrides, AdminAlertKind, AdminAlertSettings, AdminBulkAction, AdminBulkResult, AdminInsights, AdminAccountDetail, AdminAccountsResponse, AdminBillingReport, AdminSendingReport, AdminSettingsResponse, PlatformSettings, AdminAuditResponse, AdminStats, AdminUsageReport, AdminUserRow, AdminUsersResponse,
-  AppLinks,
+  AppLinks, AdminCostsReport, AdminSystemReport, FixedCost, PlatformSwitchId,
 } from '@lemlist/shared';
 
 const acct = (id: string) => `/admin/accounts/${encodeURIComponent(id)}`;
@@ -56,8 +56,8 @@ export const adminApi = {
     await apiClient.post(`/admin/accounts/${encodeURIComponent(id)}/note`, { note });
   },
 
-  audit: async (limit = 200) =>
-    (await apiClient.get<AdminAuditResponse>('/admin/audit', { params: { limit } })).data,
+  audit: async (limit = 200, filter: { before?: string; action?: string; search?: string } = {}) =>
+    (await apiClient.get<AdminAuditResponse>('/admin/audit', { params: { limit, ...filter } })).data,
 
   billing: async (month?: string) =>
     (await apiClient.get<AdminBillingReport>('/admin/billing', { params: month ? { month } : undefined })).data,
@@ -93,6 +93,9 @@ export const adminApi = {
     (await apiClient.post<AdminSettingsResponse>('/admin/settings/announcement', a || { text: '' })).data,
   saveAppLinks: async (links: AppLinks) => (await apiClient.post<AdminSettingsResponse>('/admin/settings/app-links', links)).data,
   killSwitch: async (on: boolean, reason?: string) => (await apiClient.post<AdminSettingsResponse>('/admin/settings/kill-switch', { on, reason })).data,
+  setSwitch: async (id: PlatformSwitchId, on: boolean, reason?: string) =>
+    (await apiClient.post<AdminSettingsResponse>(`/admin/settings/switches/${id}`, { on, reason })).data,
+  saveFixedCosts: async (costs: FixedCost[]) => (await apiClient.post<AdminSettingsResponse>('/admin/settings/fixed-costs', { costs })).data,
   sending: async () => (await apiClient.get<AdminSendingReport>('/admin/sending')).data,
   setMailboxActive: async (mailboxId: string, active: boolean) => { await apiClient.post(`/admin/mailboxes/${encodeURIComponent(mailboxId)}/active`, { active }); },
 
@@ -100,6 +103,8 @@ export const adminApi = {
   insights: async () => (await apiClient.get<AdminInsights>('/admin/insights')).data,
   alerts: async () => (await apiClient.get<AdminAlertSettings & { ready: boolean }>('/admin/alerts')).data,
   saveAlerts: async (enabled: Partial<Record<AdminAlertKind, boolean>>) => (await apiClient.post<AdminAlertSettings & { ready: boolean }>('/admin/alerts', { enabled })).data,
+  costs: async (days: number) => (await apiClient.get<AdminCostsReport>('/admin/costs', { params: { days } })).data,
+  system: async () => (await apiClient.get<AdminSystemReport>('/admin/system')).data,
   bulk: async (action: AdminBulkAction, ids: string[], opts: { amount?: number; note?: string; reason?: string } = {}) =>
     (await apiClient.post<AdminBulkResult>('/admin/bulk', { action, ids, ...opts }, { timeout: 120_000 })).data,
 };

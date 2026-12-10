@@ -6,6 +6,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { adminControlService as ctl } from '../services/admin-control.service.js';
 import { adminPlatformService as platform } from '../services/admin-platform.service.js';
 import { adminInsightsService as insights } from '../services/admin-insights.service.js';
+import { adminOpsService as ops } from '../services/admin-ops.service.js';
 
 /** An admin action: its result as JSON, or 204 when it has none. */
 const act = (fn: (req: AuthRequest) => Promise<unknown>) => async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -143,7 +144,8 @@ export const adminController = {
   async audit(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const limit = Number(req.query.limit) || 200;
-      res.json(await adminAccountsService.auditLog(limit));
+      const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+      res.json(await adminAccountsService.auditLog(limit, undefined, { before: str(req.query.before), action: str(req.query.action), search: str(req.query.search) }));
     } catch (err) { next(err); }
   },
 
@@ -193,6 +195,8 @@ export const adminController = {
   saveAnnouncement: act((req) => platform.saveAnnouncement(req.userEmail!, req.body)),
   saveAppLinks: act((req) => platform.saveAppLinks(req.userEmail!, req.body)),
   killSwitch: act((req) => platform.setKillSwitch(req.userEmail!, req.body?.on === true, req.body?.reason)),
+  setSwitch: act((req) => platform.setSwitch(req.userEmail!, req.params.id, req.body?.on !== false, req.body?.reason)),
+  saveFixedCosts: act((req) => platform.saveFixedCosts(req.userEmail!, req.body?.costs)),
   sending: act(() => platform.sending()),
   mailboxActive: act((req) => platform.setMailboxActive(req.userEmail!, req.params.mailboxId, req.body?.active !== false)),
   overrides: act((req) => platform.setOverrides(req.userEmail!, req.params.id, req.body)),
@@ -201,5 +205,7 @@ export const adminController = {
   insights: act(() => insights.insights()),
   alerts: act(() => insights.alertSettings()),
   saveAlerts: act((req) => insights.saveAlertSettings(req.userEmail!, req.body?.enabled || {})),
+  costs: act((req) => ops.costs(req.query.days)),
+  system: act(() => ops.system()),
   bulk: act((req) => insights.bulk(req.userEmail!, req.body?.action, req.body?.ids, { amount: req.body?.amount, note: req.body?.note, reason: req.body?.reason })),
 };

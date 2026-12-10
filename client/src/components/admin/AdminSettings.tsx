@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, BellRing, Coins, DoorOpen, Layers, Megaphone, Plug } from 'lucide-react';
-import { APP_LINK_HOSTS, CREDIT_ACTION_LABELS, formatDateTime, type AdminAlertKind, type AppLinkId, type AppLinks, type AdminSettingsResponse, type CreditAction, type PlanId, type PlatformSettings, type SignupMode } from '@lemlist/shared';
+import { AlertTriangle, BellRing, Coins, DoorOpen, Layers, Megaphone, Plug, Plus, Power, Receipt, Trash2 } from 'lucide-react';
+import { APP_LINK_HOSTS, CREDIT_ACTION_LABELS, PLATFORM_SWITCHES, formatDateTime, type PlatformSwitchDef, type AdminAlertKind, type AppLinkId, type AppLinks, type AdminSettingsResponse, type CreditAction, type PlanId, type PlatformSettings, type SignupMode } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
 import { Spinner } from '../ui/Spinner';
@@ -17,6 +17,12 @@ import { Banner, Card, errMsg, inputBase, inputCls, useAdminAction } from './adm
  */
 export function AdminSettings() {
   const { data, isLoading, isError, error } = useQuery({ queryKey: ['admin', 'settings'], queryFn: adminApi.settings });
+  // Links from System and Costs land on one card (#switches, #fixed-costs) once it is drawn.
+  const loaded = !!data;
+  useEffect(() => {
+    if (!loaded || !window.location.hash) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [loaded]);
 
   if (isLoading) return <><AdminHeader title="Settings" /><div className="flex justify-center py-16"><Spinner size="lg" /></div></>;
   if (isError || !data) return <><AdminHeader title="Settings" /><p className="text-body text-[var(--text-tertiary)]">{errMsg(error, 'Settings could not be loaded.')}</p></>;
@@ -26,12 +32,14 @@ export function AdminSettings() {
       <AdminHeader title="Settings" sub="Applies to every account, within half a minute, with no deploy. Blank means the default." />
       <div className="space-y-4">
         {!data.ready && <Banner tone="warn" icon={AlertTriangle}>Run database migration 102 to save settings. Until then the platform runs on its defaults.</Banner>}
+        <SwitchesCard data={data} />
         <AlertsCard />
         <SignupsCard data={data} />
         <AnnouncementCard data={data} />
         <AppLinksCard data={data} />
         <PlansCard data={data} />
         <PricesCard data={data} />
+        <FixedCostsCard data={data} />
       </div>
     </>
   );
@@ -311,5 +319,114 @@ function AlertsCard() {
         ))}
       </div>
     </Card>
+  );
+}
+
+/* ─── Switches: one part of the platform off for everyone ──────────────── */
+
+function SwitchesCard({ data }: { data: AdminSettingsResponse }) {
+  const off = PLATFORM_SWITCHES.filter((s) => data.settings.switches?.[s.id]).length;
+  return (
+    <div id="switches" className="scroll-mt-6">
+      <Card title="Switches" icon={Power} aside={<Stamp data={data} k="switches" />}>
+        <p className="text-caption text-[var(--text-tertiary)] -mt-1 mb-3">
+          Turn a part of Sincerely off for every account at once, for an outage, a cost spike or abuse. {off ? `${off} off right now.` : 'Everything is on.'} To stop all sending, use Sending.
+        </p>
+        <div>
+          {PLATFORM_SWITCHES.map((s) => <SwitchRow key={s.id} def={s} data={data} />)}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function SwitchRow({ def, data }: { def: PlatformSwitchDef; data: AdminSettingsResponse }) {
+  const confirm = useConfirm();
+  const saved = useSaved();
+  const state = data.settings.switches?.[def.id];
+  const [reason, setReason] = useState('');
+  const mut = useAdminAction(
+    (on: boolean) => adminApi.setSwitch(def.id, on, reason),
+    (_r, on) => (on ? `${def.label} is back on.` : `${def.label} is off for everyone.`),
+    'The switch could not be changed.',
+  );
+  const flip = (on: boolean) => mut.mutate(on, { onSuccess: (r) => { saved(r); setReason(''); } });
+
+  return (
+    <div className="py-3 first:pt-0 last:pb-0 border-b border-[var(--border-subtle)] last:border-0">
+      <div className="flex items-start gap-3 flex-wrap sm:flex-nowrap">
+        <div className="min-w-0 flex-1">
+          <p className="text-body font-medium text-[var(--text-primary)] inline-flex items-center gap-2">
+            <span className={cn('h-1.5 w-1.5 rounded-full', state ? 'bg-red-500' : 'bg-emerald-500')} />
+            {def.label}
+            <span className="text-caption font-normal text-[var(--text-tertiary)]">{state ? 'Off' : 'On'}</span>
+          </p>
+          <p className="text-caption text-[var(--text-tertiary)] mt-0.5">
+            {state ? <>Off since {formatDateTime(state.at)} by {state.by}: “{state.reason}”</> : <>Turning it off: {def.off}</>}
+          </p>
+        </div>
+        {state ? (
+          <Button variant="secondary" size="sm" disabled={mut.isPending} onClick={() => confirm({ title: `Turn ${def.label} back on?`, body: 'It works again for every account within half a minute.', confirmLabel: 'Turn on' }, () => flip(true))}>
+            Turn on
+          </Button>
+        ) : (
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why, for the record" aria-label={`Why turn off ${def.label}`} className={cn(inputBase, 'flex-1 sm:w-52')} maxLength={300} />
+            <Button variant="danger" size="sm" disabled={mut.isPending || !reason.trim()} onClick={() => confirm({ title: `Turn off ${def.label}?`, body: def.off, confirmLabel: 'Turn off', tone: 'danger' }, () => flip(false))}>
+              Turn off
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Fixed costs: the bills that come whether or not anyone uses it ───── */
+
+interface CostDraft { name: string; usd: string }
+
+function FixedCostsCard({ data }: { data: AdminSettingsResponse }) {
+  const saved = useSaved();
+  const fromData = (): CostDraft[] => (data.settings.fixed_costs || []).map((c) => ({ name: c.name, usd: String(c.usd_month) }));
+  const [rows, setRows] = useState<CostDraft[]>(fromData);
+  useEffect(() => { setRows(fromData()); }, [data.settings.fixed_costs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clean = rows.filter((r) => r.name.trim() || r.usd.trim()).map((r) => ({ name: r.name.trim(), usd_month: Number(r.usd) }));
+  const total = clean.reduce((a, c) => a + (Number.isFinite(c.usd_month) ? c.usd_month : 0), 0);
+  const changed = JSON.stringify(clean) !== JSON.stringify(data.settings.fixed_costs || []);
+  const mut = useAdminAction(() => adminApi.saveFixedCosts(clean), 'Fixed costs saved.', 'Fixed costs could not be saved.');
+  const set = (i: number, patch: Partial<CostDraft>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+
+  return (
+    <div id="fixed-costs" className="scroll-mt-6">
+      <Card title="Fixed costs" icon={Receipt} aside={<Stamp data={data} k="fixed_costs" />}>
+        <p className="text-caption text-[var(--text-tertiary)] -mt-1 mb-3">
+          Hosting, the database, email relay, tools: what you pay each month whatever the usage. Costs takes them off the profit, so it is the real one.
+        </p>
+        <div className="space-y-2">
+          {rows.map((r, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input value={r.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="Render, Supabase, Google Workspace…" aria-label="Cost name" className={cn(inputBase, 'flex-1')} maxLength={60} />
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-body text-[var(--text-tertiary)]">$</span>
+                <input value={r.usd} onChange={(e) => set(i, { usd: e.target.value.replace(/[^0-9.]/g, '') })} inputMode="decimal" placeholder="0" aria-label="A month in US dollars" className={cn(inputBase, 'w-28 pl-6 text-right tabular')} />
+              </div>
+              <span className="text-caption text-[var(--text-tertiary)] w-12">/month</span>
+              <button onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} aria-label="Remove this cost" className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]">
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 mt-3 flex-wrap">
+          <Button variant="ghost" size="sm" onClick={() => setRows((rs) => [...rs, { name: '', usd: '' }])} disabled={rows.length >= 50}>
+            <Plus className="h-3.5 w-3.5" /> Add a cost
+          </Button>
+          <span className="flex-1" />
+          <span className="text-body text-[var(--text-secondary)] tabular">${total.toLocaleString(undefined, { maximumFractionDigits: 2 })} a month</span>
+          <Button size="sm" disabled={!changed || mut.isPending} onClick={() => mut.mutate(undefined, { onSuccess: saved })}>Save</Button>
+        </div>
+      </Card>
+    </div>
   );
 }

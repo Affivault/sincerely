@@ -20,6 +20,7 @@ import { billingController } from './controllers/billing.controller.js';
 import { openApiDocument } from '@lemlist/shared';
 import { buildPublicApiRouter, publicApiErrorHandler } from './public-api/core.js';
 import { HANDLERS as publicApiHandlers } from './public-api/handlers.js';
+import { platformSettings } from './services/platform-settings.service.js';
 import { env } from './config/env.js';
 
 const app = express();
@@ -120,7 +121,12 @@ app.get('/v1/openapi.json', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=300');
   res.json(openApiDocument(env.API_BASE_URL));
 });
-app.use('/v1', buildPublicApiRouter(publicApiHandlers), publicApiErrorHandler);
+// The owners can switch the public API off for everyone from the admin backend.
+app.use('/v1', (_req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (!platformSettings.isOff('public_api')) return next();
+  res.setHeader('Retry-After', '600');
+  res.status(503).json({ error: { type: 'api_error', code: 'service_paused', message: 'The Sincerely API is paused for maintenance. Try again later.' } });
+}, buildPublicApiRouter(publicApiHandlers), publicApiErrorHandler);
 
 // Routes (authenticated)
 app.use('/api/v1', routes);

@@ -62,6 +62,8 @@ adminRoutes.post('/settings/signups', adminController.saveSignups);
 adminRoutes.post('/settings/announcement', adminController.saveAnnouncement);
 adminRoutes.post('/settings/app-links', adminController.saveAppLinks);
 adminRoutes.post('/settings/kill-switch', adminController.killSwitch);
+adminRoutes.post('/settings/switches/:id', adminController.setSwitch);
+adminRoutes.post('/settings/fixed-costs', adminController.saveFixedCosts);
 adminRoutes.get('/sending', adminController.sending);
 adminRoutes.post('/mailboxes/:mailboxId/active', adminController.mailboxActive);
 
@@ -70,3 +72,7 @@ adminRoutes.get('/insights', adminController.insights);
 adminRoutes.get('/alerts', adminController.alerts);
 adminRoutes.post('/alerts', adminController.saveAlerts);
 adminRoutes.post('/bulk', adminController.bulk);
+
+// What the business costs to run, and whether every part of it is up.
+adminRoutes.get('/costs', adminController.costs);
+adminRoutes.get('/system', adminController.system);
