@@ -62,7 +62,7 @@ function Figure({
       </p>
       <p
         className={cn(
-          'mt-1.5 text-display font-medium leading-none tabular-nums tracking-[-0.02em]',
+          'mt-1.5 font-display text-hero font-semibold leading-none tabular-nums tracking-[-0.02em]',
           'text-[var(--text-primary)]',
         )}
       >

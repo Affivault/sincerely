@@ -50,8 +50,8 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
             {section.name}
           </span>
         )}
-        {/* shadcn TabsList: a muted pill, the open tab raised in white. */}
-        <div className="flex items-center gap-0.5 h-8 p-0.5 rounded-lg bg-[var(--bg-elevated)] flex-shrink-0">
+        {/* The open tab is filled in ink; the rest are words. */}
+        <div className="flex items-center gap-1 flex-shrink-0">
         {section.tabs.filter((tab) => !tab.hidden || active?.href === tab.href).map((tab) => {
           const on = active?.href === tab.href;
           return (
@@ -60,8 +60,8 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
               to={tab.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex items-center gap-1.5 h-7 px-2.5 text-strong font-medium whitespace-nowrap transition-[color,background-color,box-shadow] flex-shrink-0 rounded-md',
-                on ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                'relative flex items-center gap-1.5 h-8 px-3 text-strong font-medium whitespace-nowrap transition-[color,background-color] flex-shrink-0 rounded-full',
+                on ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]' : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
               )}
             >
               <tab.icon className={cn('h-3.5 w-3.5', on ? 'opacity-90' : 'opacity-60')} strokeWidth={1.8} />

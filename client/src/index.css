@@ -1016,9 +1016,9 @@
   .page-title {
     font-family: var(--font-display);
     font-size: 30px;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.012em;
     font-variation-settings: 'opsz' 96;
     color: var(--text-primary);
   }

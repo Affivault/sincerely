@@ -79,7 +79,7 @@ export function StatCard({
         )}
       </div>
 
-      <div className="mt-3 text-hero font-medium text-[var(--text-primary)] tabular leading-none tracking-[-0.025em]">
+      <div className="mt-3 font-display text-hero font-semibold text-[var(--text-primary)] tabular leading-none tracking-[-0.025em]">
         {value}
       </div>
       {hint && <div className="mt-2 text-body text-[var(--text-tertiary)] truncate">{hint}</div>}
