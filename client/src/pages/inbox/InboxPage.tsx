@@ -656,7 +656,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 // nowhere to keep files until then, so it carries none.
                 disabled={!canSend || files.count > 0}
                 title={files.count > 0 ? 'Scheduled emails cannot carry attachments yet - send now, or remove the files' : 'Schedule send'}
-                className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-strong font-medium transition-all disabled:opacity-40 ${
+                className={`flex items-center gap-1.5 h-9 px-3 rounded-md text-strong font-medium transition-all disabled:opacity-40 ${
                   showSchedule
                     ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] border border-[rgba(47,63,156,0.25)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -687,7 +687,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 onSend({ to, subject, body: b.body, body_html: b.body_html, smtp_account_id: senderId || undefined, attachments, nudge_days: nudgeDays });
               }}
               disabled={!canSend}
-              className="flex items-center gap-2 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+              className="flex items-center gap-2 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
             >
               {sending ? 'Sending…' : 'Send'}
             </button>
@@ -1120,7 +1120,7 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
           <CustomTimePicker value={selectedTime} onChange={setSelectedTime} />
           <button
             onClick={handleConfirmSchedule}
-            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
           >
             Schedule for {selectedDateLabel} · {selectedTimeLabel}
           </button>
@@ -1858,7 +1858,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
             <button
               type="submit"
               disabled={!title.trim() || create.isPending}
-              className="h-8 flex-1 rounded-[6px] bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
+              className="h-8 flex-1 rounded-md bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
             >
               {create.isPending ? 'Creating…' : 'Create deal'}
             </button>
@@ -3917,7 +3917,7 @@ export function InboxPage() {
                             title={`Send (${MOD_KEY}+Enter)`}
                             className={cn(
                               'flex items-center gap-2 h-8 px-3.5 bg-[var(--indigo)] text-white text-body font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
-                              replyMode === 'reply' ? 'rounded-l-[6px]' : 'rounded-[6px]',
+                              replyMode === 'reply' ? 'rounded-l-md' : 'rounded-md',
                             )}
                           >
                             {replyMut.isPending || forwardMut.isPending ? 'Sending...' : replyMode === 'reply' ? 'Send' : 'Forward'}
@@ -3933,7 +3933,7 @@ export function InboxPage() {
                               // nowhere to keep files until then.
                               disabled={replyEditor.isEmpty || replyMut.isPending || replyFiles.count > 0}
                               title={replyFiles.count > 0 ? 'Scheduled replies cannot carry attachments yet - send now, or remove the files' : 'Schedule send'}
-                              className="flex items-center justify-center w-8 h-8 rounded-r-[6px] border-l border-white/20 bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40"
+                              className="flex items-center justify-center w-8 h-8 rounded-r-md border-l border-white/20 bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40"
                             >
                               <CalendarClock className="h-3.5 w-3.5" />
                             </button>
@@ -3961,7 +3961,7 @@ export function InboxPage() {
                     <div className="w-full flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1.5 hover:border-[var(--border-strong)] transition-colors">
                       <button
                         onClick={() => { setShowCompose(false); setReplyMode('reply'); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }}
-                        className="group flex-1 min-w-0 flex items-center gap-2.5 h-10 pl-1.5 pr-2 rounded-[6px] text-left hover:bg-[var(--bg-hover)] transition-colors"
+                        className="group flex-1 min-w-0 flex items-center gap-2.5 h-10 pl-1.5 pr-2 rounded-md text-left hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <Avatar name={threadContactName || undefined} email={threadContactEmail || undefined} size="md" />
                         <span className="flex-1 min-w-0 truncate text-strong text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]">
@@ -4269,7 +4269,7 @@ export function InboxPage() {
                     disabled={bulkTriageMut.isPending}
                     title={d.effect}
                     className={cn(
-                      'inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] text-body font-medium transition-colors disabled:opacity-40',
+                      'inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-body font-medium transition-colors disabled:opacity-40',
                       d.id === 'interested'
                         ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                         : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',

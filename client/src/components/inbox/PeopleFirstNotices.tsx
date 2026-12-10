@@ -152,7 +152,7 @@ export function MailKindBar({ messageId, kind }: { messageId: string; kind: Mail
       <button
         onClick={() => move.mutate('person')}
         disabled={move.isPending}
-        className="ml-auto inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+        className="ml-auto inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
       >
         {move.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <UserCheck className="h-3 w-3" />}
         This is a person

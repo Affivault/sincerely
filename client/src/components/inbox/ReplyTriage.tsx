@@ -216,7 +216,7 @@ export function ReplyTriage({ messageId, contactId, decision, leadId }: {
               ? 'This thread is not linked to a contact yet, so there is nobody to make a lead about.'
               : d.effect}
             className={cn(
-              'group w-full flex items-center gap-2 h-9 px-3 rounded-[6px] text-body font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
+              'group w-full flex items-center gap-2 h-9 px-3 rounded-md text-body font-semibold text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
               primary
                 ? 'border border-[rgba(47,63,156,0.25)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[rgba(47,63,156,0.14)]'
                 : d.id === 'not_interested'

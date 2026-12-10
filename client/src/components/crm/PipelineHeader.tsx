@@ -90,7 +90,7 @@ function Flag({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+        'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
       )}
     >
       <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', tone === 'rose' ? 'bg-rose-500' : 'bg-amber-500')} />

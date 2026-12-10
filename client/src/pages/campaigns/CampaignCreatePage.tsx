@@ -2310,7 +2310,7 @@ export function CampaignCreatePage() {
                 [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
               ]), () => setShowLaunchConfirm(true))}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-[6px] px-4 text-strong font-medium transition-colors',
+                'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-medium transition-colors',
                 isReady && !(sendMode === 'schedule' && !scheduleAt)
                   ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
@@ -3267,7 +3267,7 @@ function IssuesMenu({ sections, total, onGo }: {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-[6px] text-caption font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
       >
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         {total} {total === 1 ? 'thing' : 'things'} to fix

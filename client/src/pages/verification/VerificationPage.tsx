@@ -252,7 +252,7 @@ export function VerificationPage() {
               <button
                 type="submit"
                 disabled={!emailInput || isPending}
-                className="inline-flex items-center gap-1.5 px-4 h-11 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40 transition-all"
+                className="inline-flex items-center gap-1.5 px-4 h-11 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40 transition-all"
               >
                 {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                 Verify
@@ -324,7 +324,7 @@ export function VerificationPage() {
               <button
                 disabled={batchMut.isPending || stats.unverified === 0}
                 onClick={() => batchMut.mutate()}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-all flex-shrink-0"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-all flex-shrink-0"
               >
                 {batchMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
                 {batchMut.isPending ? 'Running…' : stats.unverified > 100 ? `Verify next 100 of ${stats.unverified.toLocaleString()}` : `Verify ${stats.unverified} pending`}

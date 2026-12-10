@@ -26,7 +26,16 @@ export interface ProspectProvider {
    * `hint` is the search-row snapshot, for providers whose email finder works
    * from a name and a company rather than their own person id.
    */
-  enrichEmail(personId: string, hint?: Partial<ProspectPerson>): Promise<{ email: string | null; person?: Partial<ProspectPerson> }>;
+  enrichEmail(personId: string, hint?: Partial<ProspectPerson>): Promise<{
+    email: string | null;
+    person?: Partial<ProspectPerson>;
+    /**
+     * How sure the provider is the address delivers, in Icypeas's words
+     * (ultra_sure, very_sure, probable...), when it said. Kept so a found
+     * email is graded at once instead of starting as "not checked".
+     */
+    certainty?: string | null;
+  }>;
   /** How many people match, without spending credits. Null when the provider can't say for free. */
   count?(filters: ProspectSearchFilters): Promise<number | null>;
   /**
@@ -432,17 +441,30 @@ function remember(person: ProspectPerson) {
   });
 }
 
-/** One finished email search: the address, or null when Icypeas found none. */
-export function icypeasEmailFromItem(item: any): string | null {
+/**
+ * One finished email search: the address and how sure Icypeas is of it, or
+ * a null email when it found none. The certainty sits on the email entry
+ * (`{ email, certainty: 'ultra_sure' }`); it used to be thrown away, so every
+ * found email started as unchecked although Icypeas had already graded it.
+ */
+export function icypeasFoundEmail(item: any): { email: string | null; certainty: string | null } {
   const results = item?.results;
   const emails: any[] = Array.isArray(results?.emails) ? results.emails
     : Array.isArray(results) ? results.flatMap((r: any) => (Array.isArray(r?.emails) ? r.emails : [r]))
     : Array.isArray(item?.emails) ? item.emails : [];
   for (const e of emails) {
     const address = typeof e === 'string' ? e : e?.email;
-    if (typeof address === 'string' && address.includes('@')) return address.trim();
+    if (typeof address === 'string' && address.includes('@')) {
+      const certainty = typeof e?.certainty === 'string' && e.certainty.trim() ? e.certainty.trim().toLowerCase() : null;
+      return { email: address.trim(), certainty };
+    }
   }
-  return null;
+  return { email: null, certainty: null };
+}
+
+/** One finished email search: the address, or null when Icypeas found none. */
+export function icypeasEmailFromItem(item: any): string | null {
+  return icypeasFoundEmail(item).email;
 }
 
 /*
@@ -552,7 +574,8 @@ export const icypeasProvider: ProspectProvider = {
     const searchId = started?.item?._id || started?._id;
     if (!searchId) throw new Error('Provider error: Icypeas did not return a search id');
     const item = await icypeasAwait(String(searchId), 'email-search');
-    return { email: ICYPEAS_NOT_FOUND.has(item.status) ? null : icypeasEmailFromItem(item) };
+    if (ICYPEAS_NOT_FOUND.has(item.status)) return { email: null };
+    return icypeasFoundEmail(item);
   },
 };
 

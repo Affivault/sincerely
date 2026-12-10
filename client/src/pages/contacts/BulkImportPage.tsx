@@ -1304,7 +1304,7 @@ export function BulkImportPage() {
           <div className="sticky bottom-0 z-10 -mx-1 px-1 py-3 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_-8px_16px_-12px_rgba(0,0,0,0.25)]" data-import-actions>
             <button
               onClick={reset}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all flex-shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all flex-shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Pick a different file</span>
@@ -1329,7 +1329,7 @@ export function BulkImportPage() {
                 [!listChoiceValid, 'Choose a list, name a new one, or switch to "No list"'],
               ]), startImport)}
               className={cn(
-                'inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
+                'inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
                 (!mappingValid || (importableCount === 0 && !(keepHeld && holdable.length > 0)) || !listChoiceValid) && BLOCKED_CLASS,
               )}
             >
@@ -1610,7 +1610,7 @@ export function BulkImportPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={reset}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Import another file
@@ -1634,7 +1634,7 @@ export function BulkImportPage() {
               {targetListId && completedResult.imported > 0 && filedAs === 'prospect' && (
                 <button
                   onClick={() => navigate(`/campaigns/new?list=${targetListId}`)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
                   data-start-campaign
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -1647,7 +1647,7 @@ export function BulkImportPage() {
                   const base = filedAs === 'contact' ? '/contacts' : '/leads';
                   navigate(targetListId ? `${base}?list=${targetListId}` : base);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
               >
                 {filedAs === 'contact' ? 'View contacts' : 'View leads'}
                 <ArrowRight className="h-3.5 w-3.5" />

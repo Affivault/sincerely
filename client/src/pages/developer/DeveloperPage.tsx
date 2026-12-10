@@ -421,7 +421,7 @@ export function DeveloperPage() {
               <button
                 onClick={() => createEndpointMutation.mutate()}
                 disabled={!webhookUrl || webhookEvents.length === 0 || createEndpointMutation.isPending}
-                className="flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
+                className="flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
               >
                 Create webhook
               </button>
@@ -569,7 +569,7 @@ export function DeveloperPage() {
               <button
                 onClick={connectExtension}
                 disabled={connectingExtension}
-                className="flex-shrink-0 flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
+                className="flex-shrink-0 flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
               >
                 {connectingExtension ? 'Connecting…' : extensionConnected ? 'Reconnect' : 'Connect extension'}
               </button>
@@ -588,7 +588,7 @@ export function DeveloperPage() {
               </button>
             <button
               onClick={() => setShowCreateKey(true)}
-              className="flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white hover:bg-[var(--indigo-hover)] transition-colors"
+              className="flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white hover:bg-[var(--indigo-hover)] transition-colors"
             >
               Create key
             </button>
@@ -734,7 +734,7 @@ export function DeveloperPage() {
               <button
                 onClick={() => createKeyMutation.mutate()}
                 disabled={!keyName || createKeyMutation.isPending}
-                className="flex items-center gap-2 rounded-[6px] bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
+                className="flex items-center gap-2 rounded-md bg-[var(--indigo)] px-4 py-2 text-strong font-medium text-white disabled:opacity-50 hover:bg-[var(--indigo-hover)] transition-colors"
               >
                 Generate key
               </button>

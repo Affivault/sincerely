@@ -2,7 +2,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import net from 'net';
 import { AppError } from '../middleware/error.middleware.js';
 import type { DcsVerificationResult } from '@lemlist/shared';
-import { CREDIT_PRICES } from '@lemlist/shared';
+import { CREDIT_PRICES, mailboxNotChecked } from '@lemlist/shared';
 import { fireEvent } from './webhook.service.js';
 import {
   noteSmtpOutcome,
@@ -536,6 +536,69 @@ async function saveResult(contactId: string, userId: string, result: DcsVerifica
   return error;
 }
 
+/** Icypeas certainties that are a real grade of the mailbox, worth keeping without a second check. */
+const GRADED_CERTAINTIES = new Set(['ultra_sure', 'very_sure', 'probable']);
+
+/**
+ * The result an email finder's own certainty is worth, or null when it is
+ * not a grade (missing, or a word we don't know). Same scale as a paid
+ * Icypeas verification: ultra/very sure is Valid 100, probable Valid 85.
+ */
+export function resultFromFinderCertainty(email: string, certainty: string | null | undefined): DcsVerificationResult | null {
+  const c = String(certainty || '').trim().toLowerCase();
+  if (!GRADED_CERTAINTIES.has(c) || !checkSyntax(email)) return null;
+  const base: DcsVerificationResult = {
+    // The finder found it on this domain, so the domain takes mail.
+    email, syntax_ok: true, domain_ok: true, smtp_ok: false, smtp_checked: false, score: 60, fail_reason: null, verified_by: 'icypeas',
+  };
+  return resultFromCertainty(base, c, 'FOUND');
+}
+
+/**
+ * Keep the grade the email finder gave a revealed address. Free: the
+ * finder already charged for the search. Never overwrites a real verdict
+ * (a mailbox check, a bounce); only an address that has none, or only the
+ * free check's "could not reach the mail server". Returns whether it saved.
+ */
+export async function recordFinderGrade(contactId: string, userId: string, email: string, certainty: string | null | undefined): Promise<boolean> {
+  const result = resultFromFinderCertainty(email, certainty);
+  if (!result) return false;
+  const { data: contact } = await supabaseAdmin
+    .from('contacts')
+    .select('email, is_bounced, dcs_verified_at, dcs_score, dcs_syntax_ok, dcs_domain_ok, dcs_smtp_ok, dcs_fail_reason, email_verified_by')
+    .eq('id', contactId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (!contact || contact.is_bounced) return false;
+  if (String(contact.email || '').toLowerCase() !== email.toLowerCase()) return false;
+  if (contact.dcs_verified_at && !mailboxNotChecked(contact)) return false;
+  const error = await saveResult(contactId, userId, result);
+  if (error) {
+    console.warn(`[Verification] Could not keep the finder's grade for ${contactId}: ${error.message}`);
+    return false;
+  }
+  return true;
+}
+
+/** The verdict on file, when a fresh result that reached no mail server should not replace it. */
+export function keptVerdict(existing: any, fresh: DcsVerificationResult): DcsVerificationResult | null {
+  // Only the free check's shrug yields; a fresh Icypeas answer is news.
+  if (fresh.smtp_checked || fresh.verified_by === 'icypeas' || !fresh.syntax_ok || !fresh.domain_ok) return null;
+  if (!existing?.dcs_verified_at || typeof existing.dcs_smtp_ok !== 'boolean') return null;
+  if (existing.email_verified_by !== 'icypeas' && existing.email_verified_by !== 'mail_server') return null;
+  return {
+    email: fresh.email,
+    syntax_ok: existing.dcs_syntax_ok !== false,
+    domain_ok: existing.dcs_domain_ok !== false,
+    smtp_ok: existing.dcs_smtp_ok,
+    smtp_checked: true,
+    score: typeof existing.dcs_score === 'number' ? existing.dcs_score : fresh.score,
+    fail_reason: existing.dcs_fail_reason ?? null,
+    verified_by: existing.email_verified_by,
+    ...(fresh.deep_skipped ? { deep_skipped: fresh.deep_skipped } : {}),
+  };
+}
+
 /**
  * Verify a contact and store DCS results.
  */
@@ -547,7 +610,7 @@ export async function verifyContact(
 ): Promise<DcsVerificationResult> {
   const { data: contact } = await supabaseAdmin
     .from('contacts')
-    .select('email, user_id, is_bounced')
+    .select('email, user_id, is_bounced, dcs_verified_at, dcs_score, dcs_syntax_ok, dcs_domain_ok, dcs_smtp_ok, dcs_fail_reason, email_verified_by')
     .eq('id', contactId)
     .eq('user_id', userId)
     .maybeSingle();
@@ -557,6 +620,16 @@ export async function verifyContact(
   const result = opts.deep
     ? await verifyEmailDeep(contact.email, contact.is_bounced ? 1 : 0, opts.charge === false ? {} : { chargeUserId: userId })
     : await verifyEmail(contact.email, contact.is_bounced ? 1 : 0);
+
+  /*
+   * A free check that got no answer from the mail server says nothing new,
+   * so it does not replace a real mailbox verdict already on file (a paid
+   * check, or the grade the email finder gave on reveal). Standing searches
+   * run this free check straight after a reveal, and on a host without
+   * port 25 it used to turn every graded "Valid" back into a 60.
+   */
+  const kept = keptVerdict(contact, result);
+  if (kept) return kept;
 
   const updateErr = await saveResult(contactId, userId, result);
   if (updateErr) throw new Error(`Failed to save verification result: ${updateErr.message}`);

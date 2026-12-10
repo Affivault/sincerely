@@ -23,10 +23,11 @@ import { addRecentItem } from '../../lib/recentItems';
 import { openModals } from '../ui/Modal';
 import { X, ExternalLink, Mail, Building2, Briefcase, Phone, Linkedin, Globe, Handshake, ArrowRight, Users, MapPin, Factory, Copy, Check, ChevronUp, ChevronDown, Sparkles, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { type DealStage, formatLongDate, formatMoney, emailState, STATE_LIGHT, CREDIT_PRICES } from '@lemlist/shared';
+import { type DealStage, formatLongDate, formatMoney, shownEmailState, STATE_LIGHT, CREDIT_PRICES } from '@lemlist/shared';
 import { usePipelines } from '../../hooks/usePipelines';
 import { OutcomeDialog } from '../crm/OutcomeDialog';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useVerifying } from '../../lib/verifying';
 import { StandingStrip } from './StandingStrip';
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -138,13 +139,23 @@ const BADGE_TONE: Record<string, string> = {
 };
 const BADGE_DOT: Record<string, string> = { green: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-rose-500', none: 'bg-slate-400' };
 const STATE_SHORT: Record<string, string> = {
-  valid: 'Valid', risky: 'Risky', unverified: 'Unverified', invalid: 'Invalid', not_found: 'Not found', bounced: 'Bounced', no_email: 'No email',
+  valid: 'Valid', risky: 'Risky', unverified: 'Not checked yet', invalid: 'Invalid', not_found: 'Not found', bounced: 'Bounced', no_email: 'No email',
 };
 
 /** The address's state as a small badge; clicking it explains (EmailStatusPopover). */
 function MiniEmailBadge({ c }: { c: any }) {
-  const state = emailState(c);
+  // Not Risky when the free check never reached their mail server.
+  const state = shownEmailState(c);
   const light = STATE_LIGHT[state];
+  const checking = useVerifying(c?.id);
+  if (checking) {
+    return (
+      <span className="inline-flex items-center gap-1.5 h-5 px-1.5 rounded-md text-micro font-semibold flex-shrink-0 text-[var(--text-secondary)] bg-[var(--bg-elevated)]">
+        <Loader2 className="h-2.5 w-2.5 animate-spin" />
+        Checking...
+      </span>
+    );
+  }
   return (
     <span className={cn('inline-flex items-center gap-1.5 h-5 px-1.5 rounded-md text-micro font-semibold flex-shrink-0 hover:brightness-95', BADGE_TONE[light])}>
       <span className={cn('h-1.5 w-1.5 rounded-full', BADGE_DOT[light])} />
