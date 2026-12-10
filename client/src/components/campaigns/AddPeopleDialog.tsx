@@ -168,7 +168,7 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
                   type="button"
                   disabled={addingListId === list.id}
                   onClick={async () => { await onAddList(list.id); onClose(); }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--indigo)] px-3 text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-60 transition-colors"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-60 transition-colors"
                 >
                   {addingListId === list.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                   Add the whole list
@@ -261,7 +261,7 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
             type="button"
             disabled={pickedList.length === 0}
             onClick={() => { onAdd(pickedList.map((p) => p.id)); onClose(); }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[var(--indigo)] px-4 text-strong font-medium text-white hover:bg-[var(--indigo-hover)] disabled:bg-[var(--bg-elevated)] disabled:text-[var(--text-tertiary)] transition-colors"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-4 text-strong font-medium text-white hover:bg-[var(--indigo-hover)] disabled:bg-[var(--bg-elevated)] disabled:text-[var(--text-tertiary)] transition-colors"
           >
             {pickedList.length === 0 ? 'Add people' : `Add ${pickedList.length} ${pickedList.length === 1 ? 'person' : 'people'}`}
           </button>

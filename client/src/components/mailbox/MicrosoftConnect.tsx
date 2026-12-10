@@ -237,7 +237,7 @@ export function AdminHelpModal({ isOpen, onClose, mailboxes }: { isOpen: boolean
             onChange={(e) => setAdmin(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && valid && !send.isPending) send.mutate(); }}
             placeholder="it@yourcompany.com"
-            className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+            className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
           />
         </label>
         <p className="text-caption font-semibold text-[var(--text-secondary)]">What they will get</p>

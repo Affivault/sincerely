@@ -487,7 +487,7 @@ function S3Form({ current, onSaved, onCancel }: {
         placeholder={opts.placeholder}
         autoComplete="off"
         spellCheck={false}
-        className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+        className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
       />
       {opts.help && <span className="block mt-1 text-micro text-[var(--text-tertiary)]">{opts.help}</span>}
     </label>

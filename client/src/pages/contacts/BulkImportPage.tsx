@@ -770,7 +770,7 @@ export function BulkImportPage() {
                   onChange={(e) => setPasteText(e.target.value)}
                   rows={6}
                   placeholder={'Email\tFirst name\tCompany\nada@analytical.io\tAda\tAnalytical'}
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 font-mono text-caption text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 font-mono text-caption text-[var(--text-primary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
                 />
                 <div className="flex justify-end">
                   <button type="button" onClick={handlePaste} disabled={!pasteText.trim()} className="btn-primary">
@@ -1061,7 +1061,7 @@ export function BulkImportPage() {
                             'flex-1 min-w-0 h-8 px-2.5 rounded-md border bg-[var(--bg-elevated)] text-body text-[var(--text-primary)] outline-none transition-all',
                             isDuplicate ? 'border-rose-500/50 focus:ring-2 focus:ring-rose-500/20'
                               : isEmail   ? 'border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/20'
-                                          : 'border-[var(--border-subtle)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15'
+                                          : 'border-[var(--border-subtle)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15'
                           )}
                         >
                           {IMPORT_TARGET_GROUPS.map((g) => (
@@ -1152,7 +1152,7 @@ export function BulkImportPage() {
                     onChange={(e) => setNewTag(e.target.value)}
                     placeholder="New tag"
                     maxLength={50}
-                    className="h-7 w-28 px-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-caption text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                    className="h-7 w-28 px-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-caption text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                   />
                   {newTag.trim() && (
                     <button type="submit" className="icon-btn" aria-label="Add tag"><Plus className="h-3.5 w-3.5" /></button>
@@ -1217,7 +1217,7 @@ export function BulkImportPage() {
                     <select aria-label="List to add contacts to"
                       value={targetListId}
                       onChange={(e) => setTargetListId(e.target.value)}
-                      className="w-full h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
+                      className="w-full h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
                     >
                       <option value="">{importAs === 'contact' ? 'Choose a contact list…' : 'Choose a lead list…'}</option>
                       {kindLists.map((l) => (
@@ -1268,7 +1268,7 @@ export function BulkImportPage() {
                       maxLength={80}
                       className={cn(
                         'w-full h-9 px-3 rounded-lg border bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-all focus:ring-2 focus:ring-[var(--indigo)]/15',
-                        duplicateListName ? 'border-amber-500/50 focus:border-amber-500' : 'border-[var(--border-subtle)] focus:border-[var(--indigo)]'
+                        duplicateListName ? 'border-amber-500/50 focus:border-amber-500' : 'border-[var(--border-subtle)] focus:border-[var(--ring)]'
                       )}
                     />
                     <p className={cn(
@@ -1304,7 +1304,7 @@ export function BulkImportPage() {
           <div className="sticky bottom-0 z-10 -mx-1 px-1 py-3 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_-8px_16px_-12px_rgba(0,0,0,0.25)]" data-import-actions>
             <button
               onClick={reset}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all flex-shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all flex-shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Pick a different file</span>
@@ -1329,7 +1329,7 @@ export function BulkImportPage() {
                 [!listChoiceValid, 'Choose a list, name a new one, or switch to "No list"'],
               ]), startImport)}
               className={cn(
-                'inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
+                'inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
                 (!mappingValid || (importableCount === 0 && !(keepHeld && holdable.length > 0)) || !listChoiceValid) && BLOCKED_CLASS,
               )}
             >
@@ -1610,7 +1610,7 @@ export function BulkImportPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={reset}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Import another file
@@ -1634,7 +1634,7 @@ export function BulkImportPage() {
               {targetListId && completedResult.imported > 0 && filedAs === 'prospect' && (
                 <button
                   onClick={() => navigate(`/campaigns/new?list=${targetListId}`)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
                   data-start-campaign
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -1647,7 +1647,7 @@ export function BulkImportPage() {
                   const base = filedAs === 'contact' ? '/contacts' : '/leads';
                   navigate(targetListId ? `${base}?list=${targetListId}` : base);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
               >
                 {filedAs === 'contact' ? 'View contacts' : 'View leads'}
                 <ArrowRight className="h-3.5 w-3.5" />

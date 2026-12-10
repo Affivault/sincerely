@@ -100,12 +100,12 @@ export function SnoozeMenu({ snoozedUntil, onSnooze, pending }: {
                   value={custom}
                   min={defaultCustom().slice(0, 16)}
                   onChange={(e) => setCustom(e.target.value)}
-                  className="min-w-0 flex-1 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-caption text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                  className="min-w-0 flex-1 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-caption text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                 />
                 <button
                   type="submit"
                   disabled={!custom || new Date(custom).getTime() <= Date.now()}
-                  className="h-8 px-2.5 rounded-[6px] bg-[var(--indigo)] text-white text-caption font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40"
+                  className="h-8 px-2.5 rounded-md bg-[var(--indigo)] text-white text-caption font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40"
                 >
                   Snooze
                 </button>

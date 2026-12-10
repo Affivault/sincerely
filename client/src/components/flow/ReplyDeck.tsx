@@ -111,7 +111,7 @@ export function ReplyDeck({ items, onSend, onSnooze, onOpen, onClose }: {
                 value={text}
                 onChange={(e) => setDrafts((d) => ({ ...d, [item.key]: e.target.value }))}
                 placeholder="Write a reply, or open the conversation"
-                className="min-h-[120px] w-full flex-1 resize-none rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                className="min-h-[120px] w-full flex-1 resize-none rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
               />
               <button onClick={() => onOpen(item)} className="mt-2 inline-flex items-center gap-1 self-start text-caption font-medium text-[var(--indigo-text)]">
                 Open the conversation <ExternalLink className="h-3 w-3" />

@@ -238,7 +238,7 @@ export function BulkConnect({ open, onClose, existing }: { open: boolean; onClos
             rows={10}
             spellCheck={false}
             placeholder={TEMPLATE}
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 font-data text-caption text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 font-data text-caption text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none"
           />
           <p className="text-caption leading-snug text-[var(--text-tertiary)]">
             Required: <span className="font-medium text-[var(--text-secondary)]">email</span> and <span className="font-medium text-[var(--text-secondary)]">password</span> (an app password for Google, Microsoft and Zoho).

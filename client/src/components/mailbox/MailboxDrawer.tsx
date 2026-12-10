@@ -315,7 +315,7 @@ export function MailboxDrawer({
                   value={testTo}
                   onChange={(e) => setTestTo(e.target.value)}
                   placeholder="you@anywhere.com"
-                  className="h-8 min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none"
+                  className="h-8 min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none"
                 />
                 <button
                   type="submit"

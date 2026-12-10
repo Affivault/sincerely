@@ -17,7 +17,7 @@ import { cn } from '../../lib/utils';
    says that it applies to every campaign on the domain.
    ═══════════════════════════════════════════════════════════════════════ */
 
-const field = 'h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular text-center focus:border-[var(--indigo)] focus:outline-none';
+const field = 'h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular text-center focus:border-[var(--ring)] focus:outline-none';
 const toMinutes = (s: number) => Math.round((s / 60) * 10) / 10;
 
 export function DomainPaceEditor({ emails, className }: {

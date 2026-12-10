@@ -95,7 +95,7 @@ export function DealSource({ deal }: { deal: any }) {
             <select aria-label="Source campaign"
               value={choice}
               onChange={(e) => setChoice(e.target.value)}
-              className="w-full h-8 px-2 text-body rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--indigo)]"
+              className="w-full h-8 px-2 text-body rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--ring)]"
             >
               <option value="">No campaign — this did not come from outreach</option>
               {(campaigns?.data || []).map((c: any) => (

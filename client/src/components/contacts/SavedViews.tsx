@@ -242,7 +242,7 @@ export function SavedViewsBar({ page, current, onApply, onReset, paramsFor }: {
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') { setNaming(false); setName(''); } }}
             placeholder="Name this view"
-            className="h-7 w-40 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none"
+            className="h-7 w-40 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:outline-none"
           />
           <button type="submit" disabled={!name.trim() || create.isPending} className="btn-primary h-7">Save</button>
           <button type="button" aria-label="Cancel" onClick={() => { setNaming(false); setName(''); }} className="icon-btn h-6 w-6">

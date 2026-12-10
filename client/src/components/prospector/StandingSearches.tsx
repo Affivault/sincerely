@@ -66,7 +66,7 @@ export function SaveStandingSearch({ filters, open, onClose }: { filters: Prospe
     onError: (e: any) => toast.error(e?.response?.data?.error || 'Could not save the search'),
   });
 
-  const input = 'mt-1 w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none';
+  const input = 'mt-1 w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-body text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none';
   return (
     <Modal isOpen={open} onClose={onClose} title="Keep this search running">
       <div className="space-y-3">

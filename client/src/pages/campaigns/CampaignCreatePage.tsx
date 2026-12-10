@@ -120,7 +120,7 @@ function sendPace(form: { send_window_start?: string | null; send_window_end?: s
 }
 
 const inputCls =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all';
+  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all';
 
 /* ─── Main component ─────────────────────────────────────────────── */
 
@@ -1328,7 +1328,7 @@ export function CampaignCreatePage() {
             const pace = sendPace(campaignForm);
             // Inline controls inside the sentence: they read as words you
             // can change, not as a form to fill in.
-            const slot = 'h-9 rounded-lg border border-transparent bg-[var(--bg-elevated)] px-2.5 text-heading font-medium text-[var(--text-primary)] tabular-nums hover:border-[var(--border-default)] focus:border-[var(--indigo)] focus:bg-[var(--bg-surface)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-colors';
+            const slot = 'h-9 rounded-lg border border-transparent bg-[var(--bg-elevated)] px-2.5 text-heading font-medium text-[var(--text-primary)] tabular-nums hover:border-[var(--border-default)] focus:border-[var(--ring)] focus:bg-[var(--bg-surface)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-colors';
             const days = campaignForm.send_days || [];
             const toggleDay = (day: string) => setCampaignForm({
               ...campaignForm,
@@ -1969,7 +1969,7 @@ export function CampaignCreatePage() {
                                 type="number" min="0" max={max}
                                 value={(steps[editingStep] as any)[key] || 0}
                                 onChange={(e) => updateStep(editingStep, { [key]: parseInt(e.target.value) || 0 } as any)}
-                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2 text-center text-heading font-bold text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all tabular"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2 text-center text-heading font-bold text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all tabular"
                               />
                             </div>
                           ))}
@@ -2132,7 +2132,7 @@ export function CampaignCreatePage() {
                         value={audienceSearch}
                         onChange={(e) => setAudienceSearch(e.target.value)}
                         placeholder="Search recipients"
-                        className="h-8 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] pl-8 pr-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+                        className="h-8 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] pl-8 pr-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:outline-none focus:shadow-[var(--ring-focus)]"
                       />
                     </div>
                   </div>
@@ -2292,7 +2292,7 @@ export function CampaignCreatePage() {
                   value={scheduleAt}
                   min={formatDatetimeLocalInTimezone(new Date(Date.now() + 5 * 60000), campaignForm.timezone || 'UTC')}
                   onChange={(e) => setScheduleAt(e.target.value)}
-                  className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+                  className="h-9 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2.5 text-strong text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none focus:shadow-[var(--ring-focus)]"
                 />
               )}
             </div>
@@ -2310,7 +2310,7 @@ export function CampaignCreatePage() {
                 [sendMode === 'schedule' && !scheduleAt, 'Pick when it should start'],
               ]), () => setShowLaunchConfirm(true))}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-[6px] px-4 text-strong font-medium transition-colors',
+                'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-medium transition-colors',
                 isReady && !(sendMode === 'schedule' && !scheduleAt)
                   ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
@@ -3267,7 +3267,7 @@ function IssuesMenu({ sections, total, onGo }: {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-[6px] text-caption font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+        className="inline-flex items-center gap-1.5 px-2 h-7 rounded-md text-caption font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
       >
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         {total} {total === 1 ? 'thing' : 'things'} to fix

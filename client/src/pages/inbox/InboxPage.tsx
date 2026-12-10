@@ -656,7 +656,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 // nowhere to keep files until then, so it carries none.
                 disabled={!canSend || files.count > 0}
                 title={files.count > 0 ? 'Scheduled emails cannot carry attachments yet - send now, or remove the files' : 'Schedule send'}
-                className={`flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-strong font-medium transition-all disabled:opacity-40 ${
+                className={`flex items-center gap-1.5 h-9 px-3 rounded-md text-strong font-medium transition-all disabled:opacity-40 ${
                   showSchedule
                     ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] border border-[rgba(47,63,156,0.25)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -687,7 +687,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 onSend({ to, subject, body: b.body, body_html: b.body_html, smtp_account_id: senderId || undefined, attachments, nudge_days: nudgeDays });
               }}
               disabled={!canSend}
-              className="flex items-center gap-2 h-9 px-4 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+              className="flex items-center gap-2 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
             >
               {sending ? 'Sending…' : 'Send'}
             </button>
@@ -742,7 +742,7 @@ function AiAssistBar({ messageId, onInsert, onClose }: { messageId: string; onIn
           }
         }}
         disabled={!prompt.trim() || aiMut.isPending}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
       >
         {aiMut.isPending ? (
           <><Loader2 className="h-3 w-3 animate-spin" /> Writing…</>
@@ -1120,7 +1120,7 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
           <CustomTimePicker value={selectedTime} onChange={setSelectedTime} />
           <button
             onClick={handleConfirmSchedule}
-            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
           >
             Schedule for {selectedDateLabel} · {selectedTimeLabel}
           </button>
@@ -1792,7 +1792,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
               onChange={(e) => setTitle(e.target.value)}
               autoFocus
               placeholder="Acme — annual plan"
-              className="w-full h-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+              className="w-full h-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
             />
           </div>
 
@@ -1803,7 +1803,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
               onChange={(e) => setValue(e.target.value)}
               inputMode="decimal"
               placeholder="0"
-              className="w-full h-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 text-body tabular text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+              className="w-full h-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 text-body tabular text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
             />
           </div>
 
@@ -1857,7 +1857,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
             <button
               type="submit"
               disabled={!title.trim() || create.isPending}
-              className="h-8 flex-1 rounded-[6px] bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
+              className="h-8 flex-1 rounded-md bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
             >
               {create.isPending ? 'Creating…' : 'Create deal'}
             </button>
@@ -3922,7 +3922,7 @@ export function InboxPage() {
                             title={`Send (${MOD_KEY}+Enter)`}
                             className={cn(
                               'flex items-center gap-2 h-9 px-3.5 sm:px-4 bg-[var(--indigo)] text-white text-strong font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
-                              replyMode === 'reply' ? 'rounded-l-xl' : 'rounded-[6px]',
+                              replyMode === 'reply' ? 'rounded-l-xl' : 'rounded-md',
                             )}
                           >
                             {replyMut.isPending || forwardMut.isPending ? 'Sending...' : replyMode === 'reply' ? 'Send' : 'Forward'}
@@ -4130,7 +4130,7 @@ export function InboxPage() {
                 value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
                 placeholder="Search…"
-                className="w-full sm:w-[180px] sm:focus:w-[240px] pl-8 pr-7 h-8 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
+                className="w-full sm:w-[180px] sm:focus:w-[240px] pl-8 pr-7 h-8 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
               />
               {search && (
                 <button aria-label="Clear search" type="button" onClick={() => { setSearch(''); setSearchInput(''); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-[var(--bg-hover)]">
@@ -4180,7 +4180,7 @@ export function InboxPage() {
           </button>
           <button
             onClick={() => { setReplyMode(null); setShowCompose(true); }}
-            className="ml-1 flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(47,63,156,0.35)]"
+            className="ml-1 flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(47,63,156,0.35)]"
           >
             Compose
           </button>
@@ -4274,7 +4274,7 @@ export function InboxPage() {
                     disabled={bulkTriageMut.isPending}
                     title={d.effect}
                     className={cn(
-                      'inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] text-body font-medium transition-colors disabled:opacity-40',
+                      'inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-body font-medium transition-colors disabled:opacity-40',
                       d.id === 'interested'
                         ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
                         : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',

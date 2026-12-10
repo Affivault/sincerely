@@ -667,7 +667,7 @@ function FlowNode({
                         aria-label="False branch goes to"
                         value={step.false_branch_step ?? ''}
                         onChange={(e) => onUpdate({ false_branch_step: e.target.value === '' ? undefined : Number(e.target.value) })}
-                        className="w-full h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body focus:border-[var(--indigo)] outline-none"
+                        className="w-full h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body focus:border-[var(--ring)] outline-none"
                       >
                         <option value="">Skip to end</option>
                         {Array.from({ length: totalSteps }, (_, i) => i).filter((i) => i !== index).map((i) => (
@@ -785,7 +785,7 @@ function DelayUnit({ value, unit, onChange }: { value: number; unit: string; onC
         value={value || 0}
         onChange={(e) => onChange(Math.max(0, Math.min(999, parseInt(e.target.value) || 0)))}
         onClick={(e) => e.stopPropagation()}
-        className="w-9 h-7 text-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] tabular hover:border-[var(--border-default)] focus:border-[var(--indigo)] focus:shadow-[var(--ring-focus)] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        className="w-9 h-7 text-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-primary)] tabular hover:border-[var(--border-default)] focus:border-[var(--ring)] focus:shadow-[var(--ring-focus)] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
       />
       <span className="text-caption font-medium text-[var(--text-tertiary)]">{unit}</span>
     </span>

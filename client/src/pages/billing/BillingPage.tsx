@@ -135,7 +135,7 @@ export function BillingPage() {
             <button
               onClick={onManageBilling}
               disabled={busy === 'portal'}
-              className="flex items-center gap-1.5 h-9 px-3.5 rounded-[6px] text-strong font-medium border border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 h-9 px-3.5 rounded-md text-strong font-medium border border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60 transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               {busy === 'portal' ? 'Opening…' : 'Manage billing'}

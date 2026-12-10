@@ -96,7 +96,7 @@ export function NoShowFollowUpDialog({ eventId, onClose }: { eventId: string; on
                 maxLength={5000}
                 rows={9}
                 onChange={(e) => setBody(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none"
               />
             </label>
           </div>

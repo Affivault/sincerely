@@ -132,7 +132,7 @@ export function ContactPreviewPanel({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Name, email or company"
             aria-label="Search contacts to preview as"
-            className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-8 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none"
+            className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-8 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:outline-none"
           />
           {search && (
             <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 icon-btn h-7 w-7">

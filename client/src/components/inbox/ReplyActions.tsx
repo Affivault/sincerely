@@ -448,7 +448,7 @@ function NoteSheet({
         rows={5}
         autoFocus
         placeholder="What came out of this conversation…"
-        className="w-full resize-y rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-strong leading-relaxed text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--indigo)]"
+        className="w-full resize-y rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-strong leading-relaxed text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--ring)]"
       />
     </Modal>
   );

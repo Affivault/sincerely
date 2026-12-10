@@ -356,7 +356,7 @@ export function BookPage() {
             <select
               value={zone}
               onChange={(e) => { setZone(e.target.value); setChosenDay(null); }}
-              className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+              className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
               data-zone
             >
               {zoneOptions(zone).map((z) => (

@@ -189,7 +189,7 @@ export function AutopilotPanel() {
                 <button
                   onClick={() => release.mutate(h.provider)}
                   disabled={release.isPending}
-                  className="h-7 rounded-[6px] border border-[var(--border-subtle)] px-2.5 text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
+                  className="h-7 rounded-md border border-[var(--border-subtle)] px-2.5 text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
                 >
                   Send now
                 </button>
@@ -305,7 +305,7 @@ function MailboxRow({ m, enabled, busy, onResume }: {
           <button
             onClick={onResume}
             disabled={busy}
-            className="h-7 flex-shrink-0 rounded-[6px] border border-[var(--border-subtle)] px-2.5 text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
+            className="h-7 flex-shrink-0 rounded-md border border-[var(--border-subtle)] px-2.5 text-caption font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
             title="Put it back to full volume now. The autopilot judges it only on what it sends from here."
           >
             {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Resume now'}

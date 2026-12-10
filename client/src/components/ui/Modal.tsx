@@ -89,7 +89,7 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
     <div className="fixed inset-0 z-[58] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[rgba(24,25,29,0.32)] backdrop-blur-[2px] animate-fade-in"
+        className="fixed inset-0 bg-black/50 animate-fade-in"
         onClick={onClose}
       />
 
@@ -104,19 +104,19 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
            land in a dialog that has no fields of its own. */
         tabIndex={-1}
         className={cn(
-          'relative w-full max-h-[90vh] flex flex-col rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-xl)]',
+          'relative w-full max-h-[90vh] flex flex-col rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)]',
           sizes[size]
         )}
         style={{ animation: 'cmdkIn 200ms var(--ease-out) both' }}
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-[var(--border-subtle)] flex-shrink-0">
+        <div className="flex items-start justify-between px-6 pt-6 pb-2 flex-shrink-0">
           <div className="min-w-0">
-            <h2 className="text-heading font-semibold text-[var(--text-primary)] tracking-tight leading-tight">
+            <h2 className="text-heading font-semibold text-[var(--text-primary)] tracking-tight leading-none">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="text-body text-[var(--text-secondary)] mt-0.5 leading-snug">
+              <p id={descId} className="text-body text-[var(--text-tertiary)] mt-1.5 leading-snug">
                 {description}
               </p>
             )}
@@ -125,20 +125,20 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="ml-3 -mr-1 -mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors duration-150"
+            className="ml-3 -mr-2 -mt-2 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors duration-150"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 py-5 overflow-y-auto flex-1">
+        <div className="px-6 py-4 overflow-y-auto flex-1">
           {children}
         </div>
 
         {/* Footer — only if provided */}
         {footer && (
-          <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2 flex-shrink-0 bg-[var(--bg-elevated)]/60">
+          <div className="px-6 pt-2 pb-6 flex items-center justify-end gap-2 flex-shrink-0">
             {footer}
           </div>
         )}

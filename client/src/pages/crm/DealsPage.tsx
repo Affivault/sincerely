@@ -439,7 +439,7 @@ export function DealModal({ deal, onClose, onDeleted }: { deal: Partial<Deal> | 
         )}
         <div>
           <label htmlFor={`${a11yId}-f1`} className="block text-body font-medium text-[var(--text-secondary)] mb-1">Notes</label>
-          <textarea id={`${a11yId}-f1`} value={form.notes || ''} onChange={e => set('notes', e.target.value)} rows={3} placeholder="Context, next steps…" className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-strong text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus-visible:shadow-[var(--ring-focus)]" />
+          <textarea id={`${a11yId}-f1`} value={form.notes || ''} onChange={e => set('notes', e.target.value)} rows={3} placeholder="Context, next steps…" className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-strong text-[var(--text-primary)] outline-none focus:border-[var(--ring)] focus-visible:shadow-[var(--ring-focus)]" />
         </div>
       </form>
     </Modal>

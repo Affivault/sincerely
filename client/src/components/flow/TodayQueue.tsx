@@ -637,7 +637,7 @@ function FlowCard({
           <button
             onClick={onPrimary}
             className={cn(
-              'inline-flex h-8 items-center gap-1.5 rounded-[6px] px-3 text-caption font-medium transition-colors disabled:opacity-60',
+              'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-caption font-medium transition-colors disabled:opacity-60',
               // One filled action on the list at a time: the row you are on.
               // Six identical blue buttons stacked down a page is a wall,
               // and it says every row is the most important one.
@@ -669,7 +669,7 @@ function FlowCard({
             onKeyDown={(e) => {
               if (e.key === 'Escape') { (e.target as HTMLTextAreaElement).blur(); }
             }}
-            className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)]"
+            className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)]"
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-caption text-[var(--text-tertiary)]">
             <button onClick={onOpen} className="inline-flex min-h-6 items-center font-medium text-[var(--indigo-text)] hover:underline">Open the conversation</button>
@@ -678,7 +678,7 @@ function FlowCard({
               <button
                 onClick={onSend}
                 disabled={!draft.trim()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
                 data-send-reply
               >
                 Send reply

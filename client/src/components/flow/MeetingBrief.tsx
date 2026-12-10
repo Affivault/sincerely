@@ -212,7 +212,7 @@ export function MeetingOutcome({ eventId, onDone }: { eventId: string; onDone?: 
         rows={2}
         autoFocus
         placeholder="How did it go? Next steps, objections, who else needs to be involved..."
-        className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)]"
+        className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)]"
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && text.trim()) { e.preventDefault(); save.mutate(); } }}
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-caption text-[var(--text-secondary)]">

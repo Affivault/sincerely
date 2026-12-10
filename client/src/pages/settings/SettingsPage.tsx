@@ -954,7 +954,7 @@ export function SettingsPage() {
                     rows={4}
                     maxLength={2000}
                     placeholder="e.g. We help logistics firms cut failed deliveries with route checks before dispatch. Customers typically see 20% fewer failed drops in the first month."
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-field)] px-3 py-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-field)] px-3 py-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-body font-medium text-[var(--text-secondary)]">How you sound</span>
@@ -1052,7 +1052,7 @@ export function SettingsPage() {
                             setDomainLimit(Number.isFinite(next) && next >= 0 ? next : 5);
                             markChanged();
                           }}
-                          className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                          className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                         />
                         <span className="text-body text-[var(--text-secondary)]">
                           emails per hour to any one company
@@ -1086,7 +1086,7 @@ export function SettingsPage() {
                               setDomainGapMin(Number.isFinite(next) && next >= 0 ? Math.min(60, next) : 1);
                               markChanged();
                             }}
-                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                           />
                           <span className="text-body text-[var(--text-secondary)]">to</span>
                           <input
@@ -1101,7 +1101,7 @@ export function SettingsPage() {
                               setDomainGapMax(Number.isFinite(next) && next >= 0 ? Math.min(60, next) : 3);
                               markChanged();
                             }}
-                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                           />
                           <span className="text-body text-[var(--text-secondary)]">minutes, and at most</span>
                           <input
@@ -1115,7 +1115,7 @@ export function SettingsPage() {
                               setDomainDaily(Number.isFinite(next) && next >= 0 ? Math.round(next) : 150);
                               markChanged();
                             }}
-                            className="w-20 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                            className="w-20 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                           />
                           <span className="text-body text-[var(--text-secondary)]">a day</span>
                           <span className="w-full text-caption text-[var(--text-tertiary)] leading-snug">
@@ -1140,7 +1140,7 @@ export function SettingsPage() {
                               setBounceThreshold(Number.isFinite(next) ? next : 8);
                               markChanged();
                             }}
-                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                           />
                           <span className="text-body text-[var(--text-secondary)]">% bounced</span>
                           <span className="text-caption text-[var(--text-tertiary)]">
@@ -1173,7 +1173,7 @@ export function SettingsPage() {
                               setComplaintThreshold(Number.isFinite(next) && next > 0 ? next : 0.3);
                               markChanged();
                             }}
-                            className="w-20 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                            className="w-20 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                           />
                           <span className="text-body text-[var(--text-secondary)]">% reported as spam</span>
                           <span className="text-caption text-[var(--text-tertiary)]">
@@ -1201,7 +1201,7 @@ export function SettingsPage() {
                               setOpenDrop(Number.isFinite(next) && next > 0 ? next : 60);
                               markChanged();
                             }}
-                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--indigo)] focus:outline-none"
+                            className="w-16 h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-body text-[var(--text-primary)] tabular focus:border-[var(--ring)] focus:outline-none"
                           />
                           <span className="text-body text-[var(--text-secondary)]">% below the campaign&rsquo;s usual rate</span>
                           <span className="w-full text-caption text-[var(--text-tertiary)] leading-snug">
@@ -1241,7 +1241,7 @@ export function SettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={saveMutation.isPending || !hasChanges}
-                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-all ${
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-all ${
                   hasChanges ? 'shadow-[0_2px_8px_rgba(47,63,156,0.35)] hover:opacity-90' : 'opacity-50 cursor-not-allowed'
                 }`}
               >

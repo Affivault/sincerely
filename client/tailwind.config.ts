@@ -185,9 +185,9 @@ const config: Config = {
         'noise': 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\' opacity=\'0.03\'/%3E%3C/svg%3E")',
       },
       borderRadius: {
-        'lg': '7px',
-        'xl': '10px',
-        '2xl': '14px',
+        'lg': '8px',
+        'xl': '12px',
+        '2xl': '16px',
         '3xl': '20px',
         /** Real objects in the builder: an email, the launch panel. */
         'obj': '14px',

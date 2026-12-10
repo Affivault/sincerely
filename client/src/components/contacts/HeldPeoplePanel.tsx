@@ -196,7 +196,7 @@ export function HeldPeoplePanel({ listId, lifecycle, search, noun, kind }: {
                       placeholder="name@company.com"
                       value={draft}
                       onChange={(e) => setDrafts((d) => ({ ...d, [p.id]: e.target.value }))}
-                      className="w-full h-8 pl-8 pr-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-colors focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+                      className="w-full h-8 pl-8 pr-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-colors focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
                     />
                   </div>
                   <button

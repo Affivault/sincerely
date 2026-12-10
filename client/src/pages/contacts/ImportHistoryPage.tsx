@@ -396,7 +396,7 @@ function ConnectSheetModal({ isOpen, onClose, defaultKind }: { isOpen: boolean; 
               onChange={(e) => { setUrl(e.target.value); setPreview(null); }}
               onKeyDown={(e) => { if (e.key === 'Enter' && url.trim()) read(); }}
               placeholder="https://docs.google.com/spreadsheets/d/..."
-              className="flex-1 min-w-0 h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+              className="flex-1 min-w-0 h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
             />
             <button type="button" className="btn-primary" disabled={!url.trim() || loading} onClick={read}>
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />} Read sheet
@@ -437,7 +437,7 @@ function ConnectSheetModal({ isOpen, onClose, defaultKind }: { isOpen: boolean; 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block">
                 <span className="block text-caption font-semibold text-[var(--text-secondary)] mb-1">Name</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]" />
+                <input value={name} onChange={(e) => setName(e.target.value)} className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]" />
               </label>
               <label className="block">
                 <span className="block text-caption font-semibold text-[var(--text-secondary)] mb-1">How often</span>

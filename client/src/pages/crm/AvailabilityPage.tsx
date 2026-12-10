@@ -496,7 +496,7 @@ export function AvailabilityPage() {
                                 defaultValue={minuteLabel(w.start_minute)}
                                 aria-label={`${WEEKDAY_NAMES[weekday]} window starts`}
                                 onBlur={(e) => changeWindow(index, 'start_minute', e.target.value)}
-                                className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body tabular text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                                className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body tabular text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                               />
                               <span className="text-caption text-[var(--text-tertiary)]">to</span>
                               <input
@@ -504,7 +504,7 @@ export function AvailabilityPage() {
                                 defaultValue={minuteLabel(w.end_minute)}
                                 aria-label={`${WEEKDAY_NAMES[weekday]} window ends`}
                                 onBlur={(e) => changeWindow(index, 'end_minute', e.target.value)}
-                                className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body tabular text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                                className="h-7 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body tabular text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                               />
                               <button
                                 onClick={() => removeWindow(index)}
@@ -547,7 +547,7 @@ export function AvailabilityPage() {
                   <select
                     value={prefs.timezone}
                     onChange={(e) => savePrefs.mutate({ timezone: e.target.value })}
-                    className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-7 pr-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                    className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-7 pr-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                   >
                     {zones.map((z) => <option key={z} value={z}>{z}</option>)}
                   </select>
@@ -574,7 +574,7 @@ export function AvailabilityPage() {
                 <select
                   value={prefs.slot_interval_minutes}
                   onChange={(e) => savePrefs.mutate({ slot_interval_minutes: Number(e.target.value) })}
-                  className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                  className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                 >
                   {withCurrent([...SLOT_INTERVALS], prefs.slot_interval_minutes).map((m) => <option key={m} value={m}>{durationLabel(m)}</option>)}
                 </select>
@@ -586,7 +586,7 @@ export function AvailabilityPage() {
                   onChange={(e) => savePrefs.mutate({
                     max_bookings_per_day: e.target.value === '' ? null : Number(e.target.value),
                   })}
-                  className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                  className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                 >
                   <option value="">No limit</option>
                   {withCurrent([1, 2, 3, 4, 5, 6, 8, 10], prefs.max_bookings_per_day).map((n) => <option key={n} value={n}>{n} a day</option>)}
@@ -597,7 +597,7 @@ export function AvailabilityPage() {
                 <select
                   value={prefs.booking_horizon_days}
                   onChange={(e) => savePrefs.mutate({ booking_horizon_days: Number(e.target.value) })}
-                  className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                  className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                 >
                   {withCurrent([7, 14, 30, 60, 90, 180, 365], prefs.booking_horizon_days).map((d) => <option key={d} value={d}>{plural(d, 'day')} ahead</option>)}
                 </select>
@@ -712,7 +712,7 @@ function Minutes({ value, options, onChange }: {
     <select
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+      className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
     >
       {withCurrent(options, value).map((m) => (
         <option key={m} value={m}>{m === 0 ? 'None' : durationLabel(m)}</option>

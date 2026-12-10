@@ -45,16 +45,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      sm: 'h-7 px-2.5 text-body gap-1',
-      md: 'h-8 px-3 text-[13px] gap-1.5',
-      lg: 'h-10 px-4 text-[14px] gap-2',
+      // shadcn sizes: sm h-8, default h-9, lg h-10.
+      sm: 'h-8 px-3 text-strong gap-1.5',
+      md: 'h-9 px-4 text-strong gap-2',
+      lg: 'h-10 px-6 text-strong gap-2',
     };
 
     return (
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center font-medium whitespace-nowrap rounded-[6px] transition-[background-color,box-shadow,color,opacity] duration-100 ease-out focus:outline-none focus-visible:shadow-[var(--ring-button)] disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none',
+          'inline-flex items-center justify-center font-medium whitespace-nowrap rounded-md transition-[background-color,box-shadow,color,opacity] duration-100 ease-out focus:outline-none focus-visible:shadow-[var(--ring-button)] disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none',
           // Looks disabled; is not. No pointer-events-none here, which is
           // what keeps it hoverable, focusable and able to answer.
           blocked && BLOCKED_CLASS,

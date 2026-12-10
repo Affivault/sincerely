@@ -526,7 +526,7 @@ function CompanyFilter({ value, options, onChange }: {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search companies…"
-                className="w-full h-8 pl-8 pr-2 text-body rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)]"
+                className="w-full h-8 pl-8 pr-2 text-body rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)]"
               />
             </div>
           </div>
@@ -2088,7 +2088,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, or company…  /"
-              className="w-full h-8 pl-8 pr-4 text-body rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
+              className="w-full h-8 pl-8 pr-4 text-body rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
             />
             {search && (
               <button aria-label="Clear search"
@@ -2184,7 +2184,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                           value={columnSearch}
                           onChange={(e) => setColumnSearch(e.target.value)}
                           placeholder="Search columns…"
-                          className="w-full h-8 pl-8 pr-3 text-body rounded-md bg-[var(--bg-field)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--indigo)]"
+                          className="w-full h-8 pl-8 pr-3 text-body rounded-md bg-[var(--bg-field)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--ring)]"
                         />
                       </div>
                     </div>
@@ -2689,7 +2689,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 <select
                   value={pageSize}
                   onChange={(e) => changePageSize(Number(e.target.value))}
-                  className="h-8 pl-2 pr-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all cursor-pointer"
+                  className="h-8 pl-2 pr-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-primary)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all cursor-pointer"
                 >
                   {PAGE_SIZE_OPTIONS.map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -2898,7 +2898,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 <select
                   value={listForm.folder_id || ''}
                   onChange={(e) => setListForm({ ...listForm, folder_id: e.target.value || null })}
-                  className="w-full h-9 px-2.5 text-body rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+                  className="w-full h-9 px-2.5 text-body rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
                 >
                   <option value="">No folder</option>
                   {folders.map((fo) => <option key={fo.id} value={fo.id}>{fo.name}</option>)}
@@ -2913,7 +2913,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 value={listForm.description}
                 onChange={(e) => setListForm({ ...listForm, description: e.target.value })}
                 placeholder="Who is in it and why. Shown when you hover the list."
-                className="w-full px-2.5 py-2 text-body rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] resize-none"
+                className="w-full px-2.5 py-2 text-body rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)] resize-none"
               />
             </label>
           </form>

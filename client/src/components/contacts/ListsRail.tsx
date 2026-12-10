@@ -286,7 +286,7 @@ export function ListsRail({
         <button
           type="button"
           onClick={onCreateList}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
         >
           New {noun} list
         </button>
@@ -310,7 +310,7 @@ export function ListsRail({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }}
             placeholder="Find a list"
-            className="w-full h-8 pl-8 pr-7 text-body rounded-lg bg-[var(--bg-field)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)]"
+            className="w-full h-8 pl-8 pr-7 text-body rounded-lg bg-[var(--bg-field)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)]"
           />
           {query && (
             <button type="button" aria-label="Clear" onClick={() => setQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 icon-btn h-5 w-5">

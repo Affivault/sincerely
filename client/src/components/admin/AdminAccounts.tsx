@@ -163,7 +163,7 @@ export function AdminAccounts() {
           type="button"
           onClick={exportCsv}
           disabled={!rows.length}
-          className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[6px] border border-[var(--border-default)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--border-default)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" /> CSV
         </button>

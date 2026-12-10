@@ -680,7 +680,7 @@ export function CampaignDetailPage() {
                   onChange={(e) => setContactSearch(e.target.value)}
                   placeholder="Search by name or email…"
                   aria-label="Search contacts in this campaign"
-                  className="w-full h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-8 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
+                  className="w-full h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-8 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
                 />
                 {contactSearch && (
                   <button onClick={() => setContactSearch('')} aria-label="Clear search" className="absolute right-1 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
@@ -692,7 +692,7 @@ export function CampaignDetailPage() {
                 value={contactStatusFilter}
                 aria-label="Filter contacts by status"
                 onChange={(e) => setContactStatusFilter(e.target.value)}
-                className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
+                className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] focus:border-[var(--ring)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)] transition-all"
               >
                 <option value="">All statuses</option>
                 <option value="active">Active</option>

@@ -195,7 +195,7 @@ function TypeEditor({ type, busy, onSave, onCancel, onArchive }: {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Discovery call"
-          className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-strong text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+          className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-strong text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
         />
 
         <span className="mt-3 block text-caption font-medium text-[var(--text-secondary)]">Colour</span>
@@ -222,7 +222,7 @@ function TypeEditor({ type, busy, onSave, onCancel, onArchive }: {
             <select id={`${a11yId}-f2`}
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
-              className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+              className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
             >
               {[15, 20, 30, 45, 60, 90, 120].map((m) => (
                 <option key={m} value={m}>{durationLabel(m)}</option>
@@ -234,7 +234,7 @@ function TypeEditor({ type, busy, onSave, onCancel, onArchive }: {
             <select id={`${a11yId}-f3`}
               value={location}
               onChange={(e) => setLocation(e.target.value as any)}
-              className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--indigo)]"
+              className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-body text-[var(--text-primary)] outline-none focus:border-[var(--ring)]"
             >
               {EVENT_LOCATION_KINDS.map((k) => (
                 <option key={k.id} value={k.id}>{k.label}</option>

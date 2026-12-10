@@ -132,7 +132,7 @@ function GoogleAdminModal({ isOpen, onClose, email }: { isOpen: boolean; onClose
           onChange={(e) => setAdmin(e.target.value)}
           placeholder="admin@yourcompany.com"
           aria-label="Your Workspace admin's email"
-          className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+          className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--indigo)]/15"
         />
         <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 font-sans text-caption leading-relaxed text-[var(--text-secondary)]">{text.replace(/\r\n/g, '\n')}</pre>
         <div className="flex justify-end gap-2">

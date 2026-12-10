@@ -146,7 +146,7 @@ export function PersonFiltersMenu({ value, onChange, lifecycle }: {
                       onKeyDown={(e) => { if (e.key === 'Enter' && q.trim()) { set(field, q.trim()); setQ(''); } }}
                       placeholder={`Find or type a ${PERSON_FILTER_FIELDS.find((f) => f.key === field)?.label.toLowerCase()}`}
                       aria-label="Find a value"
-                      className="w-full h-8 pl-8 pr-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)]"
+                      className="w-full h-8 pl-8 pr-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--ring)]"
                     />
                   </div>
                   <div className="flex-1 overflow-y-auto max-h-[280px] p-1.5">
