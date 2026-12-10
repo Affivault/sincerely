@@ -29,6 +29,22 @@ export interface FlowReply {
   /** Relay's prepared answer, when it wrote one. */
   draft: string | null;
   deal_value: number | null;
+  /** The campaign the reply came in on, when it belongs to one. */
+  campaign?: { id: string; name: string } | null;
+  /** The address they wrote to: which of our mailboxes received it. */
+  to_email?: string | null;
+  /**
+   * The mailbox a reply will be sent from unless another is chosen - the
+   * same pick the server makes on send. `guessed` when the message carried
+   * no mailbox and this one was matched by address or picked as a default.
+   */
+  mailbox?: { id: string; email: string; label: string | null; guessed: boolean } | null;
+  /** The start of our email they were answering, as quoted under their reply. */
+  replied_to?: string | null;
+  /** Relay's one-line read of what they said. */
+  summary?: string | null;
+  /** Relay's suggested next move. */
+  next_step?: string | null;
 }
 
 export interface FlowDeal {

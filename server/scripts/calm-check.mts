@@ -87,7 +87,7 @@ console.log('\npolish');
   is('Home takes no keyboard shortcuts', /if \(mode === 'home'\) return;/.test(today));
   is('no key sends a reply from the Today list', !/metaKey \|\| e\.ctrlKey\)\) \{ e\.preventDefault\(\); onPrimary/.test(today) && !/sendDraft/.test(today) && /if \(text && text\.trim\(\)\) setOpen\(item\.key\);/.test(today));
   is('a reply sends from the button under its draft, held in the undo bar', /data-send-reply/.test(today) && /kind: 'send'/.test(today));
-  is('nothing is sent without words in it', /disabled=\{!text\.trim\(\)\}/.test(deck));
+  is('nothing is sent without words in it', /const canSend = !!text\.trim\(\)/.test(deck) && /disabled=\{!canSend\}/.test(deck));
   is('the deck opens from the Today list on a phone', /data-open-deck/.test(cli('components/flow/TodayQueue.tsx')) && /md:hidden/.test(cli('components/flow/TodayQueue.tsx')));
   for (const page of ['pages/campaigns/CampaignsListPage.tsx', 'pages/assets/AssetBuilderPage.tsx']) {
     is(`${page.split('/').pop()} loads with skeleton rows, not a spinner`, /<SkeletonList rows=/.test(cli(page)));

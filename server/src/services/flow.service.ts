@@ -12,12 +12,13 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import {
   meetingRank, replyRank, dealRank, taskRank, momentRank, sortFlow, startOfDayInTimezone,
-  type FlowItem, type FlowSummary, type FlowKind,
+  type FlowItem, type FlowSummary, type FlowKind, type FlowReply,
 } from '@lemlist/shared';
 import { replyQueueService } from './reply-queue.service.js';
 import { healthForDeals } from './deal-health.service.js';
 import { settingsService } from './settings.service.js';
 import { chunk } from '../utils/batch.js';
+import { stripQuoted } from '../utils/mail-kind.js';
 
 /** Enough to clear in a sitting; anything below is tomorrow's problem. */
 const MAX_ITEMS = 60;
@@ -27,6 +28,16 @@ const DEAL_ACTIONS = new Set(['reply', 'follow_up', 'book_meeting', 'update_clos
 function snippet(text: string | null | undefined): string {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   return t.length > 220 ? `${t.slice(0, 217)}...` : t;
+}
+
+/** The start of our own email, as quoted under their reply, without the "On ... wrote:" line or the ">" marks. */
+function quotedSnippet(quoted: string): string | null {
+  const lines = String(quoted || '').split('\n')
+    .map((l) => l.replace(/^\s*>+\s?/, '').trim())
+    .filter((l) => l && !/^(on .+ wrote:|-{2,}\s*original message|from:|sent:|to:|subject:|date:)/i.test(l));
+  const t = lines.join(' ').replace(/\s+/g, ' ').trim();
+  if (t.length < 15) return null;
+  return t.length > 200 ? `${t.slice(0, 197)}...` : t;
 }
 
 function fullName(c: any): string | null {
@@ -86,18 +97,50 @@ export async function buildFlow(userId: string): Promise<FlowSummary> {
     const ids = top.map((r: any) => r.id as string);
     const drafts = new Map<string, any>();
     for (const slice of chunk(ids)) {
-      const { data } = await supabaseAdmin
+      let { data, error } = await supabaseAdmin
         .from('inbox_messages')
-        .select('id, sara_draft_reply, sara_status, contacts(first_name, last_name, company)')
+        .select('id, sara_draft_reply, sara_status, smtp_account_id, campaign_id, to_email, relay_summary, relay_next_step, contacts(first_name, last_name, company)')
         .eq('user_id', userId)
         .in('id', slice);
-      for (const d of data || []) drafts.set(d.id, d);
+      // Relay's summary columns arrive with migration 076; without them the
+      // rest of the row still matters.
+      if (error && /relay_/.test(error.message)) {
+        ({ data, error } = await supabaseAdmin.from('inbox_messages').select('id, sara_draft_reply, sara_status, smtp_account_id, campaign_id, to_email, contacts(first_name, last_name, company)').eq('user_id', userId).in('id', slice) as any);
+      }
+      for (const d of (data || []) as any[]) drafts.set(d.id, d);
     }
+
+    // Which campaign each reply belongs to, and which of our mailboxes a
+    // reply would go from - so a draft is never approved blind.
+    const campaignIds = [...new Set([...drafts.values()].map((d) => d.campaign_id).filter(Boolean))] as string[];
+    const [campaignRows, mailboxRows] = await Promise.all([
+      campaignIds.length
+        ? supabaseAdmin.from('campaigns').select('id, name').eq('user_id', userId).in('id', campaignIds).then((r) => r.data || [])
+        : Promise.resolve([] as any[]),
+      supabaseAdmin.from('smtp_accounts').select('id, email_address, label, is_active, created_at').eq('user_id', userId)
+        .order('created_at', { ascending: true }).then((r) => r.data || []),
+    ]);
+    const campaignName = new Map((campaignRows as any[]).map((c) => [c.id, c.name as string]));
+    const mailboxes = mailboxRows as any[];
+    const pickMailbox = (extra: any): FlowReply['mailbox'] => {
+      const shape = (m: any, guessed: boolean) => (m ? { id: m.id, email: m.email_address, label: m.label || null, guessed } : null);
+      // The same order inboxService.reply uses: the message's own mailbox,
+      // the one they wrote to, then the oldest active one.
+      const own = extra?.smtp_account_id ? mailboxes.find((m) => m.id === extra.smtp_account_id) : null;
+      if (own) return shape(own, false);
+      const to = String(extra?.to_email || '').trim().toLowerCase();
+      const addressed = to ? mailboxes.find((m) => String(m.email_address || '').toLowerCase() === to) : null;
+      if (addressed) return shape(addressed, true);
+      return shape(mailboxes.find((m) => m.is_active), true);
+    };
+
     for (const r of top as any[]) {
       const extra = drafts.get(r.id);
       if (r.contact_id) replyContacts.add(r.contact_id);
       if (r.from_email) replyEmails.add(String(r.from_email).toLowerCase());
       const draft = extra?.sara_status === 'pending_review' ? extra?.sara_draft_reply || null : null;
+      const { text: fresh, quoted } = stripQuoted(r.body_text || '');
+      const campaignId = extra?.campaign_id || r.campaign_id || null;
       items.push({
         key: `reply:${r.id}`,
         kind: 'reply',
@@ -112,12 +155,19 @@ export async function buildFlow(userId: string): Promise<FlowSummary> {
           contact_name: fullName(extra?.contacts),
           company: extra?.contacts?.company || null,
           subject: r.subject,
-          snippet: snippet(r.body_text),
+          // What they wrote, not our own email quoted underneath it.
+          snippet: snippet(fresh || r.body_text),
           intent: r.sara_intent,
           urgency: r.state.urgency,
           waited_ms: r.state.waitedMs,
           draft,
           deal_value: r.deal_value,
+          campaign: campaignId && campaignName.has(campaignId) ? { id: campaignId, name: campaignName.get(campaignId)! } : null,
+          to_email: extra?.to_email || r.to_email || null,
+          mailbox: pickMailbox({ ...extra, to_email: extra?.to_email || r.to_email }),
+          replied_to: quotedSnippet(quoted),
+          summary: extra?.relay_summary || null,
+          next_step: extra?.relay_next_step || null,
         },
       });
     }

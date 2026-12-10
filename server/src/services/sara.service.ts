@@ -10,12 +10,13 @@ import { settingsService } from './settings.service.js';
 import { startOfDayInTimezone } from '../utils/timezone.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { checkAndAutoCompleteCampaign } from './sequence.service.js';
-import { inboxService } from './inbox.service.js';
+import { inboxService, replyMailboxFor } from './inbox.service.js';
 import { defaultBookingLinkUrl } from './booking.service.js';
 import { pauseColleaguesAfterReply } from './account-pause.service.js';
 import { stripQuoted, htmlToText, NON_PERSON_KINDS } from '../utils/mail-kind.js';
 import { readReply, aiAvailable } from './ai.service.js';
 import { reinstateAfterAutoReply } from './absence.service.js';
+import { relayConversation } from './relay-context.service.js';
 import { promoteFromReply } from './lifecycle.service.js';
 
 /**
@@ -221,31 +222,32 @@ const INTENT_PATTERNS: {
   },
 ];
 
-// Draft reply templates by intent
+// Draft reply templates by intent: what Relay writes when no model is
+// available (no key, or the free tier's daily cap is spent). Plain, short
+// and specific about the next step, held to the same writing standard as the
+// model's drafts: no exclamation marks, no "thanks for your interest".
 const REPLY_TEMPLATES: Record<SaraIntent, string | null> = {
-  [SaraIntent.Interested]: `Thanks for your interest! I'd love to share more details about how we can help {{company}}.
+  [SaraIntent.Interested]: `Hi {{first_name}},
 
-Would you be open to a quick 15-minute call this week? I can walk you through everything and answer any questions.
+Good to hear from you. Happy to answer anything you asked above in detail.
 
-Let me know what works best for you.`,
+Would a 15-minute call this week be easiest, or would you rather I send a short write-up first?`,
 
-  [SaraIntent.Meeting]: `Great to hear you'd like to connect!
+  [SaraIntent.Meeting]: `Hi {{first_name}},
 
-Here's my calendar link to find a time that works: [CALENDAR_LINK]
+Sounds good. Here's my calendar, pick whatever suits: [CALENDAR_LINK]
 
-Looking forward to speaking with you, {{first_name}}.`,
+Speak soon.`,
 
-  [SaraIntent.Objection]: `I completely understand, {{first_name}}. No pressure at all.
+  [SaraIntent.Objection]: `Hi {{first_name}},
 
-If anything changes in the future, feel free to reach out. I'm always happy to help.
+Understood, and thanks for saying so plainly.
 
-Wishing you all the best!`,
+If that changes, you know where I am. Would it be useful if I checked back in six months, or is it a firm no?`,
 
-  [SaraIntent.NotNow]: `No problem at all, {{first_name}}! I totally understand the timing isn't right.
+  [SaraIntent.NotNow]: `Hi {{first_name}},
 
-I'll make a note to follow up with you later. In the meantime, feel free to reach out if anything changes.
-
-Have a great one!`,
+Makes sense. When would be a better time to pick this up? I'll make a note and come back to you then.`,
 
   [SaraIntent.Unsubscribe]: null, // No reply needed - auto-unsubscribe
   [SaraIntent.OutOfOffice]: null, // No reply needed - wait
@@ -308,12 +310,13 @@ export function classifyReply(
   const confidence = bestMatch?.confidence ?? 0.3;
   const action = INTENT_ACTIONS[intent];
 
-  // Generate draft reply with merge tag interpolation
+  // Generate draft reply with merge tag interpolation. Always filled: with
+  // no contact on record the tags used to go out literally ("Hi {{first_name}},").
   let draftReply = REPLY_TEMPLATES[intent];
-  if (draftReply && contactData) {
+  if (draftReply) {
     draftReply = draftReply
-      .replace(/\{\{first_name\}\}/g, contactData.first_name || 'there')
-      .replace(/\{\{company\}\}/g, contactData.company || 'your team');
+      .replace(/\{\{first_name\}\}/g, contactData?.first_name || 'there')
+      .replace(/\{\{company\}\}/g, contactData?.company || 'your team');
   }
 
   const reasoning = bestMatch
@@ -364,26 +367,29 @@ async function relayRead(message: any): Promise<SaraClassificationResult> {
     : undefined;
 
   if (aiAvailable() && fresh) {
-    const [settings, history, campaign, account] = await Promise.all([
+    const [settings, conversation, campaign, account, bookingLink] = await Promise.all([
       message.user_id ? settingsService.get(message.user_id).catch(() => null) : null,
-      threadHistory(message),
+      relayConversation(message).catch(() => ({ transcript: '', hasOurOutreach: false })),
       message.campaign_id
         ? supabaseAdmin.from('campaigns').select('name').eq('id', message.campaign_id).maybeSingle().then((r) => r.data?.name ?? null)
         : null,
       message.smtp_account_id
         ? supabaseAdmin.from('smtp_accounts').select('from_name, label').eq('id', message.smtp_account_id).maybeSingle().then((r) => r.data)
         : null,
+      message.user_id ? defaultBookingLinkUrl(message.user_id).catch(() => null) : null,
     ]);
     const senderFirst = String((account as any)?.from_name || (account as any)?.label || '').trim().split(/\s+/)[0] || null;
     const read = await readReply({
       subject: message.subject || '',
       freshText: fresh,
-      history,
+      history: conversation.transcript,
+      hasOurOutreach: conversation.hasOurOutreach,
       contact: message.contacts ? { first_name: message.contacts.first_name, company: message.contacts.company } : null,
       campaign,
       offer: (settings as any)?.relay_offer || '',
       tone: (settings as any)?.relay_tone || 'friendly',
       senderFirstName: senderFirst,
+      hasBookingLink: !!bookingLink,
     });
     if (read) {
       const intent = read.intent as SaraIntent;
@@ -413,24 +419,6 @@ const RULE_NEXT_STEP: Partial<Record<SaraIntent, string>> = {
   [SaraIntent.OutOfOffice]: 'Wait until they are back.',
   [SaraIntent.Bounce]: 'Check the address; it did not deliver.',
 };
-
-/** The conversation before this message, oldest first, quotes removed. */
-async function threadHistory(message: any): Promise<string> {
-  const other = (message.from_email || '').toLowerCase();
-  if (!other || !message.user_id) return '';
-  const { data } = await supabaseAdmin
-    .from('inbox_messages')
-    .select('direction, body_text, body_html, received_at')
-    .eq('user_id', message.user_id)
-    .or(`from_email.ilike."${other.replace(/"/g, '')}",to_email.ilike."${other.replace(/"/g, '')}"`)
-    .lt('received_at', message.received_at || new Date().toISOString())
-    .order('received_at', { ascending: false })
-    .limit(6);
-  return (data || [])
-    .reverse()
-    .map((m: any) => `${m.direction === 'outbound' ? 'We wrote' : 'They wrote'}: ${stripQuoted(m.body_text || htmlToText(m.body_html || '')).text.slice(0, 1200)}`)
-    .join('\n\n');
-}
 
 /**
  * A person's reply has been read: move them from Prospects to Contacts if
@@ -631,11 +619,12 @@ export async function processReply(messageId: string, requestingUserId?: string)
 export async function approveReply(
   messageId: string,
   userId: string,
-  editedReply?: string
+  editedReply?: string,
+  smtpAccountId?: string | null,
 ): Promise<void> {
   const { data: message, error: fetchError } = await supabaseAdmin
     .from('inbox_messages')
-    .select('sara_draft_reply, smtp_account_id')
+    .select('sara_draft_reply, sara_status, smtp_account_id, direction, to_email')
     .eq('id', messageId)
     .eq('user_id', userId)
     .maybeSingle();
@@ -648,10 +637,18 @@ export async function approveReply(
   if (!draft) throw new AppError('No draft reply text to send', 400);
   const replyText = await fillCalendarLink(draft, userId);
 
+  // Approving twice (two tabs, a double-click past the undo bar) would email
+  // the person the same answer twice.
+  if (message.sara_status === SaraStatus.Sent) throw new AppError('This reply has already been sent.', 409);
+
+  // The mailbox it goes from: the one chosen on Home, which must be the
+  // user's own, or the same one Home showed by default.
+  const mailbox = await replyMailboxFor(userId, message, smtpAccountId || null);
+
   // Actually send the reply before flipping the status — a failed send (no
   // SMTP account, quota exceeded, etc.) should surface as an error and leave
   // the message in the review queue, not silently mark it "approved".
-  await inboxService.reply(userId, messageId, replyText, message.smtp_account_id || undefined);
+  await inboxService.reply(userId, messageId, replyText, mailbox.id);
 
   const update: Record<string, any> = {
     sara_status: SaraStatus.Sent,

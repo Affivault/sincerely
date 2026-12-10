@@ -38,6 +38,7 @@ import { replyQueueApi } from '../../api/replyQueue.api';
 import { PageHeader } from '../shared/PageHeader';
 import { MomentWriteDialog } from '../moments/MomentDialogs';
 import { ReplyDeck } from './ReplyDeck';
+import { ReplyContext, ReplySenderPicker } from './ReplySender';
 import { useDeferredAction } from '../ui/UndoBar';
 import { usePeek } from '../peek/usePeek';
 import { DealHealthDot } from '../crm/DealHealth';
@@ -104,6 +105,8 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
   const [cursor, setCursor] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  // The mailbox chosen for each reply, when it is not the default one.
+  const [senders, setSenders] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [writing, setWriting] = useState<FlowItem | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -178,20 +181,24 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
   const sendReply = useCallback((item: FlowItem, text: string) => {
     const r = item.reply;
     if (!r || !text.trim()) return;
+    const senderId = senders[item.key] || r.mailbox?.id || null;
+    const fromEmail = senders[item.key]
+      ? (qc.getQueryData<{ id: string; email_address: string }[]>(['smtp-accounts']) || []).find((a) => a.id === senderId)?.email_address
+      : r.mailbox?.email;
     hide(item.key);
     setOpen((o) => (o === item.key ? null : o));
     setEditing(null);
     offer({
       id: `send:${item.key}`,
       kind: 'send',
-      label: `Sending reply to ${r.contact_name || r.from_email}`,
-      commit: () => saraApi.approve(r.message_id, text).then(() => {
+      label: `Sending reply to ${r.contact_name || r.from_email}${fromEmail ? ` from ${fromEmail}` : ''}`,
+      commit: () => saraApi.approve(r.message_id, text, senderId).then(() => {
         toast.success('Reply sent');
         qc.invalidateQueries({ queryKey: ['reply-queue'] });
       }),
       revert: () => unhide(item.key),
     });
-  }, [hide, unhide, offer, qc]);
+  }, [hide, unhide, offer, qc, senders]);
 
   const done = useCallback((item: FlowItem) => {
     if (item.kind === 'task' && item.task) {
@@ -367,6 +374,8 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
           selected={i === cursor}
           expanded={open === item.key || (i === cursor && item.kind === 'reply' && !!(item.reply?.draft))}
           draft={drafts[item.key] ?? item.reply?.draft ?? ''}
+          sender={senders[item.key] || null}
+          onSender={(id) => setSenders((m) => ({ ...m, [item.key]: id }))}
           editing={editing === item.key}
           showKeys={mode === 'focus'}
           onSelect={() => setCursor(i)}
@@ -406,6 +415,8 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
   const deckView = deck ? (
     <ReplyDeck
       items={replies}
+      senders={senders}
+      onSender={(item, id) => setSenders((m) => ({ ...m, [item.key]: id }))}
       onSend={(item, text) => sendReply(item, text)}
       onSnooze={(item) => snooze(item)}
       onOpen={(item) => { setDeck(false); openItem(item); }}
@@ -498,10 +509,12 @@ function Kbd({ children, on }: { children: React.ReactNode; on: boolean }) {
 const QUIET_UNTIL_CHOSEN = '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100';
 
 function FlowCard({
-  item, selected, expanded, draft, editing, showKeys,
+  item, selected, expanded, draft, editing, showKeys, sender, onSender,
   onSelect, onDraft, onEditDone, onPrimary, onSend, onDone, onSnooze, onOpen, onToggle, onOutcomeSaved,
 }: {
   item: FlowItem; selected: boolean; expanded: boolean; draft: string; editing: boolean;
+  /** The mailbox chosen to send a reply from, when not the default. */
+  sender: string | null; onSender: (id: string) => void;
   /** Key hints only where the keys work: focus mode, not Home. */
   showKeys: boolean;
   onSelect: () => void; onDraft: (t: string) => void; onEditDone: () => void;
@@ -612,6 +625,8 @@ function FlowCard({
             )}
           </div>
           <p className="mt-1 line-clamp-2 max-w-[62ch] text-body leading-relaxed text-[var(--text-secondary)]">{sub}</p>
+          {/* Which email this answers: the campaign, the thread, our mailbox. */}
+          {item.reply && <div className="mt-1"><ReplyContext reply={item.reply} /></div>}
         </div>
         <div className="flex flex-shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           <button
@@ -654,6 +669,18 @@ function FlowCard({
 
       {item.reply && expanded && (
         <div className="border-t border-[var(--border-subtle)] px-3.5 pb-3.5 pt-3" onClick={(e) => e.stopPropagation()}>
+          {item.reply.replied_to && (
+            <p className="mb-2 line-clamp-2 border-l-2 border-[var(--border-default)] pl-2 text-caption text-[var(--text-tertiary)]" title="The email of ours they were answering">
+              <span className="font-medium text-[var(--text-secondary)]">They were answering: </span>{item.reply.replied_to}
+            </p>
+          )}
+          {(item.reply.summary || item.reply.next_step) && (
+            <p className="mb-2 text-caption text-[var(--text-secondary)]" data-relay-read>
+              <span className="font-medium">Relay's read: </span>
+              {item.reply.summary}{item.reply.summary && item.reply.next_step ? ' ' : ''}
+              {item.reply.next_step && <span className="text-[var(--text-tertiary)]">Next: {item.reply.next_step}</span>}
+            </p>
+          )}
           <p className="mb-1.5 flex items-center gap-1.5 text-caption font-medium text-[var(--text-tertiary)]">
             <Sparkles className="h-3 w-3" /> Relay's draft
             <span className="font-normal">- read it, edit it, then press Send</span>
@@ -671,13 +698,16 @@ function FlowCard({
             }}
             className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-body text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none focus:ring-2 focus:ring-[var(--indigo-subtle)]"
           />
+          <div className="mt-2">
+            <ReplySenderPicker reply={item.reply} value={sender} onChange={onSender} id={`sender-${item.reply.message_id}`} />
+          </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-caption text-[var(--text-tertiary)]">
             <button onClick={onOpen} className="inline-flex min-h-6 items-center font-medium text-[var(--indigo-text)] hover:underline">Open the conversation</button>
             <div className="flex items-center gap-2.5">
               <span className="hidden sm:inline">You get a few seconds to undo</span>
               <button
                 onClick={onSend}
-                disabled={!draft.trim()}
+                disabled={!draft.trim() || !(sender || item.reply.mailbox)}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
                 data-send-reply
               >
