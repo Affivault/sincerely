@@ -572,7 +572,7 @@
   .card {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     box-shadow: var(--shadow-card);
     transition: border-color var(--dur-base) var(--ease-out),
                 box-shadow var(--dur-base) var(--ease-out),
@@ -612,7 +612,7 @@
   .surface {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     box-shadow: var(--shadow-card);
   }
 
@@ -620,7 +620,7 @@
   .panel {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     box-shadow: var(--shadow-card);
   }
   .panel-hover {
@@ -736,16 +736,18 @@
    * between blocks, so the column reads as one set of notes about the
    * record instead of a stack of boxes.
    */
+  /* shadcn: a row of separate cards, not one ledger. */
   .fact-strip {
     display: grid;
-    gap: 1px;
-    overflow: hidden;
-    background: var(--border-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    gap: 1rem;
   }
-  .fact-strip > * { background: var(--bg-surface); }
+  .fact-strip > * {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
   .record-section {
     padding: 16px 2px;
     border-top: 1px solid var(--border-subtle);
@@ -806,7 +808,8 @@
   }
 
   .tab-bar {
-    @apply flex gap-0.5 border-b border-subtle;
+    @apply inline-flex items-center gap-1 p-1 rounded-lg;
+    background: var(--bg-elevated);
   }
   .tab-item {
     @apply px-3 py-2 text-[13px] font-medium transition-colors duration-150 border-b-2 -mb-px;
@@ -924,10 +927,11 @@
   /* The title of a page: one size, one weight, everywhere. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.022em;
+    /* shadcn: text-3xl font-bold tracking-tight. */
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
     color: var(--text-primary);
   }
 

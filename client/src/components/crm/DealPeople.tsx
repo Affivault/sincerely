@@ -128,7 +128,7 @@ function AddParticipant({
             onClick={() => setRole(role === r ? '' : r)}
             aria-pressed={role === r}
             className={cn(
-              'min-h-6 rounded-full px-2 py-0.5 text-micro font-medium transition-colors',
+              'min-h-6 rounded-md px-2 py-0.5 text-micro font-medium transition-colors',
               role === r
                 ? 'bg-[var(--indigo)] text-white'
                 : 'bg-[var(--bg-surface)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',

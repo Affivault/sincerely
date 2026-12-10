@@ -4197,7 +4197,7 @@ export function InboxPage() {
                   aria-pressed={on}
                   onClick={() => { setTagFilter(t.value); setQuickFilter('all'); setSelectedId(null); }}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 h-7 px-2.5 rounded-full border text-caption font-medium transition-colors',
+                    'inline-flex shrink-0 items-center gap-1.5 h-7 px-2.5 rounded-md border text-caption font-medium transition-colors',
                     on
                       ? 'border-[var(--border-strong)] bg-[var(--bg-hover)] text-[var(--text-primary)]'
                       : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',

@@ -310,10 +310,10 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
             aria-selected={filter === k}
             onClick={() => { setFilter(k); setCursor(0); }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors',
+              'inline-flex items-center gap-1.5 rounded-md border font-medium transition-colors shadow-[var(--shadow-sm)]',
               mode === 'home' ? 'h-7 px-2.5 text-caption' : 'h-8 px-3 text-body',
               filter === k
-                ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-surface)]'
+                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
             )}
           >

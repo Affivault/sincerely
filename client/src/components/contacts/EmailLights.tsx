@@ -103,7 +103,7 @@ export function LightChips({ counts, active, onChange, total, lights = EMAIL_LIG
         onClick={() => onChange([])}
         aria-pressed={active.length === 0}
         className={cn(
-          'inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-body font-medium border transition-colors',
+          'inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-body font-medium border transition-colors',
           active.length === 0
             ? 'bg-[var(--indigo-subtle)] border-[var(--indigo)] text-[var(--indigo-text)]'
             : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
@@ -122,7 +122,7 @@ export function LightChips({ counts, active, onChange, total, lights = EMAIL_LIG
             aria-pressed={on}
             title={LIGHT_HINT[l]}
             className={cn(
-              'inline-flex items-center gap-2 h-8 px-3 rounded-full text-body font-medium border transition-colors',
+              'inline-flex items-center gap-2 h-8 px-3 rounded-md text-body font-medium border transition-colors',
               on ? CHIP_ACTIVE[l] : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
             )}
             data-light={l}

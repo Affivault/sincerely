@@ -75,7 +75,7 @@ export function EventTypeBar({ types, hidden, onToggle, showUnsorted }: {
             onDoubleClick={() => setEditing(t)}
             title={`${t.name} · ${durationLabel(t.duration_minutes)} · double-click to edit`}
             className={cn(
-              'inline-flex items-center gap-1.5 h-7 rounded-full border px-2.5 text-caption font-medium transition-colors',
+              'inline-flex items-center gap-1.5 h-7 rounded-md border px-2.5 text-caption font-medium transition-colors',
               off
                 ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-tertiary)]'
                 : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]',
@@ -98,7 +98,7 @@ export function EventTypeBar({ types, hidden, onToggle, showUnsorted }: {
             onClick={() => onToggle('none')}
             title="Meetings with no kind - anything booked before you had any, or filed under none"
             className={cn(
-              'inline-flex items-center gap-1.5 h-7 rounded-full border border-dashed px-2.5 text-caption font-medium transition-colors',
+              'inline-flex items-center gap-1.5 h-7 rounded-md border border-dashed px-2.5 text-caption font-medium transition-colors',
               off
                 ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-tertiary)]'
                 : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
@@ -115,7 +115,7 @@ export function EventTypeBar({ types, hidden, onToggle, showUnsorted }: {
 
       <button
         onClick={() => setAdding(true)}
-        className="inline-flex h-7 items-center gap-1 rounded-full border border-dashed border-[var(--border-default)] px-2.5 text-caption font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:border-[var(--indigo)] transition-colors"
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-dashed border-[var(--border-default)] px-2.5 text-caption font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:border-[var(--indigo)] transition-colors"
       >
         <Plus className="h-3 w-3" /> Kind of meeting
       </button>

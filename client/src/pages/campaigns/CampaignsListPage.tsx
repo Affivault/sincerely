@@ -379,7 +379,7 @@ export function CampaignsListPage() {
         {/* Led by what came of the sends - replies, yeses, meetings - with
             opens and clicks underneath and marked as estimates, since Apple
             Mail opens every message it fetches. */}
-        <div className="panel mb-2 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden !bg-[var(--border-subtle)] [&>*]:bg-[var(--bg-surface)]">
+        <div className="fact-strip mb-2 grid-cols-2 sm:grid-cols-4">
           <MetricChip icon={Send}              label="Sent"       value={aggregateStats.sent}       tone="indigo" />
           <MetricChip icon={MessageSquare}     label="Replies"    value={aggregateStats.replied}    tone="emerald" readout={replyAgg} />
           <MetricChip icon={MessageSquare}     label="Interested" value={aggregateStats.interested} tone="emerald" />
@@ -474,7 +474,7 @@ export function CampaignsListPage() {
         <div className="min-w-0">
           {/* Status tabs, then the search in a toolbar above the list - the
               same place it sits on Leads, Contacts, Deals and Companies. */}
-          <div className="border-b border-[var(--border-subtle)] mb-3 pb-px">
+          <div className="mb-3">
             <div className="min-w-0 max-w-full overflow-x-auto scrollbar-none">
               <PageTabs tabs={statusTabs} value={statusFilter} onChange={setStatusFilter} />
             </div>

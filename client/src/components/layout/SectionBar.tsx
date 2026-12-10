@@ -42,7 +42,7 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
       className="sticky z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]"
       style={{ height: SECTION_BAR_H, top: 'var(--frame-top, 56px)' }}
     >
-      <div ref={strip} className="h-full max-w-[1760px] mx-auto flex items-stretch gap-1 px-2 sm:px-4 lg:px-6 overflow-x-auto scrollbar-none">
+      <div ref={strip} className="h-full max-w-[1760px] mx-auto flex items-center gap-1 px-2 sm:px-4 lg:px-6 overflow-x-auto scrollbar-none">
         {/* The place's name, unless its first tab already says it -
             "Campaigns | Campaigns" read as a stutter. */}
         {!section.tabs.some((t) => t.label === section.name) && (
@@ -50,6 +50,8 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
             {section.name}
           </span>
         )}
+        {/* shadcn TabsList: a muted pill, the open tab raised in white. */}
+        <div className="flex items-center gap-0.5 h-8 p-0.5 rounded-lg bg-[var(--bg-elevated)] flex-shrink-0">
         {section.tabs.filter((tab) => !tab.hidden || active?.href === tab.href).map((tab) => {
           const on = active?.href === tab.href;
           return (
@@ -58,8 +60,8 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
               to={tab.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex items-center gap-1.5 px-2.5 text-strong font-medium whitespace-nowrap transition-colors flex-shrink-0 rounded-md',
-                on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
+                'relative flex items-center gap-1.5 h-7 px-2.5 text-strong font-medium whitespace-nowrap transition-[color,background-color,box-shadow] flex-shrink-0 rounded-md',
+                on ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
               )}
             >
               <tab.icon className={cn('h-3.5 w-3.5', on ? 'opacity-90' : 'opacity-60')} strokeWidth={1.8} />
@@ -72,16 +74,10 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
                   {momentsCount > 99 ? '99+' : momentsCount}
                 </span>
               )}
-              <span
-                aria-hidden
-                className={cn(
-                  'absolute left-2.5 right-2.5 bottom-0 h-[1.5px] transition-opacity duration-150',
-                  on ? 'bg-[var(--text-primary)] opacity-100' : 'opacity-0',
-                )}
-              />
             </Link>
           );
         })}
+        </div>
       </div>
     </nav>
   );

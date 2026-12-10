@@ -143,7 +143,7 @@ export function BulkEditModal({ ids, tags, onClose, onDone }: {
                       aria-pressed={on}
                       onClick={() => setTagIds((prev) => { const n = new Set(prev); if (n.has(t.id)) n.delete(t.id); else n.add(t.id); return n; })}
                       className={cn(
-                        'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-caption font-medium transition-colors',
+                        'inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-caption font-medium transition-colors',
                         on ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
                       )}
                     >

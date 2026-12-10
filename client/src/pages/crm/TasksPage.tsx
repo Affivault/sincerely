@@ -446,7 +446,7 @@ export function TasksPage() {
                 key={t.id}
                 onClick={() => setTypeFilter(t.id as TaskType | 'all')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-body font-medium transition-all',
+                  'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border text-body font-medium transition-all',
                   active
                     ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-surface)]'
                     : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',

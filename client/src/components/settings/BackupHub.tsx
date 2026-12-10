@@ -502,7 +502,7 @@ function S3Form({ current, onSaved, onCancel }: {
             role="radio"
             aria-checked={preset === p.id}
             onClick={() => { setPreset(p.id); setF((x) => ({ ...x, endpoint: p.endpoint, region: p.region })); }}
-            className={cn('inline-flex items-center gap-1.5 h-8 rounded-full border px-3 text-body transition-colors',
+            className={cn('inline-flex items-center gap-1.5 h-8 rounded-md border px-3 text-body transition-colors',
               preset === p.id ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] font-semibold text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-default)]')}
           >
             {preset === p.id && <Check className="h-3 w-3" />}{p.name}

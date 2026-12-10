@@ -2069,7 +2069,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
               onChange={setLights}
             />
             {listKind === 'lead' && (
-              <span className="ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-body font-medium bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]" title="Leads with a LinkedIn profile on file">
+              <span className="ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-body font-medium bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]" title="Leads with a LinkedIn profile on file">
                 <Linkedin className="h-3 w-3 text-[#0A66C2]" />
                 {breakdown.with_linkedin.toLocaleString()} on LinkedIn
               </span>
@@ -3047,7 +3047,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                     type="button"
                     onClick={() => setTagSel((prev) => { const n = new Set(prev); n.has(tag.id) ? n.delete(tag.id) : n.add(tag.id); return n; })}
                     className={cn(
-                      'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-body font-medium border transition-colors',
+                      'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-body font-medium border transition-colors',
                       on
                         ? (removing
                             ? 'bg-rose-500/10 border-rose-500 text-rose-600 dark:text-rose-400'

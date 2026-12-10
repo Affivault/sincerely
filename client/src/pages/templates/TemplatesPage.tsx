@@ -934,7 +934,7 @@ export function TemplatesPage() {
                   aria-pressed={activeCategory === value}
                   onClick={() => setActiveCategory(value)}
                   className={cn(
-                    'inline-flex items-center gap-1 h-7 px-2.5 rounded-full border text-caption font-medium transition-colors',
+                    'inline-flex items-center gap-1 h-7 px-2.5 rounded-md border text-caption font-medium transition-colors',
                     activeCategory === value
                       ? 'border-[rgba(47,63,156,0.4)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
                       : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',

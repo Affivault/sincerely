@@ -177,7 +177,7 @@ export function AdminAccounts() {
             aria-selected={filter === f.id}
             onClick={() => setFilter(f.id)}
             className={cn(
-              'shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-caption font-medium transition-colors',
+              'shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-caption font-medium transition-colors',
               filter === f.id
                 ? 'bg-[var(--text-primary)] text-[var(--bg-app)]'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',

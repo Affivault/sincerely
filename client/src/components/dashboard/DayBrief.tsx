@@ -128,7 +128,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <p className="text-body text-[var(--text-tertiary)]">{formatLongWeekdayDate(new Date())}</p>
-            <h1 className="mt-1.5 text-hero font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)]">
+            <h1 className="mt-1.5 text-hero font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)]">
               {greeting()}, <span className="capitalize">{name}</span>
             </h1>
           </div>

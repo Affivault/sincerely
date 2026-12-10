@@ -744,7 +744,7 @@ export function BulkImportPage() {
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-1.5" aria-label="Exports recognised automatically">
               {['Apollo', 'Lemlist', 'HubSpot', 'Sales Navigator', 'ZoomInfo', 'Hunter', 'Google Sheets', 'Excel'].map((t) => (
-                <span key={t} className="px-2 h-6 inline-flex items-center rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-caption text-[var(--text-secondary)]">{t}</span>
+                <span key={t} className="px-2 h-6 inline-flex items-center rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-caption text-[var(--text-secondary)]">{t}</span>
               ))}
             </div>
           </label>
@@ -1135,7 +1135,7 @@ export function BulkImportPage() {
                       aria-pressed={on}
                       onClick={() => setTagIds((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))}
                       className={cn(
-                        'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-caption font-medium transition-colors',
+                        'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border text-caption font-medium transition-colors',
                         on ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
                       )}
                     >

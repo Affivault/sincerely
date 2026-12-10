@@ -110,7 +110,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               to={p.to}
               end={p.end}
               className={({ isActive }) => cn(
-                'shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-body font-medium',
+                'shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-body font-medium',
                 isActive ? 'bg-[var(--text-primary)] text-[var(--bg-app)]' : 'text-[var(--text-secondary)] bg-[var(--bg-hover)]',
               )}
             >

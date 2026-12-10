@@ -70,7 +70,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
               to={it.href}
               aria-current={current === it.href ? 'page' : undefined}
               className={() => cn(
-                'inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-full border px-3 text-body font-medium transition-colors',
+                'inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-md border px-3 text-body font-medium transition-colors',
                 current === it.href
                   ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(27,27,31,0.05)]'
                   : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
