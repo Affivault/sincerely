@@ -29,7 +29,7 @@ const is = (label: string, cond: boolean, detail = '') => {
 
 const { personFromProfile, companyFromProfile, mergeCompany, mergePerson, findLinkedinUrl, unwrapIcypeas } =
   await import('../src/services/contact-enrichment.service.js');
-const { icypeasCertaintyFrom, resultFromCertainty } = await import('../src/services/verification.service.js');
+const { icypeasCertaintyFrom, resultFromCertainty, resultFromFinderCertainty, keptVerdict } = await import('../src/services/verification.service.js');
 
 console.log('\nA profile, in Icypeas\'s lead shape');
 {
@@ -158,6 +158,28 @@ console.log('\nVerification verdicts');
   const unknown = resultFromCertainty(base, 'not_found', 'NOT_FOUND');
   is('not_found is Risky and unchecked', unknown.score >= 50 && unknown.score < 80 && !unknown.smtp_checked);
   is('found with no certainty reads as probable', resultFromCertainty(base, null, 'FOUND').score === 85);
+}
+
+console.log('\nThe email finder\'s grade, kept on reveal');
+{
+  const sure = resultFromFinderCertainty('ada@acme.io', 'ultra_sure');
+  is('ultra_sure is Valid 100 by Icypeas, no extra check', !!sure && sure.score === 100 && sure.smtp_checked && sure.smtp_ok && sure.verified_by === 'icypeas');
+  is('very_sure is Valid too', resultFromFinderCertainty('ada@acme.io', 'VERY_SURE')?.score === 100);
+  const probable = resultFromFinderCertainty('ada@acme.io', 'probable');
+  is('probable is Valid 85', probable?.score === 85 && probable?.smtp_checked === true);
+  is('no certainty is no grade (left for a check)', resultFromFinderCertainty('ada@acme.io', null) === null);
+  is('an unknown word is no grade', resultFromFinderCertainty('ada@acme.io', 'maybe') === null);
+  is('a malformed address is no grade', resultFromFinderCertainty('not an email', 'ultra_sure') === null);
+
+  const onFile = { dcs_verified_at: '2026-12-10T00:00:00Z', dcs_score: 100, dcs_syntax_ok: true, dcs_domain_ok: true, dcs_smtp_ok: true, dcs_fail_reason: null, email_verified_by: 'icypeas' };
+  const shrug: any = { email: 'ada@acme.io', syntax_ok: true, domain_ok: true, smtp_ok: true, smtp_checked: false, score: 60, fail_reason: 'Could not reach the mail server', verified_by: 'dns' };
+  const kept = keptVerdict(onFile, shrug);
+  is('a free check that reached no server keeps the grade on file', kept?.score === 100 && kept?.verified_by === 'icypeas' && kept?.smtp_checked === true);
+  is('nothing on file: the free result stands', keptVerdict({ dcs_verified_at: null }, shrug) === null);
+  is('only the free check on file: the free result stands', keptVerdict({ ...onFile, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_score: 60 }, shrug) === null);
+  is('a real mailbox answer replaces it', keptVerdict(onFile, { ...shrug, smtp_checked: true, smtp_ok: false, score: 40, verified_by: 'mail_server' }) === null);
+  is('a fresh Icypeas answer replaces it', keptVerdict(onFile, { ...shrug, verified_by: 'icypeas', score: 55 }) === null);
+  is('a bad domain replaces it', keptVerdict(onFile, { ...shrug, domain_ok: false, smtp_checked: true, score: 10 }) === null);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

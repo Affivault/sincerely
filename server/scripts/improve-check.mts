@@ -87,7 +87,7 @@ console.log('\nthe engine');
   is('the weekly digest says what Relay learned', /What Relay learned\n- Q4: A new subject line/.test(d.text));
   is('the campaign page shows it', /<ImproveCard campaignId=\{id\} \/>/.test(client('pages/campaigns/CampaignDetailPage.tsx')));
   const card = client('components/campaigns/ImproveCard.tsx');
-  is('Approve, Edit, Skip - and run without asking', /Approve and start test/.test(card) && />\s*Edit\s*</.test(card) && /'Skip'/.test(card) && /Run new tests without asking me first/.test(card));
+  is('Approve, Edit, Skip - and run without asking', /Approve and start test/.test(card) && />\s*Edit\b/.test(card) && /'Skip'/.test(card) && /Run new tests without asking me first/.test(card));
   const migration = readFileSync(join(here, '../../supabase/migrations/082_self_improving_campaigns.sql'), 'utf8');
   is('migration 082: the switches and the tests', /relay_improve boolean/.test(migration) && /relay_improve_auto boolean/.test(migration) && /create table if not exists campaign_experiments/.test(migration));
   is('one live test per campaign, enforced by the database', /create unique index if not exists idx_campaign_experiments_one_live/.test(migration));

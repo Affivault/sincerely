@@ -5,10 +5,11 @@ import {
   ShieldCheck, Sparkles, Users,
 } from 'lucide-react';
 import {
-  COMPANY_DIRECTORY_ATTRIBUTION, CREDIT_PRICES, creditsLabel, formatDate,
+  COMPANY_DIRECTORY_ATTRIBUTION, CREDIT_PRICES, creditsLabel, formatDate, mailboxNotChecked,
   type ContactEnrichment, type EnrichedCompany, type EnrichedPerson, type EnrichmentSuggestion,
 } from '@lemlist/shared';
 import { Avatar } from '../shared/Avatar';
+import { useVerifying } from '../../lib/verifying';
 import { TONE, type Tone } from '../ui/tone';
 import { cn } from '../../lib/utils';
 
@@ -54,7 +55,7 @@ const VERIFIED_BY_WORD: Record<string, string> = {
 export function Profile360({
   contact,
   enriching,
-  verifying,
+  verifying: verifyingHere,
   onEnrich,
   onVerify,
   onApply,
@@ -70,7 +71,12 @@ export function Profile360({
   const person = enrichment?.person || null;
   const company = enrichment?.company || null;
   const suggestions = suggestionsFor(contact, person);
-  const verified = contact?.dcs_verified_at != null;
+  // A check started anywhere (the list, the status popover) counts too.
+  const verifyingElsewhere = useVerifying(contact?.id);
+  const verifying = verifyingHere || verifyingElsewhere;
+  // "Checked" by the free check but its mail server was never reached: say so, not "risky".
+  const unreached = contact ? mailboxNotChecked(contact) : false;
+  const verified = contact?.dcs_verified_at != null && !unreached;
   const score = Number(contact?.dcs_score ?? 0);
 
   const enrichButton = (
@@ -102,7 +108,9 @@ export function Profile360({
       <div className="flex items-start gap-2.5 rounded-md bg-[var(--bg-elevated)] px-2.5 py-2 mb-3">
         <ShieldCheck className={cn('h-4 w-4 mt-px flex-shrink-0', verified ? TONE[emailTone(score)].icon : 'text-[var(--text-tertiary)]')} />
         <div className="min-w-0 flex-1 text-caption leading-snug">
-          {verified ? (
+          {verifying ? (
+            <p className="text-[var(--text-secondary)]">Checking the mailbox now. This can take up to a minute.</p>
+          ) : verified ? (
             <>
               <p className="text-[var(--text-primary)] font-medium">
                 {contact.is_bounced ? 'Bounced before' : score >= 80 ? 'Email is deliverable' : score >= 50 ? 'Email is risky' : 'Email is undeliverable'}
@@ -113,7 +121,10 @@ export function Profile360({
               </p>
             </>
           ) : (
-            <p className="text-[var(--text-secondary)]">Email not checked yet.</p>
+            <p className="text-[var(--text-secondary)]">
+              Email not checked yet.
+              {unreached && <span className="text-[var(--text-tertiary)]"> The free check could not reach their mail server; Verify checks the mailbox itself.</span>}
+            </p>
           )}
         </div>
         <button

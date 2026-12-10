@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Check, HelpCircle, Loader2, RefreshCw, ShieldCheck, X as XIcon } from 'lucide-react';
-import { deepCheckSkipped, emailState, LIGHT_LABEL, STATE_LIGHT, type EmailState } from '@lemlist/shared';
+import { deepCheckSkipped, mailboxNotChecked, shownEmailState, LIGHT_LABEL, STATE_LIGHT, type EmailState } from '@lemlist/shared';
 import { verificationApi } from '../../api/verification.api';
 import { cn, formatRelativeTime } from '../../lib/utils';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useVerifying } from '../../lib/verifying';
 
 /* ═══════════════════════════════════════════════════════════════════════
    "Why is this address amber?"
@@ -18,7 +19,7 @@ import { useFocusTrap } from '../../hooks/useFocusTrap';
    ═══════════════════════════════════════════════════════════════════════ */
 
 const STATE_WORD: Record<EmailState, string> = {
-  valid: 'Valid', risky: 'Risky', unverified: 'Unverified', invalid: 'Invalid',
+  valid: 'Valid', risky: 'Risky', unverified: 'Not checked yet', invalid: 'Invalid',
   not_found: 'Not found', bounced: 'Bounced', no_email: 'No email',
 };
 
@@ -31,6 +32,8 @@ const MEANS: Record<EmailState, string> = {
   bounced: 'An email to this address bounced. It is kept out of campaigns so it cannot hurt your sending domain.',
   no_email: 'There is no address to check.',
 };
+
+const NOT_REACHED_MEANS = 'The free check could not reach their mail server, so nothing is known about the mailbox yet. That is about our connection, not this address. Verify checks the mailbox itself.';
 
 const BY: Record<string, string> = {
   icypeas: 'Icypeas mailbox check',
@@ -109,6 +112,7 @@ export function EmailStatusPopover({ c, children, className }: { c: EmailStatusF
     };
   }, [open, place]);
 
+  const verifying = useVerifying(c.id);
   const verify = useMutation({
     mutationFn: () => verificationApi.verifyContact(c.id),
     onSuccess: (r) => {
@@ -119,9 +123,13 @@ export function EmailStatusPopover({ c, children, className }: { c: EmailStatusF
     onError: (e: any) => toast.error(e?.response?.data?.error || 'Verification failed'),
   });
 
-  const state = emailState(c);
+  // An address the free check could not reach reads as not checked, not Risky.
+  const state = shownEmailState(c);
   const light = STATE_LIGHT[state];
   const checked = !!c.dcs_verified_at;
+  const unreached = mailboxNotChecked(c);
+  // While a check runs the old verdict is stale: say so rather than show it.
+  const pending = verify.isPending || verifying;
 
   return (
     <>
@@ -132,7 +140,7 @@ export function EmailStatusPopover({ c, children, className }: { c: EmailStatusF
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Email status: ${STATE_WORD[state]}. Show details`}
+        aria-label={`Email status: ${verifying ? 'Checking' : STATE_WORD[state]}. Show details`}
         className={cn('inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)]/40', className)}
         data-email-status
       >
@@ -151,17 +159,21 @@ export function EmailStatusPopover({ c, children, className }: { c: EmailStatusF
         >
           <div className="px-3.5 pt-3 pb-2.5 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
-              <span className={cn('h-2.5 w-2.5 rounded-full', DOT[light])} />
-              <span className="text-strong font-semibold text-[var(--text-primary)]">{STATE_WORD[state]}</span>
-              <span className="text-caption text-[var(--text-tertiary)]">· {LIGHT_LABEL[light]}</span>
-              {typeof c.dcs_score === 'number' && checked && (
+              {pending
+                ? <Loader2 className="h-3 w-3 animate-spin text-[var(--text-tertiary)]" />
+                : <span className={cn('h-2.5 w-2.5 rounded-full', DOT[light])} />}
+              <span className="text-strong font-semibold text-[var(--text-primary)]">{pending ? 'Checking...' : STATE_WORD[state]}</span>
+              {!pending && <span className="text-caption text-[var(--text-tertiary)]">· {LIGHT_LABEL[light]}</span>}
+              {typeof c.dcs_score === 'number' && checked && !pending && (
                 <span className="ml-auto text-caption font-semibold tabular text-[var(--text-secondary)]">{c.dcs_score}/100</span>
               )}
             </div>
-            <p className="mt-1 text-caption leading-relaxed text-[var(--text-secondary)]">{MEANS[state]}</p>
+            <p className="mt-1 text-caption leading-relaxed text-[var(--text-secondary)]">{pending
+              ? 'Checking the mailbox now. A deep check can take up to a minute; the result replaces this when it is in.'
+              : unreached ? NOT_REACHED_MEANS : MEANS[state]}</p>
           </div>
 
-          {checked && (
+          {checked && !pending && (
             <div className="px-3.5 py-2.5 space-y-2 border-b border-[var(--border-subtle)]">
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 <Check3 ok={c.dcs_syntax_ok} label="Format" />
@@ -189,12 +201,12 @@ export function EmailStatusPopover({ c, children, className }: { c: EmailStatusF
               <button
                 type="button"
                 onClick={() => verify.mutate()}
-                disabled={verify.isPending}
+                disabled={pending}
                 className="btn-secondary flex-shrink-0"
                 data-verify-again
               >
-                {verify.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : checked ? <RefreshCw className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
-                {verify.isPending ? 'Checking...' : checked ? 'Verify again' : 'Verify now'}
+                {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : checked && !unreached ? <RefreshCw className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                {pending ? 'Checking...' : checked && !unreached ? 'Verify again' : 'Verify now'}
               </button>
             )}
           </div>

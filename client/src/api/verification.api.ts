@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { trackVerifying } from '../lib/verifying';
 import type { DcsVerificationResult, FindEmailInput, FindEmailResult } from '@lemlist/shared';
 
 export const verificationApi = {
@@ -7,20 +8,22 @@ export const verificationApi = {
     return data;
   },
 
-  verifyContact: async (contactId: string) => {
+  // Both mark the contacts as being checked, so their badges say so until the answer is in.
+  verifyContact: (contactId: string) => trackVerifying([contactId], async () => {
     const { data } = await apiClient.post<DcsVerificationResult>(`/verification/contacts/${contactId}`, {}, { timeout: 60_000 });
     return data;
-  },
+  }),
 
   verifyEmail: async (email: string) => {
     const { data } = await apiClient.post<DcsVerificationResult>('/verification/email', { email }, { timeout: 60_000 });
     return data;
   },
 
-  batchVerify: async (contactIds?: string[]) => {
+  // The server checks the first DEEP_BATCH (25) of a selection per call, so only those show as checking.
+  batchVerify: (contactIds?: string[]) => trackVerifying((contactIds || []).slice(0, 25), async () => {
     const { data } = await apiClient.post<{ verified: number; failed: number; no_credits?: number }>('/verification/batch', { contact_ids: contactIds }, { timeout: 120_000 });
     return data;
-  },
+  }),
 
   getStats: async () => {
     const { data } = await apiClient.get<{

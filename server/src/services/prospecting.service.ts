@@ -7,6 +7,7 @@ import { getActiveProvider, icypeasCompanyPagesToFetch, icypeasCompanyQuery, icy
 import { companyDirectoryService } from './company-directory.service.js';
 import { CREDIT_PRICES, normalizeLinkedinUrl, describeProspectSearch, rankProspects } from '@lemlist/shared';
 import { campaignContactsService } from './campaign-contacts.service.js';
+import { recordFinderGrade } from './verification.service.js';
 import type {
   CompanySearchFilters,
   CompanySearchResponse,
@@ -181,6 +182,7 @@ export const prospectingService = {
     // Get the email: search-time cache first, provider enrich as fallback.
     let email: string | null = null;
     let enriched: Partial<ProspectPerson> | undefined;
+    let certainty: string | null = null;
     const cached = searchEmailCache.get(cacheKey(userId, provider.id, personId));
     if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
       email = cached.email;
@@ -189,6 +191,7 @@ export const prospectingService = {
         const res = await withUsage(userId, 'reveal', () => provider.enrichEmail(personId, input.person));
         email = res.email;
         enriched = res.person;
+        certainty = res.certainty ?? null;
       } catch (err: any) {
         // Provider failure → refund the credit to the bucket it came from.
         await creditsService.refund(userId, { ...spend, reason: 'provider_error', bucket: spentBucket });
@@ -289,6 +292,14 @@ export const prospectingService = {
         await creditsService.refund(userId, { ...spend, reason: 'reveal_insert_error', bucket: spentBucket });
         throw new AppError(revealInsertError.message, 500);
       }
+    }
+
+    // The finder already graded the address: keep it, so a found email shows
+    // Valid at once (and enrols into green-only campaigns) at no extra cost.
+    // Before the list save, because enrolment reads the light.
+    if (certainty) {
+      try { await recordFinderGrade(contact.id, userId, contactRow.email, certainty); }
+      catch (err) { console.warn('[Prospector] Could not keep the email grade:', (err as Error).message); }
     }
 
     const enrolledIn = await saveToList(userId, input.list_id, contact.id, enrol);
