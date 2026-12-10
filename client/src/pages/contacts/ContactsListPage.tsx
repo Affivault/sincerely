@@ -12,13 +12,14 @@ import {
   deepCheckSkipped, formatDate, formatMoney, plural, websiteFromEmail, sourceLabel,
 } from '@lemlist/shared';
 import type { Lifecycle, ListKind, LeadOutreach, OutreachSummary, ContactDealSummary, ContactsListParams, EmailLight } from '@lemlist/shared';
-import { lightCounts, emailState as sharedEmailState, CREDIT_PRICES, sanitizePersonFilters, personFilterLabel, type PersonFilters, type PersonFilterKey } from '@lemlist/shared';
+import { lightCounts, emailState as sharedEmailState, mailboxNotChecked, CREDIT_PRICES, sanitizePersonFilters, personFilterLabel, type PersonFilters, type PersonFilterKey } from '@lemlist/shared';
 import { PersonFiltersMenu } from '../../components/contacts/PersonFiltersMenu';
 import { usePeek, setPeekSequence } from '../../components/peek/usePeek';
 import { useFillViewport } from '../../hooks/useFillViewport';
 import { useGridKeys } from '../../hooks/useGridKeys';
 import { listFoldersApi, type ListFolder } from '../../api/list-folders.api';
 import { verificationApi } from '../../api/verification.api';
+import { useVerifying } from '../../lib/verifying';
 import { settingsApi } from '../../api/settings.api';
 import { Spinner } from '../../components/ui/Spinner';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -42,10 +43,10 @@ type StatusFilter = '' | 'valid' | 'risky' | 'invalid' | 'not_found' | 'unverifi
 /** How a status filter reads once it is a chip rather than a pill you pressed. */
 const STATUS_LABEL: Record<Exclude<StatusFilter, ''>, string> = {
   valid: 'Valid only',
-  risky: 'Risky only',
+  risky: 'Risky or not checked',
   invalid: 'Invalid only',
   not_found: 'Not found only',
-  unverified: 'Unverified only',
+  unverified: 'Never checked only',
 };
 
 function SortableHeader({
@@ -251,7 +252,10 @@ function emailStatus(c: any): { state: EmailState; label: string; tip: string } 
   // light chips, the launch counts and the sender all use.
   const shared = sharedEmailState(c);
   if (shared === 'bounced') return { state: 'invalid', label: 'Bounced', tip: 'This address previously bounced' };
-  if (shared === 'unverified' || shared === 'no_email') return { state: 'unverified', label: 'Unverified', tip: 'Not checked yet — click to verify' };
+  if (shared === 'unverified' || shared === 'no_email') return { state: 'unverified', label: 'Not checked yet', tip: 'Not checked yet — click to verify' };
+  // Scored 60 only because the free check could not reach their mail
+  // server: nothing is known about the mailbox, so it is not "Risky".
+  if (mailboxNotChecked(c)) return { state: 'unverified', label: 'Not checked yet', tip: 'The free check could not reach their mail server, so the mailbox has not been checked — click to verify' };
   if (shared === 'invalid' && c.dcs_syntax_ok === false) return { state: 'invalid', label: 'Invalid', tip: 'Malformed email address' };
   if (shared === 'not_found') return { state: 'not_found', label: 'Not found', tip: c.dcs_fail_reason || 'No mail server (MX) for this domain — mailbox not found' };
   const score = c.dcs_score ?? 0;
@@ -280,6 +284,9 @@ const STATE_STYLE: Record<EmailState, { dot: string; badge: string }> = {
 
 function EmailStatusDot({ c }: { c: any }) {
   const s = emailStatus(c);
+  const checking = useVerifying(c.id);
+  // A check is running: the old verdict is about to be replaced, so don't show it.
+  if (checking) return <Loader2 className="h-2.5 w-2.5 flex-shrink-0 animate-spin text-[var(--text-tertiary)]" aria-label="Checking" />;
   return (
     <span className="relative flex-shrink-0" title={`${s.label} — ${s.tip}`}>
       <span className={cn('block h-2 w-2 rounded-full', STATE_STYLE[s.state].dot)} />
@@ -290,6 +297,15 @@ function EmailStatusDot({ c }: { c: any }) {
 
 function VerificationBadge({ c }: { c: any }) {
   const s = emailStatus(c);
+  const checking = useVerifying(c.id);
+  if (checking) {
+    return (
+      <span title="Checking the mailbox now" className="inline-flex items-center gap-1.5 px-1.5 h-[20px] rounded-md text-micro font-semibold text-[var(--text-secondary)] bg-[var(--bg-elevated)]">
+        <Loader2 className="h-2.5 w-2.5 animate-spin" />
+        Checking...
+      </span>
+    );
+  }
   return (
     <span title={s.tip} className={cn('inline-flex items-center gap-1.5 px-1.5 h-[20px] rounded-md text-micro font-semibold', STATE_STYLE[s.state].badge)}>
       <span className={cn('h-1.5 w-1.5 rounded-full', STATE_STYLE[s.state].dot)} />

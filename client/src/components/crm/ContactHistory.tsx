@@ -142,7 +142,7 @@ function QuickActivity({ contactId, contactName, onDone, onDetail }: {
         <button
           onClick={() => title.trim() && create.mutate()}
           disabled={!title.trim() || create.isPending}
-          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
+          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
         >
           {create.isPending ? 'Saving…' : 'Schedule'}
         </button>
@@ -221,7 +221,7 @@ function QuickMeeting({ contactId, contactName, contactEmail, onDone, onDetail }
         <button
           onClick={() => create.mutate()}
           disabled={create.isPending}
-          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
+          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 hover:bg-[var(--indigo-hover)] transition-colors"
         >
           {create.isPending ? 'Saving…' : 'Book'}
         </button>
@@ -549,7 +549,7 @@ export function ContactHistory({
                 <button
                   onClick={() => noteDraft.trim() && addNote.mutate(noteDraft.trim())}
                   disabled={!noteDraft.trim() || addNote.isPending}
-                  className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--indigo-hover)] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md bg-[var(--indigo)] text-white text-body font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--indigo-hover)] transition-colors"
                 >
                   {addNote.isPending ? 'Saving…' : 'Save note'}
                 </button>

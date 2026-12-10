@@ -1241,7 +1241,7 @@ export function SettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={saveMutation.isPending || !hasChanges}
-                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-all ${
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-all ${
                   hasChanges ? 'shadow-[0_2px_8px_rgba(47,63,156,0.35)] hover:opacity-90' : 'opacity-50 cursor-not-allowed'
                 }`}
               >

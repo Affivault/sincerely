@@ -47,7 +47,7 @@ let handler: (path: string, body: any) => any = () => ({ success: true });
 
 const { env } = await import('../src/config/env.js');
 const providers = await import('../src/services/prospect-providers.js');
-const { icypeasQuery, icypeasLeadToProspect, icypeasEmailFromItem, icypeasProvider, icypeasPolling, getActiveProvider } = providers;
+const { icypeasQuery, icypeasLeadToProspect, icypeasEmailFromItem, icypeasFoundEmail, icypeasProvider, icypeasPolling, getActiveProvider } = providers;
 icypeasPolling.delaysMs = [0, 0, 0, 0];
 
 console.log('\nFilters to an Icypeas query');
@@ -222,6 +222,10 @@ console.log('\nThe email finder');
 
   is('emails under results[] are read too', icypeasEmailFromItem({ results: [{ emails: [{ email: 'x@y.io' }] }] }) === 'x@y.io');
   is('no email is null', icypeasEmailFromItem({ results: { emails: [] } }) === null);
+  const graded = icypeasFoundEmail({ status: 'DEBITED', results: { emails: [{ email: 'Ada@Acme.io ', certainty: 'ULTRA_SURE' }] } });
+  is('a found email keeps its certainty', graded.email === 'Ada@Acme.io' && graded.certainty === 'ultra_sure', JSON.stringify(graded));
+  is('a bare string email has no certainty', icypeasFoundEmail({ results: { emails: ['x@y.io'] } }).certainty === null);
+  is('nothing found is null and null', JSON.stringify(icypeasFoundEmail({ results: { emails: [] } })) === '{"email":null,"certainty":null}');
 }
 
 console.log('\nWhich provider runs');

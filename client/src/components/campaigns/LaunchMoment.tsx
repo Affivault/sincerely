@@ -238,7 +238,7 @@ export function LaunchMoment({
               ref={primaryRef}
               type="button"
               onClick={onOpenCampaign}
-              className="inline-flex min-h-11 items-center justify-center rounded-[6px] bg-[var(--indigo)] px-5 text-strong font-medium text-white transition-colors duration-150 hover:bg-[var(--indigo-hover)]"
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--indigo)] px-5 text-strong font-medium text-white transition-colors duration-150 hover:bg-[var(--indigo-hover)]"
             >
               Open campaign
             </button>

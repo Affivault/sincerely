@@ -157,7 +157,7 @@ export function ReplyActions({ target, compact }: { target: ReplyTarget; compact
         {openDeal ? (
           <Link
             to="/deals"
-            className="inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             title={`Already in the pipeline as “${openDeal.title}”`}
           >
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

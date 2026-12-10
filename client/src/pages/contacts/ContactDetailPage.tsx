@@ -376,19 +376,19 @@ export function ContactDetailPage() {
             title={coldEmailable
               ? undefined
               : 'Cold campaigns only send to lead lists. Add this person to a lead list first.'}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[var(--bg-surface)] disabled:hover:text-[var(--text-secondary)]"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-[var(--bg-surface)] disabled:hover:text-[var(--text-secondary)]"
           >
             <Send className="h-3.5 w-3.5" /> Add to campaign
           </button>
           <button
             onClick={() => setEventModal({ ...eventPrefill, type: 'meeting' })}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
           >
             <CalendarPlus className="h-3.5 w-3.5" /> Book meeting
           </button>
           <button
             onClick={() => setDealModal({ contact_name: fullName || contact.email, contact_email: contact.email, contact_id: contact.id, company: contact.company || null })}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
           >
             New deal
           </button>

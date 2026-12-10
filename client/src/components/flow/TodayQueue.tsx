@@ -637,7 +637,7 @@ function FlowCard({
           <button
             onClick={onPrimary}
             className={cn(
-              'inline-flex h-8 items-center gap-1.5 rounded-[6px] px-3 text-caption font-medium transition-colors disabled:opacity-60',
+              'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-caption font-medium transition-colors disabled:opacity-60',
               // One filled action on the list at a time: the row you are on.
               // Six identical blue buttons stacked down a page is a wall,
               // and it says every row is the most important one.
@@ -678,7 +678,7 @@ function FlowCard({
               <button
                 onClick={onSend}
                 disabled={!draft.trim()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
                 data-send-reply
               >
                 Send reply

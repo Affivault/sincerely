@@ -286,7 +286,7 @@ export function ListsRail({
         <button
           type="button"
           onClick={onCreateList}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-[6px] bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
         >
           New {noun} list
         </button>

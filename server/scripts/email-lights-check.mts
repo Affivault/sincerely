@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   emailState, emailLight, lightGate, lightCounts, heldMatchKey, normalizeSendLights,
-  DEFAULT_SEND_LIGHTS, verificationLabel,
+  DEFAULT_SEND_LIGHTS, verificationLabel, mailboxNotChecked, shownEmailState,
 } from '@lemlist/shared';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -104,6 +104,29 @@ console.log('\nthe server keeps the promise');
   is('the email finder is gone', !/find-emails|importEmailFinder/.test(read('../src/routes/contact.routes.ts') + read('../src/controllers/contacts.controller.ts')));
 }
 
+console.log('\n"could not reach the mail server" is not checked, not Risky');
+{
+  // What the free check stores on a host without port 25 (Render).
+  const blocked = { ...risky, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_fail_reason: 'This server cannot open outbound connections on port 25, so mailboxes cannot be checked. Most managed hosts (Render, Heroku, Fly, Vercel) block it to prevent spam, and it is not a setting you can change. Scores reflect syntax and domain checks only.' };
+  const unreachable = { ...risky, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_fail_reason: 'Could not reach the mail server (connect ETIMEDOUT)' };
+  const refused = { ...risky, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_fail_reason: 'The mail server refused our check, not the address (554)' };
+  const viaProxy = { ...risky, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_fail_reason: 'Mail servers cannot be reached through the SMTP proxy. Check its address and login, and that it allows port 25.' };
+  const legacy = { ...risky, dcs_smtp_ok: null, email_verified_by: null, dcs_fail_reason: 'Could not reach the mail server' };
+  for (const [name, c] of [['port 25 blocked', blocked], ['connect failed', unreachable], ['refused us, not the address', refused], ['proxy down', viaProxy], ['saved before migration 099', legacy]] as const) {
+    is(`${name}: shown as not checked`, mailboxNotChecked(c) && shownEmailState(c) === 'unverified');
+    is(`${name}: still amber and still the risky bucket`, emailLight(c) === 'amber' && emailState(c) === 'risky');
+    is(`${name}: the send gate does exactly what it did`, lightGate(c, ['green'], 0) === lightGate(risky, ['green'], 0) && lightGate(c, ['green', 'amber'], 0) === 'send');
+  }
+  const catchAll = { ...risky, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_fail_reason: 'The domain accepts every address (catch-all), so this one cannot be confirmed' };
+  const shrug = { ...risky, dcs_smtp_ok: null, email_verified_by: 'dns', dcs_fail_reason: 'Mail server would not confirm (451)' };
+  const icyUnsure = { ...risky, dcs_score: 55, dcs_smtp_ok: null, email_verified_by: 'icypeas', dcs_fail_reason: 'Could not be confirmed: the mail server accepts every address or will not say' };
+  is('a catch-all is a real answer: still Risky', !mailboxNotChecked(catchAll) && shownEmailState(catchAll) === 'risky');
+  is('a server that would not confirm: still Risky', !mailboxNotChecked(shrug));
+  is('Icypeas unsure: still Risky', !mailboxNotChecked(icyUnsure));
+  is('valid and never-checked are untouched', shownEmailState(valid) === 'valid' && shownEmailState(unchecked) === 'unverified' && !mailboxNotChecked(valid));
+  is('columns not loaded read as before', shownEmailState(risky) === 'risky');
+}
+
 console.log('\nthe screens');
 {
   const client = (p: string) => read(`../../client/src/${p}`);
@@ -115,6 +138,11 @@ console.log('\nthe screens');
   is('selected people can be enriched in bulk', /testId: 'bulk-enrich'/.test(list) && /enrichSelected/.test(list));
   is('launch shows who gets emails', /<SendLightsPicker/.test(client('pages/campaigns/CampaignCreatePage.tsx')));
   is('and a running campaign can change it', /<CampaignLightsCard/.test(client('pages/campaigns/CampaignDetailPage.tsx')));
+  is('the list says "Not checked yet" for an unreached mailbox', /mailboxNotChecked\(c\)[\s\S]{0,80}'Not checked yet'/.test(list));
+  is('the status popover and side panel use the shown state', /shownEmailState\(c\)/.test(client('components/contacts/EmailStatusPopover.tsx')) && /shownEmailState\(c\)/.test(client('components/peek/PeekDrawer.tsx')));
+  const api = client('api/verification.api.ts');
+  is('Verify marks the contacts as being checked', /verifyContact: \(contactId: string\) => trackVerifying\(\[contactId\]/.test(api) && /batchVerify: \(contactIds\?: string\[\]\) => trackVerifying\(/.test(api));
+  is('badges show "Checking..." while it runs, not the old verdict', /useVerifying\(c\.id\)/.test(list) && /useVerifying\(c\.id\)/.test(client('components/contacts/EmailStatusPopover.tsx')) && /useVerifying\(c\?\.id\)/.test(client('components/peek/PeekDrawer.tsx')));
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

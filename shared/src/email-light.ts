@@ -79,6 +79,47 @@ export function emailState(c: LightFields): EmailState {
   return 'invalid';
 }
 
+/*
+ * "Risky" that is really "not checked".
+ *
+ * The free check scores an address 60 when it could not get an answer from
+ * the mail server. On a host that cannot open port 25 (Render), or when the
+ * server refused us rather than the address, that is every address, and the
+ * lists said "Risky, could not reach the mail server" about mailboxes nobody
+ * had looked at. That is a statement about our network, not the address.
+ *
+ * The bucket stays 'risky' (amber) on purpose: the filters, launch counts,
+ * enrolment and the sender all keep treating these exactly as before. Only
+ * the word on screen changes, to what is true: not checked yet.
+ *
+ * A catch-all domain, a server that "would not confirm", or Icypeas saying
+ * it cannot tell are real answers about the address, and stay Risky.
+ */
+export const NOT_REACHED_REASON = /could not reach the mail server|cannot open outbound connections on port 25|smtp proxy|refused our (?:check|connection|greeting|sender)|limiting checks|did not answer in time|hung up/i;
+
+export interface CheckFields extends LightFields {
+  dcs_smtp_ok?: boolean | null;
+  dcs_fail_reason?: string | null;
+  email_verified_by?: string | null;
+}
+
+/** True when the address sits in the risky bucket only because its mailbox was never actually checked. */
+export function mailboxNotChecked(c: CheckFields): boolean {
+  if (emailState(c) !== 'risky') return false;
+  if (c.email_verified_by === 'icypeas' || c.email_verified_by === 'mail_server') return false;
+  if (c.dcs_smtp_ok === true || c.dcs_smtp_ok === false) return false;
+  return NOT_REACHED_REASON.test(String(c.dcs_fail_reason || ''));
+}
+
+/**
+ * The state to show a person: emailState, except an address whose mailbox
+ * was never reached reads as not checked ('unverified') rather than Risky.
+ * Its light is amber either way, so nothing about sending changes.
+ */
+export function shownEmailState(c: CheckFields): EmailState {
+  return mailboxNotChecked(c) ? 'unverified' : emailState(c);
+}
+
 export function emailLight(c: LightFields): EmailLight {
   return STATE_LIGHT[emailState(c)];
 }
