@@ -35,7 +35,7 @@ export function PageTabs({ tabs, value, onChange }: {
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="inline-flex items-center gap-1">
+    <div className="inline-flex items-center gap-0.5 h-9 p-1 rounded-lg bg-[var(--bg-elevated)]">
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -43,10 +43,10 @@ export function PageTabs({ tabs, value, onChange }: {
             key={t.value}
             onClick={() => onChange(t.value)}
             className={cn(
-              'group relative flex items-center gap-1.5 px-3.5 h-8 rounded-full text-strong font-medium transition-[color,background-color] duration-150',
+              'group relative flex items-center gap-1.5 px-3 h-7 rounded-md text-body font-medium transition-[color,background-color,box-shadow] duration-150',
               active
-                ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
-                : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
             )}
           >
             {t.label}
@@ -55,7 +55,7 @@ export function PageTabs({ tabs, value, onChange }: {
                 className={cn(
                   'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-micro font-semibold tabular',
                   active
-                    ? 'opacity-70'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     : 'text-[var(--text-tertiary)]'
                 )}
               >

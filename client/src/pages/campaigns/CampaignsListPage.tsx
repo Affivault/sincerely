@@ -800,7 +800,7 @@ function MetricChip({ label, value, readout }: {
     <div className="px-5 py-4" title={readout?.hint}>
       <div className="text-body font-medium text-[var(--text-tertiary)]">{label}</div>
       <div className="mt-2 flex items-baseline gap-2">
-        <span className="font-display text-hero font-semibold text-[var(--text-primary)] tabular tracking-[-0.025em] leading-none">
+        <span className="text-hero font-medium text-[var(--text-primary)] tabular tracking-[-0.025em] leading-none">
           {value.toLocaleString()}
         </span>
         {/* The count is always true. The rate beside it only appears once

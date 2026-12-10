@@ -4019,7 +4019,7 @@ export function InboxPage() {
               container, adding a tab pushed Compose off the right edge of a
               1440px window — a primary action, gone, with nothing to say so. */}
           <div className="flex items-center h-[46px] sm:h-full basis-full sm:basis-auto flex-1 min-w-0 overflow-x-auto scrollbar-none">
-          <div className="inline-flex items-center gap-1 flex-shrink-0">
+          <div className="inline-flex items-center gap-0.5 h-9 p-1 rounded-lg bg-[var(--bg-elevated)] flex-shrink-0">
           {([
             // "All", not "Inbox": the place above is already called Inbox.
             // Four tabs, not seven slices of the same replies: everything,
@@ -4041,15 +4041,15 @@ export function InboxPage() {
                 key={tabItem.id}
                 onClick={() => setView(tabItem.id)}
                 className={cn(
-                  'relative flex items-center gap-1.5 h-8 px-3.5 rounded-full text-strong font-medium whitespace-nowrap transition-[color,background-color] flex-shrink-0',
-                  isActive ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]' : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                  'relative flex items-center gap-1.5 h-7 px-3 rounded-md text-strong font-medium whitespace-nowrap transition-[color,background-color,box-shadow] flex-shrink-0',
+                  isActive ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 {tabItem.label}
                 {tabItem.count != null && tabItem.count > 0 && (
                   <span className={cn(
-                    'flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-micro font-semibold tabular',
-                    isActive ? (tabItem.muted ? 'bg-white/20 text-inherit' : 'bg-[var(--indigo)] text-white') : 'bg-[var(--bg-active)] text-[var(--text-secondary)]'
+                    'flex h-[17px] min-w-[17px] items-center justify-center rounded-md px-1 text-micro font-semibold tabular',
+                    isActive && !tabItem.muted ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-active)] text-[var(--text-secondary)]'
                   )}>{tabItem.count > 999 ? '999+' : tabItem.count}</span>
                 )}
               </button>
@@ -4195,9 +4195,9 @@ export function InboxPage() {
                   onClick={() => { setTagFilter(t.value); setQuickFilter('all'); setSelectedId(null); }}
                   className={cn(
                     // A quiet toggle row: no boxes, the one that is on gets a soft fill.
-                    'inline-flex shrink-0 items-center gap-2 h-7 px-3 rounded-full text-body font-medium transition-colors',
+                    'inline-flex shrink-0 items-center gap-2 h-7 px-2.5 rounded-md text-body font-medium transition-colors',
                     on
-                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline-strong)]'
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                       : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                   )}
                 >
