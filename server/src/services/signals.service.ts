@@ -16,6 +16,7 @@
    campaign with the moment as their first line.
    ═══════════════════════════════════════════════════════════════════════ */
 
+import { forAccount } from './ai-usage.service.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import {
@@ -464,7 +465,7 @@ async function webWatch(userId: string, now: number): Promise<number> {
 
     if (added.replace(/\s+/g, '').length < 40 || judged >= JUDGEMENTS_PER_RUN) continue;
     judged++;
-    const verdict = await judgePageChange({ offer, topics: on, company: company.name, pageKind: page.kind as WatchPageKind, url: res.url, added });
+    const verdict = await forAccount(userId, () => judgePageChange({ offer, topics: on, company: company.name, pageKind: page.kind as WatchPageKind, url: res.url, added }));
     if (!verdict?.relevant || !verdict.headline || !verdict.quote) continue;
     // The quote must really be on the page. A judgement that cannot point
     // at its evidence is not shown.
@@ -774,7 +775,7 @@ export const signalsService = {
   async suggest(userId: string): Promise<{ topics: string[]; engine: 'ai' | 'default' }> {
     const settings: any = await settingsService.get(userId).catch(() => null);
     const offer = String(settings?.relay_offer || '').trim();
-    const ai = offer && aiAvailable() ? await suggestSignalTopics(offer).catch(() => null) : null;
+    const ai = offer && aiAvailable() ? await forAccount(userId, () => suggestSignalTopics(offer)).catch(() => null) : null;
     return ai ? { topics: ai, engine: 'ai' } : { topics: DEFAULT_SIGNAL_TOPICS, engine: 'default' };
   },
 };

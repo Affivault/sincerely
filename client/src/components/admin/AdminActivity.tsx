@@ -20,6 +20,8 @@ const KINDS: Array<{ value: string; label: string }> = [
   { value: 'credits', label: 'Credits given or taken' },
   { value: 'refund', label: 'Refunds' },
   { value: 'discount', label: 'Discounts' },
+  { value: 'coupon_*', label: 'Coupons' },
+  { value: 'broadcast*', label: 'Broadcasts' },
   { value: 'suspend', label: 'Suspensions' },
   { value: 'hold_sending', label: 'Sending holds' },
   { value: 'mailbox_*', label: 'Mailboxes paused or resumed' },

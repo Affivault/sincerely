@@ -76,3 +76,13 @@ adminRoutes.post('/bulk', adminController.bulk);
 // What the business costs to run, and whether every part of it is up.
 adminRoutes.get('/costs', adminController.costs);
 adminRoutes.get('/system', adminController.system);
+
+// Growth: promotion codes for checkout, and emails to every account.
+adminRoutes.get('/coupons', adminController.coupons);
+adminRoutes.post('/coupons', adminController.createCoupon);
+adminRoutes.post('/coupons/:id/active', adminController.couponActive);
+adminRoutes.get('/broadcasts', adminController.broadcasts);
+adminRoutes.get('/broadcasts/preview', adminController.broadcastPreview);
+adminRoutes.post('/broadcasts/test', adminController.broadcastTest);
+adminRoutes.post('/broadcasts', adminController.sendBroadcast);
+adminRoutes.post('/broadcasts/:id/stop', adminController.stopBroadcast);

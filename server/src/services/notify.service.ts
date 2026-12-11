@@ -59,7 +59,7 @@ function absolute(href: string | null): string | null {
 /** A line laid out as a label and a figure: "Sent        120". */
 const COLUMN = /^[A-Za-z][A-Za-z ]{1,14} {2,}\S/;
 
-function htmlFor(text: string, link: string | null, footer: string): string {
+export function htmlFor(text: string, link: string | null, footer: string): string {
   const body = text.split(/\n{2,}/).map((p) => {
     const lines = p.split('\n');
     if (lines.every((l) => COLUMN.test(l))) {

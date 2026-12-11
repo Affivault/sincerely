@@ -12,7 +12,7 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { cn } from '../../lib/utils';
 import { AdminHeader } from './AdminShell';
 import { Banner, Card, Tile, errMsg } from './adminUi';
-import { moneyTone, usd } from './adminFormat';
+import { featureLabel, moneyTone, usd } from './adminFormat';
 
 /*
  * What running Sincerely costs, beside what it brings in: Icypeas lookups,
@@ -36,11 +36,6 @@ const axis = { axisLine: false, tickLine: false, tick: { fill: 'var(--text-terti
 const fineUsd = (n: number) => (n > 0 && n < 1 ? `$${n.toFixed(n < 0.01 ? 4 : 2)}` : usd(n));
 const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const actionLabel = (a: string) => CREDIT_ACTION_LABELS[a] || a;
-/** "readReply" -> "Read reply", so a feature reads as words. */
-const featureLabel = (f: string) => {
-  const words = f.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase().trim();
-  return words ? words[0].toUpperCase() + words.slice(1) : f;
-};
 
 export function AdminCosts() {
   const [days, setDays] = useState<number>(30);
@@ -121,7 +116,15 @@ export function AdminCosts() {
           </Card>
         </div>
 
-        <Card title="Accounts costing the most" icon={Flame}>
+        <Card
+          title="Accounts costing the most"
+          icon={Flame}
+          aside={t.ai_unattributed > 0 ? (
+            <span className="text-caption text-[var(--text-tertiary)]" title="Calls made before accounts were recorded, or platform work no account asked for">
+              {t.ai_unattributed.toLocaleString()} AI call{t.ai_unattributed === 1 ? '' : 's'} not tied to an account
+            </span>
+          ) : undefined}
+        >
           {data.top_accounts.length === 0 ? <p className="text-body text-[var(--text-tertiary)]">No account has cost anything in this period.</p> : (
             <div className="relative overflow-x-auto -mx-4 -my-4">
               <table className="w-full min-w-[560px] text-left text-body">

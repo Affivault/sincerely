@@ -1,6 +1,6 @@
 import { env } from '../config/env.js';
 import { supabaseAdmin } from '../config/supabase.js';
-import { currentUsageUser } from './provider-usage.service.js';
+import { currentUsageUser, withUsage } from './provider-usage.service.js';
 
 /*
  * Every AI call, as the owners see it: which feature asked, which model
@@ -78,4 +78,14 @@ export function recordAiCall(call: AiCall): void {
 /** The counters since this server started. */
 export function aiStats() {
   return { ...stats, since };
+}
+
+/**
+ * Run AI work for one account, so its calls are put against that account on
+ * the Costs page. Requests get this from the auth middleware; background jobs
+ * (reply reading, Moments, A/B challengers) wrap their own calls with it.
+ */
+export function forAccount<T>(userId: string | null | undefined, fn: () => Promise<T>): Promise<T> {
+  if (!userId || currentUsageUser() === userId) return fn();
+  return withUsage(userId, 'ai', fn);
 }

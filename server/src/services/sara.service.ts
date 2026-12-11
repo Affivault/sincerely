@@ -1,3 +1,4 @@
+import { forAccount } from './ai-usage.service.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { textToParagraphs } from '../utils/html.js';
 import { SaraIntent, SaraAction, SaraStatus, plural } from '@lemlist/shared';
@@ -379,7 +380,7 @@ async function relayRead(message: any): Promise<SaraClassificationResult> {
       message.user_id ? defaultBookingLinkUrl(message.user_id).catch(() => null) : null,
     ]);
     const senderFirst = String((account as any)?.from_name || (account as any)?.label || '').trim().split(/\s+/)[0] || null;
-    const read = await readReply({
+    const read = await forAccount(message.user_id, () => readReply({
       subject: message.subject || '',
       freshText: fresh,
       history: conversation.transcript,
@@ -390,7 +391,7 @@ async function relayRead(message: any): Promise<SaraClassificationResult> {
       tone: (settings as any)?.relay_tone || 'friendly',
       senderFirstName: senderFirst,
       hasBookingLink: !!bookingLink,
-    });
+    }));
     if (read) {
       const intent = read.intent as SaraIntent;
       return {

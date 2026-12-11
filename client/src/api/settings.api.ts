@@ -13,6 +13,8 @@ export interface UserSettings {
   reply_notifications: boolean;
   weekly_digest: boolean;
   monthly_results?: boolean;
+  /** Product-update emails from the Sincerely team (migration 124). */
+  product_updates?: boolean;
   default_signature: string;
   theme: string;
   sara_enabled: boolean;

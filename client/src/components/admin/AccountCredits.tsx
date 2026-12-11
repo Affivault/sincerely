@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Gauge, PlusCircle, Wallet } from 'lucide-react';
+import { Bot, Gauge, PlusCircle, Wallet } from 'lucide-react';
 import { CREDIT_ACTION_LABELS, PLANS, formatCredits, formatDateTime, type AdminAccountDetail, type PlanId } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { cn } from '../../lib/utils';
 import { Card, inputCls, useAdminAction } from './adminUi';
-import { usd } from './adminFormat';
+import { featureLabel, usd } from './adminFormat';
 
 /* Credits: the monthly allowance, giving or taking, and where they went. */
 export function AccountCredits({ id, data }: { id: string; data: AdminAccountDetail }) {
@@ -67,6 +67,36 @@ export function AccountCredits({ id, data }: { id: string; data: AdminAccountDet
                   <span className="shrink-0 text-caption text-[var(--text-tertiary)] tabular">{formatDateTime(c.created_at)}</span>
                 </li>
               ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card
+          title={`AI use, last ${data.ai.days} days`}
+          icon={Bot}
+          aside={data.ai.calls > 0 ? (
+            <span className="text-caption text-[var(--text-tertiary)] tabular">
+              {data.ai.calls.toLocaleString()} call{data.ai.calls === 1 ? '' : 's'} · {data.ai.tokens.toLocaleString()} tokens · {usd(data.ai.cost_usd)}
+            </span>
+          ) : undefined}
+        >
+          {!data.ai.ready ? (
+            <p className="text-body text-[var(--text-tertiary)]">Recorded once migration 123 is run.</p>
+          ) : data.ai.calls === 0 ? (
+            <p className="text-body text-[var(--text-tertiary)]">No AI calls for this account in the last {data.ai.days} days.</p>
+          ) : (
+            <ul className="divide-y divide-[var(--border-subtle)] -my-2">
+              {data.ai.by_feature.map((f) => (
+                <li key={f.feature} className="flex items-center gap-3 py-2 text-body">
+                  <span className="flex-1 min-w-0 truncate text-[var(--text-secondary)]">{featureLabel(f.feature)}</span>
+                  <span className="shrink-0 tabular text-[var(--text-secondary)]">{f.calls.toLocaleString()} call{f.calls === 1 ? '' : 's'}</span>
+                  <span className="w-20 shrink-0 text-right tabular text-caption text-[var(--text-tertiary)]">{f.tokens.toLocaleString()} tok</span>
+                  <span className="w-16 shrink-0 text-right tabular text-[var(--text-primary)]">{usd(f.cost_usd)}</span>
+                </li>
+              ))}
+              {data.ai.failed > 0 && (
+                <li className="py-2 text-caption text-amber-700 dark:text-amber-400">{data.ai.failed.toLocaleString()} failed and fell back to rules.</li>
+              )}
             </ul>
           )}
         </Card>

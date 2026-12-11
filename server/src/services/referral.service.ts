@@ -17,6 +17,7 @@
    stopped when they replied.
    ═══════════════════════════════════════════════════════════════════════ */
 
+import { forAccount } from './ai-usage.service.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { referralIntro } from '@lemlist/shared';
@@ -73,14 +74,14 @@ export const referralService = {
 
     if (aiAvailable()) {
       const said = stripQuoted(msg.body_text || htmlToText(msg.body_html || '')).text.slice(0, 2000);
-      const body = await draftReply({
+      const body = await forAccount(userId, () => draftReply({
         instruction: `Write a NEW first email (not a reply) to ${to.first_name || 'the person'} <${to.email}>, whom ${ref.full || 'the sender'}${ref.company ? ` at ${ref.company}` : ''} suggested we contact in the message below. Open with "${ref.first || 'Your colleague'} suggested I get in touch". Say in one sentence what we do for companies like theirs, then ask one easy question. Under 90 words. Do not quote or summarise the message itself.`,
         thread: `They wrote: ${said}`,
         contact: { first_name: to.first_name || null, company: ref.company },
         offer: (settings as any)?.relay_offer || '',
         tone: (settings as any)?.relay_tone || 'friendly',
         senderFirstName: sender,
-      }).catch(() => null);
+      })).catch(() => null);
       if (body) return { subject: fallback.subject, body, engine: 'ai' as const };
     }
     return { ...fallback, engine: 'template' as const };

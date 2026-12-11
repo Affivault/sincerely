@@ -59,6 +59,12 @@ export function PlanBadge({ plan, status, suspended }: { plan: string; status?: 
 export const moneyTone = (n: number) =>
   n < 0 ? 'text-red-600 dark:text-red-400' : n > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--text-secondary)]';
 
+/** "readReply" -> "Read reply", so an AI feature reads as words. */
+export const featureLabel = (f: string) => {
+  const words = f.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase().trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : f;
+};
+
 /** One audit-log entry as a sentence: "Changed the plan from Free to Growth". */
 export function describeAudit(e: AdminAuditEntry): string {
   const d = e.details || {};
@@ -126,6 +132,11 @@ export function describeAudit(e: AdminAuditEntry): string {
       return d.on ? `Turned ${name} back on for everyone` : `Turned ${name} off for everyone: “${d.reason}”`;
     }
     case 'setting_fixed_costs': return d.count ? `Set the fixed costs: ${d.count} item${d.count === 1 ? '' : 's'}, ${usd(Number(d.total_usd) || 0)} a month` : 'Cleared the fixed costs';
+    case 'coupon_created': return `Made the code ${d.code}: ${d.label}${d.duration === 'forever' ? ' for good' : d.duration === 'repeating' ? ` for ${d.months} month${d.months === 1 ? '' : 's'}` : ' on the first payment'}`;
+    case 'coupon_off': return `Switched the code ${d.code} off`;
+    case 'coupon_on': return `Switched the code ${d.code} back on`;
+    case 'broadcast': return `Emailed ${Number(d.recipients || 0).toLocaleString()} account${d.recipients === 1 ? '' : 's'} (${d.audience}): “${d.subject}”`;
+    case 'broadcast_stopped': return 'Stopped a broadcast part way';
     case 'setting_kill_switch': return d.on ? `Stopped all sending on the platform: “${d.reason}”` : 'Turned sending back on for the platform';
     default: return e.action;
   }

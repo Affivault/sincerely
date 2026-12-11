@@ -1,3 +1,4 @@
+import { forAccount } from './ai-usage.service.js';
 import { settingsService } from './settings.service.js';
 import { aiAvailable, draftReply } from './ai.service.js';
 import { relayConversation } from './relay-context.service.js';
@@ -1350,7 +1351,7 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
       const account = msg.smtp_account_id
         ? (await supabaseAdmin.from('smtp_accounts').select('from_name, label').eq('id', msg.smtp_account_id).maybeSingle()).data
         : null;
-      const written = await draftReply({
+      const written = await forAccount(userId, () => draftReply({
         instruction: prompt,
         thread: [
           before.transcript,
@@ -1360,7 +1361,7 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
         offer: (settings as any)?.relay_offer || '',
         tone: (settings as any)?.relay_tone || 'friendly',
         senderFirstName: String((account as any)?.from_name || (account as any)?.label || '').trim().split(/\s+/)[0] || null,
-      });
+      }));
       if (written) {
         const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#1a1a1a;">${textToHtml(written)}</div>`;
         return { html, text: written };
