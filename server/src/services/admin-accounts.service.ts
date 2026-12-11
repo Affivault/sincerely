@@ -116,12 +116,25 @@ export const adminAccountsService = {
     if (error) console.warn(`[Admin] Audit log write failed (${action} on ${target.email}): ${error.message}`);
   },
 
-  async auditLog(limit = 100, userId?: string): Promise<AdminAuditResponse> {
-    let q = supabaseAdmin.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(Math.min(500, Math.max(1, limit)));
+  /**
+   * The log, newest first. `before` pages back from an entry's time; `action`
+   * narrows to one kind (a trailing * matches a prefix, as in setting_*);
+   * `search` matches the account or the owner who made the change.
+   */
+  async auditLog(limit = 100, userId?: string, filter: { before?: string; action?: string; search?: string } = {}): Promise<AdminAuditResponse> {
+    const n = Math.min(500, Math.max(1, Math.round(limit) || 100));
+    let q = supabaseAdmin.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(n + 1);
     if (userId) q = q.eq('target_user_id', userId);
+    if (filter.before && !Number.isNaN(Date.parse(filter.before))) q = q.lt('created_at', new Date(filter.before).toISOString());
+    const action = String(filter.action || '').trim();
+    if (/^[a-z_]{1,60}\*?$/.test(action)) q = action.endsWith('*') ? q.like('action', `${action.slice(0, -1)}%`) : q.eq('action', action);
+    // Only plain characters reach the filter: commas and brackets would change its meaning.
+    const search = String(filter.search || '').trim().toLowerCase().replace(/[^a-z0-9@._+-]/g, '').slice(0, 120);
+    if (search) q = q.or(`target_email.ilike.%${search}%,actor_email.ilike.%${search}%`);
     const { data, error } = await q;
     if (error) return { entries: [], controls_ready: !missingTable(error.message) };
-    return { entries: (data || []) as AdminAuditEntry[], controls_ready: true };
+    const rows = (data || []) as AdminAuditEntry[];
+    return { entries: rows.slice(0, n), controls_ready: true, has_more: rows.length > n };
   },
 
   async list(month?: string): Promise<AdminAccountsResponse> {

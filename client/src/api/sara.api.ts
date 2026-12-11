@@ -17,8 +17,9 @@ export const saraApi = {
     return data;
   },
 
-  approve: async (messageId: string, editedReply?: string) => {
-    await apiClient.post(`/sara/approve/${messageId}`, { edited_reply: editedReply });
+  /** Send a draft. `smtpAccountId` picks the mailbox it goes from; left out, the server uses the conversation's own. */
+  approve: async (messageId: string, editedReply?: string, smtpAccountId?: string | null) => {
+    await apiClient.post(`/sara/approve/${messageId}`, { edited_reply: editedReply, smtp_account_id: smtpAccountId || undefined });
   },
 
   dismiss: async (messageId: string) => {
