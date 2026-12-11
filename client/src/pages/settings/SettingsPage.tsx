@@ -95,6 +95,7 @@ export function SettingsPage() {
   const [replyNotifications, setReplyNotifications] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(false);
   const [monthlyResults, setMonthlyResults] = useState(true);
+  const [productUpdates, setProductUpdates] = useState(true);
 
   const [defaultSignature, setDefaultSignature] = useState('');
 
@@ -175,6 +176,7 @@ export function SettingsPage() {
       setReplyNotifications(settings.reply_notifications ?? true);
       setWeeklyDigest(settings.weekly_digest ?? false);
       setMonthlyResults(settings.monthly_results ?? true);
+      setProductUpdates(settings.product_updates ?? true);
       setDefaultSignature(settings.default_signature || '');
       setAiTaggingEnabled((settings as any).ai_tagging_enabled ?? settings.sara_enabled ?? true);
       setAiAutoClassify(settings.sara_auto_classify ?? true);
@@ -251,6 +253,8 @@ export function SettingsPage() {
       reply_notifications: replyNotifications,
       weekly_digest: weeklyDigest,
       monthly_results: monthlyResults,
+      // Sent only when changed, like currency: saves still work before migration 124.
+      ...(productUpdates !== (settings?.product_updates ?? true) ? { product_updates: productUpdates } : {}),
       default_signature: defaultSignature,
       theme: themeMode,
       sara_enabled: aiTaggingEnabled,
@@ -750,6 +754,12 @@ export function SettingsPage() {
                     description="On the 1st: last month's meetings, pipeline and revenue from outreach, compared with the month before. Only sent when something went out."
                     checked={monthlyResults}
                     onChange={(v) => { setMonthlyResults(v); markChanged(); }}
+                  />
+                  <ToggleSetting
+                    label="Product updates"
+                    description="Now and then, an email from the Sincerely team about new features. Notices about your account or the service still reach you."
+                    checked={productUpdates}
+                    onChange={(v) => { setProductUpdates(v); markChanged(); }}
                   />
                 </div>
 

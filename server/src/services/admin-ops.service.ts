@@ -83,7 +83,7 @@ export const adminOpsService = {
     const byUser = new Map<string, { user_id: string; email: string; icypeas_usd: number; ai_calls: number; ai_usd: number; revenue_usd: number }>();
     const user = (id: string) => () => ({ user_id: id, email: '', icypeas_usd: 0, ai_calls: 0, ai_usd: 0, revenue_usd: 0 });
 
-    let revenue = 0, fees = 0, icyUsd = 0, icyCredits = 0, aiUsd = 0, aiCalls = 0, aiFailed = 0, aiTokens = 0;
+    let revenue = 0, fees = 0, icyUsd = 0, icyCredits = 0, aiUsd = 0, aiCalls = 0, aiFailed = 0, aiTokens = 0, aiLoose = 0;
 
     for (const p of pay) {
       const amt = Number(p.amount_usd) || 0;
@@ -112,6 +112,7 @@ export const adminOpsService = {
         x.calls++; x.tokens += tokens; x.cost_usd += usd; if (!r.ok) x.failed++;
       });
       if (r.user_id) bump(byUser, r.user_id, user(r.user_id), (x) => { x.ai_calls++; x.ai_usd += usd; });
+      else aiLoose++;
     }
 
     // Fixed monthly bills, prorated to the window on a 30-day month.
@@ -144,6 +145,7 @@ export const adminOpsService = {
         ai_calls: aiCalls,
         ai_failed: aiFailed,
         ai_tokens: aiTokens,
+        ai_unattributed: aiLoose,
         fixed_usd: money(fixed),
         profit_usd: money(profit),
         margin: revenue > 0 ? Math.round((profit / revenue) * 1000) / 1000 : null,

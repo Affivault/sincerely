@@ -5,6 +5,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { accountControls, ACCOUNT_SUSPENDED } from '../services/account-controls.service.js';
 import { isOwnerEmail } from '../config/admin.js';
 import { viewAs } from '../services/view-as.service.js';
+import { withUsage } from '../services/provider-usage.service.js';
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -26,6 +27,13 @@ async function admit(req: AuthRequest, res: Response, next: NextFunction, issued
       res.status(401).json({ error: 'You have been signed out. Please sign in again.' });
       return;
     }
+  }
+  // Everything this request does is for this account, so an AI or data
+  // call made anywhere below it is put against the account on the admin
+  // Costs page. Code that names its own action (withUsage) still wins.
+  if (req.userId) {
+    void withUsage(req.userId, 'request', async () => { next(); });
+    return;
   }
   next();
 }

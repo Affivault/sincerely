@@ -22,6 +22,8 @@ export interface UserSettings {
   weekly_digest: boolean;
   /** On the 1st: last month's results, by email (services/digest). */
   monthly_results: boolean;
+  /** Product-update emails from the Sincerely team (124). Service notices ignore it. */
+  product_updates: boolean;
   default_signature: string;
   theme: string;
   sara_enabled: boolean;
@@ -95,6 +97,7 @@ const DEFAULTS: Omit<UserSettings, 'id' | 'user_id' | 'created_at' | 'updated_at
   reply_notifications: true,
   weekly_digest: false,
   monthly_results: true,
+  product_updates: true,
   default_signature: '',
   theme: 'system',
   sara_enabled: true,

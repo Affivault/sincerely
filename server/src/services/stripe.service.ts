@@ -87,6 +87,11 @@ export const stripeService = {
     return !!stripe;
   },
 
+  /** The Stripe client itself, or null when billing is not set up. */
+  client(): Stripe | null {
+    return stripe;
+  },
+
   async createCheckoutSession(
     userId: string,
     email: string | undefined,

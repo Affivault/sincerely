@@ -2,6 +2,8 @@ import { apiClient } from './client';
 import type {
   AccountOverrides, AdminAlertKind, AdminAlertSettings, AdminBulkAction, AdminBulkResult, AdminInsights, AdminAccountDetail, AdminAccountsResponse, AdminBillingReport, AdminSendingReport, AdminSettingsResponse, PlatformSettings, AdminAuditResponse, AdminStats, AdminUsageReport, AdminUserRow, AdminUsersResponse,
   AppLinks, AdminCostsReport, AdminSystemReport, FixedCost, PlatformSwitchId,
+  AdminCoupon, AdminCouponInput, AdminCouponsResponse, AdminBroadcast, AdminBroadcastAudience, AdminBroadcastInput,
+  AdminBroadcastKind, AdminBroadcastPreview, AdminBroadcastsResponse,
 } from '@lemlist/shared';
 
 const acct = (id: string) => `/admin/accounts/${encodeURIComponent(id)}`;
@@ -107,4 +109,14 @@ export const adminApi = {
   system: async () => (await apiClient.get<AdminSystemReport>('/admin/system')).data,
   bulk: async (action: AdminBulkAction, ids: string[], opts: { amount?: number; note?: string; reason?: string } = {}) =>
     (await apiClient.post<AdminBulkResult>('/admin/bulk', { action, ids, ...opts }, { timeout: 120_000 })).data,
+
+  coupons: async () => (await apiClient.get<AdminCouponsResponse>('/admin/coupons')).data,
+  createCoupon: async (input: AdminCouponInput) => (await apiClient.post<AdminCoupon>('/admin/coupons', input)).data,
+  setCouponActive: async (id: string, active: boolean) => (await apiClient.post<AdminCoupon>(`/admin/coupons/${encodeURIComponent(id)}/active`, { active })).data,
+  broadcasts: async () => (await apiClient.get<AdminBroadcastsResponse>('/admin/broadcasts')).data,
+  broadcastPreview: async (audience: AdminBroadcastAudience, kind: AdminBroadcastKind) =>
+    (await apiClient.get<AdminBroadcastPreview>('/admin/broadcasts/preview', { params: { audience, kind } })).data,
+  broadcastTest: async (input: AdminBroadcastInput) => (await apiClient.post<{ to: string }>('/admin/broadcasts/test', input, { timeout: 60_000 })).data,
+  sendBroadcast: async (input: AdminBroadcastInput) => (await apiClient.post<AdminBroadcast>('/admin/broadcasts', input, { timeout: 60_000 })).data,
+  stopBroadcast: async (id: string) => { await apiClient.post(`/admin/broadcasts/${encodeURIComponent(id)}/stop`); },
 };

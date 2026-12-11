@@ -11,6 +11,8 @@ import { AdminInsights } from '../../components/admin/AdminInsights';
 import { AdminSettings } from '../../components/admin/AdminSettings';
 import { AdminCosts } from '../../components/admin/AdminCosts';
 import { AdminSystem } from '../../components/admin/AdminSystem';
+import { AdminCoupons } from '../../components/admin/AdminCoupons';
+import { AdminBroadcasts } from '../../components/admin/AdminBroadcasts';
 
 /*
  * The admin backend. It exists for the platform owners alone: the server
@@ -35,6 +37,8 @@ export function AdminPage() {
     : pathname.startsWith('/admin/activity') ? <AdminActivity />
     : pathname.startsWith('/admin/costs') ? <AdminCosts />
     : pathname.startsWith('/admin/system') ? <AdminSystem />
+    : pathname.startsWith('/admin/coupons') ? <AdminCoupons />
+    : pathname.startsWith('/admin/broadcasts') ? <AdminBroadcasts />
     : <AdminOverview />;
 
   return <AdminShell>{body}</AdminShell>;

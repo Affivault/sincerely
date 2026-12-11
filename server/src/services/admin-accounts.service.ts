@@ -10,7 +10,7 @@ import { adminControlService } from './admin-control.service.js';
 import { allRows, cents, fetchAllUsers, fetchPayments, fetchSubscriptionRows, monthRange, reportRows, stripeFee } from './admin.service.js';
 import { PLANS, type PlanId } from '@lemlist/shared';
 import type {
-  AdminAccountDetail, AdminAccountRow, AdminAccountsResponse, AdminAuditEntry, AdminAuditResponse, AdminMonthRow,
+  AdminAccountAi, AdminAccountDetail, AdminAccountRow, AdminAccountsResponse, AdminAuditEntry, AdminAuditResponse, AdminMonthRow,
 } from '@lemlist/shared';
 
 /*
@@ -99,6 +99,34 @@ async function liveCampaigns(userId: string): Promise<number> {
 async function countFor(table: string, userId: string): Promise<number> {
   const { count } = await supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq('user_id', userId);
   return count || 0;
+}
+
+/** Their AI calls over the last 30 days, by feature. Empty, not failed, before migration 123. */
+async function aiUseOf(userId: string): Promise<AdminAccountAi> {
+  const days = 30;
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  const out: AdminAccountAi = { ready: true, days, calls: 0, failed: 0, tokens: 0, cost_usd: 0, by_feature: [] };
+  let rows: any[];
+  try {
+    rows = await allRows((a, b) => supabaseAdmin.from('ai_usage').select('id, feature, ok, input_tokens, output_tokens, cost_usd')
+      .eq('user_id', userId).gte('created_at', since).order('id').range(a, b));
+  } catch {
+    return { ...out, ready: false };
+  }
+  const byFeature = new Map<string, { feature: string; calls: number; tokens: number; cost_usd: number }>();
+  for (const r of rows) {
+    const tokens = (Number(r.input_tokens) || 0) + (Number(r.output_tokens) || 0);
+    const usd = Number(r.cost_usd) || 0;
+    out.calls++; out.tokens += tokens; out.cost_usd += usd;
+    if (!r.ok) out.failed++;
+    const f = byFeature.get(r.feature) || { feature: r.feature, calls: 0, tokens: 0, cost_usd: 0 };
+    f.calls++; f.tokens += tokens; f.cost_usd += usd;
+    byFeature.set(r.feature, f);
+  }
+  out.cost_usd = Math.round(out.cost_usd * 10_000) / 10_000;
+  out.by_feature = [...byFeature.values()].sort((a, b) => b.calls - a.calls)
+    .map((f) => ({ ...f, cost_usd: Math.round(f.cost_usd * 10_000) / 10_000 }));
+  return out;
 }
 
 /** Month keys (YYYY-MM), newest first. */
@@ -203,7 +231,7 @@ export const adminAccountsService = {
 
     const mine = (table: string, cols: string, extra: (q: any) => any = (q) => q) => allRows((a, b) =>
       extra(supabaseAdmin.from(table).select(cols).eq('user_id', userId)).order('created_at', { ascending: false }).order('id').range(a, b));
-    const [sub, controlsRes, credits, limits, sent, inboxes, usage, ledger, paymentsAll, lifeCosts, lifeCharged, mailboxes, domains, contacts, campaigns, audit, stripe, live_campaigns] = await Promise.all([
+    const [sub, controlsRes, credits, limits, sent, inboxes, usage, ledger, paymentsAll, lifeCosts, lifeCharged, mailboxes, domains, contacts, campaigns, audit, stripe, live_campaigns, ai] = await Promise.all([
       getSubscriptionRow(userId),
       controlsRow(userId),
       creditsService.summary(userId),
@@ -223,6 +251,7 @@ export const adminAccountsService = {
       this.auditLog(30, userId),
       adminControlService.stripeSummary(userId),
       liveCampaigns(userId),
+      aiUseOf(userId),
     ]);
     const controlsReady = !controlsRes.error;
     const controls = controlsRes.data || null;
@@ -317,6 +346,7 @@ export const adminAccountsService = {
       calls: (usage as any[]).slice(0, 100).map((r) => ({ ...r, provider_credits: Number(r.provider_credits) || 0, cost_usd: Number(r.cost_usd) || 0 })),
       payments,
       resources: { mailboxes, domains, contacts, campaigns },
+      ai,
       audit: audit.entries,
       controls_ready: controlsReady,
     };

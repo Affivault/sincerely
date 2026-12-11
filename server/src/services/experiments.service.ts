@@ -21,6 +21,7 @@
    Stored in campaign_experiments (migration 082).
    ═══════════════════════════════════════════════════════════════════════ */
 
+import { forAccount } from './ai-usage.service.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import {
@@ -233,12 +234,12 @@ async function propose(userId: string, campaign: any, past: Experiment[]): Promi
 
   let written: Awaited<ReturnType<typeof writeChallenger>> = null;
   for (let attempt = 0; attempt < 2 && !written; attempt++) {
-    const draft = await writeChallenger({
+    const draft = await forAccount(userId, () => writeChallenger({
       element, emailNumber: best.emailNumber, subject: original.subject, bodyHtml: original.body_html,
       offer: (settings as any)?.relay_offer || '', tone: (settings as any)?.relay_tone || 'friendly',
       replies: (replies || []).map((r: any) => ({ intent: r.sara_intent, text: r.relay_summary || stripQuoted(r.body_text || '').text })),
       learned: past.filter((x) => x.summary).map((x) => x.summary!),
-    });
+    }));
     if (!draft) break;
     const challenger = { subject: draft.subject, body_html: draft.body_html };
     const problems = challengerProblems(original, challenger, element);

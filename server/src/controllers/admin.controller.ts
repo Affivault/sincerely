@@ -7,6 +7,7 @@ import { adminControlService as ctl } from '../services/admin-control.service.js
 import { adminPlatformService as platform } from '../services/admin-platform.service.js';
 import { adminInsightsService as insights } from '../services/admin-insights.service.js';
 import { adminOpsService as ops } from '../services/admin-ops.service.js';
+import { adminGrowthService as growth } from '../services/admin-growth.service.js';
 
 /** An admin action: its result as JSON, or 204 when it has none. */
 const act = (fn: (req: AuthRequest) => Promise<unknown>) => async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -207,5 +208,15 @@ export const adminController = {
   saveAlerts: act((req) => insights.saveAlertSettings(req.userEmail!, req.body?.enabled || {})),
   costs: act((req) => ops.costs(req.query.days)),
   system: act(() => ops.system()),
+  /* ─── Coupons and broadcasts ───────────────────────────────────────── */
+  coupons: act(() => growth.coupons()),
+  createCoupon: act((req) => growth.createCoupon(req.userEmail!, req.body)),
+  couponActive: act((req) => growth.setCouponActive(req.userEmail!, req.params.id, req.body?.active !== false)),
+  broadcasts: act((req) => growth.broadcasts(req.userId!)),
+  broadcastPreview: act((req) => growth.preview(req.query.audience, req.query.kind)),
+  broadcastTest: act((req) => growth.test(req.userEmail!, req.userId!, req.body)),
+  sendBroadcast: act((req) => growth.send(req.userEmail!, req.userId!, req.body)),
+  stopBroadcast: act((req) => growth.stop(req.userEmail!, req.params.id)),
+
   bulk: act((req) => insights.bulk(req.userEmail!, req.body?.action, req.body?.ids, { amount: req.body?.amount, note: req.body?.note, reason: req.body?.reason })),
 };

@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
-  Activity, CreditCard, LineChart, LayoutDashboard, Receipt, RefreshCw, Search, Send, Server, Settings2, ShieldCheck, Users, type LucideIcon,
+  Activity, CreditCard, LineChart, LayoutDashboard, Megaphone, Receipt, RefreshCw, Search, Send, Server, Settings2, ShieldCheck, TicketPercent, Users, type LucideIcon,
 } from 'lucide-react';
 import { adminApi } from '../../api/admin.api';
 import { Avatar } from '../shared/Avatar';
@@ -26,6 +26,8 @@ export const ADMIN_PLACES: Place[] = [
   { to: '/admin/insights', label: 'Insights', icon: LineChart },
   { to: '/admin/billing', label: 'Billing', icon: CreditCard },
   { to: '/admin/costs', label: 'Costs', icon: Receipt },
+  { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent },
+  { to: '/admin/broadcasts', label: 'Broadcasts', icon: Megaphone },
   { to: '/admin/sending', label: 'Sending', icon: Send },
   { to: '/admin/system', label: 'System', icon: Server },
   { to: '/admin/settings', label: 'Settings', icon: Settings2 },

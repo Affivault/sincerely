@@ -210,8 +210,20 @@ export interface AdminAccountDetail {
   calls: AdminProviderCall[];
   payments: AdminPaymentRow[];
   resources: { mailboxes: number; domains: number; contacts: number; campaigns: number };
+  /** Their AI use over the last 30 days (migration 123); ready is false before it. */
+  ai: AdminAccountAi;
   audit: AdminAuditEntry[];
   controls_ready: boolean;
+}
+
+export interface AdminAccountAi {
+  ready: boolean;
+  days: number;
+  calls: number;
+  failed: number;
+  tokens: number;
+  cost_usd: number;
+  by_feature: Array<{ feature: string; calls: number; tokens: number; cost_usd: number }>;
 }
 
 /** POST /admin/accounts/:id/{plan,allowance,credits,suspend,unsuspend,note} */
@@ -434,6 +446,8 @@ export interface AdminCostsReport {
     ai_calls: number;
     ai_failed: number;
     ai_tokens: number;
+    /** AI calls no account could be put against (before attribution, or platform work). */
+    ai_unattributed: number;
     /** The fixed monthly costs, prorated to the period. */
     fixed_usd: number;
     profit_usd: number;
@@ -482,4 +496,101 @@ export interface AdminSystemReport {
   switches: PlatformSwitches;
   kill_switch: PlatformSettings['kill_switch'];
   config_problems: string[];
+}
+
+/* ─── Coupons: promotion codes people type at Stripe checkout ─────────── */
+
+export type AdminCouponDuration = 'once' | 'repeating' | 'forever';
+
+export interface AdminCoupon {
+  /** The Stripe promotion code id (promo_...). */
+  id: string;
+  code: string;
+  active: boolean;
+  percent_off: number | null;
+  amount_off_usd: number | null;
+  duration: AdminCouponDuration;
+  duration_in_months: number | null;
+  max_redemptions: number | null;
+  times_redeemed: number;
+  expires_at: string | null;
+  first_time_only: boolean;
+  created_at: string;
+}
+
+export interface AdminCouponsResponse {
+  /** False when Stripe is not set up on the server. */
+  configured: boolean;
+  coupons: AdminCoupon[];
+}
+
+/** POST /admin/coupons */
+export interface AdminCouponInput {
+  code: string;
+  kind: 'percent' | 'amount';
+  /** A percentage (1-100) or US dollars off. */
+  value: number;
+  duration: AdminCouponDuration;
+  /** For 'repeating': how many months. */
+  months?: number | null;
+  max_redemptions?: number | null;
+  /** YYYY-MM-DD: the last day it can be used. */
+  expires_on?: string | null;
+  first_time_only?: boolean;
+}
+
+/* ─── Broadcasts: one email from the owners to many accounts ───────────── */
+
+export type AdminBroadcastAudience = 'everyone' | 'paying' | 'trialing' | 'free' | 'lapsed';
+/** An update can be turned off by the account; a service notice cannot. */
+export type AdminBroadcastKind = 'update' | 'service';
+export type AdminBroadcastStatus = 'sending' | 'sent' | 'failed' | 'stopped' | 'interrupted';
+
+export const BROADCAST_AUDIENCES: Array<{ id: AdminBroadcastAudience; label: string; hint: string }> = [
+  { id: 'everyone', label: 'Everyone', hint: 'Every account with a confirmed email' },
+  { id: 'paying', label: 'Paying', hint: 'Active paid subscriptions and lifetime' },
+  { id: 'trialing', label: 'On a trial', hint: 'In their free trial now' },
+  { id: 'free', label: 'Free', hint: 'On the Free plan' },
+  { id: 'lapsed', label: 'Lapsed', hint: 'Cancelled, or a payment is failing' },
+];
+
+export interface AdminBroadcast {
+  id: string;
+  subject: string;
+  body: string;
+  audience: AdminBroadcastAudience;
+  kind: AdminBroadcastKind;
+  status: AdminBroadcastStatus;
+  recipients: number;
+  sent: number;
+  failed: number;
+  /** Turned product updates off, so not sent. */
+  skipped: number;
+  sent_by: string;
+  from_address: string | null;
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export interface AdminBroadcastsResponse {
+  /** False until migration 124 is run. */
+  ready: boolean;
+  /** The mailbox broadcasts go from: the signed-in owner's first connected one. */
+  from: string | null;
+  broadcasts: AdminBroadcast[];
+}
+
+export interface AdminBroadcastInput {
+  subject: string;
+  body: string;
+  audience: AdminBroadcastAudience;
+  kind: AdminBroadcastKind;
+}
+
+export interface AdminBroadcastPreview {
+  recipients: number;
+  /** Turned product updates off (updates only). */
+  skipped: number;
+  sample: string[];
 }
