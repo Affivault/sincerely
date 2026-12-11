@@ -3,7 +3,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import {
   baseSubject, blankTagsFor, extractTags, stepHasVariantB, assignVariant,
-  TAG_LABELS, SENDER_TAGS, LINK_TAGS, pickSignature,
+  TAG_LABELS, SENDER_TAGS, LINK_TAGS, pickSignature, campaignSignatureUse, withAutoSignature,
   type CampaignPreview, type PreviewEmail, type ThreadMode, type SenderIdentity,
 } from '@lemlist/shared';
 import { interpolateMergeTags } from './sequence.service.js';
@@ -266,9 +266,14 @@ export async function previewAsContact(userId: string, input: PreviewInput): Pro
       thread = 'reply';
     }
 
+    // Signed on its own as a send signs it (email-sender, before finishing).
+    const signed = sender.signature
+      ? withAutoSignature(body, campaignSignatureUse(mailbox.account), thread === 'reply' ? 'reply' : 'new')
+      : body;
+
     const finished = finishRecipientCopy({
       subject: sendSubject,
-      html: body,
+      html: signed,
       sender,
       spinSeed: (part) => `${stepKey}:${seedId}:${part}`,
       unsubscribeUrl,

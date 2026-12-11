@@ -9,7 +9,7 @@ import * as sse from './sse.service.js';
 import { loadDomainPace } from './sender-domain-pace.service.js';
 import { checkAndAutoCompleteCampaign, htmlToText } from './sequence.service.js';
 import { autopilotAllowance, baseSubject, RELAY_ATTACHMENT_LIMIT_BYTES } from '@lemlist/shared';
-import { renderMergeTags, spin, pickSignature, fillThenSpin, type SenderIdentity } from '@lemlist/shared';
+import { renderMergeTags, spin, pickSignature, fillThenSpin, campaignSignatureUse, withAutoSignature, type SenderIdentity } from '@lemlist/shared';
 import { personaliseBookingLinks } from '../utils/booking-token.js';
 import { settingsService } from './settings.service.js';
 import { trackingBaseUrl } from './tracking-domain.service.js';
@@ -849,9 +849,17 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   };
   const fillSenderTags = (text: string) => renderMergeTags(text, { sender: senderIdentity });
 
+  // The signature goes on by itself when the copy does not place
+  // {{signature}} and the sending mailbox's setting covers this email (the
+  // first is a new email, a threaded follow-up a reply). Before, only a
+  // hand-placed tag signed a campaign email, so follow-ups went unsigned.
+  const signedHtml = senderIdentity.signature
+    ? withAutoSignature(bodyHtml, campaignSignatureUse(smtpAccount), threaded ? 'reply' : 'new')
+    : bodyHtml;
+
   const finished = finishRecipientCopy({
     subject: sendSubject,
-    html: bodyHtml,
+    html: signedHtml,
     sender: senderIdentity,
     spinSeed: (part) => `${stepId}:${campaignContactId}:${part}`,
     unsubscribeUrl: unsubUrl,

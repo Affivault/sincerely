@@ -1,3 +1,4 @@
+import { withAutoSignature, campaignSignatureUse } from '@lemlist/shared';
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { campaignsService } from '../services/campaigns.service.js';
@@ -332,7 +333,11 @@ export const campaignsController = {
       // tags to the test recipient instead of a readable preview.
       const sender = await testSender(req.userId!, account);
       const previewSubject = previewWithSampleData(subject, 'preview', sender);
-      const previewHtml = previewWithSampleData(body_html, 'preview', sender);
+      // Signed on its own as the real first email would be (the mailbox's
+      // "add it to" setting), unless the copy places {{signature}} itself.
+      const previewHtml = previewWithSampleData(
+        sender.signature ? withAutoSignature(body_html, campaignSignatureUse(account), 'new') : body_html,
+        'preview', sender);
       try {
         await sendViaSmtp({
           smtpHost: account.smtp_host,
