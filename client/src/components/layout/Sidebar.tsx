@@ -50,7 +50,7 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
       aria-current={active ? 'page' : undefined}
       className={cn(
         rowBase,
-        collapsed ? 'justify-center h-8 w-8 mx-auto' : 'h-[32px] gap-2.5 px-2',
+        collapsed ? 'justify-center h-8 w-8 mx-auto' : 'h-[34px] gap-2.5 px-2.5',
         active ? rowActive : rowInactive,
       )}
     >
@@ -159,7 +159,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       aria-label="Sidebar"
       className={cn(
         'fixed bottom-0 left-0 z-40 flex flex-col bg-[var(--bg-app)] transition-[width,transform,visibility] duration-200 ease-out',
-        narrow ? 'w-[264px] border-r border-[var(--border-subtle)] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[232px]',
+        narrow ? 'w-[264px] border-r border-[var(--border-subtle)] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[248px]',
         // Invisible as well as off-screen, so a closed drawer's links are out of the Tab order.
         narrow && !drawerOpen && 'invisible -translate-x-full shadow-none',
       )}

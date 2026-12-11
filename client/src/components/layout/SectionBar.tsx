@@ -50,8 +50,8 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
             {section.name}
           </span>
         )}
-        {/* shadcn TabsList: a muted pill, the open tab raised in white. */}
-        <div className="flex items-center gap-0.5 h-8 p-0.5 rounded-lg bg-[var(--bg-elevated)] flex-shrink-0">
+        {/* Tabs as words with an icon; the open one is underlined in ink. */}
+        <div className="flex items-stretch gap-5 h-full flex-shrink-0 pl-1">
         {section.tabs.filter((tab) => !tab.hidden || active?.href === tab.href).map((tab) => {
           const on = active?.href === tab.href;
           return (
@@ -60,10 +60,11 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
               to={tab.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex items-center gap-1.5 h-7 px-2.5 text-strong font-medium whitespace-nowrap transition-[color,background-color,box-shadow] flex-shrink-0 rounded-md',
-                on ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                'relative flex items-center gap-1.5 h-full text-strong font-medium whitespace-nowrap transition-colors flex-shrink-0',
+                on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
               )}
             >
+              {on && <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[var(--text-primary)]" />}
               <tab.icon className={cn('h-3.5 w-3.5', on ? 'opacity-90' : 'opacity-60')} strokeWidth={1.8} />
               {tab.label}
               {tab.href === '/moments' && momentsCount > 0 && (

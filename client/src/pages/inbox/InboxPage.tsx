@@ -4019,7 +4019,7 @@ export function InboxPage() {
               container, adding a tab pushed Compose off the right edge of a
               1440px window — a primary action, gone, with nothing to say so. */}
           <div className="flex items-center h-[46px] sm:h-full basis-full sm:basis-auto flex-1 min-w-0 overflow-x-auto scrollbar-none">
-          <div className="inline-flex items-center gap-0.5 h-9 p-1 rounded-lg bg-[var(--bg-elevated)] flex-shrink-0">
+          <div className="inline-flex items-stretch gap-5 h-full flex-shrink-0 pl-1">
           {([
             // "All", not "Inbox": the place above is already called Inbox.
             // Four tabs, not seven slices of the same replies: everything,
@@ -4041,10 +4041,11 @@ export function InboxPage() {
                 key={tabItem.id}
                 onClick={() => setView(tabItem.id)}
                 className={cn(
-                  'relative flex items-center gap-1.5 h-7 px-3 rounded-md text-strong font-medium whitespace-nowrap transition-[color,background-color,box-shadow] flex-shrink-0',
-                  isActive ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
+                  'relative flex items-center gap-1.5 h-full text-strong font-medium whitespace-nowrap transition-colors flex-shrink-0',
+                  isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 )}
               >
+                {isActive && <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[var(--text-primary)]" />}
                 {tabItem.label}
                 {tabItem.count != null && tabItem.count > 0 && (
                   <span className={cn(

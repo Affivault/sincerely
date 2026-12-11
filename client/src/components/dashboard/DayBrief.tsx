@@ -50,8 +50,9 @@ function Change({ now, before, invert }: { now: number; before: number; invert?:
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className={cn(
-        'inline-flex items-center gap-1 h-5 px-1.5 rounded-md text-caption font-semibold tabular',
-        good ? 'bg-[var(--success-bg)] text-[var(--success)]' : 'bg-[var(--error-bg)] text-[var(--error)]',
+        'inline-flex items-center gap-1 h-[22px] px-1.5 rounded-md border bg-[var(--bg-surface)] text-caption font-medium tabular',
+        'border-[var(--border-subtle)]',
+        good ? 'text-[var(--success)]' : 'text-[var(--error)]',
       )}>
         <Arrow className="h-3 w-3" />{diff > 0 ? '+' : '−'}{n(Math.abs(diff))}
       </span>
@@ -66,16 +67,14 @@ function Cell({ to, label, icon: Icon, value, sub, alert, quiet, className, chil
   alert?: boolean; quiet?: boolean; className?: string; children?: ReactNode;
 }) {
   return (
-    <Link to={to} className={cn('group flex min-w-0 flex-col gap-3 p-5', className)}>
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-body font-medium text-[var(--text-secondary)]">{label}</span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--bg-elevated)] text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--text-primary)]">
-          <Icon className="h-3.5 w-3.5" />
-        </span>
+    <Link to={to} className={cn('group flex min-w-0 flex-col gap-3 px-5 py-4', className)}>
+      <span className="flex items-center gap-2 text-body font-medium text-[var(--text-secondary)]">
+        <Icon className="h-4 w-4 text-[var(--text-tertiary)] transition-colors group-hover:text-[var(--text-primary)]" />
+        {label}
       </span>
       <span className="flex items-end justify-between gap-3">
         <span className={cn(
-          'block font-bold tabular leading-none tracking-[-0.03em]',
+          'block font-semibold tabular leading-none tracking-[-0.02em]',
           quiet ? 'text-heading text-[var(--text-tertiary)]' : 'text-hero',
           !quiet && (alert ? 'text-[var(--error)]' : 'text-[var(--text-primary)]'),
         )}>{value}</span>
@@ -141,7 +140,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <p className="text-body text-[var(--text-tertiary)]">{formatLongWeekdayDate(new Date())}</p>
-            <h1 className="mt-1.5 text-hero font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)]">
+            <h1 className="mt-1 text-hero font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--text-primary)]">
               {greeting()}, <span className="capitalize">{name}</span>
             </h1>
           </div>
@@ -151,7 +150,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           </button>
         </div>
 
-        <p className="mt-4 max-w-[64ch] text-heading leading-[1.65] text-[var(--text-secondary)]" data-brief>
+        <p className="mt-3 max-w-[64ch] text-heading leading-[1.6] text-[var(--text-secondary)]" data-brief>
           {!everSent ? (
             <>Nothing has been sent from this workspace yet. The first campaign is the next step, and Relay can draft it with you.</>
           ) : t ? (
@@ -175,7 +174,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           )}
         </p>
         {everSent && (
-          <p className="mt-2 max-w-[64ch] text-strong text-[var(--text-tertiary)]" title={reply.hint}>
+          <p className="mt-1.5 max-w-[72ch] text-body text-[var(--text-tertiary)]" title={reply.hint}>
             {activeCampaigns > 0 ? n(activeCampaigns) : 'No'} active {activeCampaigns === 1 ? 'campaign' : 'campaigns'} and {n(contacts)} contacts
             {reply.isRate
               ? <>, averaging a <span className="font-medium tabular text-[var(--text-secondary)]">{reply.label}</span> reply rate over the last {period} days.</>

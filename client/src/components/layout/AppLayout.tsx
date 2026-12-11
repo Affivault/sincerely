@@ -103,7 +103,7 @@ function AppContent() {
   // only reachable by search, where the bar is the way back.
   const showBar = !!here.section && (here.section.tabs.filter((t) => !t.hidden).length > 1 || !!here.tab?.hidden);
   const fullBleed = location.pathname.startsWith('/inbox');
-  const sidebarW = collapsed ? 60 : 232;
+  const sidebarW = collapsed ? 60 : 248;
   const goPending = useRef<number | null>(null);
   const prevUnreadRef = useRef<number>(0);
   const originalFaviconHrefRef = useRef<string | null>(null);

@@ -114,26 +114,26 @@ const config: Config = {
        */
       fontSize: {
         /** Chips, badges, uppercase labels. */
-        micro:   ['10px'],
+        micro:   ['11px'],
         /** Secondary and tertiary text, hints, captions. */
-        caption: ['11px'],
+        caption: ['12px'],
         /** Default UI text. */
-        body:    ['12px'],
+        body:    ['13px'],
         /** Row titles, emphasis, buttons. */
-        strong:  ['13px'],
+        strong:  ['14px'],
         /** Panel and section headings. */
-        heading: ['15px'],
+        heading: ['16px'],
         /** Page titles. */
-        title:   ['19px'],
+        title:   ['20px'],
         /** Large figures on a card. */
-        display: ['22px'],
+        display: ['24px'],
         /** The one number a screen is about. */
-        hero:    ['28px'],
+        hero:    ['30px'],
       },
       fontFamily: {
-        sans: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Inter', 'Geist', 'system-ui', '-apple-system', 'sans-serif'],
         /** Titles. The same family as the UI, set tighter and heavier. */
-        display: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Inter', 'Geist', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"Geist Mono"', 'JetBrains Mono', 'Consolas', 'monospace'],
       },
       boxShadow: {

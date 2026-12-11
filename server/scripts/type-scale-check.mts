@@ -201,8 +201,8 @@ console.log('\nthe steps are the sizes the app already used most');
    * pixel apart rather than half a pixel. A pixel is a decision; half a
    * pixel is an accident.
    */
-  const small = sizes.filter(([, px]) => px <= 13);
-  is('the 10-13px band has four steps, not nine', small.length === 4,
+  const small = sizes.filter(([, px]) => px <= 14);
+  is('the 11-14px band has four steps, not nine', small.length === 4,
      small.map(([n, px]) => `${n}:${px}`).join(' '));
   is('and they are a whole pixel apart',
      small.every(([, px], i) => i === 0 || px - small[i - 1][1] === 1),

@@ -273,7 +273,7 @@ export function ListsRail({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-strong font-semibold text-[var(--text-primary)] leading-tight">{kind === 'lead' ? 'Lead lists' : 'Contact lists'}</p>
-          <p className="text-micro leading-snug text-[var(--text-tertiary)]">
+          <p className="truncate text-micro leading-snug text-[var(--text-tertiary)]">
             {kind === 'lead' ? 'Audiences campaigns send to' : 'CRM groups, never emailed cold'}
           </p>
         </div>

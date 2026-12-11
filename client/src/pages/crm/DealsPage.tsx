@@ -568,14 +568,14 @@ function PipelineBoard({
               onDragOver={(e) => { e.preventDefault(); if (dragId) setOver({ col: col.id, index: items.length }); }}
               onDrop={(e) => { e.preventDefault(); if (dragId && over) commit(over.col, over.index); endDrag(); }}
               className={cn(
-                'flex-shrink-0 w-72 rounded-lg border flex flex-col h-full min-h-0 transition-colors',
+                'flex-shrink-0 w-72 rounded-xl border flex flex-col h-full min-h-0 transition-colors',
                 dropHere
                   ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)]'
                   : col.kind === 'won'
                     ? 'border-emerald-500/25 bg-emerald-500/5'
                     : col.kind === 'lost'
                       ? 'border-rose-500/25 bg-rose-500/5'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/40',
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]',
               )}
             >
               {/* Outside the scroll area, so the stage, its count and its
