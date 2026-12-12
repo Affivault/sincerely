@@ -238,7 +238,7 @@ export function ListsRail({
       className={cn(
         'w-full flex items-center gap-2.5 px-2 rounded-lg text-left transition-colors',
         nested ? 'h-8 pl-[18px]' : 'h-9',
-        active ? 'bg-[var(--bg-active)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+        active ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] dark:bg-[var(--bg-active)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
       )}
     >
       {nested ? (

@@ -34,7 +34,7 @@ const rowBase =
 const rowInactive =
   'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]';
 const rowActive =
-  'bg-[var(--bg-active)] text-[var(--text-primary)]';
+  'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] dark:bg-[var(--bg-active)]';
 
 /* ─── NavRow ────────────────────────────────────────────────────── */
 function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {

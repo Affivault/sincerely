@@ -2398,7 +2398,10 @@ function SaraCopilot({ msg, onUseDraft }: { msg: Message; onUseDraft: () => void
    * about; the email is the thing being read.
    */
   return (
-    <div className="mb-4 flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-4 pr-2 py-2.5">
+    <div className="relay-card mb-4 flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-lg pl-3 pr-2 py-2.5">
+      <span className="relay-mark h-7 w-7 flex-shrink-0 rounded-md flex items-center justify-center self-start mt-0.5" aria-hidden>
+        <Sparkles className="h-3.5 w-3.5" />
+      </span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-caption font-semibold text-[var(--indigo-text)]">Relay</span>

@@ -30,45 +30,45 @@
      * can act on. There is no second brand colour. Status hues are pigment,
      * not neon: moss, ochre, brick.
      */
-    --bg-app: #F6F6F3;
+    --bg-app: #F4F5F7;
     --bg-surface: #FFFFFF;
     /* The sheet the work sits on, behind the cards. A breath of paper in
        it, so a white card is a thing lying on the page rather than an
        outline drawn on more white. */
-    --bg-canvas: #F9F9F7;
+    --bg-canvas: #FAFBFC;
     /* Floating action bars (the selection bar): dark in both themes. */
-    --bg-floating: #17181C;
-    --bg-elevated: #F1F1ED;
-    --bg-hover: #EDEDE9;
-    --bg-active: #E5E5E0;
-    --bg-muted: #FAFAF8;
-    --bg-inset: #F1F1ED;
+    --bg-floating: #15171C;
+    --bg-elevated: #F2F3F6;
+    --bg-hover: #EFF1F4;
+    --bg-active: #E6E9EE;
+    --bg-muted: #FAFAFB;
+    --bg-inset: #F2F3F6;
     /* What you type into. White on paper: a field filled with the page's
        own grey read as switched off, most of all inside a white dialog.
        After dark it stays a well, a step below the surface around it. */
     --bg-field: #FFFFFF;
 
-    --border-subtle: #E7E6E1;
-    --border-default: #DBDAD4;
-    --border-strong: #C3C1BA;
+    --border-subtle: #E8EAEF;
+    --border-default: #DCDFE6;
+    --border-strong: #C3C8D2;
 
-    --text-primary: #18191D;
+    --text-primary: #101218;
     /* Tertiary and muted were 3.0-3.4:1 and 1.8:1 on paper - under the 4.5:1
        WCAG asks of text. Tertiary now passes on every surface (4.6-5.2:1);
        secondary moves down a step so the two still read as two tiers.
        Muted is for icons, dots and disabled things, held to 3:1. */
-    --text-secondary: #4A4B53;
-    --text-tertiary: #6B6C74;
-    --text-muted: #898A92;
+    --text-secondary: #454A57;
+    --text-tertiary: #646A78;
+    --text-muted: #8A909D;
     /* What a form control's edge is drawn in: 3:1 against the page (1.4.11). */
-    --border-control: #C2C1BB;
+    --border-control: #C6CAD3;
     /* A field under the pointer: one step firmer, not a jump to ink. */
-    --border-control-hover: #A3A29C;
+    --border-control-hover: #A2A8B4;
 
-    --accent: #18191D;
+    --accent: #101218;
     --accent-hover: #2A2B30;
     --accent-muted: #5B5C64;
-    --accent-subtle: #F1F1ED;
+    --accent-subtle: #F2F3F6;
 
     /*
      * The ink. Still called --indigo because eleven hundred places read it
@@ -105,10 +105,13 @@
        button read as generated; the token stays so hand-built buttons that
        use it go flat with the rest. */
     --glow-indigo: none;
+    /* The press-me button: a lit top edge and a short contact shadow in the
+       ink, so it reads as something you can push rather than a flat tile. */
+    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px #4F5FC9, 0 1px 2px rgba(42, 52, 140, 0.28), 0 2px 6px -2px rgba(42, 52, 140, 0.24);
     /* The one edge an outlined control has: a hairline ring, not a border
        plus a shadow, so it sits on the page instead of floating over it. */
-    --hairline: 0 0 0 1px rgba(16, 18, 24, 0.11);
-    --hairline-strong: 0 0 0 1px rgba(16, 18, 24, 0.2);
+    --hairline: 0 0 0 1px rgba(16, 18, 24, 0.1), 0 1px 2px rgba(16, 18, 24, 0.06);
+    --hairline-strong: 0 0 0 1px rgba(16, 18, 24, 0.17), 0 1px 3px rgba(16, 18, 24, 0.08);
     /* Keyboard focus: a gap in the page colour, then the brand ring. */
     --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(90, 107, 212, 0.55);
 
@@ -134,19 +137,19 @@
     --error-bg: #FCF3F1;
     --error-border: #F5DDD7;
     --info: #5B5C64;
-    --info-bg: #F3F3F0;
-    --info-border: #E7E6E1;
+    --info-bg: #F3F4F7;
+    --info-border: #E8EAEF;
 
     /* Hairline material - depth from 1px rules and contact shadows.
        Popovers alone get real elevation. */
-    --shadow-sm: 0 1px 2px rgba(24, 25, 29, 0.05);
+    --shadow-sm: 0 1px 2px rgba(16, 18, 24, 0.06);
     --shadow-md: 0 1px 2px rgba(24, 25, 29, 0.04), 0 4px 10px -4px rgba(24, 25, 29, 0.06);
     --shadow-lg: 0 1px 2px rgba(24, 25, 29, 0.04), 0 10px 24px -8px rgba(24, 25, 29, 0.10);
     --shadow-xl: 0 0 0 1px rgba(24, 25, 29, 0.04), 0 2px 4px -1px rgba(24, 25, 29, 0.05), 0 18px 40px -12px rgba(24, 25, 29, 0.18);
     /* A sheet resting on a sheet. At 3% it was not there at all, and a white
        card on the white page was held up by its hairline alone. */
-    --shadow-card: 0 1px 2px rgba(24, 25, 29, 0.05), 0 3px 8px -4px rgba(24, 25, 29, 0.07);
-    --shadow-card-hover: 0 1px 2px rgba(24, 25, 29, 0.05), 0 8px 20px -8px rgba(24, 25, 29, 0.12);
+    --shadow-card: 0 0 0 1px rgba(16, 18, 24, 0.035), 0 1px 2px rgba(16, 18, 24, 0.05), 0 4px 12px -6px rgba(16, 18, 24, 0.08);
+    --shadow-card-hover: 0 0 0 1px rgba(16, 18, 24, 0.05), 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -10px rgba(16, 18, 24, 0.16);
     --shadow-glow: 0 0 0 1px rgba(47, 63, 156, 0.16);
     --shadow-glow-sm: 0 0 0 1px rgba(47, 63, 156, 0.12);
 
@@ -164,9 +167,9 @@
 
     --radius-xs: 3px;
     --radius-sm: 5px;
-    --radius-md: 7px;
-    --radius-lg: 9px;
-    --radius-xl: 12px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
     --radius-2xl: 16px;
 
     /* Motion system - a single, consistent easing language across the app */
@@ -182,7 +185,7 @@
     --noise: none;
 
     --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-data: 'Geist Mono', 'SF Mono', Consolas, monospace;
 
     color-scheme: light;
@@ -227,6 +230,7 @@
     --ring-focus: 0 0 0 3px rgba(110, 126, 220, 0.22);
     --ring-error: 0 0 0 3px rgba(210, 107, 92, 0.2);
     --glow-indigo: none;
+    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px #4B5BC2, 0 1px 2px rgba(0, 0, 0, 0.4);
     --hairline: 0 0 0 1px rgba(255, 255, 255, 0.1);
     --hairline-strong: 0 0 0 1px rgba(255, 255, 255, 0.2);
     --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(138, 152, 234, 0.6);
@@ -520,6 +524,7 @@
   .btn-brand {
     background: var(--indigo);
     color: #ffffff;
+    box-shadow: var(--btn-primary-shadow);
   }
   .btn-primary:hover:not(:disabled),
   .btn-brand:hover:not(:disabled),
@@ -918,10 +923,10 @@
   /* The title of a page: one size, one weight, everywhere. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.022em;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
   }
 
@@ -1365,4 +1370,19 @@
     opacity: 0;
     transform: none;
   }
+}
+
+/* Relay's read of a conversation: its signature card, same content and place. */
+.relay-card {
+  background: linear-gradient(135deg, rgba(90,107,212,0.07), rgba(90,107,212,0.015) 60%), var(--bg-surface);
+  box-shadow: 0 0 0 1px rgba(90,107,212,0.22), 0 1px 2px rgba(42,52,140,0.06);
+}
+.relay-mark {
+  color: #fff;
+  background: linear-gradient(160deg, #7584E3, #4B5BC2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 2px rgba(42,52,140,0.3);
+}
+.dark .relay-card {
+  background: linear-gradient(135deg, rgba(90,107,212,0.16), rgba(90,107,212,0.04) 60%), var(--bg-surface);
+  box-shadow: 0 0 0 1px rgba(117,132,227,0.3);
 }
