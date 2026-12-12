@@ -37,7 +37,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
                       'relative flex items-center gap-2.5 h-[30px] px-2.5 rounded-md text-body transition-colors',
                       current === it.href
                         // Pressed into the page - same language as the app sidebar
-                        ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-semibold'
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold shadow-[var(--hairline)] dark:bg-[var(--bg-active)]'
                         : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                     )}
                   >

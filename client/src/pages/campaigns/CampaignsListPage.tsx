@@ -747,7 +747,7 @@ function FolderRow({ label, icon: Icon, count, active, onClick, onEdit, onAnalyt
           'w-full flex items-center gap-2 px-2 h-7 rounded-md text-body text-left transition-colors',
           indent && 'pl-6',
           active
-            ? 'bg-[var(--bg-active)] text-[var(--text-primary)] font-medium'
+            ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium shadow-[var(--hairline)] dark:bg-[var(--bg-active)]'
             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/60 hover:text-[var(--text-primary)]'
         )}
       >
