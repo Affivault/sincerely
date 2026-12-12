@@ -9,7 +9,7 @@ import * as sse from './sse.service.js';
 import { loadDomainPace } from './sender-domain-pace.service.js';
 import { checkAndAutoCompleteCampaign, htmlToText } from './sequence.service.js';
 import { autopilotAllowance, baseSubject, RELAY_ATTACHMENT_LIMIT_BYTES } from '@lemlist/shared';
-import { renderMergeTags, spin, pickSignature, fillThenSpin, type SenderIdentity } from '@lemlist/shared';
+import { renderMergeTags, spin, pickSignature, fillThenSpin, campaignSignatureUse, withAutoSignature, type SenderIdentity } from '@lemlist/shared';
 import { personaliseBookingLinks } from '../utils/booking-token.js';
 import { settingsService } from './settings.service.js';
 import { trackingBaseUrl } from './tracking-domain.service.js';
@@ -567,14 +567,17 @@ function spacedError(until: string): Error {
  * The campaign-default and last-resort paths reserve without the pool's
  * view, so this answers for them.
  */
-async function soonestSpacedMailbox(userId: string): Promise<string | null> {
-  const { data } = await supabaseAdmin
+async function soonestSpacedMailbox(userId: string, pool: string[] = []): Promise<string | null> {
+  let q = supabaseAdmin
     .from('smtp_accounts')
     .select('*')
     .eq('user_id', userId)
     .eq('is_active', true)
     .eq('is_verified', true)
     .eq('is_seed', false);
+  // The campaign's own mailboxes only: one it did not choose cannot send for it.
+  if (pool.length > 0) q = q.in('id', pool);
+  const { data } = await q;
   // The mailbox's own gap, or its sending domain's (122), whichever is later.
   const pace = await loadDomainPace(userId);
   const now = Date.now();
@@ -720,12 +723,32 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   const sseResult: Awaited<ReturnType<typeof sse.selectBestSender>> = smtpAccount
     ? { account: null } as any
     : await sse.selectBestSender(campaign.user_id, campaignId, true);
+
+  /*
+   * The mailboxes ticked for this campaign. Every fallback below stays
+   * inside them: an unticked mailbox must never send for the campaign.
+   *
+   * Before, when the pool was briefly busy - every mailbox on one domain
+   * inside the shared domain gap (122), which on a single-domain pool is
+   * most of the time - the "last resort" below took ANY mailbox on the
+   * account, so an unticked personal Gmail (consumer domains are exempt
+   * from the domain gap) sent a third of the campaign.
+   */
+  const pool = smtpAccount ? [] : await sse.getCampaignPool(campaignId);
+  const inPool = (id: string | null | undefined) => pool.length === 0 || (!!id && pool.includes(id));
+
+  // The pool has room today but is between sends: wait minutes for it
+  // rather than reaching past it.
+  if (!smtpAccount && !sseResult.account && sseResult.spaced_until) {
+    throw spacedError(sseResult.spaced_until);
+  }
+
   if (smtpAccount) {
     // Already chosen above.
   } else if (sseResult.account) {
     smtpAccount = sseResult.account;
     console.log(`[EmailSender] SSE selected: ${sseResult.reason}`);
-  } else if (campaign.smtp_account_id) {
+  } else if (campaign.smtp_account_id && inPool(campaign.smtp_account_id)) {
     // Enforce the same is_active/is_verified/warm-up-capacity checks SSE
     // already applies — otherwise a campaign bound directly to one mailbox
     // (the most common setup) would bypass warm-up throttling entirely, and
@@ -765,7 +788,7 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   // for being over its ramp, silently defeating warm-up throttling for the
   // common single-mailbox setup.
   if (!smtpAccount) {
-    const { data: candidates } = await supabaseAdmin
+    let candidatesQuery = supabaseAdmin
       .from('smtp_accounts')
       .select('*')
       .eq('user_id', campaign.user_id)
@@ -773,6 +796,9 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
       .eq('is_verified', true)
       // A seed mailbox receives placement probes and never sends.
       .eq('is_seed', false);
+    // Only the campaign's own mailboxes, when it has chosen some.
+    if (pool.length > 0) candidatesQuery = candidatesQuery.in('id', pool);
+    const { data: candidates } = await candidatesQuery;
     // Reserve atomically per candidate (in listed order) instead of just
     // filtering by a stale sends_today snapshot, so a concurrent
     // processDueSteps() run can't grab the same last slot on this mailbox.
@@ -790,7 +816,7 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
 
   if (!smtpAccount) {
     // Room somewhere today, but every such mailbox is between sends.
-    const spacedUntil = sseResult.spaced_until || await soonestSpacedMailbox(campaign.user_id);
+    const spacedUntil = sseResult.spaced_until || await soonestSpacedMailbox(campaign.user_id, pool);
     if (spacedUntil) throw spacedError(spacedUntil);
   }
 
@@ -849,9 +875,17 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   };
   const fillSenderTags = (text: string) => renderMergeTags(text, { sender: senderIdentity });
 
+  // The signature goes on by itself when the copy does not place
+  // {{signature}} and the sending mailbox's setting covers this email (the
+  // first is a new email, a threaded follow-up a reply). Before, only a
+  // hand-placed tag signed a campaign email, so follow-ups went unsigned.
+  const signedHtml = senderIdentity.signature
+    ? withAutoSignature(bodyHtml, campaignSignatureUse(smtpAccount), threaded ? 'reply' : 'new')
+    : bodyHtml;
+
   const finished = finishRecipientCopy({
     subject: sendSubject,
-    html: bodyHtml,
+    html: signedHtml,
     sender: senderIdentity,
     spinSeed: (part) => `${stepId}:${campaignContactId}:${part}`,
     unsubscribeUrl: unsubUrl,

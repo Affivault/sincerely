@@ -129,3 +129,47 @@ export function pickSignature(mailboxHtml: string | null | undefined, fallbackHt
   if (signatureHasContent(fallbackHtml)) return fallbackHtml as string;
   return null;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Signing campaign emails on their own.
+
+   Before this, a campaign email was signed only where its copy had the
+   {{signature}} tag. A follow-up written without it went out unsigned even
+   from a mailbox set to "add to all emails", because the mailbox's setting
+   was read by the inbox composer and nowhere in the campaign send path.
+   Now the mailbox the email actually leaves from decides, as Gmail would:
+   the first email counts as a new email, a follow-up in the same thread as
+   a reply. Copy that places {{signature}} itself is left exactly as written.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const SIGNATURE_TAG = /\{\{\s*signature\s*(?:\|[^}]*)?\}\}/i;
+
+/** Whether the copy places the signature itself. */
+export function hasSignatureTag(html: string | null | undefined): boolean {
+  return SIGNATURE_TAG.test(html || '');
+}
+
+/**
+ * Which emails a campaign signs for this mailbox. A mailbox with a signature
+ * of its own follows its setting. One without falls back to the account's
+ * default signature from Settings, which exists only for campaigns, so it
+ * goes on every email (nothing is added when there is no default either).
+ */
+export function campaignSignatureUse(mailbox: { signature_html?: string | null; signature_use?: unknown; signature_auto?: boolean | null } | null | undefined): SignatureUse {
+  if (!mailbox) return 'all';
+  if (!signatureHasContent(mailbox.signature_html)) return 'all';
+  return resolveSignatureUse(mailbox);
+}
+
+/**
+ * The copy with `{{signature}}` added at the end when the mailbox's setting
+ * says this kind of email gets one and the copy does not place it already.
+ * The tag (not the signature) goes in, so the normal fill puts the sending
+ * mailbox's signature there, safe from spintax, like a hand-placed tag.
+ */
+export function withAutoSignature(html: string, use: SignatureUse, kind: 'new' | 'reply'): string {
+  if (!html || hasSignatureTag(html)) return html;
+  if (!signatureAppliesTo(use, kind)) return html;
+  const block = '<div style="margin-top:16px">{{signature}}</div>';
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${block}</body>`) : html + block;
+}

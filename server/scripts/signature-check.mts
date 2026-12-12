@@ -4,7 +4,7 @@
  * that lets a save go through before migration 117 is run.
  */
 import assert from 'node:assert';
-import { resolveSignatureUse, signatureAppliesTo, signatureProblems, describeSignatureUse } from '@lemlist/shared';
+import { resolveSignatureUse, signatureAppliesTo, signatureProblems, describeSignatureUse, withAutoSignature, campaignSignatureUse, hasSignatureTag, fillThenSpin, spin } from '@lemlist/shared';
 
 process.env.SUPABASE_URL ||= 'https://stub.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'stub';
@@ -33,6 +33,26 @@ is('new only: not on replies', signatureAppliesTo('new', 'new') && !signatureApp
 is('replies only: not on new emails', !signatureAppliesTo('replies', 'new') && signatureAppliesTo('replies', 'reply'));
 is('none: never on its own', !signatureAppliesTo('none', 'new') && !signatureAppliesTo('none', 'reply'));
 is('each setting has words', ['all', 'new', 'replies', 'none'].every((u) => describeSignatureUse(u as any).length > 5));
+
+console.log('\ncampaign emails are signed by the mailbox they leave from');
+{
+  const sig = '<table><tr><td>Thomas Vance | Growth</td></tr></table>';
+  const mailbox = { signature_html: sig, signature_use: 'all' as const };
+  const body = '<p>Hi {Ann|there},</p><p>Kind regards,</p>';
+  const signed = withAutoSignature(body, campaignSignatureUse(mailbox), 'reply');
+  is('a follow-up without the tag gets {{signature}} added', hasSignatureTag(signed) && signed.startsWith(body));
+  const out = fillThenSpin(signed, { sender: { signature: sig } }, (t) => spin(t, 'seed'));
+  is('and the send fills it with the mailbox signature, untouched by spintax', out.includes(sig) && !out.includes('{{'));
+  const tagged = '<p>Hi</p><p>{{signature}}</p>';
+  is('copy that places the tag itself is left alone (no second signature)', withAutoSignature(tagged, 'all', 'new') === tagged);
+  is('new emails only: the first email is signed', hasSignatureTag(withAutoSignature(body, 'new', 'new')));
+  is('new emails only: a threaded follow-up is not', !hasSignatureTag(withAutoSignature(body, 'new', 'reply')));
+  is('replies only: a threaded follow-up is signed', hasSignatureTag(withAutoSignature(body, 'replies', 'reply')));
+  is("don't add: never on its own", !hasSignatureTag(withAutoSignature(body, 'none', 'new')));
+  is('a mailbox with its own signature follows its setting', campaignSignatureUse({ signature_html: sig, signature_use: 'new' }) === 'new');
+  is('one without falls back to the Settings default on every email', campaignSignatureUse({ signature_html: '', signature_use: 'none' }) === 'all');
+  is('the signature goes before </body>, ahead of anything after it', /\{\{signature\}\}<\/div><\/body>/.test(withAutoSignature('<body><p>x</p></body>', 'all', 'new')));
+}
 
 console.log('\nwhat the editor warns about');
 is('a clean signature has nothing to say', signatureProblems('<b>Alex</b> <a href="https://x.com">x</a>').length === 0);

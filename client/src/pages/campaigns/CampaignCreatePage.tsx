@@ -7,7 +7,7 @@ import { campaignsApi, type WrittenSequence } from '../../api/campaigns.api';
 import { WriteWithRelay } from '../../components/campaigns/WriteWithRelay';
 import { PersonalizationPanel, TimezoneCoverageNote, countGaps, shouldPauseLaunch } from '../../components/campaigns/PersonalizationPanel';
 import { ReadinessSummary } from '../../components/delivery/ReadinessPanel';
-import { previewPersonalization, countSpinVariants, PLACEHOLDER, blankTagsFor, TAG_LABELS, SAMPLE_PREVIEW_SENDER, pickSignature, signatureHasContent, signatureTextToHtml } from '@lemlist/shared';
+import { previewPersonalization, countSpinVariants, PLACEHOLDER, blankTagsFor, TAG_LABELS, SAMPLE_PREVIEW_SENDER, pickSignature, signatureHasContent, signatureTextToHtml, campaignSignatureUse, withAutoSignature, type SignatureUse } from '@lemlist/shared';
 import { smtpApi } from '../../api/smtp.api';
 import { settingsApi } from '../../api/settings.api';
 import { contactsApi, listsApi } from '../../api/contacts.api';
@@ -359,6 +359,7 @@ export function CampaignCreatePage() {
         email: a.email_address,
         signature: pickSignature(a.signature_html, defaultSignatureHtml),
         source: signatureHasContent(a.signature_html) ? 'own' : signatureHasContent(defaultSignatureHtml) ? 'default' : 'none',
+        use: campaignSignatureUse(a),
       }));
   }, [smtpAccounts, senderPoolIds, previewSender?.id, defaultSignatureHtml]);
 
@@ -1106,6 +1107,14 @@ export function CampaignCreatePage() {
     const base = baseSubject(carried?.subject);
     return base ? `Re: ${base}` : '';
   })();
+  // Whether the open email goes as a new email or a reply in the thread:
+  // a mailbox set to sign only one of those signs it the same way here.
+  const editingKind: 'new' | 'reply' = (() => {
+    if (!editingEmail || editingStep === null) return 'new';
+    const step = steps[editingStep];
+    const first = emailSteps[0];
+    return step === first ? 'new' : effectiveThreadMode(step, first?.subject);
+  })();
   const conditionSteps = steps.filter((s) => s.step_type === 'condition');
   const webhookWaitSteps = steps.filter((s) => s.step_type === 'webhook_wait');
   const sectionIssues: Record<number, string[]> = {
@@ -1698,6 +1707,7 @@ export function CampaignCreatePage() {
                               subject={editingSubject || '(no subject)'}
                               bodyHtml={steps[editingStep].body_html || ''}
                               signers={signers}
+                              kind={editingKind}
                               people={selectedContactsPreview}
                             />
                           ) : (
@@ -1843,6 +1853,7 @@ export function CampaignCreatePage() {
                             subject={editingSubject || '(no subject)'}
                             bodyHtml={steps[editingStep].body_html || ''}
                             signers={signers}
+                            kind={editingKind}
                             people={selectedContactsPreview}
                           />
                         )}
@@ -3025,13 +3036,17 @@ interface Signer {
   signature: string | null;
   /** Its own signature, the Settings default, or nothing at all. */
   source: 'own' | 'default' | 'none';
+  /** Which campaign emails it signs on its own (its "add it to" setting). */
+  use: SignatureUse;
 }
 
 /* ─── Recipient Preview ──────────────────────────────────────── */
 
-function RecipientPreview({ subject, bodyHtml, signers = [], people = [] }: {
+function RecipientPreview({ subject, bodyHtml, signers = [], kind = 'new', people = [] }: {
   subject: string;
   bodyHtml: string;
+  /** A new email or a reply in the thread: decides whether it is signed on its own. */
+  kind?: 'new' | 'reply';
   /** The mailboxes this email can leave from, each with its signature. */
   signers?: Signer[];
   /** The audience so far. Empty means sample data. */
@@ -3056,7 +3071,14 @@ function RecipientPreview({ subject, bodyHtml, signers = [], people = [] }: {
   const fromName = signer?.name || PLACEHOLDER.senderName;
   const fromEmail = signer?.email || PLACEHOLDER.senderEmail;
   const sender = { ...SAMPLE_PREVIEW_SENDER, email: fromEmail, signature: signer?.signature || null };
-  const previewHtml = previewPersonalization(bodyHtml || '', { spinSeed: seed, contact: person ?? undefined, sender });
+  // Signed on its own exactly as the send signs it: the copy's own
+  // {{signature}} if it has one, else the mailbox's "add it to" setting.
+  const signedBody = signer?.signature ? withAutoSignature(bodyHtml || '', signer.use, kind) : (bodyHtml || '');
+  const previewHtml = previewPersonalization(signedBody, { spinSeed: seed, contact: person ?? undefined, sender });
+  // Mailboxes that would send this unsigned: no signature of their own and
+  // no Settings default. Said out loud, because it is otherwise invisible
+  // until somebody reads their sent folder.
+  const unsigned = signers.filter((s) => s.source === 'none');
   const previewSubject = previewPersonalization(subject || '', { spinSeed: seed, contact: person ?? undefined });
   const variants = Math.max(countSpinVariants(subject || ''), countSpinVariants(bodyHtml || ''));
   const personName = person
@@ -3233,6 +3255,16 @@ function RecipientPreview({ subject, bodyHtml, signers = [], people = [] }: {
               <>{blankShare.toLocaleString()} of {people.length.toLocaleString()} would get a gap. </>
             )}
             Give the tag a fallback, like <code className="font-mono">{`{{${blanks[0] || 'first_name'}|there}}`}</code>.
+          </span>
+        </div>
+      )}
+      {unsigned.length > 0 && (
+        <div className="flex items-start gap-2 px-3 py-2 border-t border-[var(--border-subtle)] bg-amber-500/8 text-caption text-amber-700 dark:text-amber-400" data-preview-unsigned>
+          <AlertTriangle className="h-3.5 w-3.5 mt-px flex-shrink-0" />
+          <span>
+            {unsigned.length === signers.length && signers.length === 1 ? 'This mailbox' : unsigned.map((s) => s.email).join(', ')}
+            {unsigned.length === 1 ? ' has' : ' have'} no signature, so emails sent from {unsigned.length === 1 ? 'it' : 'them'} go out unsigned.
+            {' '}Add one in Email accounts{signers.length > unsigned.length ? `, or take ${unsigned.length === 1 ? 'it' : 'them'} out of this campaign's mailboxes` : ''}.
           </span>
         </div>
       )}

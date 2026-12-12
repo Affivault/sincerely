@@ -110,6 +110,8 @@ console.log('\nPicking a mailbox');
       eq: (c: string, v: any) => { filters.push((r) => !(c in r) || r[c] === v); return q; },
       in: (c: string, vs: any[]) => { filters.push((r) => vs.includes(r[c])); return q; },
       gt: () => q,
+      not: () => q,
+      limit: () => q,
       order: () => q,
       maybeSingle: async () => ({ data: (world[table] || []).filter((r) => filters.every((f) => f(r)))[0] ?? null, error: null }),
       single: async () => ({ data: (world[table] || []).filter((r) => filters.every((f) => f(r)))[0] ?? null, error: null }),
@@ -118,6 +120,7 @@ console.log('\nPicking a mailbox');
     return q;
   };
   (supabaseAdmin as any).from = chain;
+  (globalThis as any).__paceWorld = world;
   let reserved = 0;
   (supabaseAdmin as any).rpc = async () => { reserved++; return { data: true, error: null }; };
   const { selectBestSender } = await import('../src/services/sse.service.js');
@@ -141,6 +144,49 @@ console.log('\nPicking a mailbox');
   world.user_settings[0].domain_pace_enabled = false;
   r = await selectBestSender(USER, 'camp-1', true);
   is('switched off, the domain row is ignored', !!r.account);
+}
+
+console.log('\nOnly the mailboxes ticked for the campaign send for it');
+{
+  /*
+   * Forex test 1 (2026-12-11): four mailboxes on one domain ticked, a
+   * personal Gmail left unticked. Whenever the domain was inside its gap
+   * the send's "last resort" took any mailbox on the account, and the
+   * Gmail (exempt from the domain gap) sent a third of the campaign.
+   */
+  const world: Record<string, any[]> = (globalThis as any).__paceWorld;
+  const USER = 'user-1';
+  const { sendCampaignEmail } = await import('../src/services/email-sender.service.js');
+  world.user_settings[0].domain_pace_enabled = true;
+  world.smtp_accounts.push({ id: 'g', user_id: USER, label: 'Gmail', email_address: 'me@gmail.com', is_active: true, is_verified: true, is_seed: false, sends_today: 0, daily_send_limit: 40, health_score: 100, warmup_mode: false, next_send_allowed_at: null });
+  world.campaign_smtp_accounts = [{ campaign_id: 'camp-1', smtp_account_id: 'a', priority: 0 }, { campaign_id: 'camp-1', smtp_account_id: 'b', priority: 1 }];
+  world.campaigns = [{ id: 'camp-1', user_id: USER, smtp_account_id: null }];
+  world.campaign_activities = [];
+  world.campaign_steps = [{ id: 'step-1', thread_mode: null }];
+  const send = async () => {
+    try {
+      await sendCampaignEmail({ campaignId: 'camp-1', campaignContactId: 'cc-1', contactId: 'c-1', stepId: 'step-1', to: 'x@prospect.com', subject: 'Hi', bodyHtml: '<p>Hi</p>', bodyText: 'Hi' } as any);
+      return { err: null as any };
+    } catch (err: any) { return { err }; }
+  };
+
+  const soon = new Date(Date.now() + 90_000).toISOString();
+  const today = new Date().toISOString().slice(0, 10);
+  world.sending_domain_pace = [{ user_id: USER, domain: 'acme.com', next_send_allowed_at: soon, day: today, sends_day: 2 }];
+  let r = await send();
+  is('the ticked domain between sends: the email waits for it', !!r.err?.retryAt, r.err?.message);
+  is('and the unticked Gmail is not used', r.err?.smtpAccountId !== 'g');
+
+  world.sending_domain_pace = [];
+  for (const a of world.smtp_accounts) if (a.id !== 'g') a.sends_today = 40;
+  r = await send();
+  is('the ticked mailboxes full for today: it waits, not the Gmail', !!r.err && r.err.smtpAccountId !== 'g' && !r.err.retryAt, r.err?.message);
+  for (const a of world.smtp_accounts) if (a.id !== 'g') a.sends_today = 1;
+
+  world.campaign_smtp_accounts = [];
+  for (const a of world.smtp_accounts) if (a.id !== 'g') a.sends_today = 40;
+  r = await send();
+  is('no mailboxes chosen: any mailbox on the account may still send', r.err?.smtpAccountId === 'g', r.err?.message);
 }
 
 console.log('\nWhere it can be changed');

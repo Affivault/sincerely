@@ -1,3 +1,4 @@
+import { withAutoSignature, campaignSignatureUse } from '@lemlist/shared';
 import { Response, NextFunction } from 'express';
 import dns from 'dns';
 import { promisify } from 'util';
@@ -175,7 +176,7 @@ export const smtpController = {
       const previewHtml =
         `<div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;padding:8px 12px;margin-bottom:16px;font:13px/1.4 -apple-system,Segoe UI,sans-serif;color:#4338CA">` +
         `✦ <strong>Test preview</strong> — contact details are sample data (Alex Morgan @ Acme Inc); your name and signature are real.</div>` +
-        previewWithSampleData(rawHtml, 'preview', sender);
+        previewWithSampleData(sender.signature ? withAutoSignature(rawHtml, campaignSignatureUse(account), 'new') : rawHtml, 'preview', sender);
 
       try {
         await sendViaSmtp({
