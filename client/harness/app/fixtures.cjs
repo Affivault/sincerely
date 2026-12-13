@@ -365,6 +365,14 @@ function answer(method, path, q, postData) {
   }
   if (method === 'POST' && path === '/system/reply-check') return replyCheckResult('ok');
   if (method === 'POST' && path === '/prospecting/count') return { total: 48210 };
+  if (method === 'POST' && path === '/prospecting/search') {
+    const p = (id, first, last, title, company, domain, loc) => ({ id, provider: 'icypeas', first_name: first, last_name: last, full_name: `${first} ${last}`, job_title: title, company, company_domain: domain, company_size: '51-200', industry: 'Software Development', location: loc, linkedin_url: null, has_email: true });
+    return { page: 1, total: 1240, provider: 'icypeas', results: [
+      p('pp1', 'Hannah', 'Okafor', 'Head of Growth', 'Acme', 'acme.com', 'London, United Kingdom'),
+      p('pp2', 'Lukas', 'Brandt', 'VP Sales', 'Acme', 'acme.com', 'Berlin, Germany'),
+      p('pp3', 'Sofia', 'Marques', 'Founder', 'Acme', 'acme.com', 'Lisbon, Portugal'),
+    ] };
+  }
   if (method === 'POST' && path === '/results/shares') return { id: 'sh2', token: 'Zq3vXk9TmA0bR7wLp2sY5nC8dE1fG4hJ', title: 'Results - September 2026', period_label: 'September 2026', from: '2026-08-31T23:00:00.000Z', to: '2026-09-30T23:00:00.000Z', show_campaigns: true, views: 0, last_viewed_at: null, created_at: iso(now), revoked_at: null };
   if (method === 'POST' && /^\/inbox\/[^/]+\/referral\/draft$/.test(path)) return { engine: 'ai', subject: 'Sofia suggested I reach out',
     body: "Hi Sam,\n\nSofia suggested I get in touch - she mentioned you look after partnerships at Northbeam.\n\nWe run affiliate partnerships for UK investment platforms, and partners typically see their first funded accounts within a month.\n\nWould a 15-minute call next week be worth it?\n\nAlex" };

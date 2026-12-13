@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { MoreMenu } from '../../components/ui/MoreMenu';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { templateApi } from '../../api/template.api';
@@ -243,13 +244,14 @@ function DetailShell({ title, category, isPreset, meta, onUse, onEdit, onDuplica
           <button className="btn-primary" onClick={onUse}>
             Use in campaign
           </button>
-          <button aria-label="Edit" className="icon-btn" title="Edit" onClick={onEdit}><Pencil className="h-4 w-4" /></button>
-          <button aria-label="Duplicate" className="icon-btn" title="Duplicate" onClick={onDuplicate}><Copy className="h-4 w-4" /></button>
-          {onDelete && (
-            <button aria-label="Delete" className="icon-btn hover:text-rose-500 hover:bg-rose-500/10" title="Delete" onClick={onDelete}>
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
+          <button className="btn-secondary" onClick={onEdit}><Pencil className="h-3.5 w-3.5" /> Edit</button>
+          <MoreMenu
+            label="More template actions"
+            items={[
+              { label: 'Duplicate', icon: Copy, onSelect: onDuplicate },
+              ...(onDelete ? [{ label: 'Delete', icon: Trash2, onSelect: onDelete, danger: true }] : []),
+            ]}
+          />
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-5 bg-[var(--bg-muted)]">{children}</div>

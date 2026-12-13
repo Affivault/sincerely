@@ -6,7 +6,7 @@ import { billingApi } from '../../api/billing.api';
 import { CreditsPanel } from '../../components/billing/CreditsPanel';
 import { PLANS, isUnlimited, type PlanId, formatDate } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
-import { CreditCard, Mail, Inbox, Check, Sparkles, Zap, Building2, ExternalLink } from 'lucide-react';
+import { CreditCard, Mail, Inbox, Check, Sparkles, Zap, Building2, ExternalLink, ArrowDown } from 'lucide-react';
 
 // Customer-facing plans, in display order. (Trial is internal-only.)
 const DISPLAY_PLANS: PlanId[] = ['starter', 'growth', 'scale'];
@@ -145,8 +145,13 @@ export function BillingPage() {
       />
 
       {/* Current plan summary */}
-      <div className="panel p-5 mb-4">
+      {/* The plan is the hero: a brand-tinted card with the plan mark. */}
+      <div className="panel relative overflow-hidden p-5 mb-4 !border-[rgba(90,107,212,0.3)] bg-gradient-to-br from-[var(--indigo-subtle)] via-[var(--bg-surface)] to-[var(--bg-surface)]" data-plan-hero>
         <div className="flex items-start justify-between flex-wrap gap-4">
+          <div className="flex min-w-0 items-start gap-3.5">
+          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-white shadow-[0_6px_16px_-6px_rgba(75,91,194,0.6)]">
+            {currentPlan === 'scale' ? <Building2 className="h-5 w-5" /> : currentPlan === 'growth' ? <Zap className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+          </span>
           <div className="min-w-0">
             <p className="text-body font-medium text-[var(--text-tertiary)]">Current plan</p>
             <div className="mt-1 flex items-center gap-2.5">
@@ -166,6 +171,10 @@ export function BillingPage() {
                   ? `Renews ${renewLabel}`
                   : 'No active subscription'}
             </p>
+            <a href="#plans" className="mt-3 inline-flex items-center gap-1 text-body font-semibold text-[var(--indigo-text)] hover:underline">
+              Compare plans <ArrowDown className="h-3.5 w-3.5" />
+            </a>
+          </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -183,7 +192,7 @@ export function BillingPage() {
       <CreditsPanel />
 
       {/* Plans */}
-      <div className="flex items-center justify-between mb-4 mt-8">
+      <div id="plans" className="flex items-center justify-between mb-4 mt-8 scroll-mt-6">
         <div>
           <h2 className="text-heading font-semibold text-[var(--text-primary)] tracking-[-0.01em]">Plans</h2>
           <p className="text-body text-[var(--text-tertiary)] mt-0.5">Upgrade any time — changes are prorated.</p>

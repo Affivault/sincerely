@@ -10,7 +10,7 @@ import {
 } from '../../components/crm/CrmPrimitives';
 import {
   CalendarDays, ChevronLeft, ChevronRight, Plus, Phone, Users, MapPin,
-  Handshake, User, Clock, CheckSquare, Keyboard,
+  Handshake, Clock, CheckSquare, Keyboard,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { CrmEvent, CrmTask } from '@lemlist/shared';
@@ -23,6 +23,7 @@ import { useOptimisticRow } from '../../lib/optimistic';
 import { useCalendarKeys } from '../../hooks/useCalendarKeys';
 import { useUndoLastChange } from '../../hooks/useUndoable';
 import { Refreshing } from '../../components/ui/Refreshing';
+import { Avatar } from '../../components/shared/Avatar';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Calendar.
@@ -615,7 +616,7 @@ export function CalendarPage() {
                               <span className="inline-flex items-center gap-1 truncate"><MapPin className="h-3 w-3" />{item.event.location}</span>
                             )}
                             {contactName && (
-                              <span className="inline-flex items-center gap-1 truncate"><User className="h-3 w-3" />{contactName}</span>
+                              <span className="inline-flex items-center gap-1.5 truncate"><Avatar name={contactName} size="sm" />{contactName}</span>
                             )}
                             {deal && (
                               <span className="inline-flex items-center gap-1 truncate"><Handshake className="h-3 w-3" />{deal.title}</span>

@@ -13,6 +13,15 @@ import { useActiveIntoView } from '../../hooks/useActiveIntoView';
  */
 const GROUPS = SETTINGS_GROUPS;
 
+/** One quiet colour per group, on a small tile behind each icon, so the
+    four groups read apart at a glance. */
+const GROUP_TILE: Record<string, string> = {
+  Workspace: 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]',
+  Sending: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+  Data: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  Connections: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+};
+
 export function SettingsShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // One answer for "which item is this page", shared with the sidebar - so
@@ -43,10 +52,9 @@ export function SettingsShell({ children }: { children: ReactNode }) {
                   >
                     {() => (
                       <>
-                        <it.icon
-                          className={cn('h-[15px] w-[15px] flex-shrink-0', current === it.href ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}
-                          strokeWidth={1.75}
-                        />
+                        <span className={cn('inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md', GROUP_TILE[g.label] ?? 'bg-[var(--bg-muted)] text-[var(--text-tertiary)]')}>
+                          <it.icon className="h-3 w-3" strokeWidth={2} />
+                        </span>
                         <span className="truncate">{it.label}</span>
                       </>
                     )}

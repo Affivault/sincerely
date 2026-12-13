@@ -229,8 +229,15 @@ export function IntegrationsPage() {
 
       {sections.map(({ kind, providers }) => (
         <section key={kind} className="space-y-2.5">
-          <h2 className="text-body font-medium text-[var(--text-tertiary)]">
+          <h2 className="flex items-center gap-2 text-strong font-semibold text-[var(--text-primary)]">
             {KIND_LABELS[kind]}
+            <span className="inline-flex h-5 items-center rounded-full bg-[var(--bg-elevated)] px-1.5 text-micro font-semibold tabular-nums text-[var(--text-tertiary)]">{providers.length}</span>
+            {providers.some((p) => byProvider.get(p.id)?.is_active) && (
+              <span className="inline-flex h-5 items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 text-micro font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {providers.filter((p) => byProvider.get(p.id)?.is_active).length} on
+              </span>
+            )}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {providers.map((meta) => {
@@ -245,11 +252,15 @@ export function IntegrationsPage() {
                   key={meta.id}
                   className={cn(
                     'rounded-xl bg-[var(--bg-surface)] border p-4 flex flex-col gap-3 transition-colors',
-                    recommended ? 'border-[rgba(47,63,156,0.35)] hover:border-[rgba(47,63,156,0.6)]' : 'border-[var(--border-subtle)] hover:border-[var(--border-default)]',
+                    connected?.is_active
+                      ? 'border-emerald-500/30 bg-gradient-to-b from-emerald-500/[0.05] to-transparent'
+                      : recommended
+                        ? 'border-[rgba(90,107,212,0.35)] bg-gradient-to-b from-[var(--indigo-subtle)] to-[var(--bg-surface)] hover:border-[rgba(90,107,212,0.6)]'
+                        : 'border-[var(--border-subtle)] hover:border-[var(--border-default)] hover:shadow-sm',
                   )}
                 >
                   <div className="flex items-start gap-3">
-                    <BrandTile providerId={meta.id} />
+                    <BrandTile providerId={meta.id} size="lg" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h3 className="text-strong font-semibold text-[var(--text-primary)]">{meta.name}</h3>
