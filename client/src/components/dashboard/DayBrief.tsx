@@ -179,7 +179,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           <span className={cn('bt-figure block', reply.isRate ? 'bt-figure-xl' : 'text-display')}>{reply.label}</span>
           <span className="mt-3 block text-body text-white/80">
             {everSent
-              ? <>{activeCampaigns > 0 ? n(activeCampaigns) : 'No'} active {activeCampaigns === 1 ? 'campaign' : 'campaigns'} · {n(contacts)} contacts{!reply.isRate && <> · {n(sentInPeriod)} sent, too early for a rate</>}</>
+              ? <>{activeCampaigns > 0 ? n(activeCampaigns) : 'No'} active {activeCampaigns === 1 ? 'campaign' : 'campaigns'} · {n(contacts)} contacts{!reply.isRate && <> · {n(sentInPeriod)} sent, too early for a reply rate</>}</>
               : 'Your rate shows here once the first campaign sends.'}
           </span>
         </span>
