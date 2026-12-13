@@ -149,8 +149,8 @@ function ReplyRow({ reply, onOpen, onClaim, onPark, busy }: {
           className={cn(
             'inline-flex h-7 items-center gap-1 rounded-lg px-2 text-caption font-medium transition-colors disabled:opacity-60',
             reply.assigned_to
-              ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
-              : 'border border-dashed border-[var(--border-default)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+              ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.25)]'
+              : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-sm hover:border-[var(--indigo)] hover:text-[var(--indigo-text)]',
           )}
           aria-pressed={!!reply.assigned_to}
           data-reply-claim

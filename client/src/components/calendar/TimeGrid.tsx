@@ -530,8 +530,8 @@ export function TimeGrid({
                     style={{ top: (nowMinutes / 60) * HOUR_HEIGHT }}
                     data-now-line
                   >
-                    <span className="h-1.5 w-1.5 -ml-[3px] rounded-full bg-rose-500" />
-                    <span className="h-px flex-1 bg-rose-500" />
+                    <span className="h-2.5 w-2.5 -ml-[5px] rounded-full bg-rose-500 ring-2 ring-[var(--bg-surface)] shadow-sm" />
+                    <span className="h-[2px] flex-1 rounded-full bg-rose-500" />
                   </div>
                 )}
 

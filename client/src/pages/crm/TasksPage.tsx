@@ -89,7 +89,7 @@ function StatCard({ label, value, tone }: {
   return (
     <div className="px-4 py-3.5">
       <p className="text-caption font-medium text-[var(--text-tertiary)]">{label}</p>
-      <p className={cn('mt-1.5 text-title font-medium tabular leading-none tracking-[-0.02em]', tone || 'text-[var(--text-primary)]')}>{value}</p>
+      <p className={cn('mt-1.5 text-display font-semibold tabular leading-none tracking-[-0.03em]', tone || 'text-[var(--text-primary)]')}>{value}</p>
     </div>
   );
 }
@@ -478,9 +478,14 @@ export function TasksPage() {
           <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]">
             {buckets.map((b) => (
               <section key={b.id}>
-                <div className="flex items-baseline gap-2 px-4 pt-4 pb-2">
+                <div className={cn('flex items-center gap-2 px-4 pt-4 pb-2', b.id === 'overdue' && 'bg-rose-500/[0.04]', b.id === 'today' && 'bg-amber-500/[0.04]')}>
                   <h2 className={cn('text-body font-semibold', b.tone)}>{b.label}</h2>
-                  <span className="text-caption tabular text-[var(--text-tertiary)]">{b.tasks.length}</span>
+                  <span className={cn(
+                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-micro font-semibold tabular ring-1 ring-inset',
+                    b.id === 'overdue' ? 'bg-rose-500/[0.12] text-rose-700 ring-rose-600/20 dark:text-rose-300'
+                      : b.id === 'today' ? 'bg-amber-500/[0.14] text-amber-800 ring-amber-600/25 dark:text-amber-300'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] ring-[var(--border-subtle)]',
+                  )}>{b.tasks.length}</span>
                   {b.id === 'overdue' && b.tasks.length > 1 ? (
                     <button
                       onClick={() => snoozeAll.mutate(b.tasks)}

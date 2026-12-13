@@ -468,6 +468,10 @@ function CampaignLeaderboard({
                 )}>
                   {fmtPct(c.reply_rate)}
                 </span>
+                {/* The figure a campaign is judged by gets a bar; 15% reads as full. */}
+                <div className="mt-1 ml-auto h-[3px] w-14 overflow-hidden rounded-full bg-[var(--bg-elevated)]" aria-hidden="true">
+                  <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, (safeNum(c.reply_rate) / 15) * 100)}%` }} />
+                </div>
               </td>
               <td className="py-3.5 px-3 text-right">
                 <span className={cn(
@@ -478,7 +482,7 @@ function CampaignLeaderboard({
                 </span>
               </td>
               <td className="py-3.5 px-3 w-32">
-                <MetricBar value={c.sent} max={maxSent} color="#3B4AA3" />
+                <MetricBar value={c.sent} max={maxSent} color="var(--indigo)" />
               </td>
               <td className="py-3.5 px-2">
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity" />

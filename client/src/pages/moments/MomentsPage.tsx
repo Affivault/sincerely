@@ -32,6 +32,17 @@ const KIND_ICON: Record<SignalKind, typeof Zap> = {
   web_change: Globe,
 };
 
+/* Each kind of moment in its own colour, so a page of them scans by type. */
+const KIND_TONE: Record<SignalKind, string> = {
+  re_engaged: 'bg-sky-500/[0.12] text-sky-700 dark:text-sky-300',
+  not_now_due: 'bg-amber-500/[0.14] text-amber-700 dark:text-amber-300',
+  lost_deal_return: 'bg-rose-500/[0.12] text-rose-700 dark:text-rose-300',
+  company_buzz: 'bg-violet-500/[0.12] text-violet-700 dark:text-violet-300',
+  stalled_positive: 'bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-300',
+  left_company: 'bg-slate-500/[0.12] text-slate-700 dark:text-slate-300',
+  web_change: 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]',
+};
+
 const STRENGTH: Record<number, { label: string; cls: string }> = {
   3: { label: 'Strong', cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400' },
   2: { label: 'Good', cls: 'bg-[var(--indigo)]/10 text-[var(--indigo-text)]' },
@@ -146,7 +157,7 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
   return (
     <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4" data-moment={m.kind}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)]">
+        <span className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${KIND_TONE[m.kind] || KIND_TONE.web_change}`}>
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -163,7 +174,7 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
           <p className="text-strong font-semibold text-[var(--text-primary)]">{m.headline}</p>
           {m.detail && <p className="mt-1 text-body text-[var(--text-secondary)]">{m.detail}</p>}
           {m.evidence_quote && (
-            <blockquote className="mt-2 border-l-2 border-[var(--border-default)] pl-3 text-body italic text-[var(--text-secondary)]">
+            <blockquote className="mt-2.5 border-l-2 border-[rgba(90,107,212,0.4)] pl-3.5 font-serif text-strong italic leading-relaxed text-[var(--text-primary)]">
               "{m.evidence_quote}"
               {m.evidence_url && (
                 <a href={m.evidence_url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 not-italic text-caption font-medium text-[var(--indigo-text)] hover:underline">
@@ -273,7 +284,7 @@ function WatchSettings({ data }: { data: MomentsResponse }) {
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" data-moments-watch>
       <div className="flex items-start gap-3 px-4 py-3.5">
-        <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--indigo-text)]"><Globe className="h-4 w-4" /></span>
+        <span className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${KIND_TONE.web_change}`}><Globe className="h-4 w-4" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-strong font-semibold text-[var(--text-primary)]">Watch company websites</p>
           <p className="text-caption text-[var(--text-tertiary)]">
