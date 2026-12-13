@@ -5,6 +5,9 @@ const config: Config = {
   darkMode: 'class',
   theme: {
     extend: {
+      // Tints the app uses that sit between Tailwind's default steps (5, 10, 15...).
+      // Without these, classes like bg-teal-500/12 generate nothing at all.
+      opacity: { 8: '0.08', 12: '0.12' },
       /*
        * The hues, retuned.
        *

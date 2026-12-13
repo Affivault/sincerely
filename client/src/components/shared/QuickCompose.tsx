@@ -113,7 +113,7 @@ export function QuickCompose({
         onClick={start}
         className={cn(
           'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-dashed border-[var(--border-default)] text-left',
-          'hover:border-[var(--indigo)]/50 hover:bg-[var(--bg-hover)] transition-colors',
+          'hover:border-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)] hover:bg-[var(--bg-hover)] transition-colors',
           className,
         )}
       >
@@ -130,8 +130,8 @@ export function QuickCompose({
   const canSend = !!sender && !!subject.trim() && !body.isEmpty && !send.isPending;
 
   return (
-    <div className={cn('rounded-xl border border-[var(--indigo)]/40 bg-[var(--bg-surface)] overflow-hidden', className)}>
-      <div className="flex items-center gap-2 px-3 h-9 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50">
+    <div className={cn('rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] bg-[var(--bg-surface)] overflow-hidden', className)}>
+      <div className="flex items-center gap-2 px-3 h-9 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]">
         <Mail className="h-3.5 w-3.5 text-[var(--indigo-text)] flex-shrink-0" />
         <span className="text-caption font-semibold text-[var(--text-primary)]">
           To {toName || to}
@@ -182,7 +182,7 @@ export function QuickCompose({
         />
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50">
+      <div className="flex items-center gap-2 px-3 py-2 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]">
         {!sender && (
           <span className="text-caption text-[var(--warning,#B45309)]">
             Connect a mailbox before sending.

@@ -139,7 +139,7 @@ export function AddToCampaignModal({
                     className={cn(
                       'w-full flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
                       active
-                        ? 'border-[var(--indigo)]/40 bg-[var(--indigo-subtle)]/50'
+                        ? 'border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_50%,transparent)]'
                         : 'border-[var(--border-subtle)] hover:border-[var(--border-default)] hover:bg-[var(--bg-hover)]',
                     )}
                   >

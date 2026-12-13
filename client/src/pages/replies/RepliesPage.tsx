@@ -284,7 +284,7 @@ export function RepliesPage() {
 
       {/* Filters. Counts on every one, so "Late: 0" is a fact rather than
           an empty tab you have to click to discover. */}
-      <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-1 scrollbar-none">
+      <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] p-1 scrollbar-none">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -356,7 +356,7 @@ export function RepliesPage() {
         * includes robots is a number people stop believing within a week -
         * and then the real ones are hidden behind something nobody reads.
         */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 px-4 py-3">
+      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] px-4 py-3">
         <Info className="mt-px h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)]" />
         <p className="text-caption leading-relaxed text-[var(--text-secondary)]" data-queue-caveat>
           Out-of-office replies, bounces and unsubscribes never enter this queue — nobody is waiting on

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { LIFECYCLE_LABEL, LEAD_OUTREACH_HINT, LEAD_OUTREACH_LABEL } from '@lemlist/shared';
 import type { Lifecycle, LeadOutreach, OutreachSummary } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
+import { Circle, Clock, Play, Flag, Reply } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Who somebody is, said the same way everywhere they appear.
@@ -26,6 +27,15 @@ export const OUTREACH_TONE: Record<LeadOutreach, string> = {
   replied: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/12',
 };
 
+/** An icon per outreach state, so the column scans without reading. */
+export const OUTREACH_ICON: Record<LeadOutreach, typeof Clock> = {
+  none: Circle,
+  queued: Clock,
+  in_sequence: Play,
+  finished: Flag,
+  replied: Reply,
+};
+
 const pill = 'inline-flex flex-shrink-0 items-center px-1.5 h-[20px] rounded-md text-micro font-semibold whitespace-nowrap';
 
 export function StagePill({ lifecycle, className }: { lifecycle?: Lifecycle | null; className?: string }) {
@@ -48,7 +58,10 @@ export function OutreachPill({ outreach, withCampaign = false }: { outreach?: Ou
     : null;
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5" title={LEAD_OUTREACH_HINT[outreach.state]}>
-      <span className={cn(pill, OUTREACH_TONE[outreach.state])}>{LEAD_OUTREACH_LABEL[outreach.state]}</span>
+      <span className={cn(pill, 'gap-1', OUTREACH_TONE[outreach.state])}>
+        {(() => { const I = OUTREACH_ICON[outreach.state]; return <I className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden />; })()}
+        {LEAD_OUTREACH_LABEL[outreach.state]}
+      </span>
       {withCampaign && detail && outreach.campaign_id && (
         <Link
           to={`/campaigns/${outreach.campaign_id}`}
@@ -77,7 +90,7 @@ export function ListChips({ lists, max = 3 }: { lists?: ListRef[] | null; max?: 
           to={`/${l.kind === 'contact' ? 'contacts' : 'leads'}?list=${l.id}`}
           onClick={(e) => e.stopPropagation()}
           title={`${l.kind === 'contact' ? 'Contact' : 'Lead'} list`}
-          className="inline-flex max-w-[160px] items-center gap-1 h-[20px] px-1.5 rounded-md border border-[var(--border-subtle)] text-micro font-medium text-[var(--text-secondary)] hover:border-[var(--indigo)]/40 hover:text-[var(--indigo-text)] transition-colors"
+          className="inline-flex max-w-[160px] items-center gap-1 h-[20px] px-1.5 rounded-md border border-[var(--border-subtle)] text-micro font-medium text-[var(--text-secondary)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:text-[var(--indigo-text)] transition-colors"
         >
           <span aria-hidden className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: l.color || 'var(--text-tertiary)' }} />
           <span className="truncate">{l.name}</span>

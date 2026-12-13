@@ -10,8 +10,9 @@ import { Segmented } from '../../components/ui/Segmented';
 import { keepPrevious } from '../../lib/listQuery';
 import { Refreshing } from '../../components/ui/Refreshing';
 import { PageHeader } from '../../components/shared/PageHeader';
+import { cn } from '../../lib/utils';
 import {
-  BarChart3, Clock, ThumbsDown, ThumbsUp, TrendingUp, Trophy,
+  BarChart3, Clock, ThumbsDown, ThumbsUp, TrendingUp, Trophy, Info,
 } from 'lucide-react';
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -62,7 +63,31 @@ function Panel({ title, hint, icon: Icon, children }: {
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="py-2 text-body text-[var(--text-tertiary)]">{children}</p>;
+  // A dashed well, so an empty panel reads as "nothing yet", not broken.
+  return (
+    <div className="flex items-center gap-2.5 rounded-lg border border-dashed border-[var(--border-default)] bg-[var(--bg-app)] px-3 py-3">
+      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[var(--indigo-subtle)] text-[var(--indigo-text)]">
+        <Info className="h-3.5 w-3.5" />
+      </span>
+      <p className="text-body text-[var(--text-tertiary)]">{children}</p>
+    </div>
+  );
+}
+
+/** One reason as a ranked bar, sized against the biggest. */
+function ReasonRow({ reason, count, value, max, tone }: { reason: string; count: number; value: number; max: number; tone: 'won' | 'lost' }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex items-baseline gap-2">
+        <span className="min-w-0 flex-1 truncate text-body text-[var(--text-primary)]">{reason}</span>
+        <span className="flex-shrink-0 text-caption tabular-nums text-[var(--text-tertiary)]">{count}×</span>
+        <span className={cn('flex-shrink-0 text-caption font-semibold tabular-nums', tone === 'lost' ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400')}>{money(value)}</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+        <div className={cn('h-full rounded-full', tone === 'lost' ? 'bg-rose-500' : 'bg-emerald-500')} style={{ width: `${max > 0 ? Math.max(4, (count / max) * 100) : 0}%` }} />
+      </div>
+    </div>
+  );
 }
 
 /** A labelled proportion bar. Always shows the counts behind the percentage. */
@@ -180,7 +205,7 @@ export function DealInsightsPage() {
                   {analysis.wonArr > 0 ? `${money(analysis.wonArr)} new ARR` : 'total contract value'}
                 </p>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3">
+              <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.05] px-3.5 py-3">
                 <p className="text-caption font-medium text-[var(--text-tertiary)]">Lost</p>
                 <p className="mt-1 text-display font-semibold leading-none tabular-nums text-rose-700 dark:text-rose-300">
                   {money(analysis.lostValue)}
@@ -286,14 +311,9 @@ export function DealInsightsPage() {
                 {analysis.lostReasons.length === 0 ? (
                   <Empty>No reasons recorded yet. They are asked for whenever a deal is marked lost.</Empty>
                 ) : (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2.5">
                     {analysis.lostReasons.map((r) => (
-                      <div key={r.reason} className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1 truncate text-body text-[var(--text-primary)]">{r.reason}</span>
-                        <span className="flex-shrink-0 text-caption tabular-nums text-[var(--text-tertiary)]">
-                          {r.count}× · {money(r.value)}
-                        </span>
-                      </div>
+                      <ReasonRow key={r.reason} reason={r.reason} count={r.count} value={r.value} max={Math.max(...analysis.lostReasons.map((x) => x.count))} tone="lost" />
                     ))}
                   </div>
                 )}
@@ -308,14 +328,9 @@ export function DealInsightsPage() {
                 {analysis.wonReasons.length === 0 ? (
                   <Empty>No reasons recorded yet.</Empty>
                 ) : (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2.5">
                     {analysis.wonReasons.map((r) => (
-                      <div key={r.reason} className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1 truncate text-body text-[var(--text-primary)]">{r.reason}</span>
-                        <span className="flex-shrink-0 text-caption tabular-nums text-[var(--text-tertiary)]">
-                          {r.count}× · {money(r.value)}
-                        </span>
-                      </div>
+                      <ReasonRow key={r.reason} reason={r.reason} count={r.count} value={r.value} max={Math.max(...analysis.wonReasons.map((x) => x.count))} tone="won" />
                     ))}
                   </div>
                 )}
@@ -348,7 +363,14 @@ export function DealInsightsPage() {
                         <td className="px-2 py-2 text-right text-body tabular-nums text-emerald-600 dark:text-emerald-400">{row.won}</td>
                         <td className="px-2 py-2 text-right text-body tabular-nums text-rose-600 dark:text-rose-400">{row.lost}</td>
                         <td className="px-2 py-2 text-right text-body font-medium tabular-nums text-[var(--text-primary)]">
-                          {row.winRate === null ? '—' : `${row.winRate}%`}
+                          {row.winRate === null ? '—' : (
+                            <span className="inline-flex items-center justify-end gap-2">
+                              <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[var(--bg-elevated)] sm:block" aria-hidden>
+                                <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${row.winRate}%` }} />
+                              </span>
+                              {row.winRate}%
+                            </span>
+                          )}
                         </td>
                         <td className="px-2 py-2 text-right text-body font-semibold tabular-nums text-[var(--text-primary)]">
                           {money(row.wonValue)}

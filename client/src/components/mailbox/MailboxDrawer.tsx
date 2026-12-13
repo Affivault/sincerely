@@ -38,7 +38,7 @@ const TONE = {
   broken: { pill: 'bg-rose-500/10 text-rose-700 dark:text-rose-400', dot: 'bg-rose-500', box: 'border-rose-500/25 bg-rose-500/[0.05]' },
   warning: { pill: 'bg-amber-500/10 text-amber-700 dark:text-amber-400', dot: 'bg-amber-500', box: 'border-amber-500/25 bg-amber-500/[0.05]' },
   ready: { pill: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', dot: 'bg-emerald-500', box: 'border-emerald-500/20 bg-emerald-500/[0.04]' },
-  idle: { pill: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]', dot: 'bg-[var(--border-strong)]', box: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50' },
+  idle: { pill: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]', dot: 'bg-[var(--border-strong)]', box: 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]' },
 } as const;
 
 /** Which preset a saved mailbox most likely is, from its address and server. */

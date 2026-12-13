@@ -198,7 +198,7 @@ export function RevenuePage() {
                           <td className="py-2.5 pl-4 pr-3 max-w-[280px]">
                             <Link
                               to={`/analytics/revenue/${r.id}`}
-                              className="block truncate text-body font-semibold text-[var(--text-primary)] hover:text-[var(--indigo-text)] hover:underline decoration-[var(--indigo)]/40 underline-offset-2"
+                              className="block truncate text-body font-semibold text-[var(--text-primary)] hover:text-[var(--indigo-text)] hover:underline decoration-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] underline-offset-2"
                             >
                               {r.name}
                             </Link>
@@ -207,13 +207,22 @@ export function RevenuePage() {
                           <td className="py-2.5 px-3 text-right text-body tabular-nums text-[var(--text-secondary)]">{r.replied.toLocaleString()}</td>
                           <td className="py-2.5 px-3 text-right text-body tabular-nums text-[var(--text-secondary)]">{r.deals.toLocaleString()}</td>
                           <td className="py-2.5 px-3 text-right text-body tabular-nums text-[var(--text-secondary)]">{r.won.toLocaleString()}</td>
-                          <td className="py-2.5 px-3 text-right text-body tabular-nums text-[var(--text-tertiary)]">{pct(r.win_rate)}</td>
+                          <td className="py-2.5 px-3 text-right">
+                            {/* Win rate by threshold: half or better is a win. */}
+                            {r.win_rate === null || r.win_rate === undefined ? <span className="text-body text-[var(--text-tertiary)]">{pct(r.win_rate)}</span> : (
+                              <span className={cn(
+                                'inline-flex h-5 items-center rounded-full px-1.5 text-micro font-semibold tabular-nums',
+                                r.win_rate >= 0.5 ? 'bg-emerald-500/[0.12] text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:text-emerald-400'
+                                  : 'bg-amber-500/[0.14] text-amber-800 ring-1 ring-inset ring-amber-600/25 dark:text-amber-300',
+                              )}>{pct(r.win_rate)}</span>
+                            )}
+                          </td>
                           <td className="py-2.5 px-3 text-right text-body tabular-nums text-[var(--text-tertiary)]">
                             {r.value_per_reply === null ? '—' : money(r.value_per_reply)}
                           </td>
                           <td className={cn(
                             'py-2.5 pl-3 pr-4 text-right text-strong font-semibold tabular-nums',
-                            earned ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text-tertiary)]',
+                            earned ? 'text-emerald-600 dark:text-emerald-400' : 'font-normal text-[var(--text-tertiary)] opacity-60',
                           )}>
                             {earned ? money(r.won_value) : '—'}
                           </td>

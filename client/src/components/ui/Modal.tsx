@@ -138,7 +138,7 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
 
         {/* Footer — only if provided */}
         {footer && (
-          <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2 flex-shrink-0 bg-[var(--bg-elevated)]/60">
+          <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2 flex-shrink-0 bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]">
             {footer}
           </div>
         )}

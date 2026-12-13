@@ -49,7 +49,7 @@ export function SetupNudge({ collapsed }: { collapsed: boolean }) {
         title={`${nudge.position} — ${nudge.step.label}`}
         // The visible text is only "2/5"; the name keeps it, then says what it is and what is next.
         aria-label={`Setup ${nudge.done_count}/${nudge.total}: ${nudge.position} — ${nudge.step.label}`}
-        className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--indigo)]/30 bg-[var(--indigo-subtle)] text-micro font-bold tabular-nums text-[var(--indigo-text)] transition-colors hover:bg-[var(--indigo-subtle)]/80"
+        className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(90,107,212,0.3)] bg-[var(--indigo-subtle)] text-micro font-bold tabular-nums text-[var(--indigo-text)] transition-colors hover:opacity-90"
         data-setup-nudge
       >
         {nudge.done_count}/{nudge.total}
@@ -60,7 +60,7 @@ export function SetupNudge({ collapsed }: { collapsed: boolean }) {
   return (
     <Link
       to={nudge.step.href}
-      className="group mx-2.5 mb-2 block rounded-xl border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)]/60 p-2.5 transition-colors hover:bg-[var(--indigo-subtle)]"
+      className="group mx-2.5 mb-2 block rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_60%,transparent)] p-2.5 transition-colors hover:bg-[var(--indigo-subtle)]"
       data-setup-nudge
     >
       <div className="flex items-baseline justify-between gap-2">

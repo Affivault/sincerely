@@ -141,7 +141,7 @@ export function EmailStatusPopover({ c, children, className }: { c: EmailStatusF
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Email status: ${verifying ? 'Checking' : STATE_WORD[state]}. Show details`}
-        className={cn('inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--indigo)]/40', className)}
+        className={cn('inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)]', className)}
         data-email-status
       >
         {children}

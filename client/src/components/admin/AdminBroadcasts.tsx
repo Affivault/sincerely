@@ -102,7 +102,7 @@ export function AdminBroadcasts() {
                     className={cn(
                       'h-8 px-3 rounded-lg border text-body font-medium transition-colors',
                       audience === a.id
-                        ? 'border-[var(--indigo)] bg-[var(--indigo)]/10 text-[var(--indigo-text)]'
+                        ? 'border-[var(--indigo)] bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] text-[var(--indigo-text)]'
                         : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]',
                     )}
                   >
@@ -179,7 +179,7 @@ export function AdminBroadcasts() {
                         </span>
                       </span>
                     </summary>
-                    <div className="mt-2 rounded-lg bg-[var(--bg-muted)]/50 p-3 text-body text-[var(--text-secondary)] whitespace-pre-wrap">{b.body}</div>
+                    <div className="mt-2 rounded-lg bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] p-3 text-body text-[var(--text-secondary)] whitespace-pre-wrap">{b.body}</div>
                     {b.error && <p className="mt-1.5 text-caption text-red-600 dark:text-red-400">Last error: {b.error}</p>}
                   </details>
                 </li>

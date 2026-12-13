@@ -148,7 +148,7 @@ export function Profile360({
       ) : (
         <>
           {suggestions.length > 0 && (
-            <div className="mb-3 rounded-md border border-[var(--indigo)]/20 bg-[var(--indigo-subtle)] px-2.5 py-2 space-y-1.5">
+            <div className="mb-3 rounded-md border border-[color:color-mix(in_srgb,var(--indigo)_20%,transparent)] bg-[var(--indigo-subtle)] px-2.5 py-2 space-y-1.5">
               <p className="text-caption font-medium text-[var(--text-primary)]">Their profile says something different</p>
               {suggestions.map((s) => (
                 <div key={s.field} className="flex items-center gap-2 text-caption">

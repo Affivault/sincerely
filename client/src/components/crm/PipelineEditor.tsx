@@ -386,7 +386,7 @@ export function PipelineEditor({
         {/* Live preview: the board's stages, left to right, as they will look. */}
         <div>
           <p className={sectionTitle}>How the board will look</p>
-          <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-1.5 scrollbar-none">
+          <div className="flex gap-1.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] p-1.5 scrollbar-none">
             {rows.map((r, i) => {
               const on = r.key === sel?.key;
               const tone = STAGE_TONE[colorOf(r, i)];
@@ -656,7 +656,7 @@ export function PipelineEditor({
                     {sel.checklist.length > 0 && (
                       <ul className="mb-2 space-y-1">
                         {sel.checklist.map((item, i) => (
-                          <li key={item} className="group flex items-center gap-2 rounded-lg bg-[var(--bg-muted)]/60 px-2.5 py-1.5">
+                          <li key={item} className="group flex items-center gap-2 rounded-lg bg-[color:color-mix(in_srgb,var(--bg-muted)_60%,transparent)] px-2.5 py-1.5">
                             <span className="h-3.5 w-3.5 flex-shrink-0 rounded border border-[var(--border-default)]" aria-hidden="true" />
                             <span className="min-w-0 flex-1 truncate text-body text-[var(--text-primary)]">{item}</span>
                             <button type="button" onClick={() => set(sel.key, { checklist: sel.checklist.filter((_, j) => j !== i) })} className="icon-btn h-6 w-6 text-[var(--text-tertiary)] opacity-60 hover:text-rose-600 group-hover:opacity-100" aria-label={`Remove ${item}`}>

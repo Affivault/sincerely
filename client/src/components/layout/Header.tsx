@@ -26,7 +26,7 @@ export function Header() {
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-50 flex items-center gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/90 backdrop-blur-xl px-2"
+      className="fixed top-0 inset-x-0 z-50 flex items-center gap-1 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-app)_90%,transparent)] backdrop-blur-xl px-2"
       style={{ height: HEADER_H }}
     >
       <button

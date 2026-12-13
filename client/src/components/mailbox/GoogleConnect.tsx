@@ -53,7 +53,7 @@ export function GoogleAppPasswordGuide({ email, password, workspace }: { email: 
     },
   ];
   return (
-    <div className="rounded-xl border border-[var(--indigo)]/15 bg-[var(--indigo-subtle)]/40 p-3.5" data-google-guide>
+    <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)] p-3.5" data-google-guide>
       <p className="flex items-center gap-1.5 text-caption font-semibold text-[var(--text-primary)]">
         <ShieldCheck className="h-3.5 w-3.5 text-[var(--indigo-text)]" /> Connecting {workspace ? 'Google Workspace' : 'Gmail'} with an app password
       </p>
@@ -132,7 +132,7 @@ function GoogleAdminModal({ isOpen, onClose, email }: { isOpen: boolean; onClose
           onChange={(e) => setAdmin(e.target.value)}
           placeholder="admin@yourcompany.com"
           aria-label="Your Workspace admin's email"
-          className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+          className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
         />
         <pre className="max-h-[300px] overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 font-sans text-caption leading-relaxed text-[var(--text-secondary)]">{text.replace(/\r\n/g, '\n')}</pre>
         <div className="flex justify-end gap-2">

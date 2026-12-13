@@ -116,7 +116,7 @@ export function PanelResizer({ width, setWidth, reset, min, max, side, label }: 
         aria-hidden
         className={cn(
           'absolute inset-y-0 left-1/2 -translate-x-1/2 w-[3px] rounded-full transition-colors',
-          dragging ? 'bg-[var(--indigo)]' : 'bg-transparent group-hover:bg-[var(--indigo)]/50 group-focus-visible:bg-[var(--indigo)]',
+          dragging ? 'bg-[var(--indigo)]' : 'bg-transparent group-hover:bg-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)] group-focus-visible:bg-[var(--indigo)]',
         )}
       />
     </div>

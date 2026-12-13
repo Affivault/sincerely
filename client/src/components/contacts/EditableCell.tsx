@@ -116,7 +116,7 @@ export function EditableCell({ contact, field, value, children, type = 'text', p
             else if (e.key === 'Escape') { e.preventDefault(); done.current = true; setEditing(false); }
             else if (e.key === 'Tab') { e.preventDefault(); commit(true); }
           }}
-          className="w-full h-7 px-1.5 rounded-md border border-[var(--indigo)] bg-[var(--bg-surface)] text-body text-[var(--text-primary)] outline-none ring-2 ring-[var(--indigo)]/15"
+          className="w-full h-7 px-1.5 rounded-md border border-[var(--indigo)] bg-[var(--bg-surface)] text-body text-[var(--text-primary)] outline-none ring-2 ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
         />
       </div>
     );

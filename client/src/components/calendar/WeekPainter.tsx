@@ -360,10 +360,11 @@ export function WeekPainter({ windows, onChange }: {
                     title={`${minuteLabel(range.startMinute)} – ${minuteLabel(range.endMinute)} · ${durationLabel(range.endMinute - range.startMinute)}`}
                     className={cn(
                       'group absolute inset-x-[2px] z-[2] cursor-grab overflow-hidden rounded-md px-1 text-left',
-                      'border border-[var(--indigo)]/40 bg-[var(--indigo-subtle)] active:cursor-grabbing',
+                      // Open time is a solid brand block with the hours in white.
+                      'border border-[var(--indigo)] bg-gradient-to-b from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] shadow-sm active:cursor-grabbing',
                       'outline-none focus-visible:shadow-[var(--ring-focus)]',
                       ghost && 'border-dashed ring-2 ring-[var(--indigo)]',
-                      isFocused && 'border-[var(--indigo)]',
+                      isFocused && 'ring-2 ring-[rgba(90,107,212,0.35)]',
                     )}
                     style={{
                       top: `${pct(range.startMinute)}%`,
@@ -373,7 +374,7 @@ export function WeekPainter({ windows, onChange }: {
                     {/* The times, whenever the block is tall enough to hold
                         them. Below that the block itself is the statement. */}
                     {range.endMinute - range.startMinute >= 45 && (
-                      <p className="truncate pt-0.5 text-micro tabular font-medium leading-tight text-[var(--indigo-text)]">
+                      <p className="truncate pt-0.5 text-micro tabular font-semibold leading-tight text-white">
                         {minuteLabel(range.startMinute)}–{minuteLabel(range.endMinute)}
                       </p>
                     )}
@@ -385,7 +386,7 @@ export function WeekPainter({ windows, onChange }: {
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); removeAt(weekday, index); }}
                         title="Remove this window"
-                        className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-bl text-micro font-bold text-[var(--indigo-text)] opacity-0 transition-opacity hover:bg-[var(--indigo)] hover:text-white group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
+                        className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-bl text-micro font-bold text-white/80 opacity-0 transition-opacity hover:bg-white/20 hover:text-white group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                       >
                         ×
                       </button>

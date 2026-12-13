@@ -85,7 +85,7 @@ export function MicrosoftConnectCard({ email, highlighted }: { email?: string; h
     );
   }
   return (
-    <div className="rounded-xl border border-[var(--indigo)]/30 bg-[var(--indigo-subtle)]/50 p-4" data-microsoft-connect="highlighted">
+    <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_50%,transparent)] p-4" data-microsoft-connect="highlighted">
       <div className="flex flex-wrap items-start gap-3">
         <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <ProviderLogo name="Outlook / Microsoft 365" />
@@ -185,7 +185,7 @@ export function SuggestMicrosoftMailbox({ connected }: { connected: string[] }) 
   const email = useMicrosoftSignInEmail();
   if (!data?.microsoft || !email || connected.some((c) => c.toLowerCase() === email)) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)]/40 px-4 py-3" data-suggest-microsoft>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)] px-4 py-3" data-suggest-microsoft>
       <ProviderLogo name="Outlook / Microsoft 365" className="h-5 w-5" />
       <p className="flex-1 min-w-[220px] text-body text-[var(--text-secondary)]">
         You sign in with Microsoft as <strong className="font-semibold text-[var(--text-primary)]">{email}</strong>. Send campaigns from it too?
@@ -237,7 +237,7 @@ export function AdminHelpModal({ isOpen, onClose, mailboxes }: { isOpen: boolean
             onChange={(e) => setAdmin(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && valid && !send.isPending) send.mutate(); }}
             placeholder="it@yourcompany.com"
-            className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+            className="h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
           />
         </label>
         <p className="text-caption font-semibold text-[var(--text-secondary)]">What they will get</p>

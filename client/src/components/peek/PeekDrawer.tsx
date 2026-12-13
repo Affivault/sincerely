@@ -274,7 +274,7 @@ function ContactPeek({ id, onClose }: { id: string; onClose: () => void }) {
         </div>
         <Link
           to={`/contacts/${contact.id}`}
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors flex-shrink-0"
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors flex-shrink-0"
         >
           <ExternalLink className="h-3 w-3" /> Full page
         </Link>
@@ -445,7 +445,7 @@ function DealPeek({ id, onClose }: { id: string; onClose: () => void }) {
         </div>
         <Link
           to={`/deals/${deal.id}`}
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors flex-shrink-0"
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors flex-shrink-0"
         >
           <ExternalLink className="h-3 w-3" /> Pipeline
         </Link>
@@ -548,7 +548,7 @@ function PeekLink({ contactId, label }: { contactId: string; label: string }) {
   return (
     <button
       onClick={() => openPeek('contact', contactId)}
-      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--border-subtle)] text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
+      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--border-subtle)] text-left hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[var(--bg-hover)] transition-colors"
     >
       <span className="flex-1 min-w-0 text-body font-medium text-[var(--text-primary)] truncate">{label}</span>
       <ArrowRight className="h-3.5 w-3.5 text-[var(--text-tertiary)] flex-shrink-0" />
@@ -613,7 +613,7 @@ function CompanyPeek({ id, onClose }: { id: string; onClose: () => void }) {
         </div>
         <Link
           to={`/companies/${company.id}`}
-          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors flex-shrink-0"
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors flex-shrink-0"
         >
           <ExternalLink className="h-3 w-3" /> Full page
         </Link>
@@ -809,7 +809,7 @@ export function PeekDrawer() {
         style={{ animation: 'slideInRight 220ms var(--ease-out) both' }}
       >
         {/* Where you are in the list, and the way along it. */}
-        <div className="sticky top-0 z-10 flex items-center gap-1.5 h-11 px-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur" data-peek-nav>
+        <div className="sticky top-0 z-10 flex items-center gap-1.5 h-11 px-3 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-surface)_95%,transparent)] backdrop-blur" data-peek-nav>
           {seqIds && seqIndex >= 0 ? (
             <>
               <button type="button" onClick={() => step(-1)} disabled={seqIndex <= 0} className="icon-btn h-7 w-7" aria-label="Previous" title="Previous (K or up arrow)">

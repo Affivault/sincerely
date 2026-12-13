@@ -194,7 +194,7 @@ export function DriveBackupPanel({ embedded = false }: { embedded?: boolean } = 
               ))}
             </dl>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-5 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)] px-5 py-3">
               {s.spreadsheet_url && (
                 <a href={s.spreadsheet_url} target="_blank" rel="noreferrer" className="btn-primary" data-open-backup>
                   <ExternalLink className="h-3.5 w-3.5" /> Open the spreadsheet

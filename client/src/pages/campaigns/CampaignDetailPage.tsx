@@ -86,7 +86,7 @@ function CampaignLightsCard({ campaignId, lights }: { campaignId: string; lights
           {SEND_LIGHTS.map((l) => {
             const on = !current || current.includes(l);
             return (
-              <li key={l} className={cn('flex items-center gap-2 text-ui', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] line-through decoration-[var(--text-tertiary)]/60')}>
+              <li key={l} className={cn('flex items-center gap-2 text-ui', on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] line-through decoration-[color:color-mix(in_srgb,var(--text-tertiary)_60%,transparent)]')}>
                 <LightDot light={l} className={on ? '' : 'opacity-40'} />
                 {LIGHT_LABEL[l]}
               </li>
@@ -938,7 +938,7 @@ function SequenceStepCard({ step, index, ab, onEditWording }: {
   const cfg = STEP_CFG[step.step_type] || STEP_CFG.email;
 
   return (
-    <div className="px-4 py-3.5 transition-colors hover:bg-[var(--bg-hover)]/50">
+    <div className="px-4 py-3.5 transition-colors hover:bg-[color:color-mix(in_srgb,var(--bg-hover)_50%,transparent)]">
       <div className="flex items-center gap-3">
         <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-caption font-bold', cfg.iconBg, cfg.iconColor)}>
           {index + 1}

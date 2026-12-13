@@ -54,7 +54,7 @@ export function Row({ title, sub, children }: { title: ReactNode; sub?: ReactNod
 export function Banner({ tone, icon: Icon, children, action }: { tone: 'danger' | 'warn' | 'info'; icon: any; children: ReactNode; action?: ReactNode }) {
   const cls = tone === 'danger' ? 'border-red-500/30 bg-red-500/5 text-red-600 dark:text-red-400'
     : tone === 'warn' ? 'border-amber-500/30 bg-amber-500/5 text-amber-700 dark:text-amber-400'
-      : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 text-[var(--indigo-text)]';
+      : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] text-[var(--indigo-text)]';
   return (
     <div className={cn('flex items-center gap-3 rounded-xl border px-4 py-2.5 flex-wrap', cls)}>
       <Icon className="h-4 w-4 shrink-0" />

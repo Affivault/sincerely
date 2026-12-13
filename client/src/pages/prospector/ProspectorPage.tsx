@@ -403,7 +403,7 @@ export function ProspectorPage() {
               type="button"
               onClick={() => setSaveRuleOpen(true)}
               disabled={!hasFilters || !providerReady}
-              className="w-full inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-dashed border-[var(--border-default)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 disabled:opacity-40 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-dashed border-[var(--border-default)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] disabled:opacity-40 transition-colors"
               title="Reveal, verify and enrol new matches automatically"
             >
               <Radar className="h-3.5 w-3.5" /> Keep this search running
@@ -429,7 +429,7 @@ export function ProspectorPage() {
           </div>
 
           {selectedIds.size > 0 && (
-            <div className="flex items-center gap-2.5 mb-3 rounded-lg border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)] px-3 py-2">
+            <div className="flex items-center gap-2.5 mb-3 rounded-lg border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] px-3 py-2">
               <span className="text-body font-medium text-[var(--text-primary)]">{selectedIds.size} selected</span>
               <span className="flex-1" />
               <Button size="sm" variant="secondary" onClick={() => setSelectedIds(new Set())} disabled={bulkRevealing}>

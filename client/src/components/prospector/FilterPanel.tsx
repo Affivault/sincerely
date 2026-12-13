@@ -57,7 +57,7 @@ const languageSuggest = (q: string) => rankSuggestions(PROSPECT_LANGUAGES, q, 40
 const inputClass = 'block w-full h-8 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-2 text-body text-[var(--text-primary)] tabular placeholder:text-[var(--text-tertiary)] hover:border-[var(--border-strong)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)] transition-[border-color,box-shadow]';
 const chipClass = (on: boolean) => cn(
   'inline-flex items-center h-7 px-2.5 rounded-md text-caption font-medium border transition-colors tabular',
-  on ? 'bg-[var(--indigo-subtle)] border-[var(--indigo)]/30 text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
+  on ? 'bg-[var(--indigo-subtle)] border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)] text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
 );
 
 const hasValue = (v: ProspectAdvancedValue | undefined) => countAdvancedFilters(v ? { x: v } : undefined) > 0;
@@ -91,9 +91,9 @@ function FilterRow({ id, icon: Icon, title, summary, count, open, onToggle, chil
   const bodyId = useId();
   const active = count > 0;
   return (
-    <div className={cn('border-t border-[var(--border-subtle)] first:border-t-0', open && 'bg-[var(--bg-app)]/40')}>
+    <div className={cn('border-t border-[var(--border-subtle)] first:border-t-0', open && 'bg-[color:color-mix(in_srgb,var(--bg-app)_40%,transparent)]')}>
       <button type="button" onClick={() => onToggle(id)} aria-expanded={open} aria-controls={bodyId}
-        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[var(--bg-elevated)]/60 transition-colors">
+        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] transition-colors">
         <Icon className={cn('h-4 w-4 flex-shrink-0', active ? 'text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]')} />
         <span className="flex-1 min-w-0">
           <span className="block text-body font-medium text-[var(--text-primary)]">{title}</span>

@@ -36,7 +36,7 @@ import { formatDateTime, formatDayMonth, campaignStatusLabel } from '@lemlist/sh
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import {
   BarChart, Bar,
-  PieChart, Pie, Cell,
+  Cell,
   XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, ResponsiveContainer,
   AreaChart, Area,
@@ -419,7 +419,7 @@ function CampaignLeaderboard({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((c) => (
+          {sorted.map((c, rank) => (
             <tr
               key={c.id}
               className="border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer group"
@@ -427,6 +427,10 @@ function CampaignLeaderboard({
             >
               <td className="py-3.5 px-4">
                 <div className="flex items-center gap-2.5">
+                  <span className={cn(
+                    'flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-micro font-bold tabular-nums',
+                    rank === 0 ? 'bg-[var(--indigo)] text-white' : rank < 3 ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]',
+                  )}>{rank + 1}</span>
                   <span
                     className={cn(
                       'w-1.5 h-1.5 rounded-full flex-shrink-0',
@@ -462,6 +466,7 @@ function CampaignLeaderboard({
                 </span>
               </td>
               <td className="py-3.5 px-3 text-right">
+                <span className="inline-flex flex-col items-stretch">
                 <span className={cn(
                   'tabular-nums text-strong font-semibold',
                   c.reply_rate >= 5 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text-secondary)]'
@@ -469,9 +474,10 @@ function CampaignLeaderboard({
                   {fmtPct(c.reply_rate)}
                 </span>
                 {/* The figure a campaign is judged by gets a bar; 15% reads as full. */}
-                <div className="mt-1 ml-auto h-[3px] w-14 overflow-hidden rounded-full bg-[var(--bg-elevated)]" aria-hidden="true">
-                  <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, (safeNum(c.reply_rate) / 15) * 100)}%` }} />
-                </div>
+                <span className="mt-1 block h-[3px] overflow-hidden rounded-full bg-[var(--bg-elevated)]" aria-hidden="true">
+                  <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, (safeNum(c.reply_rate) / 15) * 100)}%` }} />
+                </span>
+                </span>
               </td>
               <td className="py-3.5 px-3 text-right">
                 <span className={cn(
@@ -980,8 +986,6 @@ export function AnalyticsDashboardPage() {
     ].filter((d) => d.value > 0);
   }, [overview]);
 
-  // Indigo tonal scale + a neutral for "no engagement" — matches the dashboard donuts
-  const PIE_COLORS = ['#3B4AA3', '#6E4E8E', '#3D7F89', theme === 'dark' ? '#2A2A33' : '#E4E4E7'];
 
   const filteredCampaigns = useMemo(() => {
     const list = campaignList || [];
@@ -1199,52 +1203,47 @@ export function AnalyticsDashboardPage() {
             </div>
 
             <div className="p-5 panel">
-              <h2 className="text-strong font-semibold text-[var(--text-primary)] mb-1">Engagement mix</h2>
-              <p className="text-caption text-[var(--text-secondary)] mb-3">Share of all contacts emailed, each counted once at the furthest step they reached</p>
+              <h2 className="text-strong font-semibold text-[var(--text-primary)] mb-1">Engagement funnel</h2>
+              <p className="text-caption text-[var(--text-secondary)] mb-3">Of all contacts emailed, how many reached each step, and how many dropped off between steps</p>
               {pieData.length > 0 ? (
-                <>
-                  <div
-                    className="h-36"
-                    role="img"
-                    aria-label={chartLabel('Engagement mix', pieData.map((d) => {
-                      const total = pieData.reduce((sum, x) => sum + x.value, 0);
-                      return { name: d.name, value: total > 0 ? `${((d.value / total) * 100).toFixed(1)}%` : '0%' };
-                    }))}
-                  >
-                    {/* The label above is the chart for a screen reader; the
-                        sectors themselves would otherwise read as unnamed images. */}
-                    <div aria-hidden="true" className="h-full">
-                    <ErrorBoundary fallback={<div className="h-full flex items-center justify-center text-body text-[var(--text-tertiary)]">Chart unavailable</div>}>
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie rootTabIndex={-1} isAnimationActive={!reducedMotion} data={pieData} cx="50%" cy="50%" innerRadius={42} outerRadius={60} paddingAngle={3} dataKey="value" strokeWidth={0}>
-                            {pieData.map((d) => (
-                              <Cell key={d.name} fill={PIE_COLORS[d.slot]} />
-                            ))}
-                          </Pie>
-                          <Tooltip formatter={(v: number) => [fmtNum(v), 'Count']} contentStyle={tooltipStyle} />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </ErrorBoundary>
-                    </div>
-                  </div>
-                  <div className="space-y-2 mt-2">
-                    {pieData.map((item) => {
-                      const total = pieData.reduce((s, d) => s + d.value, 0);
-                      return (
-                        <div key={item.name} className="flex items-center justify-between text-caption">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: PIE_COLORS[item.slot] }} />
-                            <span className="text-[var(--text-secondary)]">{item.name}</span>
-                          </div>
-                          <span className="font-semibold text-[var(--text-primary)] tabular-nums">
-                            {total > 0 ? `${((item.value / total) * 100).toFixed(1)}%` : '—'}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
+                (() => {
+                  // pieData counts each person once at the furthest step; a
+                  // funnel counts everyone who got at least that far.
+                  const at = (slot: number) => pieData.find((d) => d.slot === slot)?.value ?? 0;
+                  const total = pieData.reduce((sum, d) => sum + d.value, 0);
+                  const steps = [
+                    { name: 'Emailed', value: total, color: CHART_COLORS.sent },
+                    { name: 'Opened', value: at(0) + at(1) + at(2), color: CHART_COLORS.opened },
+                    { name: 'Clicked', value: at(0) + at(1), color: CHART_COLORS.clicked },
+                    { name: 'Replied', value: at(0), color: CHART_COLORS.replied },
+                  ];
+                  return (
+                    <ol className="space-y-1" aria-label="Engagement funnel" data-engagement-funnel>
+                      {steps.map((st, k) => {
+                        const share = total > 0 ? (st.value / total) * 100 : 0;
+                        const prev = k > 0 ? steps[k - 1].value : null;
+                        const drop = prev && prev > 0 ? Math.round(((prev - st.value) / prev) * 100) : null;
+                        return (
+                          <li key={st.name}>
+                            {drop !== null && drop > 0 && (
+                              <p className="py-0.5 pl-1 text-micro tabular-nums text-[var(--text-tertiary)]">↓ {drop}% dropped</p>
+                            )}
+                            <div className="flex items-baseline justify-between text-caption">
+                              <span className="font-medium text-[var(--text-secondary)]">{st.name}</span>
+                              <span className="tabular-nums">
+                                <span className="font-semibold text-[var(--text-primary)]">{fmtNum(st.value)}</span>
+                                <span className="ml-1 text-[var(--text-tertiary)]">{share.toFixed(share < 10 ? 1 : 0)}%</span>
+                              </span>
+                            </div>
+                            <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.max(share, 1.5)}%`, backgroundColor: st.color }} />
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  );
+                })()
               ) : (
                 <div className="flex items-center justify-center h-40 text-body text-[var(--text-tertiary)]">No data yet</div>
               )}

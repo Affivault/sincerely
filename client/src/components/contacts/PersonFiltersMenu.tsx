@@ -71,7 +71,7 @@ export function PersonFiltersMenu({ value, onChange, lifecycle }: {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={cn('btn-secondary', count > 0 && 'border-[var(--indigo)]/50 text-[var(--indigo-text)]')}
+        className={cn('btn-secondary', count > 0 && 'border-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)] text-[var(--indigo-text)]')}
         data-person-filters
       >
         Filters

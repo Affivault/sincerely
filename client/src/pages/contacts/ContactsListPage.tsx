@@ -14,6 +14,7 @@ import {
 import type { Lifecycle, ListKind, LeadOutreach, OutreachSummary, ContactDealSummary, ContactsListParams, EmailLight } from '@lemlist/shared';
 import { lightCounts, emailState as sharedEmailState, mailboxNotChecked, CREDIT_PRICES, sanitizePersonFilters, personFilterLabel, type PersonFilters, type PersonFilterKey } from '@lemlist/shared';
 import { PersonFiltersMenu } from '../../components/contacts/PersonFiltersMenu';
+import { OUTREACH_ICON } from '../../components/contacts/PersonBadges';
 import { usePeek, setPeekSequence } from '../../components/peek/usePeek';
 import { useFillViewport } from '../../hooks/useFillViewport';
 import { useGridKeys } from '../../hooks/useGridKeys';
@@ -523,7 +524,7 @@ function CompanyFilter({ value, options, onChange }: {
           <span
             aria-hidden="true"
             onClick={(e) => { e.stopPropagation(); onChange(null); }}
-            className="ml-0.5 -mr-0.5 flex h-4 w-4 items-center justify-center rounded hover:bg-[var(--indigo)]/15"
+            className="ml-0.5 -mr-0.5 flex h-4 w-4 items-center justify-center rounded hover:bg-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
           >
             <X className="h-3 w-3" />
           </span>
@@ -677,7 +678,7 @@ const DEFAULT_COLUMNS_FOR: Record<ListKind, ColumnId[]> = {
 function OutreachCell({ o }: { o?: OutreachSummary | null }) {
   // A new lead has not been put in a campaign yet: say so in a word rather
   // than a column of dashes.
-  if (!o || (o.state === 'none' && !o.campaign_name)) return <span className="inline-flex items-center px-1.5 h-[20px] rounded-md text-micro font-semibold text-[var(--text-tertiary)] bg-[var(--bg-elevated)] ring-1 ring-inset ring-[var(--border-subtle)]">{LEAD_OUTREACH_LABEL.none}</span>;
+  if (!o || (o.state === 'none' && !o.campaign_name)) return <span className="inline-flex items-center gap-1 px-1.5 h-[20px] rounded-md text-micro font-semibold text-[var(--text-tertiary)] bg-[var(--bg-elevated)] ring-1 ring-inset ring-[var(--border-subtle)]"><OUTREACH_ICON.none className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden />{LEAD_OUTREACH_LABEL.none}</span>;
   const tone: Record<LeadOutreach, string> = {
     none: 'text-[var(--text-tertiary)] bg-[var(--bg-elevated)]',
     queued: 'text-slate-600 dark:text-slate-300 bg-slate-500/12',
@@ -690,7 +691,8 @@ function OutreachCell({ o }: { o?: OutreachSummary | null }) {
     : null;
   return (
     <span className="flex min-w-0 items-center gap-2" title={LEAD_OUTREACH_HINT[o.state]}>
-      <span className={cn('inline-flex flex-shrink-0 items-center px-1.5 h-[20px] rounded-md text-micro font-semibold ring-1 ring-inset ring-black/[0.06] dark:ring-white/10', tone[o.state])}>
+      <span className={cn('inline-flex flex-shrink-0 items-center gap-1 px-1.5 h-[20px] rounded-md text-micro font-semibold ring-1 ring-inset ring-black/[0.06] dark:ring-white/10', tone[o.state])}>
+        {(() => { const I = OUTREACH_ICON[o.state]; return <I className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden />; })()}
         {LEAD_OUTREACH_LABEL[o.state]}
       </span>
       {detail && o.campaign_id && (
@@ -1845,7 +1847,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 onKeyDown={(e) => { if (e.key === 'Escape') setTitleRenaming(false); }}
                 autoFocus
                 maxLength={80}
-                className="w-full max-w-md px-2 py-0.5 -ml-2 text-display font-semibold tracking-[-0.02em] rounded-md border border-[var(--indigo)] bg-[var(--bg-elevated)] text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--indigo)]/15"
+                className="w-full max-w-md px-2 py-0.5 -ml-2 text-display font-semibold tracking-[-0.02em] rounded-md border border-[var(--indigo)] bg-[var(--bg-elevated)] text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
               />
             </form>
           ) : (
@@ -2125,7 +2127,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                   key={f.id}
                   onClick={f.clear}
                   title={`Remove this filter`}
-                  className="group inline-flex max-w-[180px] items-center gap-1 rounded-md border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)] px-2 h-6 text-caption font-medium text-[var(--indigo-text)] transition-colors hover:border-[var(--indigo)]/50"
+                  className="group inline-flex max-w-[180px] items-center gap-1 rounded-md border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] px-2 h-6 text-caption font-medium text-[var(--indigo-text)] transition-colors hover:border-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)]"
                 >
                   <span className="truncate">{f.label}</span>
                   <X className="h-2.5 w-2.5 flex-shrink-0 opacity-50 group-hover:opacity-100" />
@@ -2406,7 +2408,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
               */}
               {/* On a phone: one card per person instead of a table that
                   only shows a name and half an email before it scrolls. */}
-              <label className="sm:hidden flex items-center gap-2.5 px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 text-caption text-[var(--text-secondary)]">
+              <label className="sm:hidden flex items-center gap-2.5 px-3 py-2 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] text-caption text-[var(--text-secondary)]">
                 <Checkbox checked={allSelected} onChange={toggleSelectAll} aria-label="Select everyone on this page" />
                 {allSelected ? `All ${contacts.length.toLocaleString()} on this page selected` : `Select all ${contacts.length.toLocaleString()} on this page`}
               </label>
@@ -2583,7 +2585,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                                   <Link
                                     to={`/contacts/${contact.id}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="block text-body font-semibold text-[var(--text-primary)] truncate hover:text-[var(--indigo-text)] hover:underline decoration-[var(--indigo)]/40 underline-offset-2 transition-colors"
+                                    className="block text-body font-semibold text-[var(--text-primary)] truncate hover:text-[var(--indigo-text)] hover:underline decoration-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] underline-offset-2 transition-colors"
                                   >
                                     {fullName || `Unnamed ${noun}`}
                                   </Link>
@@ -2705,7 +2707,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 <select
                   value={pageSize}
                   onChange={(e) => changePageSize(Number(e.target.value))}
-                  className="h-8 pl-2 pr-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all cursor-pointer"
+                  className="h-8 pl-2 pr-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-body font-medium text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] transition-all cursor-pointer"
                 >
                   {PAGE_SIZE_OPTIONS.map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -3109,7 +3111,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 onClick={() => setMoveTargetId(list.id)}
                 className={cn(
                   'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors border',
-                  moveTargetId === list.id ? 'bg-[var(--indigo-subtle)] border-[var(--indigo)]/30' : 'hover:bg-[var(--bg-hover)] border-transparent'
+                  moveTargetId === list.id ? 'bg-[var(--indigo-subtle)] border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)]' : 'hover:bg-[var(--bg-hover)] border-transparent'
                 )}
               >
                 <FolderOpen className={cn('h-4 w-4', moveTargetId === list.id ? 'text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]')} />

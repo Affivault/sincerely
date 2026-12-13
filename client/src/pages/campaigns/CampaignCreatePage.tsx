@@ -1491,7 +1491,7 @@ export function CampaignCreatePage() {
                       const unwell = (a.health_score ?? 100) < 80;
                       const off = !a.is_active || !a.is_verified;
                       return (
-                        <li key={a.id} className={cn('group/mb flex items-center gap-3 px-4 py-3 transition-colors', !on && 'bg-[var(--bg-app)]/40')}>
+                        <li key={a.id} className={cn('group/mb flex items-center gap-3 px-4 py-3 transition-colors', !on && 'bg-[color:color-mix(in_srgb,var(--bg-app)_40%,transparent)]')}>
                           <input
                             type="checkbox"
                             checked={on}
@@ -1808,7 +1808,7 @@ export function CampaignCreatePage() {
                               // Keep focus (and the caret) where it is: mousedown would blur the editor.
                               onMouseDown={(e) => e.preventDefault()}
                               onClick={() => insertPersonalization(`{{${t}}}`)}
-                              className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-caption font-medium text-[var(--text-secondary)] hover:border-[var(--indigo)]/50 hover:text-[var(--indigo-text)] hover:bg-[var(--indigo-subtle)] transition-colors"
+                              className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-caption font-medium text-[var(--text-secondary)] hover:border-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)] hover:text-[var(--indigo-text)] hover:bg-[var(--indigo-subtle)] transition-colors"
                               title={`Insert {{${t}}}`}
                             >
                               <Plus className="h-3 w-3 opacity-50" />

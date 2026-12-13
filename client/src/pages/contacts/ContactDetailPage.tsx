@@ -466,6 +466,21 @@ export function ContactDetailPage() {
                 </button>
               </span>
             </div>
+            {/* The lifecycle as a step track: done steps and the current one filled in blue. */}
+            {(() => {
+              const steps = [{ key: 'prospect', label: 'Lead' }, { key: 'contact', label: 'Contact' }, { key: 'customer', label: 'Customer' }];
+              const at = Math.max(0, steps.findIndex((s) => s.key === stage));
+              return (
+                <ol className="mb-2.5 grid grid-cols-3 gap-1" aria-label="Lifecycle" data-stage-track>
+                  {steps.map((s, i) => (
+                    <li key={s.key} className="min-w-0">
+                      <span className={cn('block h-1.5 rounded-full', i <= at ? 'bg-[var(--indigo)]' : 'bg-[var(--bg-elevated)]', i < at && 'opacity-60')} />
+                      <span className={cn('mt-1 block truncate text-micro', i === at ? 'font-semibold text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]')} aria-current={i === at ? 'step' : undefined}>{s.label}</span>
+                    </li>
+                  ))}
+                </ol>
+              );
+            })()}
             {/* Why they are where they are, so a move is never a mystery. */}
             {stage === 'prospect' && (contact as any).promoted_by === 'manual' ? (
               <p className="mb-2 text-caption text-[var(--text-tertiary)] leading-snug">
@@ -488,7 +503,7 @@ export function ContactDetailPage() {
               'flex items-start gap-2 rounded-md px-2.5 py-2 text-caption leading-snug',
               coldEmailable
                 ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                : 'bg-[var(--indigo-subtle)] text-[var(--text-primary)] border border-[var(--indigo)]/20',
+                : 'bg-[var(--indigo-subtle)] text-[var(--text-primary)] border border-[color:color-mix(in_srgb,var(--indigo)_20%,transparent)]',
             )}>
               <Megaphone className={cn('h-3.5 w-3.5 flex-shrink-0 mt-px', coldEmailable ? 'text-[var(--text-tertiary)]' : 'text-[var(--indigo-text)]')} />
               <span>
@@ -698,7 +713,7 @@ export function ContactDetailPage() {
             {openLead && (
               <Link
                 to="/leads/inbox"
-                className="mb-2 flex items-center gap-2 rounded-md border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)] px-2.5 py-1.5 transition-colors hover:bg-[var(--indigo-subtle)]/70"
+                className="mb-2 flex items-center gap-2 rounded-md border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] px-2.5 py-1.5 transition-colors hover:bg-[color:color-mix(in_srgb,var(--indigo-subtle)_70%,transparent)]"
               >
                 <Sparkles className="h-3 w-3 flex-shrink-0 text-[var(--indigo-text)]" />
                 <span className="min-w-0 flex-1 truncate text-caption font-medium text-[var(--text-primary)]">
@@ -801,7 +816,7 @@ export function ContactDetailPage() {
                   className={cn(
                     'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors border',
                     moveToListId === list.id
-                      ? 'bg-[var(--indigo-subtle)] border-[var(--indigo)]/30'
+                      ? 'bg-[var(--indigo-subtle)] border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)]'
                       : 'hover:bg-[var(--bg-hover)] border-transparent'
                   )}
                 >

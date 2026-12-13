@@ -556,7 +556,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         </div>
 
         {/* Footer hints */}
-        <div className="flex items-center gap-4 px-4 h-9 border-t border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 text-caption text-[var(--text-tertiary)]">
+        <div className="flex items-center gap-4 px-4 h-9 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_60%,transparent)] text-caption text-[var(--text-tertiary)]">
           <span className="flex items-center gap-1.5">
             <kbd className="kbd"><ArrowUp className="h-2.5 w-2.5" /></kbd>
             <kbd className="kbd"><ArrowDown className="h-2.5 w-2.5" /></kbd>

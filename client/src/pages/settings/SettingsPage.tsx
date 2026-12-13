@@ -664,7 +664,7 @@ export function SettingsPage() {
                 {/* Danger Zone */}
                 <div className="pt-6 border-t border-[var(--border-subtle)]">
                   <h3 className="text-strong font-semibold text-[var(--error)] mb-4">Danger zone</h3>
-                  <div className="p-5 border border-[var(--error)]/20 rounded-xl bg-[var(--error-bg)]">
+                  <div className="p-5 border border-[color:color-mix(in_srgb,var(--error)_20%,transparent)] rounded-xl bg-[var(--error-bg)]">
                     <p className="text-strong text-[var(--text-secondary)] mb-4">
                       Once you delete your account, there is no going back. All your campaigns, contacts, SMTP accounts, and data will be permanently removed.
                     </p>
@@ -673,7 +673,7 @@ export function SettingsPage() {
                         Delete account
                       </Button>
                     ) : (
-                      <div className="space-y-3 p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--error)]/30">
+                      <div className="space-y-3 p-4 rounded-lg bg-[var(--bg-surface)] border border-[color:color-mix(in_srgb,var(--error)_30%,transparent)]">
                         <p className="text-body font-medium text-[var(--error)]">
                           Type <span className="font-bold">DELETE</span> to confirm permanent account deletion:
                         </p>
@@ -964,7 +964,7 @@ export function SettingsPage() {
                     rows={4}
                     maxLength={2000}
                     placeholder="e.g. We help logistics firms cut failed deliveries with route checks before dispatch. Customers typically see 20% fewer failed drops in the first month."
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-field)] px-3 py-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-field)] px-3 py-2 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-body font-medium text-[var(--text-secondary)]">How you sound</span>

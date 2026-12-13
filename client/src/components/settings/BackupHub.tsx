@@ -250,7 +250,7 @@ function DestinationRow({ s, open, onToggle, children }: { s: DestSummary; open:
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={cn('flex w-full items-center gap-3.5 px-4 sm:px-5 py-4 text-left transition-colors', open ? 'bg-[var(--bg-elevated)]/50' : 'hover:bg-[var(--bg-hover)]')}
+        className={cn('flex w-full items-center gap-3.5 px-4 sm:px-5 py-4 text-left transition-colors', open ? 'bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]' : 'hover:bg-[var(--bg-hover)]')}
       >
         <ProviderTile id={s.meta.id} />
         <span className="min-w-0 flex-1">
@@ -487,7 +487,7 @@ function S3Form({ current, onSaved, onCancel }: {
         placeholder={opts.placeholder}
         autoComplete="off"
         spellCheck={false}
-        className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+        className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
       />
       {opts.help && <span className="block mt-1 text-micro text-[var(--text-tertiary)]">{opts.help}</span>}
     </label>

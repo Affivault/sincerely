@@ -122,7 +122,7 @@ export function SendLightsPicker({ value, onChange, contactIds, compact, onWillS
               onClick={() => toggle(l)}
               className={cn(
                 'w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors',
-                on ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-elevated)]/40 hover:bg-[var(--bg-hover)]',
+                on ? 'bg-[var(--bg-surface)]' : 'bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)] hover:bg-[var(--bg-hover)]',
               )}
               data-send-light={l}
             >

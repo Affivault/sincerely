@@ -139,7 +139,7 @@ export function ForecastBoard({
             onDrop={(e) => { e.preventDefault(); drop(b); }}
             className={cn(
               'flex h-full min-h-0 w-72 flex-shrink-0 flex-col rounded-2xl border transition-colors',
-              hot ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)]' : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/40',
+              hot ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)]' : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)]',
               b.id === 'late' && 'border-rose-500/30',
             )}
           >

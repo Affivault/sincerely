@@ -40,16 +40,19 @@ const DAYS = [
 
 function Meter({ label, used, limit, tone }: { label: string; used: number; limit: number; tone: string }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+  // Near the cap the bar turns amber, at it red: the limit is the point.
+  const fill = pct >= 100 ? 'rgb(225 29 72)' : pct >= 80 ? 'rgb(245 158 11)' : tone;
   return (
     <div className="card px-3.5 py-3">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-caption font-medium text-[var(--text-tertiary)]">{label}</span>
-        <span className="text-caption font-semibold tabular text-[var(--text-secondary)]">
-          {used}<span className="text-[var(--text-tertiary)] font-normal"> / {limit}</span>
-        </span>
+        <span className="text-caption text-[var(--text-tertiary)]">limit {limit}</span>
       </div>
-      <div className="mt-2 h-1 rounded-full bg-[var(--bg-active)] overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: tone }} />
+      <p className="mt-1 text-title font-semibold leading-none tabular text-[var(--text-primary)]">
+        {used}<span className="text-body font-normal text-[var(--text-tertiary)]"> / {limit}</span>
+      </p>
+      <div className="relative mt-2.5 h-2 rounded-full bg-[var(--bg-active)] overflow-hidden" role="meter" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label={label}>
+        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: fill }} />
       </div>
     </div>
   );
@@ -369,9 +372,14 @@ export function LinkedinPage() {
       <LinkedinAgentNotice where="page" />
 
       {/* Where it stands right now */}
-      <div className="panel px-4 py-3 flex items-center gap-3 flex-wrap">
+      <div className={cn(
+        'panel px-4 py-3 flex items-center gap-3 flex-wrap',
+        s.enabled && !pausedNow && data.connected && '!border-emerald-500/25 !bg-emerald-500/[0.05]',
+        s.enabled && pausedNow && '!border-amber-500/30 !bg-amber-500/[0.06]',
+      )}>
         <span className={cn(
           'h-2 w-2 rounded-full flex-shrink-0',
+          s.enabled && !pausedNow && data.connected && 'ring-4 ring-emerald-500/20 animate-pulse',
           !s.enabled ? 'bg-[var(--text-muted)]'
             : pausedNow ? 'bg-amber-500'
             : data.connected ? 'bg-emerald-500' : 'bg-[var(--text-muted)]',

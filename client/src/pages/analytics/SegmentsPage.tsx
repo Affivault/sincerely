@@ -122,7 +122,7 @@ function Verdict({ report }: { report: SegmentReport }) {
   return (
     <div className={cn(
       'rounded-xl border px-4 py-3.5',
-      actionable ? 'border-emerald-500/30 bg-emerald-500/8' : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60',
+      actionable ? 'border-emerald-500/30 bg-emerald-500/8' : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]',
     )}>
       <p className="text-strong font-semibold leading-snug text-[var(--text-primary)]" data-segment-verdict>
         {report.verdict}
@@ -162,7 +162,7 @@ export function SegmentsPage() {
         }
       />
 
-      <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-1 scrollbar-none">
+      <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] p-1 scrollbar-none">
         {DIMENSIONS.map((d) => (
           <button
             key={d}
@@ -222,7 +222,7 @@ export function SegmentsPage() {
             * between a tool that informs a decision and one that
             * manufactures confidence.
             */}
-          <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 px-4 py-3">
+          <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] px-4 py-3">
             <Info className="mt-px h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)]" />
             <p className="text-caption leading-relaxed text-[var(--text-secondary)]" data-segment-caveat>
               Compare enough groups and one of them looks good by chance — that is arithmetic, not a

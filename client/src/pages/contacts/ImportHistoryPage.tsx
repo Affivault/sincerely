@@ -396,7 +396,7 @@ function ConnectSheetModal({ isOpen, onClose, defaultKind }: { isOpen: boolean; 
               onChange={(e) => { setUrl(e.target.value); setPreview(null); }}
               onKeyDown={(e) => { if (e.key === 'Enter' && url.trim()) read(); }}
               placeholder="https://docs.google.com/spreadsheets/d/..."
-              className="flex-1 min-w-0 h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+              className="flex-1 min-w-0 h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
             />
             <button type="button" className="btn-primary" disabled={!url.trim() || loading} onClick={read}>
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />} Read sheet
