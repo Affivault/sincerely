@@ -713,12 +713,13 @@ function DealsCell({ d }: { d?: ContactDealSummary | null }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-body">
       {d.open > 0 && (
-        <span className="truncate text-[var(--text-secondary)]" title="Open deals, and what they are worth together">
-          {d.open} open{d.currency && d.open_value > 0 ? ` · ${formatMoney(d.open_value, d.currency, { compact: true })}` : ''}
+        <span className="inline-flex min-w-0 items-center gap-1 px-1.5 h-[20px] rounded-md text-micro font-semibold text-[var(--indigo-text)] bg-[var(--indigo-subtle)] ring-1 ring-inset ring-[color:color-mix(in_srgb,var(--indigo)_20%,transparent)]" title="Open deals, and what they are worth together">
+          <Handshake className="h-3 w-3 flex-shrink-0" />
+          <span className="truncate tabular">{d.open} open{d.currency && d.open_value > 0 ? ` · ${formatMoney(d.open_value, d.currency, { compact: true })}` : ''}</span>
         </span>
       )}
       {d.won > 0 && (
-        <span className="inline-flex flex-shrink-0 items-center px-1.5 h-[20px] rounded-md text-micro font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/12">
+        <span className="inline-flex flex-shrink-0 items-center px-1.5 h-[20px] rounded-md text-micro font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/12 ring-1 ring-inset ring-emerald-600/20">
           {d.won} won
         </span>
       )}
@@ -2491,10 +2492,12 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                             'relative sticky top-0 z-[4] select-none bg-[var(--bg-muted)] border-b border-r border-[var(--border-subtle)] px-3 py-[7px] whitespace-nowrap',
                             resizingCol === col.id ? 'cursor-col-resize' : 'cursor-grab active:cursor-grabbing',
                             dragCol === col.id && 'opacity-40',
+                            // The column the list is sorted by is tinted, so the order is visible at a glance.
+                            col.sortKey && sortBy === col.sortKey && '!bg-[color:color-mix(in_srgb,var(--indigo)_7%,var(--bg-muted))]',
                           )}
                         >
                           <span className="flex items-center gap-1.5 min-w-0">
-                            {col.icon && <col.icon className="h-3 w-3 flex-shrink-0 text-[var(--text-tertiary)]" strokeWidth={1.9} />}
+                            {col.icon && <col.icon className={cn('h-3 w-3 flex-shrink-0', col.sortKey && sortBy === col.sortKey ? 'text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]')} strokeWidth={1.9} />}
                             {col.sortKey
                               ? <SortableHeader label={col.label} colKey={col.sortKey} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} />
                               : <span className="text-caption font-medium text-[var(--text-tertiary)] truncate">{col.label}</span>}

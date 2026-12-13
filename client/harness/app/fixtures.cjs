@@ -364,6 +364,14 @@ function answer(method, path, q, postData) {
     ] };
   }
   if (method === 'POST' && path === '/system/reply-check') return replyCheckResult('ok');
+  if (method === 'GET' && /^\/analytics\/campaigns\/[^/]+\/outcomes$/.test(path)) {
+    const arm = (sent, m, r) => ({ sent, positive: Math.round(sent * m / 100), won: 0, won_value: 0, meetings_per_100: m, revenue_per_100: r });
+    return { total_positive: 31, headline: 'Step 1 books the most meetings: 2.4 per 100 sent.', steps: [
+      { step_id: 'st1', step_order: 1, subject: 'Quick question about {{company}}', subject_b: 'Idea for {{company}}', split: true, ...arm(1200, 2.4, 410), a: arm(600, 1.6, 240), b: arm(600, 3.2, 580), suggestion: { variant: 'b', remaining: 340, text: 'B books twice as many meetings. Switch the 340 people still to get this step?' } },
+      { step_id: 'st2', step_order: 2, subject: 'Re: Quick question', subject_b: null, split: false, ...arm(980, 1.1, 120), a: null, b: null, suggestion: null },
+      { step_id: 'st3', step_order: 3, subject: 'Worth a chat?', subject_b: null, split: false, ...arm(720, 0.6, 0), a: null, b: null, suggestion: null },
+    ] };
+  }
   if (method === 'POST' && path === '/prospecting/count') return { total: 48210 };
   if (method === 'POST' && path === '/prospecting/search') {
     const p = (id, first, last, title, company, domain, loc) => ({ id, provider: 'icypeas', first_name: first, last_name: last, full_name: `${first} ${last}`, job_title: title, company, company_domain: domain, company_size: '51-200', industry: 'Software Development', location: loc, linkedin_url: null, has_email: true });

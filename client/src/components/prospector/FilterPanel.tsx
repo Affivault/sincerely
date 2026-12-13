@@ -72,10 +72,24 @@ const rangeText = (v: ProspectRangeFilter | undefined, unit = '', presets?: Rang
 
 /* ─── Building blocks ─────────────────────────────────────────────────── */
 
-function SectionHeading({ children, hint }: { children: React.ReactNode; hint?: string }) {
+/** Which group each row sits in, so a group heading can say how many of its filters are on. */
+const SECTION_OF: Record<string, 'start' | 'narrow' | 'special'> = {
+  title: 'start', location: 'start', industry: 'start', seniority: 'start', headcount: 'start', company: 'start',
+  skills: 'narrow', keywords: 'narrow', companyKeywords: 'narrow', revenue: 'narrow', growth: 'narrow', companyType: 'narrow', hq: 'narrow', experience: 'narrow',
+};
+
+function SectionHeading({ children, hint, tally, section }: {
+  children: React.ReactNode; hint?: string;
+  /** Filled in by the rows as the panel renders; read here, after them. */
+  tally?: Record<string, number>; section?: string;
+}) {
+  const on = tally && section ? tally[section] || 0 : 0;
   return (
     <div className="px-4 pt-4 pb-1.5">
-      <h3 className="text-micro font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">{children}</h3>
+      <h3 className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">
+        {children}
+        {on > 0 && <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--indigo)] px-1 text-micro font-semibold normal-case tracking-normal text-white tabular" data-section-count>{on}</span>}
+      </h3>
       {hint && <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">{hint}</p>}
     </div>
   );
@@ -244,13 +258,17 @@ export function FilterPanel({ value, onChange, full, onSubmit, openRows, onToggl
   const ranged = (...keys: string[]) => keys.filter((k) => hasValue(adv[k])).length;
 
   const companyTypes = PROSPECT_COMPANY_TYPES.map((t) => ({ value: t, label: t }));
-  const row = (id: string, icon: LucideIcon, title: string, summary: string, count: number, body: React.ReactNode) => (
+  const tally: Record<string, number> = { start: 0, narrow: 0, special: 0 };
+  const row = (id: string, icon: LucideIcon, title: string, summary: string, count: number, body: React.ReactNode) => {
+    if (count > 0) tally[SECTION_OF[id] || 'special'] += 1;
+    return (
     <FilterRow key={id} id={id} icon={icon} title={title} summary={summary} count={count} open={openRows.has(id)} onToggle={onToggleRow}>{body}</FilterRow>
-  );
+    );
+  };
 
   return (
     <div>
-      <SectionHeading hint="The filters nearly every search is built from.">Start here</SectionHeading>
+      <SectionHeading tally={tally} section="start" hint="The filters nearly every search is built from.">Start here</SectionHeading>
       <div>
         {row('title', Briefcase, 'Job title', listSummary(value.titles, excl('currentJobTitle')), value.titles.length + (excl('currentJobTitle')?.length || 0), (
           <TagFilter name="Job title" {...basic('titles', 'currentJobTitle')} suggest={suggestTitles} quickPicks={PROSPECT_TITLE_PACKS}
@@ -299,7 +317,7 @@ export function FilterPanel({ value, onChange, full, onSubmit, openRows, onToggl
             examples={['stripe.com', 'Notion', 'Shopify', 'monzo.com', 'HubSpot']} prefix="Name or domain, e.g." />
         ))}
       </div>
-      <SectionHeading hint="Useful once the basics are set.">Narrow it down</SectionHeading>
+      <SectionHeading tally={tally} section="narrow" hint="Useful once the basics are set.">Narrow it down</SectionHeading>
       <div>
         {full && row('skills', Wrench, 'Skills', textSummary('skills'), n('skills'), (
           <TagFilter name="Skills" {...extra('skills')} suggest={suggestSkills} quickPicks={PROSPECT_SKILL_PACKS} offset={1}
@@ -347,7 +365,7 @@ export function FilterPanel({ value, onChange, full, onSubmit, openRows, onToggl
       </div>
       {full && (
         <>
-          <SectionHeading hint="Rarely needed. Each one shrinks the results a lot.">Specialist</SectionHeading>
+          <SectionHeading tally={tally} section="special" hint="Rarely needed. Each one shrinks the results a lot.">Specialist</SectionHeading>
           <div>
             {full && row('languages', Languages, 'Languages', textSummary('languages'), n('languages'), (
               <TagFilter name="Languages" {...extra('languages')} suggest={languageSuggest} preferPick offset={1}
