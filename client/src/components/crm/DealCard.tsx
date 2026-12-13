@@ -1,4 +1,5 @@
-import { Building2, Clock, Trophy, XCircle } from 'lucide-react';
+import { CompanyLogo } from '../shared/CompanyLogo';
+import { Clock, Trophy, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar } from '../shared/Avatar';
 import { usePeek } from '../peek/usePeek';
@@ -128,7 +129,7 @@ export function DealCard({
               title={`Open ${deal.company}`}
               className="inline-flex min-w-0 items-center gap-1 rounded transition-colors hover:text-[var(--indigo-text)] hover:underline"
             >
-              <Building2 className="h-3 w-3 flex-shrink-0" />
+              <CompanyLogo name={deal.company} size="xs" className="!h-4 !w-4 !rounded" />
               <span className="truncate">{deal.company}</span>
             </button>
           )}
@@ -158,7 +159,7 @@ export function DealCard({
       )}
 
       <div className="mt-2.5 flex items-center gap-2">
-        <span className="text-strong font-semibold tabular-nums text-[var(--text-primary)]">{formatMoney(deal.value, deal.currency)}</span>
+        <span className="text-heading font-bold tabular-nums tracking-[-0.01em] text-[var(--text-primary)]">{formatMoney(deal.value, deal.currency)}</span>
         {open && <span className="text-micro tabular-nums text-[var(--text-tertiary)]" title="Odds of closing">{odds}%</span>}
         {stageName && <span className="truncate rounded-full bg-[var(--bg-muted)] px-1.5 py-0.5 text-micro font-medium text-[var(--text-secondary)]">{stageName}</span>}
         <span className="flex-1" />

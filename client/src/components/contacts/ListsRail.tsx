@@ -196,7 +196,7 @@ export function ListsRail({
           <span
             aria-hidden
             className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-micro font-bold leading-none"
-            style={{ color: list.color || 'var(--text-tertiary)', background: `color-mix(in srgb, ${list.color || '#6B7280'} 15%, transparent)` }}
+            style={{ color: list.color || fallbackListColor(list.name), background: `color-mix(in srgb, ${list.color || fallbackListColor(list.name)} 15%, transparent)` }}
           >
             {(list.name.trim()[0] || '#').toUpperCase()}
           </span>
@@ -515,4 +515,13 @@ function MenuItem({ icon: Icon, children, onClick, danger, active, iconColor }: 
       {active && <Check className="h-3.5 w-3.5 text-[var(--indigo-text)]" />}
     </button>
   );
+}
+
+/* A list with no colour of its own still gets one, picked by its name, so
+   the rail is not a column of identical grey tiles. */
+const LIST_FALLBACK = ['#5A6BD4', '#0E9F6E', '#D97706', '#7C3AED', '#0284C7', '#E11D48', '#0D9488'];
+function fallbackListColor(name: string): string {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
+  return LIST_FALLBACK[Math.abs(h) % LIST_FALLBACK.length];
 }

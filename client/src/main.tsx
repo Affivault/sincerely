@@ -48,9 +48,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               // Theme-aware via CSS vars (resolve against the .dark class on <html>)
               duration: 3200,
               style: {
-                background: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-floating)',
+                color: '#F4F5F7',
+                border: '1px solid rgba(255,255,255,0.08)',
                 borderRadius: 'var(--radius-lg)',
                 boxShadow: 'var(--shadow-lg)',
                 fontSize: '13px',
@@ -59,11 +59,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 lineHeight: 1.4,
                 maxWidth: '440px',
               },
-              success: { iconTheme: { primary: 'var(--success)', secondary: 'var(--bg-surface)' } },
+              success: { iconTheme: { primary: '#34D399', secondary: 'var(--bg-floating)' } },
               // Errors say what went wrong and what to do; 3.2s is too short to
               // read, let alone act on (WCAG 2.2.1 spirit). Hover still pauses.
-              error: { duration: 6000, iconTheme: { primary: 'var(--error)', secondary: 'var(--bg-surface)' } },
-              loading: { iconTheme: { primary: 'var(--indigo)', secondary: 'var(--bg-surface)' } },
+              error: { duration: 6000, iconTheme: { primary: '#F87171', secondary: 'var(--bg-floating)' } },
+              loading: { iconTheme: { primary: '#8F9BE0', secondary: 'var(--bg-floating)' } },
             }}
           />
         </AuthProvider>

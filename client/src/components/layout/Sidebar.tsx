@@ -67,8 +67,8 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
           </span>
         ) : (
           <span className={cn(
-            'ml-auto flex h-[17px] min-w-[17px] items-center justify-center rounded-md text-micro font-semibold px-1 leading-none tabular-nums',
-            active ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]',
+            'ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full text-micro font-semibold px-1.5 leading-none tabular-nums',
+            'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.22)]',
           )}>
             {badge > 99 ? '99+' : badge}
           </span>
@@ -90,7 +90,7 @@ function UsageCard({ collapsed }: { collapsed: boolean }) {
   if (collapsed || !usage || isUnlimited(usage.emailsLimit)) return null;
 
   const pct = usage.emailsLimit > 0 ? Math.min(100, (usage.emailsSent / usage.emailsLimit) * 100) : 0;
-  const barColor = pct >= 90 ? 'var(--error)' : pct >= 75 ? 'var(--warning)' : 'var(--text-secondary)';
+  const barColor = pct >= 90 ? 'var(--error)' : pct >= 75 ? 'var(--warning)' : 'var(--indigo)';
   const isFree = usage.plan === 'free';
 
   return (

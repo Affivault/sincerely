@@ -23,8 +23,14 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-14 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-        <Icon className="h-5 w-5 text-[var(--text-tertiary)]" strokeWidth={1.75} />
+      {/* The icon in Sincerely blue, on two soft rings: a designed moment,
+          not a grey placeholder. */}
+      <div className="relative mb-5 flex h-20 w-20 items-center justify-center" aria-hidden>
+        <span className="absolute inset-0 rounded-full bg-[var(--indigo-subtle)] opacity-60" />
+        <span className="absolute inset-3 rounded-full bg-[var(--indigo-subtle)]" />
+        <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(42,52,140,0.45)]">
+          <Icon className="h-5 w-5" strokeWidth={1.9} />
+        </span>
       </div>
       <h2 className="mb-1.5 text-heading font-semibold text-[var(--text-primary)] tracking-[-0.01em]">{title}</h2>
       <p className="mb-5 max-w-sm text-body text-[var(--text-secondary)] leading-relaxed">{description}</p>
@@ -68,7 +74,11 @@ export function InlineEmpty({ icon: Icon, children, action, className }: {
       className={`flex flex-col items-center justify-center gap-2 px-4 py-8 text-center ${className || ''}`}
       data-inline-empty
     >
-      {Icon && <Icon className="h-5 w-5 text-[var(--text-tertiary)]" strokeWidth={1.5} />}
+      {Icon && (
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--indigo-subtle)] text-[var(--indigo-text)]" aria-hidden>
+          <Icon className="h-4 w-4" strokeWidth={1.75} />
+        </span>
+      )}
       <p className="max-w-xs text-body leading-relaxed text-[var(--text-tertiary)]">{children}</p>
       {action}
     </div>

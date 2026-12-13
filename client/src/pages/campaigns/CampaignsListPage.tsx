@@ -893,7 +893,6 @@ function CampaignRow({ campaign, revenue, expanded, onToggleSnapshot, onOpen, on
     >
       {/* Identity */}
       <div className="min-w-0 flex items-center gap-2.5">
-        <span className={cn('h-1.5 w-1.5 rounded-full flex-shrink-0', STATUS_DOT[campaign.status] || 'bg-slate-400')} />
         <div className="min-w-0">
           {/* The name has the line to itself. With the status badge and a red
               bounce count beside it, a 250px column showed "Q3 Fintech o…" -

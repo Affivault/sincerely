@@ -88,14 +88,16 @@ async function downloadCsv(url: string, filename: string) {
   }
 }
 
-/* Cohesive, analogous palette — indigo→violet→cyan for the engagement
-   series, emerald for the success outcome, rose reserved for bounces. */
+/* Four clearly different hues, so the lines can be told apart at a glance
+   (checked for colour-blind separation; the legend names each one too).
+   Replied, the outcome that matters, is the strongest green; rose stays
+   reserved for bounces. */
 const CHART_COLORS = {
-  sent: '#3B4AA3',
-  opened: '#6E4E8E',
-  clicked: '#3D7F89',
-  replied: '#3F8763',
-  bounced: '#B54B53',
+  sent: '#5A6BD4',
+  opened: '#C2771F',
+  clicked: '#B5489B',
+  replied: '#0E9F86',
+  bounced: '#D9484F',
 };
 
 const tooltipStyle = {

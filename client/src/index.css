@@ -83,6 +83,9 @@
        they get a lighter one. */
     --indigo-text: #3F50B8;
     --indigo-subtle: rgba(90, 107, 212, 0.08);
+    /* The brand mark's fill: a soft top-lit gradient for icon tiles. */
+    --brand-grad-from: #7584E3;
+    --brand-grad-to: #4B5BC2;
     /* Flat. A sheen on a button is what a stock button looks like. */
     --indigo-grad: #5A6BD4;
     --indigo-grad-hover: #4B5BC2;
@@ -224,6 +227,8 @@
     --indigo-hover: #4B5BC2;
     --indigo-text: #8A98EA;
     --indigo-subtle: rgba(110, 126, 220, 0.13);
+    --brand-grad-from: #7F8DE6;
+    --brand-grad-to: #5262C9;
     --indigo-grad: #5A6BD4;
     --indigo-grad-hover: #4B5BC2;
 

@@ -20,20 +20,20 @@ const sizeMap = {
 };
 
 /*
- * Eight stable tones - a pale pigment ground with the initials in the same
- * pigment, darker. Gradient discs were the most "generated" thing in the
- * app: a candy-coloured circle per person turns a list of names into
- * confetti. These read as a set and let the name stay the loud part.
+ * Eight stable pigments, each a soft two-step gradient with white initials
+ * and a hairline of light on top. The pale discs made every person in a
+ * list look the same at a glance; these tell Maud from Tomas before the name
+ * is read, and still sit together as one set (no rainbow neons).
  */
 const TONES = [
-  'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200',
-  'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
-  'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
-  'bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200',
-  'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200',
-  'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200',
-  'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-200',
-  'bg-stone-200 text-stone-700 dark:bg-stone-700/60 dark:text-stone-200',
+  'bg-gradient-to-br from-indigo-400 to-indigo-600 text-white',
+  'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white',
+  'bg-gradient-to-br from-amber-400 to-orange-500 text-white',
+  'bg-gradient-to-br from-violet-400 to-violet-600 text-white',
+  'bg-gradient-to-br from-sky-400 to-sky-600 text-white',
+  'bg-gradient-to-br from-rose-400 to-rose-600 text-white',
+  'bg-gradient-to-br from-teal-400 to-cyan-600 text-white',
+  'bg-gradient-to-br from-slate-400 to-slate-600 text-white',
 ];
 
 function hashCode(s: string): number {
@@ -59,7 +59,7 @@ export function Avatar({ name, email, size = 'md', className, gradient }: Avatar
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-full font-semibold flex-shrink-0 tracking-[0.01em]',
+        'inline-flex items-center justify-center rounded-full font-semibold flex-shrink-0 tracking-[0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_0_0_1px_rgba(16,18,24,0.06)]',
         tone,
         sizeMap[size],
         className

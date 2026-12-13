@@ -77,7 +77,7 @@ export function PageHeader({
       {/* `decorate` retained for API compatibility; the glow wash was removed to
           keep headers calm and consistent across the app. */}
 
-      <div className={cn('relative', inset ? '' : 'px-4 sm:px-6 lg:px-8 pt-7 pb-5')}>
+      <div className={cn('relative', inset ? '' : 'px-4 sm:px-6 lg:px-8 pt-5 pb-3')}>
         <div className={contentClassName}>
         {/* Breadcrumbs */}
         {breadcrumbs && breadcrumbs.length > 0 && (
@@ -116,7 +116,7 @@ export function PageHeader({
               {title}
             </h1>
             {description && (
-              <p className="mt-1.5 text-strong text-[var(--text-secondary)] leading-snug max-w-2xl">
+              <p className="mt-1 text-body text-[var(--text-tertiary)] leading-snug max-w-2xl">
                 {description}
               </p>
             )}

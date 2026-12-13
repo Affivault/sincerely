@@ -30,7 +30,7 @@ function Fig({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link
       to={to}
-      className="font-semibold tabular text-[var(--text-primary)] underline decoration-[var(--border-strong)] decoration-1 underline-offset-[3px] transition-colors hover:text-[var(--indigo-text)] hover:decoration-[var(--indigo)]"
+      className="font-semibold tabular text-[var(--indigo-text)] underline decoration-[rgba(90,107,212,0.35)] decoration-2 underline-offset-[4px] transition-colors hover:decoration-[var(--indigo)]"
     >
       {children}
     </Link>
@@ -46,8 +46,14 @@ function Change({ now, before, invert }: { now: number; before: number; invert?:
   if (diff === 0) return <span>same as yesterday</span>;
   const good = invert ? diff < 0 : diff > 0;
   return (
-    <span className={good ? 'text-emerald-700 dark:text-emerald-400' : undefined}>
-      {diff > 0 ? '+' : '−'}{n(Math.abs(diff))} vs yesterday
+    <span className="inline-flex items-center gap-1.5">
+      <span className={cn(
+        'inline-flex items-center h-5 px-1.5 rounded-full text-micro font-semibold tabular ring-1 ring-inset',
+        good ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/[0.12] ring-emerald-600/20' : 'text-rose-700 dark:text-rose-300 bg-rose-500/[0.12] ring-rose-600/20',
+      )}>
+        {diff > 0 ? '+' : '\u2212'}{n(Math.abs(diff))}
+      </span>
+      vs yesterday
     </span>
   );
 }
@@ -74,7 +80,7 @@ function Cell({ to, label, value, sub, alert, quiet, className, children }: {
 }
 
 /** Replies per day over the period, as a line you can read at a glance. */
-function Spark({ values }: { values: number[] }) {
+function Spark({ values, small }: { values: number[]; small?: boolean }) {
   const id = useId();
   const max = Math.max(...values, 0);
   if (values.length < 2 || max === 0) return null;
@@ -85,7 +91,7 @@ function Spark({ values }: { values: number[] }) {
   ]);
   const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className="h-10 w-full max-w-[150px] flex-shrink overflow-visible">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden className={cn('w-full flex-shrink overflow-visible', small ? 'h-7 max-w-[64px] hidden 2xl:block' : 'h-10 max-w-[150px]')}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--indigo)" stopOpacity="0.18" />
@@ -179,8 +185,12 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           data-today-pulse
           className="fact-strip grid-cols-2 sm:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.7fr]"
         >
-          <Cell to="/campaigns" label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />} />
-          <Cell to="/inbox" label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />} />
+          <Cell to="/campaigns" label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />}>
+            <Spark small values={trend.map((d) => Number(d.sent) || 0)} />
+          </Cell>
+          <Cell to="/inbox" label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />}>
+            <Spark small values={trend.map((d) => Number(d.replied) || 0)} />
+          </Cell>
           <Cell
             to="/leads"
             label="Bounces"

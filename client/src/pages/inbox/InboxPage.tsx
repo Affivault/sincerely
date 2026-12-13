@@ -1371,7 +1371,10 @@ function TimelineMessage({ msg, threadSubject, threadCampaign, isCurrent, expand
                 <p>{msg.body_text ? stripHtml(msg.body_text) : '(Unable to render email content)'}</p>
               </div>
             }>
-              <EmailBody html={msg.body_html} text={msg.body_text} />
+              {/* A reading column: long lines across a wide pane are hard to follow. */}
+              <div className="max-w-[720px]">
+                <EmailBody html={msg.body_html} text={msg.body_text} />
+              </div>
               <AttachmentList items={msg.attachments} messageId={msg.id} canDownload={!msg.read_only} />
             </ErrorBoundary>
           </div>
@@ -3961,7 +3964,7 @@ export function InboxPage() {
                   ) : (
                     /* Idle state: the reply is one click (or R) away, and so is
                        Relay's draft when it has one. */
-                    <div className="w-full flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-1.5 hover:border-[var(--border-strong)] transition-colors">
+                    <div className="w-full flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-[0_1px_2px_rgba(16,18,24,0.05),0_8px_24px_-12px_rgba(16,18,24,0.18)] hover:border-[var(--border-default)] hover:shadow-[0_1px_2px_rgba(16,18,24,0.06),0_12px_28px_-12px_rgba(42,52,140,0.25)] transition-[border-color,box-shadow]">
                       <button
                         onClick={() => { setShowCompose(false); setReplyMode('reply'); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }}
                         className="group flex-1 min-w-0 flex items-center gap-2.5 h-10 pl-1.5 pr-2 rounded-md text-left hover:bg-[var(--bg-hover)] transition-colors"
@@ -4446,10 +4449,10 @@ export function InboxPage() {
                         data-inbox-row={msg.id}
                         className={cn(
                           'relative flex gap-3 px-4 py-3 border-b border-[var(--border-subtle)] cursor-pointer transition-colors',
-                          isSelected ? 'bg-[var(--bg-active)]' : isPicked ? 'bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-muted)]',
+                          isSelected ? 'bg-[var(--indigo-subtle)]' : isPicked ? 'bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-muted)]',
                         )}
                       >
-                        {isSelected && <span aria-hidden className="absolute left-0 inset-y-0 w-[2px] bg-[var(--indigo)]" />}
+                        {isSelected && <span aria-hidden className="absolute left-0 inset-y-0 w-[3px] bg-[var(--indigo)]" />}
                         {inTriageQueue && (
                           <input
                             type="checkbox"
@@ -4501,7 +4504,7 @@ export function InboxPage() {
                                   {msg.auto_reply_kind === 'out_of_office' ? 'Away' : 'Auto'}
                                 </span>
                               ) : intent ? (
-                                <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] flex-shrink-0">
+                                <span className={cn('inline-flex items-center gap-1.5 h-5 px-2 rounded-full text-micro font-semibold flex-shrink-0', intent.bg, intent.text)}>
                                   <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: INTENT_DOTS[msg.sara_intent || 'other'] || INTENT_DOTS.other }} />{intent.label}
                                 </span>
                               ) : null}

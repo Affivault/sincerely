@@ -4,7 +4,7 @@ import { usePopover } from '../../hooks/usePopover';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import {
+import { AlarmClock,
   MessageSquare, Clock, AlertTriangle, Hand, Inbox, CheckCircle2,
   CalendarClock, Banknote, ChevronRight, Info, Undo2, Eye } from 'lucide-react';
 import { PageHeader } from '../../components/shared/PageHeader';
@@ -114,8 +114,9 @@ function ReplyRow({ reply, onOpen, onClaim, onPark, busy }: {
           * 6h, past the 2h this kind gets" is a claim somebody can
           * disagree with, which is what makes it worth reading.
           */}
-        <p className={cn('mt-1 text-caption font-medium', u.text)} data-reply-state>
-          {replyStateLabel(reply.state)}
+        <p className={cn('mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full h-5 px-2 text-micro font-semibold ring-1 ring-inset ring-black/[0.05] dark:ring-white/10', u.chip)} data-reply-state>
+          <AlarmClock aria-hidden className="h-3 w-3 flex-shrink-0" />
+          <span className="truncate">{replyStateLabel(reply.state)}</span>
           {reply.snooze_note && reply.state.urgency === 'parked' && (
             <span className="font-normal text-[var(--text-tertiary)]"> — {reply.snooze_note}</span>
           )}
