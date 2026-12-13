@@ -307,7 +307,7 @@ function VerificationBadge({ c }: { c: any }) {
     );
   }
   return (
-    <span title={s.tip} className={cn('inline-flex items-center gap-1.5 px-1.5 h-[20px] rounded-md text-micro font-semibold', STATE_STYLE[s.state].badge)}>
+    <span title={s.tip} className={cn('inline-flex items-center gap-1.5 px-1.5 h-[20px] rounded-md text-micro font-semibold ring-1 ring-inset ring-black/[0.06] dark:ring-white/10', STATE_STYLE[s.state].badge)}>
       <span className={cn('h-1.5 w-1.5 rounded-full', STATE_STYLE[s.state].dot)} />
       {s.label}
     </span>
@@ -392,7 +392,7 @@ function LifecycleCell({ c }: { c: any }) {
     <span
       title={LIFECYCLE_TIP[stage]}
       className={cn(
-        'inline-flex items-center px-1.5 h-[20px] rounded-md text-micro font-semibold',
+        'inline-flex items-center px-1.5 h-[20px] rounded-md text-micro font-semibold ring-1 ring-inset ring-black/[0.06] dark:ring-white/10',
         LIFECYCLE_STYLE[stage],
       )}
     >
@@ -677,7 +677,7 @@ const DEFAULT_COLUMNS_FOR: Record<ListKind, ColumnId[]> = {
 function OutreachCell({ o }: { o?: OutreachSummary | null }) {
   // A new lead has not been put in a campaign yet: say so in a word rather
   // than a column of dashes.
-  if (!o || (o.state === 'none' && !o.campaign_name)) return <span className="text-caption text-[var(--text-tertiary)]">{LEAD_OUTREACH_LABEL.none}</span>;
+  if (!o || (o.state === 'none' && !o.campaign_name)) return <span className="inline-flex items-center px-1.5 h-[20px] rounded-md text-micro font-semibold text-[var(--text-tertiary)] bg-[var(--bg-elevated)] ring-1 ring-inset ring-[var(--border-subtle)]">{LEAD_OUTREACH_LABEL.none}</span>;
   const tone: Record<LeadOutreach, string> = {
     none: 'text-[var(--text-tertiary)] bg-[var(--bg-elevated)]',
     queued: 'text-slate-600 dark:text-slate-300 bg-slate-500/12',
@@ -690,7 +690,7 @@ function OutreachCell({ o }: { o?: OutreachSummary | null }) {
     : null;
   return (
     <span className="flex min-w-0 items-center gap-2" title={LEAD_OUTREACH_HINT[o.state]}>
-      <span className={cn('inline-flex flex-shrink-0 items-center px-1.5 h-[20px] rounded-md text-micro font-semibold', tone[o.state])}>
+      <span className={cn('inline-flex flex-shrink-0 items-center px-1.5 h-[20px] rounded-md text-micro font-semibold ring-1 ring-inset ring-black/[0.06] dark:ring-white/10', tone[o.state])}>
         {LEAD_OUTREACH_LABEL[o.state]}
       </span>
       {detail && o.campaign_id && (

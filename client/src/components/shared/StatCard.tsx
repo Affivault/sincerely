@@ -13,7 +13,7 @@ interface StatCardProps {
   icon?: LucideIcon;
   /** Accent colour for the small icon (kept restrained) */
   accent?: 'indigo' | 'emerald' | 'amber' | 'rose' | 'violet' | 'cyan' | 'blue' | 'slate';
-  /** Accepted for backwards-compat; intentionally not rendered (calmer cards). */
+  /** The trend behind the number, drawn as a small area line under it. */
   sparkline?: number[];
   className?: string;
   onClick?: () => void;
@@ -43,6 +43,7 @@ export function StatCard({
   className,
   onClick,
   inStrip,
+  sparkline,
 }: StatCardProps) {
   const color = ACCENT_HEX[accent] ?? ACCENT_HEX.indigo;
   const deltaGood = delta != null ? (deltaInverted ? delta < 0 : delta > 0) : null;
@@ -63,12 +64,19 @@ export function StatCard({
       className={cn(inStrip ? 'px-5 py-4' : 'panel p-4', onClick && (inStrip ? 'cursor-pointer hover:bg-[var(--bg-muted)]' : 'panel-hover cursor-pointer'), className)}
     >
       <div className="flex items-center gap-2 text-[var(--text-tertiary)]">
-        {Icon && <Icon className="h-3.5 w-3.5 flex-shrink-0 opacity-80" strokeWidth={1.75} style={{ color }} />}
+        {Icon && (
+          <span
+            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md"
+            style={{ color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}
+          >
+            <Icon className="h-3.5 w-3.5" strokeWidth={2} />
+          </span>
+        )}
         <span className="text-body font-medium truncate">{label}</span>
         {delta != null && (
           <span className={cn(
-            'ml-auto flex items-center gap-0.5 text-body font-semibold tabular flex-shrink-0',
-            flat ? 'text-[var(--text-tertiary)]' : deltaGood ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+            'ml-auto flex items-center gap-0.5 h-5 px-1.5 rounded-full text-micro font-semibold tabular flex-shrink-0 ring-1 ring-inset',
+            flat ? 'text-[var(--text-tertiary)] bg-[var(--bg-elevated)] ring-[var(--border-subtle)]' : deltaGood ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/[0.12] ring-emerald-600/20' : 'text-rose-700 dark:text-rose-300 bg-rose-500/[0.12] ring-rose-600/20'
           )}>
             {!flat && (delta > 0
               ? <ArrowUp aria-hidden className="h-3 w-3" strokeWidth={2.5} />
@@ -79,10 +87,35 @@ export function StatCard({
         )}
       </div>
 
-      <div className="mt-3 text-hero font-medium text-[var(--text-primary)] tabular leading-none tracking-[-0.025em]">
-        {value}
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="text-hero font-semibold text-[var(--text-primary)] tabular leading-none tracking-[-0.03em]">
+          {value}
+        </div>
+        {sparkline && sparkline.length > 1 && <Spark values={sparkline} color={color} />}
       </div>
       {hint && <div className="mt-2 text-body text-[var(--text-tertiary)] truncate">{hint}</div>}
     </div>
+  );
+}
+
+/* A 72x24 area line of the recent trend: shape only, no axes. */
+function Spark({ values, color }: { values: number[]; color: string }) {
+  const w = 72, h = 24;
+  const max = Math.max(...values), min = Math.min(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => [ (i / (values.length - 1)) * w, h - 2 - ((v - min) / span) * (h - 4) ]);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const id = `spark-${Math.round(values.reduce((a, b) => a + b, 0) * 1000) % 100000}-${values.length}`;
+  return (
+    <svg aria-hidden width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="flex-shrink-0 overflow-visible">
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.22" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${line} L${w},${h} L0,${h} Z`} fill={`url(#${id})`} />
+      <path d={line} fill="none" stroke={color} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
   );
 }

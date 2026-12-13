@@ -8,6 +8,22 @@ export function domainOf(raw: string | null | undefined): string | null {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : null;
 }
 
+/* With no icon, a tile in one of six pigments (by name) so twelve companies
+   are not twelve identical grey squares. */
+const TILE_TONES = [
+  '!bg-indigo-50 text-indigo-700 !border-indigo-200/70 dark:!bg-indigo-500/15 dark:text-indigo-300 dark:!border-indigo-400/20',
+  '!bg-emerald-50 text-emerald-700 !border-emerald-200/70 dark:!bg-emerald-500/15 dark:text-emerald-300 dark:!border-emerald-400/20',
+  '!bg-amber-50 text-amber-700 !border-amber-200/70 dark:!bg-amber-500/15 dark:text-amber-300 dark:!border-amber-400/20',
+  '!bg-violet-50 text-violet-700 !border-violet-200/70 dark:!bg-violet-500/15 dark:text-violet-300 dark:!border-violet-400/20',
+  '!bg-sky-50 text-sky-700 !border-sky-200/70 dark:!bg-sky-500/15 dark:text-sky-300 dark:!border-sky-400/20',
+  '!bg-rose-50 text-rose-700 !border-rose-200/70 dark:!bg-rose-500/15 dark:text-rose-300 dark:!border-rose-400/20',
+];
+function hashName(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
 function initials(name: string | null | undefined): string {
   const words = (name || '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
@@ -52,7 +68,7 @@ export function CompanyLogo({ domain, name, logoUrl, size = 'sm', className }: {
     );
   }
   return (
-    <span aria-hidden className={cn(box, 'bg-[var(--bg-elevated)] font-semibold text-[var(--text-tertiary)]')}>
+    <span aria-hidden className={cn(box, 'font-bold', TILE_TONES[hashName(name || host || '') % TILE_TONES.length])}>
       {initials(name)}
     </span>
   );

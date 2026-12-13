@@ -575,7 +575,7 @@ function PipelineBoard({
                     ? 'border-emerald-500/25 bg-emerald-500/5'
                     : col.kind === 'lost'
                       ? 'border-rose-500/25 bg-rose-500/5'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-muted)]/40',
+                      : 'border-transparent bg-[var(--bg-app)] dark:bg-[var(--bg-elevated)]/60',
               )}
             >
               {/* Outside the scroll area, so the stage, its count and its
@@ -595,7 +595,7 @@ function PipelineBoard({
                       <Info className="h-3 w-3" />
                     </span>
                   )}
-                  <span className="flex-shrink-0 text-caption tabular-nums text-[var(--text-tertiary)]">{items.length}</span>
+                  <span className="flex-shrink-0 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--bg-surface)] px-1.5 text-micro font-semibold tabular-nums text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]">{items.length}</span>
                   <span className="flex-1" />
                   {col.kind === 'stage' && (
                     <>

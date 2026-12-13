@@ -58,7 +58,11 @@ export function Notice({
       )}
       {...rest}
     >
-      {Icon && <Icon aria-hidden className={cn('mt-[3px] h-3.5 w-3.5 flex-shrink-0', TONE[tone].icon)} strokeWidth={2} />}
+      {Icon && (
+        <span aria-hidden className={cn('flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full', TONE[tone].bg, TONE[tone].icon)}>
+          <Icon className="h-3 w-3" strokeWidth={2.25} />
+        </span>
+      )}
       <div className="min-w-0 flex-1 text-body leading-relaxed text-[var(--text-primary)]">
         {title && <p className="font-semibold leading-snug">{title}</p>}
         {children && <div className={cn(title && 'mt-0.5 text-caption text-[var(--text-secondary)]')}>{children}</div>}

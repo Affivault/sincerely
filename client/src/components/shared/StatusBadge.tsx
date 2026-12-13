@@ -27,11 +27,11 @@ export function StatusBadge({ status, type = 'campaign' }: StatusBadgeProps) {
   const tone = (type === 'campaign' ? campaignTone : contactTone)[status] || 'neutral';
   const dot = TONE[tone].solid;
 
-  // A dot and a word. The tinted pill behind them said the same thing a
-  // third time; the colour belongs to the dot.
+  // A toned pill with its dot: status is the first thing scanned down a
+  // list, so it carries colour, not just a 6px dot beside grey text.
   return (
-    <span className="inline-flex items-center gap-1.5 text-caption font-medium leading-none whitespace-nowrap text-[var(--text-secondary)]">
-      <span className={cn(DOT, 'mr-0', dot)} />
+    <span className={cn('inline-flex items-center gap-1.5 h-5 px-2 rounded-full text-micro font-semibold leading-none whitespace-nowrap', TONE[tone].bg, TONE[tone].text)}>
+      <span className={cn(DOT, 'mr-0', dot, status === 'running' && 'animate-pulse')} />
       {label.charAt(0).toUpperCase() + label.slice(1)}
     </span>
   );

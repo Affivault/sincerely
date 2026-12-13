@@ -595,7 +595,7 @@ export function TimeGrid({
                         left: `calc(${left * 100}% + 2px)`,
                         width: `calc(${width * 100}% - 4px)`,
                         borderLeftColor: colour,
-                        background: `color-mix(in srgb, ${colour} 16%, var(--bg-surface))`,
+                        background: `color-mix(in srgb, ${colour} 24%, var(--bg-surface))`,
                       }}
                     >
                       <p className={cn(

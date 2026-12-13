@@ -171,9 +171,9 @@ export function DealInsightsPage() {
                   {analysis.wonCount} of {analysis.closedCount} closed
                 </p>
               </div>
-              <div className="rounded-xl border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)] px-3.5 py-3">
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-3.5 py-3">
                 <p className="text-caption font-medium text-[var(--text-tertiary)]">Won</p>
-                <p className="mt-1 text-display font-semibold leading-none tabular-nums text-[var(--indigo-text)]">
+                <p className="mt-1 text-display font-semibold leading-none tabular-nums text-emerald-700 dark:text-emerald-300">
                   {money(analysis.wonValue)}
                 </p>
                 <p className="mt-1.5 text-caption text-[var(--text-tertiary)]">
@@ -182,7 +182,7 @@ export function DealInsightsPage() {
               </div>
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3">
                 <p className="text-caption font-medium text-[var(--text-tertiary)]">Lost</p>
-                <p className="mt-1 text-display font-semibold leading-none tabular-nums text-[var(--text-primary)]">
+                <p className="mt-1 text-display font-semibold leading-none tabular-nums text-rose-700 dark:text-rose-300">
                   {money(analysis.lostValue)}
                 </p>
                 <p className="mt-1.5 text-caption text-[var(--text-tertiary)]">
