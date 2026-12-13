@@ -55,14 +55,22 @@ function Stat({ icon: Icon, label, value, sub, tone }: {
   icon: React.ElementType; label: string; value: string; sub?: string; tone?: 'money';
 }) {
   return (
-    <div className="card px-4 py-3.5">
+    <div className={cn(
+      'card px-4 py-3.5',
+      tone === 'money' && '!border-emerald-500/25 !bg-emerald-500/[0.05]',
+    )}>
       <p className="flex items-center gap-1.5 text-caption font-medium text-[var(--text-tertiary)]">
-        <Icon className="h-3 w-3" strokeWidth={2} />
+        <span className={cn(
+          'flex h-5 w-5 items-center justify-center rounded-md',
+          tone === 'money' ? 'bg-emerald-500/[0.14] text-emerald-700 dark:text-emerald-400' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
+        )}>
+          <Icon className="h-3 w-3" strokeWidth={2} />
+        </span>
         {label}
       </p>
       <p className={cn(
-        'mt-1.5 text-display font-semibold leading-none tabular-nums',
-        tone === 'money' ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text-primary)]',
+        'mt-2 font-semibold leading-none tabular-nums tracking-tight',
+        tone === 'money' ? 'text-hero text-emerald-700 dark:text-emerald-400' : 'text-display text-[var(--text-primary)]',
       )}>
         {value}
       </p>

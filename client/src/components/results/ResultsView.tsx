@@ -79,6 +79,15 @@ export function ResultsPath({ current: c, before: b, prevLabel }: { current: Res
   );
 }
 
+/** Figures in the headline sentence read in brand blue, so the numbers carry it. */
+function headlineParts(text: string) {
+  return text.split(/([£$€]?\d[\d,.]*[KkMm]?)/).map((part, i) =>
+    i % 2 === 1 && !/^(19|20)\d\d$/.test(part)
+      ? <span key={i} className="tabular-nums text-[var(--indigo-text)]">{part}</span>
+      : part,
+  );
+}
+
 export function ResultsView({ report, linkCampaigns = true }: { report: ResultsReport; linkCampaigns?: boolean }) {
   const r = report;
   const nothing = !r.current.sent && !r.current.replies && !r.current.meetings && !r.current.deals && !r.current.won_deals;
@@ -88,7 +97,7 @@ export function ResultsView({ report, linkCampaigns = true }: { report: ResultsR
         <p className="text-caption font-medium text-[var(--text-tertiary)]">
           {r.period.label}{r.period.partial ? ' so far' : ''}
         </p>
-        <p className="mt-1.5 text-[1.375rem] font-semibold leading-snug text-[var(--text-primary)]" data-results-headline>{r.headline}</p>
+        <p className="mt-1.5 text-[1.375rem] font-semibold leading-snug text-[var(--text-primary)]" data-results-headline>{headlineParts(r.headline)}</p>
         {!nothing && (
           <p className="mt-1 text-caption text-[var(--text-tertiary)]">Compared with {r.previous.label}. Only what came from outreach is counted: replies to campaign emails, and meetings and deals that a campaign started.</p>
         )}

@@ -3495,22 +3495,25 @@ export function InboxPage() {
               >
                 Reply
               </button>
-              <button aria-label="Forward" onClick={() => { setShowCompose(false); setReplyMode('forward'); setForwardTo(''); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }} title="Forward" className="icon-btn h-8 w-8">
-                <Forward className="h-4 w-4" />
-              </button>
-              <button aria-label={currentMsg.is_starred ? 'Unstar' : 'Star'} onClick={() => toggleStarMut.mutate(currentMsg.id)} title={currentMsg.is_starred ? 'Unstar' : 'Star'} className="icon-btn h-8 w-8">
-                <Star className={`h-4 w-4 ${currentMsg.is_starred ? 'text-amber-400 fill-amber-400' : ''}`} />
-              </button>
-              <button aria-label={archiveLabel} onClick={() => handleArchiveToggle(currentMsg)} title={archiveLabel} className="icon-btn h-8 w-8">
-                <ArchiveIcon className="h-4 w-4" />
-              </button>
-              <button aria-label={currentMsg.is_read ? 'Mark unread' : 'Mark read'}
-                onClick={() => currentMsg.is_read ? markUnreadMut.mutate(currentMsg.id) : markReadMut.mutate(currentMsg.id)}
-                title={currentMsg.is_read ? 'Mark unread' : 'Mark read'}
-                className="icon-btn h-8 w-8"
-              >
-                {currentMsg.is_read ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+              {/* The four quick actions sit together as one segmented group. */}
+              <div className="inline-flex items-center gap-px rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 shadow-sm" role="group" aria-label="Message actions" data-inbox-actions>
+                <button aria-label="Forward" onClick={() => { setShowCompose(false); setReplyMode('forward'); setForwardTo(''); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }} title="Forward" className="icon-btn h-7 w-7 !rounded-md">
+                  <Forward className="h-4 w-4" />
+                </button>
+                <button aria-label={currentMsg.is_starred ? 'Unstar' : 'Star'} onClick={() => toggleStarMut.mutate(currentMsg.id)} title={currentMsg.is_starred ? 'Unstar' : 'Star'} className="icon-btn h-7 w-7 !rounded-md">
+                  <Star className={`h-4 w-4 ${currentMsg.is_starred ? 'text-amber-400 fill-amber-400' : ''}`} />
+                </button>
+                <button aria-label={archiveLabel} onClick={() => handleArchiveToggle(currentMsg)} title={archiveLabel} className="icon-btn h-7 w-7 !rounded-md">
+                  <ArchiveIcon className="h-4 w-4" />
+                </button>
+                <button aria-label={currentMsg.is_read ? 'Mark unread' : 'Mark read'}
+                  onClick={() => currentMsg.is_read ? markUnreadMut.mutate(currentMsg.id) : markReadMut.mutate(currentMsg.id)}
+                  title={currentMsg.is_read ? 'Mark unread' : 'Mark read'}
+                  className="icon-btn h-7 w-7 !rounded-md"
+                >
+                  {currentMsg.is_read ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               </>
               )}
               <span className="h-4 w-px bg-[var(--border-subtle)] hidden xl:block" />

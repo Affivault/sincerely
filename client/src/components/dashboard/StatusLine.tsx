@@ -44,12 +44,15 @@ export function StatusLine() {
       tone={lead?.tone === 'down' ? 'negative' : lead ? 'attention' : 'positive'}
       icon={Icon}
       data-status-line={lead?.tone || 'calm'}
+      className={lead ? (lead.tone === 'down' ? '!bg-rose-500/[0.05] !border-rose-500/25' : '!bg-amber-500/[0.06] !border-amber-500/30') : undefined}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {lead && (
         <Link to={lead.to} className="group inline-flex min-w-0 flex-1 items-center gap-1.5 text-body text-[var(--text-primary)] hover:underline">
-          <span className="truncate">{lead.text}</span>
-          <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />
+          <span className="truncate font-medium">{lead.text}</span>
+          <span className="ml-1 inline-flex flex-shrink-0 items-center gap-1 h-6 px-2 rounded-md bg-[var(--bg-surface)] text-caption font-semibold text-[var(--text-primary)] shadow-[var(--hairline)] group-hover:shadow-[var(--hairline-strong)]">
+            Fix <ArrowRight className="h-3 w-3" />
+          </span>
         </Link>
       )}
       {pilot.length > 0 && (

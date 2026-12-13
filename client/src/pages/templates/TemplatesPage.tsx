@@ -60,6 +60,11 @@ function EmailPreview({ subject, bodyHtml, compact }: { subject: string; bodyHtm
 
   const interpolate = (text: string) =>
     text.replace(/\{\{(\w+)\}\}/g, (_, key) => sampleData[key] || `{{${key}}}`);
+  // In the body, a filled-in tag is marked, so you can see at a glance which
+  // words change per person. The values are the app's own sample cast.
+  const interpolateMarked = (html: string) =>
+    html.replace(/\{\{(\w+)\}\}/g, (_, key) =>
+      sampleData[key] ? `<span class="merge-token" title="{{${key}}}">${sampleData[key]}</span>` : `{{${key}}}`);
 
   return (
     <div className={`rounded-lg border border-[var(--border-subtle)] bg-white overflow-hidden ${compact ? '' : 'shadow-lg'}`}>
@@ -83,7 +88,7 @@ function EmailPreview({ subject, bodyHtml, compact }: { subject: string; bodyHtm
       {/* Email body */}
       <div
         className={`${compact ? 'p-3 text-caption leading-relaxed max-h-[160px]' : 'p-5 text-strong leading-relaxed max-h-[400px]'} overflow-hidden text-[#374151]`}
-        dangerouslySetInnerHTML={{ __html: interpolate(bodyHtml) }}
+        dangerouslySetInnerHTML={{ __html: interpolateMarked(bodyHtml) }}
       />
       {compact && (
         <div className="h-8 bg-gradient-to-t from-[var(--bg-surface)] to-transparent -mt-8 relative z-10" />
@@ -369,7 +374,7 @@ function EmailEditorModal({
                     type="button"
                     onClick={() => insertMergeTag(tag)}
                     title={`Insert {{${tag}}}`}
-                    className="px-1.5 py-0.5 text-micro font-data rounded bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:bg-[var(--indigo-subtle)] transition-colors"
+                    className="inline-flex h-5 items-center px-1.5 text-micro font-data rounded-md bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.2)] hover:ring-[rgba(90,107,212,0.5)] transition-shadow"
                   >
                     {`{{${tag}}}`}
                   </button>
@@ -572,7 +577,7 @@ function SequenceEditorModal({
                       type="button"
                       onClick={() => window.dispatchEvent(new CustomEvent('rte-insert-text', { detail: { text: `{{${tag}}}` } }))}
                       title={`Insert {{${tag}}}`}
-                      className="px-1.5 py-0.5 text-micro font-data rounded bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:bg-[var(--indigo-subtle)] transition-colors"
+                      className="inline-flex h-5 items-center px-1.5 text-micro font-data rounded-md bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.2)] hover:ring-[rgba(90,107,212,0.5)] transition-shadow"
                     >
                       {`{{${tag}}}`}
                     </button>

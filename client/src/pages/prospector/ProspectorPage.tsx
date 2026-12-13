@@ -36,9 +36,12 @@ function CreditsMeter({ allowance, planRemaining, purchased }: {
   const pct = allowance > 0 ? Math.max(0, Math.min(100, (planRemaining / allowance) * 100)) : 0;
   const low = pct <= 20 && purchased === 0;
   return (
-    <div className="flex items-center gap-2.5 flex-wrap">
+    <div className={cn(
+      'inline-flex items-center gap-2.5 flex-wrap rounded-full border bg-[var(--bg-surface)] py-1 pl-2.5 pr-3 shadow-sm',
+      low ? 'border-amber-500/40' : 'border-[var(--border-subtle)]',
+    )} data-credits-pill>
       <Coins className={cn('h-4 w-4', low ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--indigo-text)]')} />
-      <div className="w-28 h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+      <div className="w-20 h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
         <div className={cn('h-full rounded-full transition-all', low ? 'bg-amber-500' : '[background:var(--indigo-grad)]')} style={{ width: `${pct}%` }} />
       </div>
       <span className="text-body font-medium text-[var(--text-primary)] tabular">

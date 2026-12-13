@@ -870,7 +870,7 @@ function CampaignRow({ campaign, revenue, expanded, onToggleSnapshot, onOpen, on
             the sample either: a short bar reads as "doing badly" where
             the truth is "we do not know yet". */}
         {width != null && (strong ? (
-          <div className="mt-1 h-[2px] rounded-full bg-[var(--bg-elevated)] overflow-hidden ml-auto">
+          <div className="mt-1 h-[3px] max-w-[72px] rounded-full bg-[var(--bg-elevated)] overflow-hidden ml-auto">
             <div
               className="h-full rounded-full transition-all duration-500 ml-auto"
               style={{ width: `${width}%`, background: 'var(--indigo)' }}

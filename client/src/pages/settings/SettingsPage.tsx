@@ -1240,7 +1240,18 @@ export function SettingsPage() {
             )}
 
             {/* ═══ Save button ═══ (Backup saves as it goes; nothing to save there) */}
-            <div className={cn('mt-8 pt-6 border-t border-[var(--border-subtle)] flex items-center justify-between', activeTab === 'backup' && 'hidden')}>
+            {/* With unsaved edits the bar floats at the bottom of the screen, so the
+                Save button is in view wherever you are on a long tab. */}
+            <div
+              className={cn(
+                'mt-8 flex items-center justify-between transition-all',
+                hasChanges
+                  ? 'sticky bottom-4 z-20 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 shadow-[0_8px_24px_rgba(16,24,40,0.12)]'
+                  : 'pt-6 border-t border-[var(--border-subtle)]',
+                activeTab === 'backup' && 'hidden',
+              )}
+              data-settings-savebar
+            >
               {hasChanges && (
                 <p className="text-body text-[var(--warning)] flex items-center gap-1.5">
                   <AlertCircle className="h-3.5 w-3.5" />

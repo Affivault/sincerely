@@ -476,7 +476,7 @@ export function CompaniesPage() {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); navigate(`/prospector?company=${encodeURIComponent(c.domain || c.name)}`); }}
                           title={`Find people at ${c.name} in the Prospector`}
-                          className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-caption font-medium text-[var(--indigo-text)] opacity-70 group-hover:opacity-100 hover:bg-[var(--indigo-subtle)] transition-opacity"
+                          className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-caption font-medium text-[var(--indigo-text)] [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--indigo-subtle)] transition-opacity"
                         >
                           <UserSearch className="h-3.5 w-3.5" /> Find people
                         </button>
