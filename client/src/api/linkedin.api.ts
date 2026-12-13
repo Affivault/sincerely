@@ -69,7 +69,7 @@ export interface LinkedinActivityItem {
 export const linkedinApi = {
   status: async () => (await apiClient.get<LinkedinStatus>('/linkedin/status')).data,
   activity: async (limit = 60) =>
-    (await apiClient.get<{ items: LinkedinActivityItem[] }>('/linkedin/activity', { params: { limit } })).data.items,
+    (await apiClient.get<{ items: LinkedinActivityItem[] }>('/linkedin/activity', { params: { limit } })).data.items ?? [],
   update: async (input: Partial<LinkedinSettings>) =>
     (await apiClient.put<LinkedinSettings>('/linkedin/settings', input)).data,
 };

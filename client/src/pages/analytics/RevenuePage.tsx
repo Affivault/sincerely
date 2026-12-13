@@ -272,9 +272,9 @@ function CampaignMoneyChart({ rows }: { rows: CampaignRevenueRow[] }) {
       </div>
       <ul className="space-y-2.5">
         {top.map((r) => (
-          <li key={r.id} className="grid grid-cols-[minmax(0,180px)_1fr_auto] items-center gap-3">
+          <li key={r.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,180px)_1fr_auto]">
             <Link to={`/analytics/revenue/${r.id}`} className="truncate text-body font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)]">{r.name}</Link>
-            <div className="flex h-3 items-center gap-0.5" title={`${r.name}: ${money(r.won_value)} closed, ${money(r.weighted_open)} weighted pipeline`}>
+            <div className="order-last col-span-2 flex h-3 items-center gap-0.5 sm:order-none sm:col-span-1" title={`${r.name}: ${money(r.won_value)} closed, ${money(r.weighted_open)} weighted pipeline`}>
               {r.won_value > 0 && <span className="h-3 rounded-l-sm rounded-r-sm bg-emerald-500" style={{ width: `${(r.won_value / max) * 100}%` }} />}
               {r.weighted_open > 0 && <span className="h-3 rounded-sm bg-[color:color-mix(in_srgb,var(--indigo)_45%,transparent)]" style={{ width: `${(r.weighted_open / max) * 100}%` }} />}
             </div>
