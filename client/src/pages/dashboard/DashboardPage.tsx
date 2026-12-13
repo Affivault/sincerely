@@ -395,7 +395,7 @@ export function DashboardPage() {
   const everSent = campaigns.some((c) => Number(c.sent) > 0) || Number(s.total_sent) > 0;
 
   return (
-    <div className="stagger pb-8 space-y-6">
+    <div className="bento stagger pb-8">
       {/* ── The day, said the way a colleague would, then set out once as
           a ledger. Anything that has stopped, or changed while you were
           away, is said between the two. ── */}
@@ -435,10 +435,11 @@ export function DashboardPage() {
           meetings, moments, deals and tasks, most urgent first - takes the
           wide column; the rail beside it is the clock, the money and the
           campaigns that are earning it. ── */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="bt span-8 min-w-0 p-5 sm:p-6">
         <TodayQueue mode="home" />
+      </div>
 
-        <aside className="flex min-w-0 flex-col gap-4" aria-label="Schedule, pipeline and campaigns">
+        <aside className="span-4 flex min-w-0 flex-col gap-4 self-stretch" aria-label="Schedule, pipeline and campaigns">
           {/* The deals the outreach is for. Always here: deals do not wait
               for a campaign, and a section that hid itself when it had
               nothing to show read as a section that had gone missing. */}
@@ -446,7 +447,7 @@ export function DashboardPage() {
           <TodayPanel />
 
           {everSent && (
-            <section className="panel overflow-hidden" data-whats-working>
+            <section className="panel flex flex-1 flex-col overflow-hidden" data-whats-working>
               <Head title="What's working" desc={leaderboardDesc} action={<MoreLink to="/analytics" label="All" />} />
               {topCampaigns.length > 0 ? (
                 <ol className="divide-y divide-[var(--border-subtle)]">
@@ -488,7 +489,13 @@ export function DashboardPage() {
                     );
                   })}
                 </ol>
-              ) : (
+              ) : null}
+              {topCampaigns.length > 0 && (
+                <Link to="/analytics" className="mt-auto flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-3 text-body font-medium text-[var(--indigo-text)] hover:bg-[var(--bg-hover)]">
+                  Every campaign, side by side <ChevronRight className="h-4 w-4" />
+                </Link>
+              )}
+              {topCampaigns.length > 0 ? null : (
                 <InlineEmpty icon={Megaphone}>
                   Nothing sent in the last {period} days. Campaigns show here, best reply rate first, once they send.
                 </InlineEmpty>
@@ -505,7 +512,6 @@ export function DashboardPage() {
             </section>
           )}
         </aside>
-      </div>
 
       {/* ── How it is going: one performance module. The metric strip drives
           the chart, and the period and export sit on it, beside what they
