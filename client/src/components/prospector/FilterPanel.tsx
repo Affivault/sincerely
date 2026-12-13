@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import {
   Briefcase, MapPin, Building2, History, Users, Sparkles, GraduationCap, Languages, Wrench, Tag, Landmark, Hourglass,
-  ChevronDown, CircleDollarSign, TrendingUp, Search, Contact, Globe2, Layers,
+  ChevronDown, CircleDollarSign, TrendingUp, Search, Contact, Globe2, Layers, X, SlidersHorizontal,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -437,4 +437,62 @@ export const ALL_ROWS = [
 export function countFilters(f: FilterState): number {
   return [f.titles, f.locations, f.industries, f.companies, f.seniorities, f.companySizes].filter((l) => l.length).length
     + (f.keywords.trim() ? 1 : 0) + countAdvancedFilters(f.advanced);
+}
+
+/**
+ * What the search holds, as chips above the results: each basic value can be
+ * taken off with one click, and the specialist filters fold into one chip
+ * that opens the panel.
+ */
+export function AppliedFilters({ value, onChange, onShowAll }: {
+  value: FilterState; onChange: (next: FilterState) => void; onShowAll: () => void;
+}) {
+  type ListKey = 'titles' | 'locations' | 'industries' | 'companies' | 'seniorities' | 'companySizes';
+  const groups: { key: ListKey; icon: LucideIcon; label: (v: string) => string }[] = [
+    { key: 'titles', icon: Briefcase, label: (v) => v },
+    { key: 'locations', icon: MapPin, label: prospectValueLabel },
+    { key: 'industries', icon: Sparkles, label: (v) => v },
+    { key: 'seniorities', icon: Layers, label: (v) => SENIORITIES.find((o) => o.value === v)?.label || v },
+    { key: 'companySizes', icon: Users, label: (v) => `${v} people` },
+    { key: 'companies', icon: Building2, label: prospectValueLabel },
+  ];
+  const chips = groups.flatMap((g) => value[g.key].map((v) => ({ ...g, v })));
+  const keywords = value.keywords.trim();
+  const more = countAdvancedFilters(value.advanced);
+  if (!chips.length && !keywords && !more) return null;
+  const chip = 'inline-flex items-center gap-1.5 h-7 rounded-full border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] pl-2.5 text-caption font-medium text-[var(--indigo-text)]';
+  const remove = 'inline-flex h-7 w-7 items-center justify-center rounded-full opacity-60 hover:opacity-100 transition-opacity';
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" data-applied-filters aria-label="Filters in this search">
+      {chips.map(({ key, icon: Icon, label, v }) => (
+        <span key={`${key}:${v}`} className={chip}>
+          <Icon className="h-3 w-3 opacity-70" />
+          <span className="max-w-[14rem] truncate">{label(v)}</span>
+          <button type="button" aria-label={`Remove ${label(v)}`} className={remove}
+            onClick={() => onChange({ ...value, [key]: value[key].filter((x) => x !== v) })}>
+            <X className="h-3 w-3" />
+          </button>
+        </span>
+      ))}
+      {keywords && (
+        <span className={chip}>
+          <Search className="h-3 w-3 opacity-70" />
+          <span className="max-w-[14rem] truncate">&ldquo;{keywords}&rdquo;</span>
+          <button type="button" aria-label="Remove keywords" className={remove} onClick={() => onChange({ ...value, keywords: '' })}>
+            <X className="h-3 w-3" />
+          </button>
+        </span>
+      )}
+      {more > 0 && (
+        <button type="button" onClick={onShowAll}
+          className="inline-flex items-center gap-1.5 h-7 rounded-full border border-dashed border-[var(--border-default)] px-2.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors">
+          <SlidersHorizontal className="h-3 w-3" /> {more} more filter{more === 1 ? '' : 's'}
+        </button>
+      )}
+      <button type="button" onClick={() => onChange(EMPTY_FILTERS)}
+        className="h-7 px-1.5 text-caption font-medium text-[var(--text-tertiary)] hover:text-[var(--indigo-text)] transition-colors">
+        Clear all
+      </button>
+    </div>
+  );
 }

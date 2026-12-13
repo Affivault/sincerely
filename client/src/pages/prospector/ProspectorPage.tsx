@@ -2,7 +2,7 @@ import { StandingSearches, SaveStandingSearch } from '../../components/prospecto
 import { CompanySearch } from '../../components/prospector/CompanySearch';
 import { CompanyLogo } from '../../components/shared/CompanyLogo';
 import { ProspectDrawer, companyAsProspect } from '../../components/prospector/ProspectDrawer';
-import { FilterPanel, EMPTY_FILTERS, DEFAULT_OPEN_ROWS, ALL_ROWS, countFilters, type FilterState } from '../../components/prospector/FilterPanel';
+import { FilterPanel, AppliedFilters, EMPTY_FILTERS, DEFAULT_OPEN_ROWS, ALL_ROWS, countFilters, type FilterState } from '../../components/prospector/FilterPanel';
 import { useDebounce } from '../../hooks/useDebounce';
 import { DestinationPicker, rememberedListId } from '../../components/prospector/DestinationPicker';
 import { useRef, useState } from 'react';
@@ -427,6 +427,11 @@ export function ProspectorPage() {
               </p>
             )}
           </div>
+
+          {results && (
+            <AppliedFilters value={form} onChange={changeForm}
+              onShowAll={() => { setOpenRows(new Set(ALL_ROWS)); setPhoneFilters(true); }} />
+          )}
 
           {selectedIds.size > 0 && (
             <div className="flex items-center gap-2.5 mb-3 rounded-lg border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] px-3 py-2">
