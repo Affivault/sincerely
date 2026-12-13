@@ -147,7 +147,7 @@ export function ShortcutsOverlay({ open, onClose }: ShortcutsOverlayProps) {
               <p className="eyebrow !text-[var(--text-tertiary)] mb-2.5">{group.title}</p>
               <div className="space-y-1">
                 {group.items.map((item) => (
-                  <div key={item.label} className="flex items-center justify-between h-8 px-2 -mx-2 rounded-md hover:bg-[var(--bg-hover)]/60 transition-colors">
+                  <div key={item.label} className="flex items-center justify-between h-8 px-2 -mx-2 rounded-md hover:bg-[color:color-mix(in_srgb,var(--bg-hover)_60%,transparent)] transition-colors">
                     <span className="text-strong text-[var(--text-secondary)]">{item.label}</span>
                     <span className="flex items-center gap-1">
                       {item.keys.map((k, i) => (
@@ -167,7 +167,7 @@ export function ShortcutsOverlay({ open, onClose }: ShortcutsOverlayProps) {
         </div>
 
         {/* Footer */}
-        <div className="px-5 h-9 flex items-center border-t border-[var(--border-subtle)] bg-[var(--bg-muted)]/40">
+        <div className="px-5 h-9 flex items-center border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)]">
           <span className="text-caption text-[var(--text-tertiary)]">
             Shortcuts are disabled while typing in a field.
           </span>

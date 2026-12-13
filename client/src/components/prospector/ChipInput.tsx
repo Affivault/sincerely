@@ -44,7 +44,7 @@ export function ChipInput({
           {values.map((v) => (
             <span key={v} className="inline-flex items-center gap-1 pl-2 pr-1 h-[20px] rounded-md bg-[var(--indigo-subtle)] text-caption font-medium text-[var(--indigo-text)]">
               {v}
-              <button aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))} className="relative rounded hover:bg-[var(--indigo)]/15 p-0.5 after:absolute after:-inset-1.5 after:content-['']">
+              <button aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))} className="relative rounded hover:bg-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] p-0.5 after:absolute after:-inset-1.5 after:content-['']">
                 <X className="h-2.5 w-2.5" />
               </button>
             </span>

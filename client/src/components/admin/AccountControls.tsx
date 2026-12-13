@@ -48,7 +48,7 @@ export function AccountControls({ id, data, onDeleted }: { id: string; data: Adm
           <Button size="sm" variant="ghost" disabled={linkMut.isPending} onClick={() => makeLink('recovery')}>Make link</Button>
         </Row>
         {link && (
-          <div className="my-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 p-2.5">
+          <div className="my-2 rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] p-2.5">
             <p className="text-caption text-[var(--text-tertiary)] mb-1">{link.kind === 'recovery' ? 'Password reset link' : 'Sign-in link'} for {a.email}</p>
             <div className="flex items-center gap-2">
               <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} className={cn(inputCls, 'font-mono text-caption')} aria-label="Link" />

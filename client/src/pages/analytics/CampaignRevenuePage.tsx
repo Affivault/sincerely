@@ -51,7 +51,7 @@ function Funnel({ steps }: { steps: { label: string; count: number; ofPrevious: 
             <div className="relative h-7 flex-1 overflow-hidden rounded-md bg-[var(--bg-elevated)]">
               <div
                 className={cn(
-                  // A real Tailwind colour, not bg-[var(--indigo)]/70: an
+                  // A real Tailwind colour, not bg-[color:color-mix(in_srgb,var(--indigo)_70%,transparent)]: an
                   // alpha modifier cannot be applied to an arbitrary var(),
                   // so that emits nothing and the bar renders invisible at
                   // exactly the right width.

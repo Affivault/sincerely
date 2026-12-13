@@ -162,7 +162,7 @@ export function ListsRail({
             onBlur={() => setRenamingId(null)}
             onKeyDown={(e) => { if (e.key === 'Escape') setRenamingId(null); }}
             autoFocus
-            className="w-full h-8 px-2 text-body rounded-md border border-[var(--indigo)] bg-[var(--bg-elevated)] text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--indigo)]/15"
+            className="w-full h-8 px-2 text-body rounded-md border border-[var(--indigo)] bg-[var(--bg-elevated)] text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
           />
         </form>
       );
@@ -396,7 +396,7 @@ export function ListsRail({
               },
             };
             return (
-              <div key={g.key} {...dropProps} className={cn('rounded-lg transition-colors', isDrop && 'bg-[var(--indigo-subtle)] ring-1 ring-[var(--indigo)]/40')}>
+              <div key={g.key} {...dropProps} className={cn('rounded-lg transition-colors', isDrop && 'bg-[var(--indigo-subtle)] ring-1 ring-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)]')}>
                 {isFolder && (
                   <div className="group/folder flex items-center gap-1.5 h-8 px-1.5 rounded-lg hover:bg-[var(--bg-hover)]">
                     <button

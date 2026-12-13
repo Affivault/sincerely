@@ -582,7 +582,7 @@ function FirstSendPanel({ contacts, verified, bounced, onWrite }: {
             </Link>
           </div>
         </div>
-        <div className="border-t md:border-t-0 md:border-l border-[var(--border-subtle)] p-5 sm:p-6 bg-[var(--bg-muted)]/40">
+        <div className="border-t md:border-t-0 md:border-l border-[var(--border-subtle)] p-5 sm:p-6 bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)]">
           <p className="text-caption font-semibold text-[var(--text-tertiary)]">Your list</p>
           <dl className="mt-3 space-y-2.5">
             <div className="flex items-baseline justify-between gap-3">

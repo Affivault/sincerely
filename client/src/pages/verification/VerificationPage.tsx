@@ -35,7 +35,7 @@ function StageCell({ icon: Icon, label, state }: { icon: any; label: string; sta
         className={cn(
           'relative flex h-7 w-7 items-center justify-center rounded-lg border transition-all',
           state === 'idle' && 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-tertiary)]',
-          state === 'pending' && 'bg-[var(--indigo)]/10 border-[var(--indigo)]/40 text-[var(--indigo-text)]',
+          state === 'pending' && 'bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] text-[var(--indigo-text)]',
           state === 'pass' && 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400',
           state === 'fail' && 'bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400',
           state === 'skipped' && 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-tertiary)]',
@@ -53,7 +53,7 @@ function StageCell({ icon: Icon, label, state }: { icon: any; label: string; sta
           <Icon className="h-3.5 w-3.5" />
         )}
         {state === 'pending' && (
-          <span className="absolute inset-0 rounded-lg ring-2 ring-[var(--indigo)]/30 animate-ping" />
+          <span className="absolute inset-0 rounded-lg ring-2 ring-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)] animate-ping" />
         )}
       </span>
       <span
@@ -246,7 +246,7 @@ export function VerificationPage() {
                   aria-label="Email address to verify"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  className="w-full h-11 pl-10 pr-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-heading text-[var(--text-primary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 outline-none transition-all"
+                  className="w-full h-11 pl-10 pr-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-heading text-[var(--text-primary)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] outline-none transition-all"
                 />
               </div>
               <button

@@ -174,7 +174,7 @@ export function DealCard({
           {rot.rotting && (
             <span
               title={`No movement for ${rot.days} days. Deals here are expected to move within ${rot.limit}.`}
-              className="inline-flex flex-shrink-0 items-center gap-0.5 text-micro font-medium tabular-nums text-rose-600 dark:text-rose-400"
+              className="inline-flex h-5 flex-shrink-0 items-center gap-0.5 rounded-full bg-rose-500/10 px-1.5 text-micro font-semibold tabular-nums text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:text-rose-400"
             >
               <Clock className="h-2.5 w-2.5" />{rot.days}d
             </span>
@@ -182,7 +182,7 @@ export function DealCard({
           {close && (
             <span
               title={close.late ? 'Past its expected close date' : 'Expected close'}
-              className={cn('inline-flex flex-shrink-0 items-center gap-0.5 text-micro tabular-nums', close.late ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-[var(--text-tertiary)]')}
+              className={cn('inline-flex flex-shrink-0 items-center gap-0.5 text-micro tabular-nums', close.late ? 'h-5 rounded-full bg-rose-500/10 px-1.5 font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:text-rose-400' : 'text-[var(--text-tertiary)]')}
             >
               {close.label}
             </span>

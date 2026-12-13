@@ -272,8 +272,8 @@ export function TagFilter({
                 onClick={() => on ? onChange(include.filter((v) => !p.values.includes(v)), excludes) : add(p.values)}
                 title={p.values.join(', ')}
                 className={cn('inline-flex items-center gap-1 h-6 px-2 rounded-full border text-caption font-medium transition-colors',
-                  on ? 'border-[var(--indigo)]/30 bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
-                    : 'border-dashed border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--indigo)]/40 hover:text-[var(--indigo-text)]')}>
+                  on ? 'border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)] bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
+                    : 'border-dashed border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:text-[var(--indigo-text)]')}>
                 {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />} {p.label}
               </button>
             );

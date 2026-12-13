@@ -526,7 +526,7 @@ export function DealTimeline({
                           </p>
                         )}
                         {expanded && e.email && (
-                          <div className="mt-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-2.5">
+                          <div className="mt-2 rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] p-2.5">
                             <EmailBody html={null} text={e.email.body_text || '(no body stored)'} />
                           </div>
                         )}

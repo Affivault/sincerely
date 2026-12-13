@@ -52,7 +52,7 @@ function Step({ label, value, sub, money, now, before, prevLabel, highlight }: {
   return (
     <div className={cn('min-w-0 rounded-xl border px-3.5 py-3', highlight ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]')}>
       <p className="text-caption font-medium text-[var(--text-tertiary)]">{label}</p>
-      <p className="mt-1 text-heading font-semibold tabular-nums text-[var(--text-primary)]">{n(value)}</p>
+      <p className="mt-1 text-title font-semibold tabular-nums tracking-tight text-[var(--text-primary)]">{n(value)}</p>
       {money && mainAmount(money) > 0 && (
         <p className="text-body font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{moneyText(money)}</p>
       )}
@@ -123,7 +123,7 @@ export function ResultsView({ report, linkCampaigns = true }: { report: ResultsR
                 </tr>
               </thead>
               <tbody>
-                {r.campaigns.slice(0, 12).map((c) => (
+                {r.campaigns.slice(0, 12).map((c) => { const pipeMax = Math.max(1, ...r.campaigns.slice(0, 12).map((x) => mainAmount(x.pipeline))); return (
                   <tr key={c.id} className="border-b border-[var(--border-subtle)] last:border-0">
                     <td className="max-w-[260px] py-2.5 pl-4 pr-3">
                       {linkCampaigns
@@ -133,12 +133,21 @@ export function ResultsView({ report, linkCampaigns = true }: { report: ResultsR
                     <td className="px-3 py-2.5 text-right text-body tabular-nums text-[var(--text-secondary)]">{n(c.sent)}</td>
                     <td className="px-3 py-2.5 text-right text-body tabular-nums text-[var(--text-secondary)]">{n(c.replies)}</td>
                     <td className="px-3 py-2.5 text-right text-body tabular-nums text-[var(--text-secondary)]">{n(c.meetings)}</td>
-                    <td className="px-3 py-2.5 text-right text-body tabular-nums text-[var(--text-secondary)]">{mainAmount(c.pipeline) ? moneyText(c.pipeline) : '-'}</td>
+                    <td className="px-3 py-2.5 text-right text-body tabular-nums text-[var(--text-secondary)]">
+                      {mainAmount(c.pipeline) ? (
+                        <span className="inline-flex items-center justify-end gap-2">
+                          <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-[var(--bg-elevated)] sm:block" aria-hidden="true">
+                            <span className="block h-full rounded-full bg-[var(--indigo)]" style={{ width: `${(mainAmount(c.pipeline) / pipeMax) * 100}%` }} />
+                          </span>
+                          <span className="font-medium text-[var(--text-primary)]">{moneyText(c.pipeline)}</span>
+                        </span>
+                      ) : <span className="text-[var(--text-tertiary)]">-</span>}
+                    </td>
                     <td className={cn('py-2.5 pl-3 pr-4 text-right text-body font-semibold tabular-nums', mainAmount(c.won) ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--text-tertiary)]')}>
                       {mainAmount(c.won) ? moneyText(c.won) : '-'}
                     </td>
                   </tr>
-                ))}
+                ); })}
               </tbody>
             </table>
           </div>

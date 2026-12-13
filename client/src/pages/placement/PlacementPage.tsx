@@ -37,8 +37,8 @@ const VERDICT: Record<PlacementVerdict, { label: string; tone: string; ring: str
   good:        { label: 'Reaching the inbox', tone: 'text-emerald-600 dark:text-emerald-400', ring: 'border-emerald-500/30 bg-emerald-500/8' },
   mixed:       { label: 'Mostly landing',     tone: 'text-amber-600 dark:text-amber-400',    ring: 'border-amber-500/30 bg-amber-500/8' },
   poor:        { label: 'Being filtered',     tone: 'text-rose-600 dark:text-rose-400',      ring: 'border-rose-500/30 bg-rose-500/8' },
-  'too-early': { label: 'Still looking',      tone: 'text-[var(--text-secondary)]',          ring: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60' },
-  unknown:     { label: 'Nothing measured',   tone: 'text-[var(--text-secondary)]',          ring: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60' },
+  'too-early': { label: 'Still looking',      tone: 'text-[var(--text-secondary)]',          ring: 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]' },
+  unknown:     { label: 'Nothing measured',   tone: 'text-[var(--text-secondary)]',          ring: 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]' },
 };
 
 const PLACEMENT_CHIP: Record<ProbePlacement, { label: string; className: string; icon: typeof Inbox }> = {
@@ -176,7 +176,7 @@ function TestDetail({ detail, onRefresh, refreshing }: {
       <Counts summary={detail.summary} />
 
       {advice && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-4 py-3">
+        <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] px-4 py-3">
           <Info className="mt-px h-3.5 w-3.5 shrink-0 text-[var(--indigo-text)]" />
           <p className="text-body leading-relaxed text-[var(--text-secondary)]" data-placement-advice>{advice}</p>
         </div>
@@ -310,7 +310,7 @@ function StartTestModal({ open, onClose, seeds }: {
           * strongest signals a filter scores - so testing "test" tells you
           * about the word "test".
           */}
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-3.5">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] p-3.5">
           <p className="text-body font-semibold text-[var(--text-primary)]">What to send</p>
           <p className="mt-0.5 text-caption leading-snug text-[var(--text-tertiary)]">
             Use a real step wherever you can. Filters score the subject and the body, so a probe
@@ -564,7 +564,7 @@ export function PlacementPage() {
         * none, and every seed-testing product in this category is read as
         * more precise than it is.
         */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 px-4 py-3">
+      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] px-4 py-3">
         <Info className="mt-px h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)]" />
         <p className="text-caption leading-relaxed text-[var(--text-secondary)]" data-placement-caveat>
           Seed mailboxes have no history with you, never reply and never drag a message out of spam —
@@ -617,7 +617,7 @@ export function PlacementPage() {
                     onClick={() => setOpenId(t.id)}
                     className={cn(
                       'flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]',
-                      t.id === currentId && 'bg-[var(--bg-elevated)]/60',
+                      t.id === currentId && 'bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]',
                     )}
                   >
                     <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full',
@@ -647,7 +647,7 @@ export function PlacementPage() {
             {(rows) => <SeedPanel seeds={rows} />}
           </AsyncPanel>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 px-4 py-3">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] px-4 py-3">
             <p className="flex items-center gap-1.5 text-body font-semibold text-[var(--text-primary)]">
               <CheckCircle2 className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
               Before you blame the copy

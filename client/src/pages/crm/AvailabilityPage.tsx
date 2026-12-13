@@ -70,10 +70,10 @@ const PRESETS: { label: string; windows: AvailabilityWindow[] }[] = [
  */
 function Heading({ connected }: { connected?: boolean }) {
   return (
-    <div className="px-4 py-3 border-b border-[var(--border-subtle)]">
+    <div className={cn('px-4 py-3 border-b border-[var(--border-subtle)]', connected && 'bg-emerald-500/[0.06]')}>
       <h2 className="flex items-center gap-1.5 text-strong font-semibold text-[var(--text-primary)]" data-heading>
         {connected
-          ? <Check className="h-3.5 w-3.5 text-[var(--success)]" />
+          ? <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white"><Check className="h-3 w-3" strokeWidth={3} /></span>
           : <RefreshCw className="h-3.5 w-3.5 text-[var(--indigo-text)]" />}
         {connected ? 'Calendar connected' : 'Connect your calendar'}
       </h2>

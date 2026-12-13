@@ -616,7 +616,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
         </div>
 
         {/* Subject */}
-        <div className="flex items-center gap-2.5 px-4 h-11 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 flex-shrink-0 focus-within:shadow-[inset_0_-2px_0_var(--indigo)]">
+        <div className="flex items-center gap-2.5 px-4 h-11 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)] flex-shrink-0 focus-within:shadow-[inset_0_-2px_0_var(--indigo)]">
           <label htmlFor="compose-subject" className="text-caption font-medium text-[var(--text-tertiary)] flex-shrink-0">Subject</label>
           <input id="compose-subject" value={subject} onChange={e => setSubject(e.target.value)} className="flex-1 min-w-0 bg-transparent text-strong text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)]" placeholder="Add a subject" />
         </div>
@@ -638,7 +638,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
         </div>
 
         {/* Action bar — Discard left, Schedule + Send right */}
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/30 flex-shrink-0">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_30%,transparent)] flex-shrink-0">
           <div className="flex items-center gap-1 min-w-0">
             <button onClick={onClose} className="h-9 px-3 rounded-lg text-strong font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">Discard</button>
             <SignatureButton available={sig.available} on={sig.on} onToggle={sig.toggle} />
@@ -838,7 +838,7 @@ function CustomCalendar({ selected, onSelect }: { selected: Date | null; onSelec
                 isSelected
                   ? 'bg-[var(--indigo)] text-[var(--bg-app)] font-semibold shadow-sm'
                   : isToday
-                    ? 'font-semibold text-[var(--indigo-text)] hover:bg-[var(--indigo)]/10'
+                    ? 'font-semibold text-[var(--indigo-text)] hover:bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)]'
                     : !cell.current
                       ? 'text-[var(--text-tertiary)]'
                       : disabled
@@ -1043,7 +1043,7 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
             </button>
           )}
           {view === 'presets' && (
-            <div className="w-7 h-7 rounded-lg bg-[var(--indigo)]/10 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] flex items-center justify-center">
               <CalendarClock className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
             </div>
           )}
@@ -1070,7 +1070,7 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
                   onClick={() => onSchedule(p.date.toISOString())}
                   className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[var(--bg-hover)] active:bg-[var(--bg-active)] transition-colors flex items-center gap-3 group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] group-hover:bg-[var(--indigo)]/10 flex items-center justify-center transition-colors border border-[var(--border-subtle)] group-hover:border-[var(--indigo)]/20">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] group-hover:bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] flex items-center justify-center transition-colors border border-[var(--border-subtle)] group-hover:border-[color:color-mix(in_srgb,var(--indigo)_20%,transparent)]">
                     <Icon className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--indigo-text)] transition-colors" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -1088,7 +1088,7 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
               onClick={() => setView('calendar')}
               className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[var(--bg-hover)] active:bg-[var(--bg-active)] transition-colors flex items-center gap-3 group"
             >
-              <div className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] group-hover:bg-[var(--indigo)]/10 flex items-center justify-center transition-colors border border-[var(--border-subtle)] group-hover:border-[var(--indigo)]/20">
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] group-hover:bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] flex items-center justify-center transition-colors border border-[var(--border-subtle)] group-hover:border-[color:color-mix(in_srgb,var(--indigo)_20%,transparent)]">
                 <Calendar className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--indigo-text)] transition-colors" />
               </div>
               <div className="flex-1">
@@ -1303,7 +1303,7 @@ function TimelineMessage({ msg, threadSubject, threadCampaign, isCurrent, expand
           onClick={onToggle}
           aria-expanded={expanded}
           className={cn(
-            'w-full flex items-start gap-3 text-left px-4 transition-colors hover:bg-[var(--bg-hover)]/50',
+            'w-full flex items-start gap-3 text-left px-4 transition-colors hover:bg-[color:color-mix(in_srgb,var(--bg-hover)_50%,transparent)]',
             expanded ? 'pt-3.5 pb-3' : 'py-2.5',
           )}
         >
@@ -1787,7 +1787,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
       {open ? (
         <form
           onSubmit={(e) => { e.preventDefault(); if (title.trim()) create.mutate(); }}
-          className={cn('rounded-xl border border-[var(--indigo)]/40 bg-[var(--bg-surface)] p-3 space-y-2.5 shadow-[var(--shadow-sm)]', deals.length > 0 && 'mt-2')}
+          className={cn('rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] bg-[var(--bg-surface)] p-3 space-y-2.5 shadow-[var(--shadow-sm)]', deals.length > 0 && 'mt-2')}
         >
           <div>
             <label htmlFor="inbox-deal-name" className="block text-micro font-medium text-[var(--text-tertiary)] mb-1">Deal name</label>
@@ -1834,7 +1834,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
           </div>
 
           {/* Say what gets attached, before it happens rather than after. */}
-          <div className="rounded-lg bg-[var(--bg-elevated)]/60 px-2 py-1.5 space-y-0.5">
+          <div className="rounded-lg bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] px-2 py-1.5 space-y-0.5">
             <p className="text-micro text-[var(--text-tertiary)]">Links automatically</p>
             {leadName && (
               <p className="text-micro text-[var(--text-secondary)] truncate">
@@ -1870,7 +1870,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
       ) : deals.length === 0 && !isLoading ? (
         <button
           onClick={startCreate}
-          className="group w-full flex items-center gap-2.5 rounded-xl border border-dashed border-[var(--border-default)] px-3 py-2.5 text-left hover:border-[var(--indigo)]/50 hover:bg-[var(--indigo-subtle)] transition-colors"
+          className="group w-full flex items-center gap-2.5 rounded-xl border border-dashed border-[var(--border-default)] px-3 py-2.5 text-left hover:border-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)] hover:bg-[var(--indigo-subtle)] transition-colors"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-elevated)] group-hover:bg-[var(--bg-surface)] transition-colors">
             <Plus className="h-3.5 w-3.5 text-[var(--text-tertiary)] group-hover:text-[var(--indigo-text)]" />
@@ -2091,7 +2091,7 @@ function ScheduledEmailsPanel({ onCancel, onReschedule }: {
         <div className="flex items-center gap-2 mb-4">
           <Clock className="h-5 w-5 text-[var(--indigo-text)]" />
           <h2 className="text-title font-semibold text-[var(--text-primary)]">Scheduled emails</h2>
-          <span className="text-body font-medium px-2 py-0.5 rounded-full bg-[var(--indigo)]/10 text-[var(--indigo-text)]">{emails.length}</span>
+          <span className="text-body font-medium px-2 py-0.5 rounded-full bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] text-[var(--indigo-text)]">{emails.length}</span>
         </div>
         {emails.map((email: any) => {
           const scheduledDate = new Date(email.scheduled_at);
@@ -2108,7 +2108,7 @@ function ScheduledEmailsPanel({ onCancel, onReschedule }: {
             >
               <div className="flex items-start gap-3 p-4">
                 <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border ${
-                  failed ? 'bg-red-500/10 border-red-500/20' : 'bg-[var(--indigo)]/10 border-[var(--indigo)]/20'
+                  failed ? 'bg-red-500/10 border-red-500/20' : 'bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] border-[color:color-mix(in_srgb,var(--indigo)_20%,transparent)]'
                 }`}>
                   {failed
                     ? <AlertTriangle className="h-4 w-4 text-red-500" />
@@ -2119,7 +2119,7 @@ function ScheduledEmailsPanel({ onCancel, onReschedule }: {
                     <span className="text-strong font-semibold text-[var(--text-primary)]">To: {email.to_email}</span>
                     <span className={`text-micro font-medium px-1.5 py-0.5 rounded-full ${
                       failed ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                        : isPast ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-[var(--indigo)]/10 text-[var(--indigo-text)]'
+                        : isPast ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] text-[var(--indigo-text)]'
                     }`}>
                       {failed ? 'Did not send' : isPast ? 'Sending soon...' : 'Scheduled'}
                     </span>
@@ -3853,7 +3853,7 @@ export function InboxPage() {
                           autoFocus={replyMode === 'reply'}
                         />
                         {replyMode === 'forward' && (
-                          <div className="mx-5 mb-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 overflow-hidden">
+                          <div className="mx-5 mb-3 rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)] overflow-hidden">
                             <div className="px-3.5 py-2.5">
                               <p className="text-micro font-semibold text-[var(--text-tertiary)] mb-1.5">Forwarded message</p>
                               <div className="text-caption text-[var(--text-tertiary)] space-y-0.5">
@@ -3876,7 +3876,7 @@ export function InboxPage() {
 
                       {/* Action bar: Relay, then formatting and what goes with
                           the mail, then Send. One row, on a quiet tint. */}
-                      <div className="flex-shrink-0 flex flex-wrap items-center gap-1 px-2 sm:px-2.5 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-app)]/60 rounded-b-2xl">
+                      <div className="flex-shrink-0 flex flex-wrap items-center gap-1 px-2 sm:px-2.5 py-2 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-app)_60%,transparent)] rounded-b-2xl">
                         {replyMode === 'reply' && (
                           <button
                             type="button"
@@ -4134,7 +4134,7 @@ export function InboxPage() {
                 value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
                 placeholder="Search…"
-                className="w-full sm:w-[180px] sm:focus:w-[240px] pl-8 pr-7 h-8 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
+                className="w-full sm:w-[180px] sm:focus:w-[240px] pl-8 pr-7 h-8 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] transition-all"
               />
               {search && (
                 <button aria-label="Clear search" type="button" onClick={() => { setSearch(''); setSearchInput(''); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-[var(--bg-hover)]">
@@ -4527,7 +4527,7 @@ export function InboxPage() {
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectMessage(msg); } }}
                       className={cn(
                         'group relative w-full min-w-0 overflow-hidden text-left flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:py-0 sm:h-[40px] border-b border-[var(--border-subtle)] transition-colors cursor-pointer',
-                        isPicked ? 'bg-[var(--indigo-subtle)]/60' : isSelected ? 'bg-[var(--indigo-subtle)]' : 'hover:bg-[var(--bg-hover)]'
+                        isPicked ? 'bg-[color:color-mix(in_srgb,var(--indigo-subtle)_60%,transparent)]' : isSelected ? 'bg-[var(--indigo-subtle)]' : 'hover:bg-[var(--bg-hover)]'
                       )}
                     >
                       {/* Pick, for deciding about a stack of these at once.

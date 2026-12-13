@@ -122,7 +122,7 @@ export function CompanySearch({ onFindPeople, onOpen, icypeas = false }: { onFin
 
       <div className="min-w-0 space-y-3">
         {selected.size > 0 && (
-          <div className="flex items-center gap-2.5 rounded-lg border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)] px-3 py-2">
+          <div className="flex items-center gap-2.5 rounded-lg border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] px-3 py-2">
             <span className="text-body font-medium text-[var(--text-primary)]">{selected.size} selected</span>
             <span className="flex-1" />
             <Button size="sm" variant="secondary" onClick={() => setSelected(new Set())}>Clear</Button>

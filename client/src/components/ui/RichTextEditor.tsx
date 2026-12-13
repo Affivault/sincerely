@@ -92,7 +92,7 @@ function EditorPlaceholder({ minHeight = '200px', bare = false }: { minHeight?: 
     >
       <div className={`flex items-center gap-1.5 px-2 py-1.5 ${
         bare
-          ? 'border-b border-[var(--border-subtle)]/60'
+          ? 'border-b border-[color:color-mix(in_srgb,var(--border-subtle)_60%,transparent)]'
           : 'border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
       }`}>
         {/* Eleven stubs, the eleven toolbar buttons. The strip is the same

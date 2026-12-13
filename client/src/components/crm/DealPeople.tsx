@@ -103,7 +103,7 @@ function AddParticipant({
   const options = (results?.data || []).filter((c: any) => !excludeIds.has(c.id));
 
   return (
-    <div className="rounded-lg border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)]/40 p-2.5">
+    <div className="rounded-lg border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)] p-2.5">
       <div className="mb-2 flex items-center gap-2">
         <Search className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />
         <input

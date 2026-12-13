@@ -614,7 +614,7 @@ function FlowNode({
                           ? { condition_field: field, condition_operator: ConditionOperator.IsTrue }
                           : { condition_field: field });
                       }}
-                      className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/20"
+                      className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--text-primary)_20%,transparent)]"
                     >
                       <option value="">Select field...</option>
                       {conditionFieldOptions.map((opt) => (
@@ -629,7 +629,7 @@ function FlowNode({
                         aria-label="Operator"
                         value={step.condition_operator || ''}
                         onChange={(e) => onUpdate({ condition_operator: (e.target.value || undefined) as ConditionOperator | undefined })}
-                        className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/20"
+                        className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--text-primary)_20%,transparent)]"
                       >
                         <option value="">Select...</option>
                         {conditionOperatorOptions.map((opt) => (
@@ -646,7 +646,7 @@ function FlowNode({
                         onChange={(e) => onUpdate({ condition_value: e.target.value })}
                         placeholder={BOOLEAN_FIELDS.has(step.condition_field || '') ? 'Not needed' : 'e.g., interested'}
                         disabled={BOOLEAN_FIELDS.has(step.condition_field || '') && (step.condition_operator === ConditionOperator.IsTrue || step.condition_operator === ConditionOperator.IsFalse)}
-                        className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/20 disabled:opacity-50"
+                        className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--text-primary)_20%,transparent)] disabled:opacity-50"
                       />
                     </div>
                   </div>
@@ -690,7 +690,7 @@ function FlowNode({
                       value={step.webhook_event || ''}
                       onChange={(e) => onUpdate({ webhook_event: e.target.value })}
                       placeholder="e.g., payment.completed"
-                      className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/20"
+                      className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--text-primary)_20%,transparent)]"
                     />
                   </div>
                   <div>
@@ -702,7 +702,7 @@ function FlowNode({
                       max="720"
                       value={step.webhook_timeout_hours || 72}
                       onChange={(e) => onUpdate({ webhook_timeout_hours: parseInt(e.target.value) || 72 })}
-                      className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/20"
+                      className="w-full h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-strong focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--text-primary)_20%,transparent)]"
                     />
                     <p className="text-body text-[var(--text-tertiary)] mt-1">Contact proceeds to next step after timeout if webhook not received.</p>
                   </div>

@@ -201,17 +201,27 @@ function Row({
               </span>
               <span className="block text-micro text-[var(--text-tertiary)]">today</span>
             </span>
-            <span className="w-14">
-              {score === null ? (
+            {score === null ? (
+              <span className="w-14">
                 <span className="block text-body text-[var(--text-tertiary)]">—</span>
-              ) : (
-                <span className={cn(
-                  'block text-body tabular font-medium',
-                  score >= 80 ? 'text-[var(--text-secondary)]' : 'text-amber-600 dark:text-amber-400',
-                )}>{score}%</span>
-              )}
-              <span className="block text-micro text-[var(--text-tertiary)]">health</span>
-            </span>
+                <span className="block text-micro text-[var(--text-tertiary)]">health</span>
+              </span>
+            ) : (
+              // A ring, green from 85, amber from 70, red below.
+              <span className="flex w-14 items-center justify-end" title={`Health ${score}%`} data-health-ring>
+                <span className="relative flex h-9 w-9 items-center justify-center">
+                  <svg viewBox="0 0 36 36" className="absolute inset-0 h-9 w-9 -rotate-90" aria-hidden>
+                    <circle cx="18" cy="18" r="15" fill="none" strokeWidth="3" className="stroke-[var(--bg-elevated)]" />
+                    <circle
+                      cx="18" cy="18" r="15" fill="none" strokeWidth="3" strokeLinecap="round"
+                      strokeDasharray={`${(Math.max(0, Math.min(100, score)) / 100) * 94.25} 94.25`}
+                      className={score >= 85 ? 'stroke-emerald-500' : score >= 70 ? 'stroke-amber-500' : 'stroke-rose-500'}
+                    />
+                  </svg>
+                  <span className="text-micro font-semibold tabular text-[var(--text-primary)]">{score}</span>
+                </span>
+              </span>
+            )}
           </span>
 
           <ChevronRight className="h-4 w-4 flex-shrink-0 text-[var(--text-tertiary)]" />

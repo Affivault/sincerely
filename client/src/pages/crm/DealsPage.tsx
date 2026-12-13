@@ -575,7 +575,7 @@ function PipelineBoard({
                     ? 'border-emerald-500/25 bg-emerald-500/5'
                     : col.kind === 'lost'
                       ? 'border-rose-500/25 bg-rose-500/5'
-                      : 'border-transparent bg-[var(--bg-app)] dark:bg-[var(--bg-elevated)]/60',
+                      : 'border-transparent bg-[var(--bg-app)] dark:bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]',
               )}
             >
               {/* Outside the scroll area, so the stage, its count and its
@@ -1129,7 +1129,7 @@ export function DealsPage() {
       {/* Bulk bar. Only present when something is selected, so it costs no
           height the rest of the time. */}
       {selected.size > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)] px-3 py-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)] px-3 py-2">
           <span className="text-body font-semibold text-[var(--text-primary)]">
             {selected.size} selected
           </span>

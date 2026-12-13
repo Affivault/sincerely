@@ -291,7 +291,7 @@ function ScheduleEditor({ initial, onCancel, onSave, loading }: {
   };
 
   return (
-    <div className="bg-[var(--bg-surface)] border-2 border-[var(--indigo)]/30 rounded-xl p-4">
+    <div className="bg-[var(--bg-surface)] border-2 border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)] rounded-xl p-4">
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-semibold text-[var(--text-primary)]">{initial ? 'Edit schedule' : 'New schedule'}</h2>
         <button onClick={onCancel} aria-label="Close" title="Close" className="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--text-tertiary)]">

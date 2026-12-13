@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { contactsApi, listsApi, tagsApi, type BulkImportResult, type ImportPreflight } from '../../api/contacts.api';
 import { importsApi } from '../../api/imports.api';
 import { cn } from '../../lib/utils';
-import { ArrowLeft, Upload, FileText, X, Check, AlertTriangle, ArrowRight, Users, Loader2, CheckCircle2, XCircle, Eye, FolderOpen, RotateCcw, Download, AlertCircle, MailCheck, Plus, SlidersHorizontal, ChevronDown, Sparkles, Send, ClipboardPaste, Building2, User, Tag as TagIcon, Undo2, Bookmark, MailX, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Upload, FileText, X, Check, AlertTriangle, ArrowRight, Users, Loader2, CheckCircle2, XCircle, Eye, FolderOpen, RotateCcw, Download, AlertCircle, MailCheck, Plus, SlidersHorizontal, ChevronDown, Sparkles, Send, ClipboardPaste, Building2, User, Tag as TagIcon, Undo2, Bookmark, MailX, RefreshCw, FileSpreadsheet, Columns3, ShieldCheck, SearchCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { blockedProps, BLOCKED_CLASS } from '../../lib/blockedAction';
 import { downloadCsv, csvDate } from '../../lib/csv';
@@ -682,8 +682,10 @@ export function BulkImportPage() {
                 >
                   {done ? (
                     <Check className="h-3 w-3" strokeWidth={3} />
+                  ) : current && s.id === 'importing' ? (
+                    <Icon className="h-3 w-3 animate-spin" />
                   ) : (
-                    <Icon className={cn('h-3 w-3', current && s.id === 'importing' && 'animate-spin')} />
+                    <span className="text-micro font-bold tabular-nums">{i + 1}</span>
                   )}
                 </span>
                 <span className={cn(
@@ -694,7 +696,7 @@ export function BulkImportPage() {
                 </span>
                 {i < stepConfig.length - 1 && (
                   <div className={cn(
-                    'h-px w-6 transition-colors',
+                    'h-0.5 w-8 rounded-full transition-colors',
                     i < currentStepIdx ? 'bg-emerald-500/40' : 'bg-[var(--border-subtle)]'
                   )} />
                 )}
@@ -717,8 +719,8 @@ export function BulkImportPage() {
             className={cn(
               'relative flex flex-col items-center justify-center min-h-[260px] rounded-2xl border-2 border-dashed cursor-pointer transition-all p-8 text-center',
               isDragging
-                ? 'border-[var(--indigo)] bg-[var(--indigo)]/5 scale-[1.005]'
-                : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)]'
+                ? 'border-[var(--indigo)] bg-[var(--indigo-subtle)] scale-[1.005]'
+                : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[rgba(90,107,212,0.55)] hover:bg-[var(--indigo-subtle)]'
             )}
           >
             <input
@@ -732,7 +734,7 @@ export function BulkImportPage() {
               'flex h-14 w-14 items-center justify-center rounded-2xl mb-4 transition-all',
               isDragging
                 ? 'bg-[var(--indigo)] text-white scale-110'
-                : 'bg-[var(--indigo)]/10 text-[var(--indigo-text)]'
+                : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.2)]'
             )}>
               {parsing ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6" strokeWidth={1.5} />}
             </span>
@@ -770,7 +772,7 @@ export function BulkImportPage() {
                   onChange={(e) => setPasteText(e.target.value)}
                   rows={6}
                   placeholder={'Email\tFirst name\tCompany\nada@analytical.io\tAda\tAnalytical'}
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 font-mono text-caption text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 font-mono text-caption text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
                 />
                 <div className="flex justify-end">
                   <button type="button" onClick={handlePaste} disabled={!pasteText.trim()} className="btn-primary">
@@ -784,7 +786,9 @@ export function BulkImportPage() {
 
           {/* A sheet the team keeps adding to: synced on a schedule instead. */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3" data-sheet-sync-entry>
-            <RefreshCw className="h-4 w-4 text-[var(--indigo-text)] flex-shrink-0" />
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/[0.12] text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:text-emerald-400">
+              <FileSpreadsheet className="h-4 w-4" />
+            </span>
             <span className="flex-1 min-w-[220px]">
               <span className="block text-body font-medium text-[var(--text-primary)]">Keep a Google Sheet in sync</span>
               <span className="block text-caption text-[var(--text-tertiary)]">New rows come in by themselves, every few hours, with this mapping saved.</span>
@@ -813,23 +817,20 @@ export function BulkImportPage() {
             <p className="text-caption font-bold text-[var(--text-tertiary)] mb-2.5">
               No need to tidy the file first
             </p>
-            <ul className="space-y-1.5 text-body text-[var(--text-secondary)]">
-              <li className="flex items-start gap-2">
-                <Check className="h-3.5 w-3.5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                <span>Columns are matched by name and by what is in them - person, company, LinkedIn, location, tags.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-3.5 w-3.5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                <span>Anything unrecognised is kept as a custom field, never dropped. Repeated and bookkeeping columns are skipped.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-3.5 w-3.5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                <span>People without an email can be searched for, and anyone left out comes back as a file you can fix and re-upload.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-3.5 w-3.5 text-emerald-500 mt-0.5 flex-shrink-0" />
-                <span>People already here are matched by email - you choose whether the file fills blanks, updates them, or leaves them alone.</span>
-              </li>
+            <ul className="grid gap-2.5 sm:grid-cols-2">
+              {[
+                { icon: Columns3, text: 'Columns are matched by name and by what is in them - person, company, LinkedIn, location, tags.' },
+                { icon: ShieldCheck, text: 'Anything unrecognised is kept as a custom field, never dropped. Repeated and bookkeeping columns are skipped.' },
+                { icon: SearchCheck, text: 'People without an email can be searched for, and anyone left out comes back as a file you can fix and re-upload.' },
+                { icon: Users, text: 'People already here are matched by email - you choose whether the file fills blanks, updates them, or leaves them alone.' },
+              ].map(({ icon: ItemIcon, text }) => (
+                <li key={text} className="flex items-start gap-2.5 rounded-lg bg-[var(--bg-app)] p-3">
+                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-400">
+                    <ItemIcon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="text-body text-[var(--text-secondary)]">{text}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -857,7 +858,7 @@ export function BulkImportPage() {
           </div>
 
           {usingTemplate && (
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-[var(--indigo)]/25 bg-[var(--indigo-subtle)]" data-import-template>
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] bg-[var(--indigo-subtle)]" data-import-template>
               <Bookmark className="h-4 w-4 text-[var(--indigo-text)] flex-shrink-0" />
               <p className="flex-1 text-body text-[var(--text-primary)]">Using the column choices from the last time you imported a file like this.</p>
               <button
@@ -1011,7 +1012,7 @@ export function BulkImportPage() {
               </span>
               <span className="relative inline-flex items-center flex-shrink-0 mt-0.5">
                 <input type="checkbox" checked={keepHeld} onChange={(e) => setKeepHeld(e.target.checked)} className="peer sr-only" aria-label="Keep people without an email" />
-                <span className="h-5 w-9 rounded-full bg-[var(--border-strong)] transition-colors peer-checked:bg-[var(--indigo)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--indigo)]/30" />
+                <span className="h-5 w-9 rounded-full bg-[var(--border-strong)] transition-colors peer-checked:bg-[var(--indigo)] peer-focus-visible:ring-2 peer-focus-visible:ring-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)]" />
                 <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" />
               </span>
             </label>
@@ -1061,7 +1062,7 @@ export function BulkImportPage() {
                             'flex-1 min-w-0 h-8 px-2.5 rounded-md border bg-[var(--bg-elevated)] text-body text-[var(--text-primary)] outline-none transition-all',
                             isDuplicate ? 'border-rose-500/50 focus:ring-2 focus:ring-rose-500/20'
                               : isEmail   ? 'border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/20'
-                                          : 'border-[var(--border-subtle)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15'
+                                          : 'border-[var(--border-subtle)] focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]'
                           )}
                         >
                           {IMPORT_TARGET_GROUPS.map((g) => (
@@ -1217,7 +1218,7 @@ export function BulkImportPage() {
                     <select aria-label="List to add contacts to"
                       value={targetListId}
                       onChange={(e) => setTargetListId(e.target.value)}
-                      className="w-full h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15 transition-all"
+                      className="w-full h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] outline-none focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] transition-all"
                     >
                       <option value="">{importAs === 'contact' ? 'Choose a contact list…' : 'Choose a lead list…'}</option>
                       {kindLists.map((l) => (
@@ -1267,7 +1268,7 @@ export function BulkImportPage() {
                       placeholder="e.g. Q3 logistics leads"
                       maxLength={80}
                       className={cn(
-                        'w-full h-9 px-3 rounded-lg border bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-all focus:ring-2 focus:ring-[var(--indigo)]/15',
+                        'w-full h-9 px-3 rounded-lg border bg-[var(--bg-elevated)] text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-all focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]',
                         duplicateListName ? 'border-amber-500/50 focus:border-amber-500' : 'border-[var(--border-subtle)] focus:border-[var(--indigo)]'
                       )}
                     />

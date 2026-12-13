@@ -460,7 +460,7 @@ export function DomainDetailPanel({
 
       {/* Setup steps — only while unverified */}
       {!domain.is_verified && (
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] p-3.5">
           <div className="flex items-start gap-2.5">
             <HelpCircle className="h-4 w-4 text-[var(--indigo-text)] mt-0.5 shrink-0" />
             <div className="text-body text-[var(--text-secondary)] min-w-0">
@@ -738,7 +738,7 @@ export function DomainsPage() {
 
               {/* Expanded detail */}
               {expandedId === domain.id && (
-                <div className="border-t border-[var(--border-subtle)] p-4 bg-[var(--bg-elevated)]/40">
+                <div className="border-t border-[var(--border-subtle)] p-4 bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)]">
                   <DomainDetailPanel domain={domain} onClose={() => setExpandedId(null)} />
                 </div>
               )}

@@ -45,7 +45,7 @@ const KIND_TONE: Record<SignalKind, string> = {
 
 const STRENGTH: Record<number, { label: string; cls: string }> = {
   3: { label: 'Strong', cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400' },
-  2: { label: 'Good', cls: 'bg-[var(--indigo)]/10 text-[var(--indigo-text)]' },
+  2: { label: 'Good', cls: 'bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] text-[var(--indigo-text)]' },
   1: { label: 'Worth a look', cls: 'bg-[var(--bg-app)] text-[var(--text-tertiary)]' },
 };
 
@@ -163,7 +163,15 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-[var(--text-tertiary)]">
             <span className="font-medium">{SIGNAL_KIND_LABELS[m.kind]}</span>
-            <span className={`rounded-full px-2 py-0.5 font-medium ${strength.cls}`}>{strength.label}</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium ${strength.cls}`} data-strength={m.strength}>
+              {/* Strength as a three-step meter beside the word. */}
+              <span className="inline-flex items-end gap-px" aria-hidden>
+                {[1, 2, 3].map((k) => (
+                  <span key={k} className={`w-[3px] rounded-sm bg-current ${k <= (m.strength || 2) ? '' : 'opacity-25'}`} style={{ height: `${4 + k * 2}px` }} />
+                ))}
+              </span>
+              {strength.label}
+            </span>
             <span>{formatRelativeTime(m.occurred_at)}</span>
             {m.company && (
               <Link to={`/companies/${m.company.id}`} className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:underline">
@@ -201,7 +209,7 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
                         role="radio"
                         aria-checked={p.id === pick}
                         onClick={() => setPick(p.id)}
-                        className={`rounded-full border px-2.5 py-1 text-caption font-medium transition-colors ${p.id === pick ? 'border-[var(--indigo)] bg-[var(--indigo)]/10 text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                        className={`rounded-full border px-2.5 py-1 text-caption font-medium transition-colors ${p.id === pick ? 'border-[var(--indigo)] bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] text-[var(--indigo-text)]' : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                       >
                         {who(p)}{p.title ? ` · ${p.title}` : ''}
                       </button>
@@ -300,7 +308,7 @@ function WatchSettings({ data }: { data: MomentsResponse }) {
           <p className="mb-2 text-caption font-medium text-[var(--text-secondary)]">Tell me when a company is…</p>
           <div className="flex flex-wrap gap-1.5">
             {s.topics.map((t, i) => (
-              <span key={t.label} className={`inline-flex items-center gap-1 rounded-full border text-caption font-medium ${t.on ? 'border-[var(--indigo)]/40 bg-[var(--indigo)]/8 text-[var(--text-primary)]' : 'border-[var(--border-subtle)] text-[var(--text-tertiary)] line-through'}`}>
+              <span key={t.label} className={`inline-flex items-center gap-1 rounded-full border text-caption font-medium ${t.on ? 'border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo)_8%,transparent)] text-[var(--text-primary)]' : 'border-[var(--border-subtle)] text-[var(--text-tertiary)] line-through'}`}>
                 <button type="button" className="py-1 pl-2.5" onClick={() => setTopics(s.topics.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))} aria-pressed={t.on}>
                   {t.on && <Check className="mr-1 inline h-3 w-3" />}{t.label}
                 </button>

@@ -123,7 +123,7 @@ export function EnrolResultDialog({
                 </button>
 
                 {isOpen && people.length > 0 && (
-                  <ul className="max-h-52 overflow-y-auto border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 px-3.5 py-2">
+                  <ul className="max-h-52 overflow-y-auto border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] px-3.5 py-2">
                     {people.map((person) => (
                       <li
                         key={person.contact_id}

@@ -12,7 +12,7 @@ import {
   ActivityModal, TASK_TYPE_ICON, TASK_TYPE_TONE, PRIORITY_TONE,
   dueLabel, DUE_TONE, startOfDay,
 } from '../../components/crm/CrmPrimitives';
-import { CheckSquare, Handshake, User, ListTodo, Check, Linkedin, Copy, ArrowRight } from 'lucide-react';
+import { CheckSquare, Handshake, User, ListTodo, Check, Linkedin, Copy, ArrowRight, Flag } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { CrmTask, TaskType } from '@lemlist/shared';
 import { TASK_TYPES, isLinkedinStep } from '@lemlist/shared';
@@ -117,7 +117,7 @@ function LinkedinTaskActions({ task }: { task: CrmTask }) {
         <button
           onClick={copy}
           title={payload}
-          className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-micro font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors"
+          className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-micro font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors"
         >
           {copied ? <Check className="h-3 w-3 text-[var(--success)]" /> : <Copy className="h-3 w-3" />}
           {copied ? 'Copied' : 'Copy message'}
@@ -169,14 +169,20 @@ function TaskRow({ task, onEdit, onToggle, onSnooze }: {
 
       <div className="flex-1 min-w-0">
         {/* The row opens on a mouse click anywhere; the title is the keyboard path. */}
-        <p className={cn('text-strong font-medium text-[var(--text-primary)] truncate', task.is_done && 'line-through')}>
+        <p className={cn('flex min-w-0 items-center gap-1.5 text-strong font-medium text-[var(--text-primary)]', task.is_done && 'line-through')}>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEdit(task); }}
-            className="max-w-full truncate rounded text-left"
+            className="min-w-0 truncate rounded text-left"
           >
             {task.title}
           </button>
+          {/* Priority as a flag beside the title, where the eye already is. */}
+          {task.priority !== 'normal' && (
+            <span className={cn('inline-flex h-5 flex-shrink-0 items-center gap-0.5 rounded-full border px-1.5 text-micro font-semibold capitalize no-underline', PRIORITY_TONE[task.priority])}>
+              <Flag className="h-2.5 w-2.5" fill={task.priority === 'high' ? 'currentColor' : 'none'} />{task.priority}
+            </span>
+          )}
         </p>
         <div className="flex items-center gap-2 mt-0.5 text-caption text-[var(--text-tertiary)]">
           {/* A LinkedIn step closed without being done (they replied, it was
@@ -225,17 +231,12 @@ function TaskRow({ task, onEdit, onToggle, onSnooze }: {
         <button
           onClick={(e) => { e.stopPropagation(); onSnooze(task); }}
           title="Push to tomorrow"
-          className="hidden sm:inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-micro font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors flex-shrink-0"
+          className="hidden sm:inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-micro font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors flex-shrink-0"
         >
           <ArrowRight className="h-3 w-3" /> Tomorrow
         </button>
       )}
 
-      {task.priority !== 'normal' && (
-        <span className={cn('hidden sm:inline-flex items-center h-5 px-2 rounded-full border text-micro font-semibold capitalize flex-shrink-0', PRIORITY_TONE[task.priority])}>
-          {task.priority}
-        </span>
-      )}
     </div>
   );
 }

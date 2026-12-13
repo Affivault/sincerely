@@ -152,7 +152,7 @@ export function ContactPicker({
     return (
       <div>
         <p className="block text-body font-medium text-[var(--text-secondary)] mb-1">{label}</p>
-        <div className="flex items-center gap-2.5 rounded-lg border border-[var(--indigo)]/30 bg-[var(--indigo-subtle)]/40 px-2.5 h-10">
+        <div className="flex items-center gap-2.5 rounded-lg border border-[color:color-mix(in_srgb,var(--indigo)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)] px-2.5 h-10">
           <Avatar name={contactName} email={contactEmail || ''} size="md" />
           <div className="flex-1 min-w-0 leading-tight">
             <p className="text-body font-medium text-[var(--text-primary)] truncate">{contactName || contactEmail}</p>

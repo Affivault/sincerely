@@ -21,7 +21,7 @@ import { DEAL_STAGES, type CompanyActivity, formatDate, formatMoney } from '@lem
 import {
   ArrowLeft, Building2, Users, Handshake, Globe, MapPin, Factory, Linkedin,
   Mail, StickyNote, CalendarDays, ListTodo, ArrowUpRight, ArrowDownLeft,
-  Trash2, Plus, ExternalLink, Phone,
+  Trash2, Plus, ExternalLink, Phone, TrendingUp, Trophy, Activity,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -53,11 +53,23 @@ const KIND_META: Record<StreamItem['kind'], { icon: typeof Mail; tone: string; l
   task:        { icon: ListTodo,      tone: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]',    label: 'Activity' },
 };
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+const STAT_TONE = {
+  neutral: { tile: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]', value: 'text-[var(--text-primary)]' },
+  brand: { tile: 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]', value: 'text-[var(--indigo-text)]' },
+  positive: { tile: 'bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-400', value: 'text-emerald-700 dark:text-emerald-400' },
+} as const;
+
+function Stat({ label, value, sub, icon: Icon, tone = 'neutral' }: {
+  label: string; value: string; sub?: string; icon?: React.ElementType; tone?: keyof typeof STAT_TONE;
+}) {
+  const t = STAT_TONE[tone];
   return (
     <div className="px-4 py-3.5">
-      <p className="text-caption font-medium text-[var(--text-tertiary)]">{label}</p>
-      <p className="mt-1.5 text-title font-medium text-[var(--text-primary)] tabular leading-none truncate">{value}</p>
+      <p className="flex items-center gap-1.5 text-caption font-medium text-[var(--text-tertiary)]">
+        {Icon && <span className={`flex h-5 w-5 items-center justify-center rounded-md ${t.tile}`}><Icon className="h-3 w-3" /></span>}
+        {label}
+      </p>
+      <p className={`mt-2 text-title font-semibold tabular leading-none truncate ${t.value}`}>{value}</p>
       {sub && <p className="mt-1.5 text-caption text-[var(--text-tertiary)]">{sub}</p>}
     </div>
   );
@@ -250,9 +262,27 @@ export function CompanyDetailPage() {
                 onSave={(next) => save({ name: next })}
               />
             </h1>
-            <p className="text-body text-[var(--text-secondary)] truncate">
-              {[company.industry, company.location].filter(Boolean).join(' · ') || company.domain || 'No details yet'}
-            </p>
+            {/* Domain, industry and place as chips, so the account reads at a glance. */}
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {company.domain && (
+                <a href={website || undefined} target="_blank" rel="noreferrer" className="inline-flex h-6 items-center gap-1 rounded-full bg-[var(--indigo-subtle)] px-2 text-caption font-medium text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.2)] hover:ring-[rgba(90,107,212,0.45)]">
+                  <Globe className="h-3 w-3" />{company.domain}
+                </a>
+              )}
+              {company.industry && (
+                <span className="inline-flex h-6 items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2 text-caption font-medium text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]">
+                  <Factory className="h-3 w-3" />{company.industry}
+                </span>
+              )}
+              {company.location && (
+                <span className="inline-flex h-6 items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2 text-caption font-medium text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-subtle)]">
+                  <MapPin className="h-3 w-3" />{company.location}
+                </span>
+              )}
+              {!company.domain && !company.industry && !company.location && (
+                <span className="text-body text-[var(--text-tertiary)]">No details yet</span>
+              )}
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -273,13 +303,14 @@ export function CompanyDetailPage() {
 
       <div className="fact-strip grid-cols-2 lg:grid-cols-4">
         <Stat
+          icon={Users}
           label="People"
           value={String(contacts.length)}
           sub={`${company.crm_count ?? contacts.filter((c: any) => c.lifecycle && c.lifecycle !== 'prospect').length} in CRM · ${company.lead_count ?? contacts.filter((c: any) => (c.lifecycle || 'prospect') === 'prospect').length} leads`}
         />
-        <Stat label="Open pipeline" value={money(open.reduce((s: number, d: any) => s + (Number(d.value) || 0), 0))} sub={`${open.length} open`} />
-        <Stat label="Won" value={money(won.reduce((s: number, d: any) => s + (Number(d.value) || 0), 0))} sub={`${won.length} closed`} />
-        <Stat label="Activity" value={String(stream.length)} sub="emails, notes & meetings" />
+        <Stat icon={TrendingUp} tone={open.length ? 'brand' : 'neutral'} label="Open pipeline" value={money(open.reduce((s: number, d: any) => s + (Number(d.value) || 0), 0))} sub={`${open.length} open`} />
+        <Stat icon={Trophy} tone={won.length ? 'positive' : 'neutral'} label="Won" value={money(won.reduce((s: number, d: any) => s + (Number(d.value) || 0), 0))} sub={`${won.length} closed`} />
+        <Stat icon={Activity} label="Activity" value={String(stream.length)} sub="emails, notes & meetings" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -427,7 +458,7 @@ export function CompanyDetailPage() {
                   { key: 'leads', label: 'Leads', hint: 'Still in outbound', people: contacts.filter((c: any) => (c.lifecycle || 'prospect') === 'prospect') },
                 ].filter((group) => group.people.length > 0).map((group) => (
                   <div key={group.key} className="divide-y divide-[var(--border-subtle)]">
-                    <div className="flex items-center gap-2 px-4 pt-3 pb-1.5 bg-[var(--bg-muted)]/40">
+                    <div className="flex items-center gap-2 px-4 pt-3 pb-1.5 bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)]">
                       <span className="text-micro font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">{group.label}</span>
                       <span className="text-micro tabular-nums text-[var(--text-tertiary)]">{group.people.length}</span>
                       <span className="text-micro text-[var(--text-tertiary)]">· {group.hint}</span>
@@ -452,7 +483,7 @@ export function CompanyDetailPage() {
                         </span>
                         <button
                           onClick={() => setWritingTo(writingTo === c.id ? null : c.id)}
-                          className="flex-shrink-0 inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors"
+                          className="flex-shrink-0 inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors"
                         >
                           <Mail className="h-3 w-3" /> Email
                         </button>

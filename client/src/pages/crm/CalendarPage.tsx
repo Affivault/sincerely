@@ -127,7 +127,7 @@ function ItemChip({ item, onOpen, onDragStart, onDragEnd, compact }: {
         onClick={(ev) => { ev.stopPropagation(); onOpen(); }}
         title={`${e.title}${off ? ' · called off' : ''}${e.location ? ` · ${e.location}` : ''}`}
         className={cn(
-          'w-full flex items-center gap-1 px-1.5 py-1 rounded-md bg-[var(--indigo-subtle)] border border-[var(--indigo)]/25 text-left cursor-grab active:cursor-grabbing hover:border-[var(--indigo)]/60 transition-colors',
+          'w-full flex items-center gap-1 px-1.5 py-1 rounded-md bg-[var(--indigo-subtle)] border border-[color:color-mix(in_srgb,var(--indigo)_25%,transparent)] text-left cursor-grab active:cursor-grabbing hover:border-[color:color-mix(in_srgb,var(--indigo)_60%,transparent)] transition-colors',
           off && 'opacity-60',
         )}
       >
@@ -140,7 +140,7 @@ function ItemChip({ item, onOpen, onDragStart, onDragEnd, compact }: {
           off && 'line-through',
         )}>{e.title}</span>
         {!compact && !e.all_day && (
-          <span className="text-micro tabular text-[var(--indigo-text)]/70 flex-shrink-0">{timeOf(item.at)}</span>
+          <span className="text-micro tabular text-[color:color-mix(in_srgb,var(--indigo-text)_70%,transparent)] flex-shrink-0">{timeOf(item.at)}</span>
         )}
       </button>
     );
@@ -576,7 +576,7 @@ export function CalendarPage() {
                       {newDay && (
                         <div className={cn(
                           'flex items-baseline gap-2 px-4 py-2 border-b border-[var(--border-subtle)]',
-                          isToday ? 'bg-[var(--indigo-subtle)]/40' : 'bg-[var(--bg-elevated)]/50',
+                          isToday ? 'bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)]' : 'bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]',
                         )}>
                           <span className={cn('text-body font-semibold', isToday ? 'text-[var(--indigo-text)]' : 'text-[var(--text-primary)]')}>
                             {isToday ? 'Today' : formatLongWeekdayDate(item.at)}
@@ -626,7 +626,7 @@ export function CalendarPage() {
                           <Link
                             to={`/contacts/${contactId}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="hidden sm:inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[var(--indigo)]/40 transition-colors flex-shrink-0"
+                            className="hidden sm:inline-flex items-center gap-1 h-6 px-2 rounded-md border border-[var(--border-subtle)] text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)] hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] transition-colors flex-shrink-0"
                           >
                             Profile
                           </Link>
@@ -686,7 +686,7 @@ export function CalendarPage() {
           ) : (
             <div className="panel overflow-hidden">
               {/* Day-of-week header */}
-              <div className="grid grid-cols-7 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50">
+              <div className="grid grid-cols-7 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]">
                 {DOW.map((d) => (
                   <div key={d} className="px-2 py-2 text-caption font-semibold text-[var(--text-tertiary)] text-center">{d}</div>
                 ))}
@@ -714,8 +714,8 @@ export function CalendarPage() {
                       className={cn(
                         'group relative border-b border-r border-[var(--border-subtle)] p-1.5 cursor-pointer transition-colors',
                         'min-h-[104px]',
-                        !inMonth && 'bg-[var(--bg-elevated)]/40',
-                        isDropTarget ? 'bg-[var(--indigo-subtle)] ring-1 ring-inset ring-[var(--indigo)]/50' : 'hover:bg-[var(--bg-hover)]',
+                        !inMonth && 'bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)]',
+                        isDropTarget ? 'bg-[var(--indigo-subtle)] ring-1 ring-inset ring-[color:color-mix(in_srgb,var(--indigo)_50%,transparent)]' : 'hover:bg-[var(--bg-hover)]',
                       )}
                     >
                       <div className="flex items-center justify-between mb-1">

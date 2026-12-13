@@ -179,7 +179,7 @@ export function PersonalizationDropdown({ onInsert, variant = 'button' }: Person
               aria-label="Search personalizations"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-9 px-3 text-strong rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] focus:border-[var(--border-default)] focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 transition-all"
+              className="w-full h-9 px-3 text-strong rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] focus:border-[var(--border-default)] focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--text-primary)_10%,transparent)] transition-all"
               autoFocus
             />
           </div>

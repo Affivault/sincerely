@@ -230,7 +230,7 @@ export function TodayPanel() {
                     </button>
                   </div>
                   {isOpen && (
-                    <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 px-4 py-3">
+                    <div className="border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)] px-4 py-3">
                       <MeetingBrief eventId={e.id} />
                     </div>
                   )}

@@ -164,7 +164,7 @@ export function HeldPeoplePanel({ listId, lifecycle, search, noun, kind }: {
             const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Unnamed';
             const draft = drafts[p.id] || '';
             return (
-              <li key={p.id} className="group grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-x-6 gap-y-2 px-4 py-3 hover:bg-[var(--bg-hover)]/50 transition-colors">
+              <li key={p.id} className="group grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-x-6 gap-y-2 px-4 py-3 hover:bg-[color:color-mix(in_srgb,var(--bg-hover)_50%,transparent)] transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar name={name} size="sm" />
                   <div className="min-w-0">
@@ -196,7 +196,7 @@ export function HeldPeoplePanel({ listId, lifecycle, search, noun, kind }: {
                       placeholder="name@company.com"
                       value={draft}
                       onChange={(e) => setDrafts((d) => ({ ...d, [p.id]: e.target.value }))}
-                      className="w-full h-8 pl-8 pr-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-colors focus:border-[var(--indigo)] focus:ring-2 focus:ring-[var(--indigo)]/15"
+                      className="w-full h-8 pl-8 pr-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none transition-colors focus:border-[var(--indigo)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)]"
                     />
                   </div>
                   <button
@@ -237,7 +237,7 @@ export function HeldPeoplePanel({ listId, lifecycle, search, noun, kind }: {
       </Refreshing>
 
       {(pages > 1 || rows.length > 1) && (
-        <footer className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 text-caption text-[var(--text-tertiary)]">
+        <footer className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] text-caption text-[var(--text-tertiary)]">
           <button type="button" onClick={() => remove(rows.map((r) => r.id), `these ${rows.length.toLocaleString()} people`)} className="inline-flex items-center gap-1.5 hover:text-rose-600">
             <Trash2 className="h-3 w-3" />
             Delete the {rows.length.toLocaleString()} shown

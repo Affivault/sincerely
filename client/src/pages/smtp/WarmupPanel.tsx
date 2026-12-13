@@ -59,7 +59,7 @@ function ConfigModal({ account, onClose }: { account: WarmupAccountStatus; onClo
           />
           <Input label="Ramp days" type="number" min={1} value={rampDays} onChange={(e) => setRampDays(e.target.value)} hint="To reach target" />
         </div>
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 px-3 py-2.5 text-caption text-[var(--text-tertiary)]">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] px-3 py-2.5 text-caption text-[var(--text-tertiary)]">
           Campaigns from this mailbox are capped to the current ramp allowance until warm-up completes, so it never spikes.
         </div>
         <div className="flex justify-end gap-2 pt-1">

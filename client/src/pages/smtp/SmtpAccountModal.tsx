@@ -195,7 +195,7 @@ function Disclosure({
       'rounded-xl border transition-colors',
       gap ? 'border-amber-500/40 bg-amber-500/[0.04]'
         : open ? 'border-[var(--border-default)] bg-[var(--bg-surface)]'
-        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50',
+        : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]',
     )}>
       <button
         type="button"
@@ -1326,7 +1326,7 @@ export function SmtpAccountModal({
 
       {/* Staged diagnosis — turns "timed out" into a specific, fixable cause */}
       {diagnostics && (
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5 space-y-3">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] p-3.5 space-y-3">
           <div className="flex items-center gap-1.5">
             <Stethoscope className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
             <p className="text-body font-semibold text-[var(--text-primary)]">Diagnosis</p>
@@ -1480,7 +1480,7 @@ export function SmtpAccountModal({
     <div className="space-y-4">
       {looksMicrosoft(form.email_address, activePreset?.name) && <MicrosoftConnectCard email={form.email_address} highlighted />}
       {/* Who we are signing in to, and how to get the right password. */}
-      <div className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-3">
+      <div className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] px-3.5 py-3">
         <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <ProviderLogo name={activePreset?.name} />
         </span>
@@ -1499,7 +1499,7 @@ export function SmtpAccountModal({
         {isGooglePreset(activePreset?.name) ? (
           <GoogleAppPasswordGuide email={form.email_address} password={form.smtp_pass} workspace={activePreset?.name === 'Google Workspace'} />
         ) : (
-        <div className="rounded-xl border border-[var(--indigo)]/15 bg-[var(--indigo-subtle)]/40 p-3.5">
+        <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)] p-3.5">
           <p className="flex items-center gap-1.5 text-caption font-semibold text-[var(--text-primary)]">
             <KeyRound className="h-3.5 w-3.5 text-[var(--indigo-text)]" /> Getting your {guide.secret.toLowerCase()}
           </p>
@@ -1554,7 +1554,7 @@ export function SmtpAccountModal({
       <div className="space-y-4">
         <div className={cn(
           'rounded-2xl border px-4 py-3',
-          failed ? 'border-rose-500/30 bg-rose-500/[0.04]' : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50',
+          failed ? 'border-rose-500/30 bg-rose-500/[0.04]' : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]',
         )}>
           <ul className="divide-y divide-[var(--border-subtle)]">
             <CheckLine
@@ -1834,7 +1834,7 @@ export function SmtpAccountModal({
                 'rounded-xl border px-3.5 py-2 space-y-2',
                 verifyOk ? 'border-emerald-500/30 bg-emerald-500/[0.05]'
                   : verifyFailed ? 'border-rose-500/30 bg-rose-500/[0.05]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50',
+                  : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]',
               )}>
                 {verify.status !== 'idle' && (
                   <ul className="divide-y divide-[var(--border-subtle)]">

@@ -59,7 +59,7 @@ function Version({ label, e, which }: { label: string; e: Experiment; which: 'or
           const mark = fresh.has(t) || changedBefore.has(t);
           return (
             <span key={i} className={cn(mark && (which === 'challenger'
-              ? 'rounded bg-[var(--indigo)]/15 font-medium text-[var(--text-primary)]'
+              ? 'rounded bg-[color:color-mix(in_srgb,var(--indigo)_15%,transparent)] font-medium text-[var(--text-primary)]'
               : 'rounded bg-[var(--bg-hover)] line-through decoration-[var(--text-muted)]'))}
             >{part}{' '}</span>
           );

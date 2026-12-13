@@ -153,16 +153,17 @@ export function ReplyActions({ target, compact }: { target: ReplyTarget; compact
 
   return (
     <>
-      <div className={cn('flex flex-wrap items-center gap-1.5', compact && 'gap-1')}>
+      {/* One segmented group, icon and word, so the four follow-ups read as a set. */}
+      <div className={cn('inline-flex flex-wrap items-center gap-px rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 shadow-sm', compact && 'gap-0')} role="group" aria-label="Follow up">
         {openDeal ? (
           <Link
             to="/deals"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-500/[0.10] px-2 text-caption font-medium text-emerald-700 transition-colors hover:bg-emerald-500/[0.16] dark:text-emerald-400"
             title={`Already in the pipeline as “${openDeal.title}”`}
           >
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             In pipeline
-            <ExternalLink className="h-3 w-3 text-[var(--text-tertiary)]" />
+            <ExternalLink className="h-3 w-3 opacity-70" />
           </Link>
         ) : (
           <ActionButton icon={Briefcase} label="Create deal" onClick={() => setSheet('deal')} primary />
@@ -209,17 +210,20 @@ export function ReplyActions({ target, compact }: { target: ReplyTarget; compact
 }
 
 function ActionButton({
-  label, onClick, primary,
+  icon: Icon, label, onClick, primary,
 }: { icon?: typeof Briefcase; label: string; onClick: () => void; primary?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'h-7 px-2.5 text-caption',
-        primary ? 'btn-secondary' : 'btn-ghost !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]',
+        'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption font-medium transition-colors',
+        primary
+          ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[var(--indigo)] hover:text-white'
+          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
       )}
     >
+      {Icon && <Icon className="h-3.5 w-3.5 opacity-80" />}
       {label}
     </button>
   );

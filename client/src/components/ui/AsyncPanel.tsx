@@ -77,7 +77,7 @@ export function InlineError({ error, onRetry, className, compact }: {
   return (
     <div
       className={cn(
-        'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60',
+        'rounded-xl border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]',
         compact ? 'px-3.5 py-3' : 'px-5 py-8 text-center',
         className,
       )}

@@ -80,14 +80,14 @@ function ExplainerModal({ onClose }: { onClose: () => void }) {
             { k: 'DKIM', c: 'A tamper-proof signature', d: 'Your mail is cryptographically signed. The receiver checks the signature to confirm nothing was altered in transit.' },
             { k: 'DMARC', c: 'What to do if a check fails', d: 'Ties SPF + DKIM to your visible “From” address and tells receivers how strict to be. Required by Gmail/Yahoo for bulk senders.' },
           ].map((x) => (
-            <div key={x.k} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-3">
+            <div key={x.k} className="rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] p-3">
               <p className="text-body font-semibold text-[var(--text-primary)]">{x.k}</p>
               <p className="text-caption font-medium text-[var(--indigo-text)] mb-1">{x.c}</p>
               <p className="text-caption text-[var(--text-tertiary)]">{x.d}</p>
             </div>
           ))}
         </div>
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-3">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] p-3">
           <p className="text-body font-semibold text-[var(--text-primary)] mb-1.5">Where each thing goes</p>
           <ul className="space-y-1 text-caption">
             <li><span className="font-medium text-[var(--text-primary)]">Mailbox sign-in (SMTP/IMAP)</span> → entered here in Sincerely, so we can send and read replies. Passwords are stored encrypted.</li>
@@ -126,7 +126,7 @@ function SetupGuide({
         {steps.map((step, i) => {
           const active = i === next;
           return (
-            <li key={step.label} className={cn('flex flex-col gap-2 px-4 py-3.5', active && 'bg-[var(--indigo-subtle)]/35')}>
+            <li key={step.label} className={cn('flex flex-col gap-2 px-4 py-3.5', active && 'bg-[color:color-mix(in_srgb,var(--indigo-subtle)_35%,transparent)]')}>
               <div className="flex items-center gap-2.5">
                 {step.done ? (
                   <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-500" />
@@ -460,13 +460,15 @@ export function EmailAccountsPage() {
       {setupComplete && unauthedMailboxes > 0 && (
         <button
           onClick={() => setTab('domains')}
-          className="w-full mb-4 flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-left hover:bg-[var(--bg-hover)] transition-colors"
+          className="group w-full mb-4 flex items-center gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] px-4 py-2.5 text-left hover:bg-amber-500/[0.1] transition-colors"
         >
           <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
           <span className="text-body text-[var(--text-secondary)]">
             <span className="font-medium text-[var(--text-primary)]">{unauthedMailboxes} mailbox{unauthedMailboxes === 1 ? '' : 'es'}</span> sending from an unauthenticated domain — fix the DNS to protect deliverability.
           </span>
-          <ArrowRight className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 ml-auto flex-shrink-0" />
+          <span className="ml-auto inline-flex h-7 flex-shrink-0 items-center gap-1 rounded-md border border-amber-500/40 bg-[var(--bg-surface)] px-2.5 text-caption font-semibold text-amber-800 shadow-sm dark:text-amber-300">
+            Fix DNS <ArrowRight className="h-3 w-3" />
+          </span>
         </button>
       )}
 
@@ -522,7 +524,7 @@ export function EmailAccountsPage() {
                 ))}
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 px-6 py-3 text-caption text-[var(--text-tertiary)]">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 border-t border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] px-6 py-3 text-caption text-[var(--text-tertiary)]">
               <span className="inline-flex items-center gap-1.5"><Lock className="h-3 w-3" /> Passwords stored encrypted</span>
               <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3" /> Tested before it is saved</span>
               <span className="inline-flex items-center gap-1.5"><Mail className="h-3 w-3" /> {SMTP_PRESETS.length} providers recognised</span>
@@ -572,14 +574,14 @@ export function EmailAccountsPage() {
             <div className="mt-2.5 flex gap-2">
               <button
                 onClick={openAdd}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-default)] py-3 text-body font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--indigo)]/40 hover:bg-[var(--indigo-subtle)]/30 hover:text-[var(--indigo-text)]"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-default)] py-3 text-body font-medium text-[var(--text-secondary)] transition-colors hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[color:color-mix(in_srgb,var(--indigo-subtle)_30%,transparent)] hover:text-[var(--indigo-text)]"
               >
                 <Plus className="h-4 w-4" /> Connect another mailbox
               </button>
               <button
                 onClick={() => setBulkOpen(true)}
                 title="Connect many mailboxes from a CSV"
-                className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-default)] px-4 py-3 text-body font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--indigo)]/40 hover:bg-[var(--indigo-subtle)]/30 hover:text-[var(--indigo-text)]"
+                className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-default)] px-4 py-3 text-body font-medium text-[var(--text-secondary)] transition-colors hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[color:color-mix(in_srgb,var(--indigo-subtle)_30%,transparent)] hover:text-[var(--indigo-text)]"
               >
                 <FileUp className="h-4 w-4" /> Import CSV
               </button>
@@ -587,7 +589,7 @@ export function EmailAccountsPage() {
               <button
                 onClick={() => setPaceOpen(true)}
                 title="Set one daily limit and gap on every mailbox"
-                className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-default)] px-4 py-3 text-body font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--indigo)]/40 hover:bg-[var(--indigo-subtle)]/30 hover:text-[var(--indigo-text)]"
+                className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-default)] px-4 py-3 text-body font-medium text-[var(--text-secondary)] transition-colors hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[color:color-mix(in_srgb,var(--indigo-subtle)_30%,transparent)] hover:text-[var(--indigo-text)]"
               >
                 <Gauge className="h-4 w-4" /> Set pace for all
               </button>
@@ -666,7 +668,7 @@ export function EmailAccountsPage() {
                     </div>
                   </button>
                   {expanded && (
-                    <div className="border-t border-[var(--border-subtle)] p-4 bg-[var(--bg-elevated)]/40">
+                    <div className="border-t border-[var(--border-subtle)] p-4 bg-[color:color-mix(in_srgb,var(--bg-elevated)_40%,transparent)]">
                       <DomainDetailPanel domain={domain} onClose={() => setExpandedDomain(null)} />
                     </div>
                   )}

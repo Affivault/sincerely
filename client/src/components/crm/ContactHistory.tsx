@@ -511,24 +511,28 @@ export function ContactHistory({
          said, put the next step in the diary. The bar stays put; only the
          panel beneath it changes. */}
       <div className="card p-0 overflow-hidden">
-        <div className="flex items-center gap-0.5 px-2 h-10 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center px-2 h-11 border-b border-[var(--border-subtle)]">
+          <div className="inline-flex items-center gap-0.5 rounded-lg bg-[var(--bg-elevated)] p-0.5" role="tablist" aria-label="Log">
           {COMPOSE_TABS.map((t) => {
             const Icon = t.icon;
             return (
               <button
                 key={t.id}
+                role="tab"
+                aria-selected={compose === t.id}
                 onClick={() => setCompose(t.id)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-body font-medium transition-colors',
+                  'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-body font-medium transition-all',
                   compose === t.id
-                    ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]'
-                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
                 )}
               >
-                <Icon className="h-3.5 w-3.5" /> {t.label}
+                <Icon className={cn('h-3.5 w-3.5', compose === t.id && 'text-[var(--indigo-text)]')} /> {t.label}
               </button>
             );
           })}
+          </div>
         </div>
 
         <div className="p-3">
@@ -610,7 +614,7 @@ export function ContactHistory({
       {/* ── Outstanding: what's still owed to this person ── */}
       {(openTasks.length > 0 || upcomingEvents.length > 0) && (
         <div className="card p-0 overflow-hidden">
-          <div className="flex items-center gap-2 px-3.5 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50">
+          <div className="flex items-center gap-2 px-3.5 py-2 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]">
             <Clock className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
             <h3 className="text-caption font-semibold text-[var(--text-secondary)]">Coming up</h3>
             <span className="text-caption tabular text-[var(--text-tertiary)]">{openTasks.length + upcomingEvents.length}</span>
@@ -660,7 +664,7 @@ export function ContactHistory({
       {/* ── Deals this person is attached to ── */}
       {deals.length > 0 && (
         <div className="card p-0 overflow-hidden">
-          <div className="flex items-center gap-2 px-3.5 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50">
+          <div className="flex items-center gap-2 px-3.5 py-2 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]">
             <Handshake className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
             <h3 className="text-caption font-semibold text-[var(--text-secondary)]">Deals</h3>
             <span className="text-caption tabular text-[var(--text-tertiary)]">{deals.length}</span>
@@ -858,7 +862,7 @@ export function ContactOrigin({ source, importSource, importedAt, createdAt }: {
 
   if (importSource) {
     return (
-      <div className="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-2.5 py-2">
+      <div className="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] px-2.5 py-2">
         <Plus className="h-3.5 w-3.5 text-[var(--text-tertiary)] flex-shrink-0 mt-px rotate-45" />
         <div className="min-w-0">
           <p className="text-caption text-[var(--text-secondary)]">

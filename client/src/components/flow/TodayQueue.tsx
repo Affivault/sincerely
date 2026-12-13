@@ -71,13 +71,13 @@ function writeSnoozed(map: Record<string, number>) {
   try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(map)); } catch { /* private mode */ }
 }
 
-const KIND_META: Record<FlowKind, { label: string; icon: typeof Inbox; tint: string }> = {
-  mailbox: { label: 'Mailboxes', icon: MailWarning, tint: 'text-rose-600 dark:text-rose-400' },
-  meeting: { label: 'Meetings', icon: CalendarClock, tint: 'text-sky-600 dark:text-sky-400' },
-  reply:   { label: 'Replies',  icon: MessageSquareReply, tint: 'text-[var(--indigo-text)]' },
-  deal:    { label: 'Deals',    icon: Handshake, tint: 'text-amber-600 dark:text-amber-400' },
-  task:    { label: 'Tasks',    icon: ListChecks, tint: 'text-emerald-600 dark:text-emerald-400' },
-  moment:  { label: 'Moments',  icon: Zap, tint: 'text-violet-600 dark:text-violet-400' },
+const KIND_META: Record<FlowKind, { label: string; icon: typeof Inbox; tint: string; tile: string }> = {
+  mailbox: { label: 'Mailboxes', icon: MailWarning, tint: 'text-rose-600 dark:text-rose-400', tile: 'bg-rose-500/[0.12] ring-rose-600/20' },
+  meeting: { label: 'Meetings', icon: CalendarClock, tint: 'text-sky-600 dark:text-sky-400', tile: 'bg-sky-500/[0.12] ring-sky-600/20' },
+  reply:   { label: 'Replies',  icon: MessageSquareReply, tint: 'text-[var(--indigo-text)]', tile: 'bg-[var(--indigo-subtle)] ring-[rgba(90,107,212,0.25)]' },
+  deal:    { label: 'Deals',    icon: Handshake, tint: 'text-amber-600 dark:text-amber-400', tile: 'bg-amber-500/[0.14] ring-amber-600/25' },
+  task:    { label: 'Tasks',    icon: ListChecks, tint: 'text-emerald-600 dark:text-emerald-400', tile: 'bg-emerald-500/[0.12] ring-emerald-600/20' },
+  moment:  { label: 'Moments',  icon: Zap, tint: 'text-violet-600 dark:text-violet-400', tile: 'bg-violet-500/[0.12] ring-violet-600/20' },
 };
 
 /** How many rows Home shows before "Show all". */
@@ -324,7 +324,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
             )}
           >
-            <Icon className={cn('h-3.5 w-3.5', filter === k ? 'opacity-80' : 'opacity-60')} />
+            <Icon className={cn('h-3.5 w-3.5', filter === k ? 'opacity-80' : k === 'all' ? 'opacity-60' : KIND_META[k].tint)} />
             {k === 'all' ? 'Everything' : KIND_META[k].label}
             <span className="tabular text-caption opacity-70">{n}</span>
           </button>
@@ -594,7 +594,7 @@ function FlowCard({
         {item.reply ? (
           <Avatar name={item.reply.contact_name} email={item.reply.from_email} size="lg" className="mt-px" />
         ) : (
-          <span className={cn('mt-px flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)]', meta.tint)}>
+          <span className={cn('mt-px flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ring-1 ring-inset', meta.tile, meta.tint)}>
             <Icon className="h-4 w-4" strokeWidth={1.8} />
           </span>
         )}

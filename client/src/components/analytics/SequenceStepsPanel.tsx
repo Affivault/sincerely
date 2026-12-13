@@ -132,7 +132,7 @@ export function SequenceStepsPanel({ campaignId }: { campaignId: string }) {
             'mt-3 flex items-start gap-2.5 rounded-lg border p-3',
             trimming
               ? 'border-amber-500/25 bg-amber-500/[0.06]'
-              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50',
+              : 'border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)]',
           )}
         >
           <Icon className={cn('mt-px h-4 w-4 flex-shrink-0', trimming ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--indigo-text)]')} />

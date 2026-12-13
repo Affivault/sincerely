@@ -160,7 +160,7 @@ export function AddPeopleDialog({ isOpen, onClose, alreadyIn, lists, onAdd, onAd
           {/* Who is there */}
           <div className="flex min-w-0 flex-1 flex-col">
             {list && (
-              <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--indigo-subtle)]/50 px-5 py-3">
+              <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--indigo-subtle)_50%,transparent)] px-5 py-3">
                 <p className="min-w-0 flex-1 text-body text-[var(--text-secondary)]">
                   <span className="font-semibold text-[var(--text-primary)]">{list.name}</span> has {(list.contact_count ?? total).toLocaleString()} people.
                 </p>

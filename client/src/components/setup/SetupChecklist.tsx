@@ -30,7 +30,7 @@ function StepRow({ step, index }: { step: SetupStep; index: number }) {
     <li
       className={cn(
         'flex items-start gap-3 px-4 py-3 border-b border-[var(--border-subtle)] last:border-0 transition-colors',
-        step.current && 'bg-[var(--indigo-subtle)]/40',
+        step.current && 'bg-[color:color-mix(in_srgb,var(--indigo-subtle)_40%,transparent)]',
       )}
     >
       <span

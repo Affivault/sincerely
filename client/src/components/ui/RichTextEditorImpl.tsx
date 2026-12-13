@@ -382,7 +382,7 @@ export default function RichTextEditorImpl({
       {/* Toolbar */}
       <div className={`flex items-center gap-0.5 px-2 py-1.5 flex-wrap relative ${
         bare
-          ? 'border-b border-[var(--border-subtle)]/60'
+          ? 'border-b border-[color:color-mix(in_srgb,var(--border-subtle)_60%,transparent)]'
           : 'border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
       }`}>
         <ToolbarBtn

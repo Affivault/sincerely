@@ -548,7 +548,7 @@ export function CampaignsListPage() {
                         table loses a column silently on a laptop. */}
                   <div className="min-w-[910px]">
                     {/* Column header — click to sort */}
-                    <div className={cn(ROW_GRID, 'px-4 h-10 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/40')}>
+                    <div className={cn(ROW_GRID, 'px-4 h-10 border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)]')}>
                       {([
                         { key: 'name' as SortKey,   label: 'Campaign', right: false },
                         { key: 'sent' as SortKey,   label: 'Sent',     right: true },
@@ -748,7 +748,7 @@ function FolderRow({ label, icon: Icon, count, active, onClick, onEdit, onAnalyt
           indent && 'pl-6',
           active
             ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium shadow-[var(--hairline)] dark:bg-[var(--bg-active)]'
-            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/60 hover:text-[var(--text-primary)]'
+            : 'text-[var(--text-secondary)] hover:bg-[color:color-mix(in_srgb,var(--bg-surface)_60%,transparent)] hover:text-[var(--text-primary)]'
         )}
       >
         {!indent ? <span className="w-3 flex-shrink-0" /> : null}
@@ -1055,7 +1055,7 @@ function CampaignSnapshot({ campaign: c, onOpenReport }: { campaign: any; onOpen
     ) : null;
 
   return (
-    <div className="bg-[var(--bg-muted)]/40 border-t border-[var(--border-subtle)] px-4 py-4 animate-fade-in">
+    <div className="bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] border-t border-[var(--border-subtle)] px-4 py-4 animate-fade-in">
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-x-8 gap-y-5">
         {/* Conversion funnel */}
         <div>
@@ -1341,7 +1341,7 @@ function StartCampaignModal({ onClose }: { onClose: () => void }) {
       {/* Blank start — always first */}
       <button
         onClick={() => { onClose(); navigate('/campaigns/new'); }}
-        className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
+        className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[var(--bg-hover)] transition-colors"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
           <Plus className="h-4 w-4 text-[var(--indigo-text)]" />
@@ -1389,7 +1389,7 @@ function StartCampaignModal({ onClose }: { onClose: () => void }) {
               <button
                 key={`seq-${t.id}`}
                 onClick={() => useSequence(t)}
-                className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
+                className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-left hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[var(--bg-hover)] transition-colors"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
                   <Layers className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -1407,7 +1407,7 @@ function StartCampaignModal({ onClose }: { onClose: () => void }) {
               <button
                 key={`em-${t.id}`}
                 onClick={() => useEmail(t)}
-                className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-left hover:border-[var(--indigo)]/40 hover:bg-[var(--bg-hover)] transition-colors"
+                className="w-full flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-left hover:border-[color:color-mix(in_srgb,var(--indigo)_40%,transparent)] hover:bg-[var(--bg-hover)] transition-colors"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-shrink-0">
                   <Mail className="h-3.5 w-3.5 text-[var(--indigo-text)]" />

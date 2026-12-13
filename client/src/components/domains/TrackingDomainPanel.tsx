@@ -157,7 +157,7 @@ export function TrackingDomainPanel() {
 
           {/* Only shown while it isn't live — once active, the record is just noise. */}
           {!record.verified && data?.cname && (
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-3 space-y-2.5">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_50%,transparent)] p-3 space-y-2.5">
               {/*
                 * Two steps, and the second one is the one people miss.
                 *

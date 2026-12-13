@@ -235,7 +235,7 @@ export function SuppressionPage() {
             <Card padding="none" className="overflow-hidden">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60">
+                  <tr className="border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]">
                     <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Email</th>
                     <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Reason</th>
                     <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Notes</th>

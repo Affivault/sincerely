@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Skeleton, SkeletonList } from '../../components/ui/Skeleton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link2, Copy, Check, ExternalLink, Eye, CalendarCheck, Loader2, Clock, Video, Phone, MapPin, Calendar as CalendarIcon, AlertTriangle, Handshake, Mail, ChevronDown, Shuffle } from 'lucide-react';
+import { Link2, Copy, Check, ExternalLink, Eye, CalendarCheck, Loader2, Clock, Video, Phone, MapPin, Calendar as CalendarIcon, AlertTriangle, Handshake, Mail, ChevronDown, Shuffle, Pencil } from 'lucide-react';
 import { bookingLinksApi, publicBookingUrl } from '../../api/booking.api';
 import { calendarApi } from '../../api/calendar.api';
 import { PageHeader } from '../../components/shared/PageHeader';
@@ -253,22 +253,25 @@ export function BookingLinksPage() {
                           {justCopied ? 'Copied' : 'Copy link'}
                         </span>
                       </button>
-                      <a
-                        href={`/b/${link.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open the page for ${link.headline}`}
-                        className="btn-secondary h-9"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" /> Preview
-                      </a>
-                      <button
-                        onClick={() => setEditing(link)}
-                        aria-label={`Edit ${link.headline}`}
-                        className="btn-secondary h-9"
-                      >
-                        Edit
-                      </button>
+                      {/* Preview and Edit as one compact group. */}
+                      <div className="inline-flex h-9 items-stretch divide-x divide-[var(--border-subtle)] overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm" role="group">
+                        <a
+                          href={`/b/${link.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open the page for ${link.headline}`}
+                          className="inline-flex items-center gap-1.5 px-3 text-body font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 text-[var(--text-tertiary)]" /> Preview
+                        </a>
+                        <button
+                          onClick={() => setEditing(link)}
+                          aria-label={`Edit ${link.headline}`}
+                          className="inline-flex items-center gap-1.5 px-3 text-body font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5 text-[var(--text-tertiary)]" /> Edit
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -290,7 +293,13 @@ export function BookingLinksPage() {
                     )}
                   </button>
                   <span className="inline-flex items-center gap-1.5 text-body" title="Share of page views that became a booking">
-                    <span className="font-semibold tabular text-[var(--text-primary)]">{rate}</span>
+                    <span className="text-strong font-bold tabular text-[var(--text-primary)]">{rate}</span>
+                    {link.views > 0 && (
+                      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-[var(--bg-elevated)]" aria-hidden>
+                        {/* 25% of views booking reads as full. */}
+                        <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, (link.bookings / link.views) * 400)}%` }} />
+                      </span>
+                    )}
                     <span className="text-[var(--text-tertiary)]">of views book</span>
                   </span>
                   <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-[var(--text-tertiary)]">
