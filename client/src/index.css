@@ -30,17 +30,17 @@
      * can act on. There is no second brand colour. Status hues are pigment,
      * not neon: moss, ochre, brick.
      */
-    --bg-app: #F4F5F7;
+    --bg-app: #F9F9FA;
     --bg-surface: #FFFFFF;
     /* The sheet the work sits on, behind the cards. A breath of paper in
        it, so a white card is a thing lying on the page rather than an
        outline drawn on more white. */
-    --bg-canvas: #FAFBFC;
+    --bg-canvas: #FFFFFF;
     /* Floating action bars (the selection bar): dark in both themes. */
     --bg-floating: #15171C;
     --bg-elevated: #F2F3F6;
-    --bg-hover: #EFF1F4;
-    --bg-active: #E6E9EE;
+    --bg-hover: #F1F2F4;
+    --bg-active: #EAEBEE;
     --bg-muted: #FAFAFB;
     --bg-inset: #F2F3F6;
     /* What you type into. White on paper: a field filled with the page's
@@ -48,8 +48,8 @@
        After dark it stays a well, a step below the surface around it. */
     --bg-field: #FFFFFF;
 
-    --border-subtle: #E8EAEF;
-    --border-default: #DCDFE6;
+    --border-subtle: #EBECEF;
+    --border-default: #E0E2E7;
     --border-strong: #C3C8D2;
 
     --text-primary: #101218;
@@ -110,7 +110,7 @@
     --glow-indigo: none;
     /* The press-me button: a lit top edge and a short contact shadow in the
        ink, so it reads as something you can push rather than a flat tile. */
-    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px #4F5FC9, 0 1px 2px rgba(42, 52, 140, 0.28), 0 2px 6px -2px rgba(42, 52, 140, 0.24);
+    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px #4F5FC9, 0 1px 2px rgba(42, 52, 140, 0.2);
     /* The one edge an outlined control has: a hairline ring, not a border
        plus a shadow, so it sits on the page instead of floating over it. */
     --hairline: 0 0 0 1px rgba(16, 18, 24, 0.1), 0 1px 2px rgba(16, 18, 24, 0.06);
@@ -151,8 +151,8 @@
     --shadow-xl: 0 0 0 1px rgba(24, 25, 29, 0.04), 0 2px 4px -1px rgba(24, 25, 29, 0.05), 0 18px 40px -12px rgba(24, 25, 29, 0.18);
     /* A sheet resting on a sheet. At 3% it was not there at all, and a white
        card on the white page was held up by its hairline alone. */
-    --shadow-card: 0 0 0 1px rgba(16, 18, 24, 0.035), 0 1px 2px rgba(16, 18, 24, 0.05), 0 4px 12px -6px rgba(16, 18, 24, 0.08);
-    --shadow-card-hover: 0 0 0 1px rgba(16, 18, 24, 0.05), 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -10px rgba(16, 18, 24, 0.16);
+    --shadow-card: 0 1px 2px rgba(16, 18, 24, 0.03);
+    --shadow-card-hover: 0 1px 2px rgba(16, 18, 24, 0.04), 0 4px 12px -4px rgba(16, 18, 24, 0.08);
     --shadow-glow: 0 0 0 1px rgba(47, 63, 156, 0.16);
     --shadow-glow-sm: 0 0 0 1px rgba(47, 63, 156, 0.12);
 
@@ -171,8 +171,8 @@
     --radius-xs: 3px;
     --radius-sm: 5px;
     --radius-md: 8px;
-    --radius-lg: 10px;
-    --radius-xl: 14px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
     --radius-2xl: 16px;
 
     /* Motion system - a single, consistent easing language across the app */
@@ -196,9 +196,9 @@
 
   .dark {
     /* The same desk after dark: graphite with a trace of the ink in it. */
-    --bg-app: #131417;
+    --bg-app: #111214;
     --bg-surface: #1A1B1F;
-    --bg-canvas: #16171A;
+    --bg-canvas: #141518;
     --bg-floating: #2A2B31;
     --bg-elevated: #212226;
     --bg-hover: #25262B;
@@ -266,7 +266,7 @@
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 2px 4px -1px rgba(0, 0, 0, 0.3), 0 12px 24px -6px rgba(0, 0, 0, 0.45);
     --shadow-xl: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 8px -2px rgba(0, 0, 0, 0.4), 0 24px 48px -10px rgba(0, 0, 0, 0.55);
-    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.015), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-card: none;
     --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 6px 18px -6px rgba(0, 0, 0, 0.5);
     --shadow-glow: 0 0 0 1px rgba(110, 126, 220, 0.2);
     --shadow-glow-sm: 0 0 0 1px rgba(110, 126, 220, 0.14);
@@ -747,7 +747,6 @@
     background: var(--border-subtle);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
   }
   .fact-strip > * { background: var(--bg-surface); }
   .record-section {
@@ -928,10 +927,10 @@
   /* The title of a page: one size, one weight, everywhere. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     color: var(--text-primary);
   }
 
@@ -1398,87 +1397,4 @@
 .dark .relay-card {
   background: linear-gradient(135deg, rgba(90,107,212,0.16), rgba(90,107,212,0.04) 60%), var(--bg-surface);
   box-shadow: 0 0 0 1px rgba(117,132,227,0.3);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   Bento: Home as a grid of tiles. Equal gaps, one radius, every tile the
-   same surface, so the page reads as one composed board rather than a
-   column of panels. Scoped to .bento so other pages are untouched.
-   ═══════════════════════════════════════════════════════════════════════ */
-@layer components {
-  .bento {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .bento > * { grid-column: span 12 / span 12; min-width: 0; }
-  .bt,
-  .bento .panel {
-    position: relative;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 20px;
-    box-shadow: 0 1px 2px rgba(16, 18, 24, 0.04), 0 8px 24px -12px rgba(16, 18, 24, 0.10);
-    overflow: hidden;
-  }
-  /* A panel inside a tile is a section of it, not a second card. */
-  .bento .bt .panel { border-radius: 14px; box-shadow: none; }
-  .dark .bt,
-  .dark .bento .panel {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  }
-  .bt-link { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
-  .bt-link:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-default);
-    box-shadow: 0 2px 4px rgba(16, 18, 24, 0.05), 0 16px 32px -14px rgba(16, 18, 24, 0.18);
-  }
-  /* The hero: a quiet wash of brand blue from the top right. */
-  .bt-hero {
-    background:
-      radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--indigo) 14%, transparent) 0%, transparent 55%),
-      radial-gradient(80% 90% at 0% 100%, color-mix(in srgb, var(--brand-grad-from) 8%, transparent) 0%, transparent 60%),
-      var(--bg-surface);
-  }
-  /* The signature tile: solid brand, white type. */
-  .bt-brand {
-    background:
-      radial-gradient(120% 120% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, transparent 50%),
-      linear-gradient(145deg, var(--brand-grad-from), var(--brand-grad-to));
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 1px 2px rgba(40, 52, 140, 0.25), 0 18px 36px -16px rgba(60, 74, 190, 0.55);
-  }
-  .bt-label {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--text-tertiary);
-  }
-  .bt-figure {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1;
-  }
-  .bt-figure-xl { font-size: 56px; }
-  .hero-title { font-size: 30px; line-height: 1.08; letter-spacing: -0.035em; }
-  @media (min-width: 640px) { .hero-title { font-size: 40px; } }
-  .bt-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-  }
-}
-@media (min-width: 768px) {
-  .bento > .span-6 { grid-column: span 6 / span 6; }
-  .bento > .span-3 { grid-column: span 6 / span 6; }
-}
-@media (min-width: 1024px) {
-  .bento > .span-8 { grid-column: span 8 / span 8; }
-  .bento > .span-4 { grid-column: span 4 / span 4; }
-  .bento > .span-3 { grid-column: span 3 / span 3; }
 }

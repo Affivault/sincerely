@@ -113,8 +113,8 @@ export function TodayPanel() {
     <section className="panel overflow-hidden flex flex-col">
       <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)]">
         <div className="min-w-0">
-          <h3 className="flex items-center gap-1.5 text-strong font-semibold text-[var(--text-primary)]">
-            <CalendarDays className="h-3.5 w-3.5 text-[var(--indigo-text)]" />
+          <h3 className="flex items-center gap-2 text-strong font-semibold text-[var(--text-primary)]">
+            <CalendarDays className="h-3.5 w-3.5 text-[var(--text-tertiary)]" strokeWidth={1.9} />
             Schedule
           </h3>
           <p className="mt-0.5 truncate text-caption text-[var(--text-tertiary)]">{todayLabel}</p>

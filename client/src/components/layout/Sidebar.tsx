@@ -34,7 +34,7 @@ const rowBase =
 const rowInactive =
   'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]';
 const rowActive =
-  'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] dark:bg-[var(--bg-active)]';
+  'bg-[var(--bg-active)] text-[var(--text-primary)]';
 
 /* ─── NavRow ────────────────────────────────────────────────────── */
 function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
@@ -49,16 +49,16 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
       aria-current={active ? 'page' : undefined}
       className={cn(
         rowBase,
-        collapsed ? 'justify-center h-8 w-8 mx-auto' : 'h-[32px] gap-2.5 px-2',
+        collapsed ? 'justify-center h-8 w-8 mx-auto' : 'h-[30px] gap-2 px-2',
         active ? rowActive : rowInactive,
       )}
     >
       <Icon
-        className={cn('h-[16px] w-[16px] flex-shrink-0 transition-colors', active ? 'text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]')}
-        strokeWidth={active ? 2 : 1.75}
+        className={cn('h-[15px] w-[15px] flex-shrink-0 transition-colors', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]')}
+        strokeWidth={1.85}
       />
       {!collapsed && (
-        <span className={cn('flex-1 truncate leading-none text-strong', active ? 'font-semibold' : 'font-medium')}>{name}</span>
+        <span className="flex-1 truncate leading-none text-strong font-medium">{name}</span>
       )}
       {badge != null && badge > 0 && (
         collapsed ? (
@@ -66,10 +66,7 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
             {badge > 99 ? '99+' : badge}
           </span>
         ) : (
-          <span className={cn(
-            'ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full text-micro font-semibold px-1.5 leading-none tabular-nums',
-            'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.22)]',
-          )}>
+          <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 text-caption font-medium leading-none tabular-nums text-[var(--text-tertiary)] ring-1 ring-inset ring-[var(--border-default)] bg-[var(--bg-surface)]">
             {badge > 99 ? '99+' : badge}
           </span>
         )
@@ -153,8 +150,8 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       id={SIDEBAR_ID}
       aria-label="Sidebar"
       className={cn(
-        'fixed bottom-0 left-0 z-40 flex flex-col bg-[var(--bg-app)] transition-[width,transform,visibility] duration-200 ease-out',
-        narrow ? 'w-[264px] border-r border-[var(--border-subtle)] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[232px]',
+        'fixed bottom-0 left-0 z-40 flex flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-app)] transition-[width,transform,visibility] duration-200 ease-out',
+        narrow ? 'w-[264px] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[240px]',
         // Invisible as well as off-screen, so a closed drawer's links are out of the Tab order.
         narrow && !drawerOpen && 'invisible -translate-x-full shadow-none',
       )}
@@ -180,15 +177,15 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
             )}
           </div>
 
-          <div className={cn('mt-4 flex gap-1.5', collapsed && 'flex-col items-center')}>
+          <div className={cn('mt-3 flex gap-1.5', collapsed && 'flex-col items-center')}>
             <button
               type="button"
               onClick={openPalette}
               aria-label="Search or jump to"
               title={collapsed ? 'Search  ⌘K' : undefined}
               className={cn(
-                'group flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-left shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--border-default)]',
-                collapsed ? 'h-8 w-8 justify-center' : 'h-8 flex-1 min-w-0 px-2.5 gap-2',
+                'group flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]',
+                collapsed ? 'h-8 w-8 justify-center' : 'h-[30px] flex-1 min-w-0 px-2 gap-2',
               )}
             >
               <Search className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />
@@ -205,10 +202,11 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       )}
       {/* Navigation */}
       <nav aria-label="Primary" className={cn(
-        'flex-1 py-4 overflow-y-auto overflow-x-hidden',
+        'flex-1 pt-3 pb-4 overflow-y-auto overflow-x-hidden',
         collapsed ? 'px-2.5' : 'px-3'
       )}>
-        <div className="space-y-0.5">
+        {!collapsed && <p className="px-2 pb-1.5 text-caption font-medium text-[var(--text-tertiary)]">Workspace</p>}
+        <div className="space-y-px">
           {SECTIONS.map((sec) => (
             <NavRow
               key={sec.id}
@@ -225,7 +223,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
 
         {/* Settings sits below a rule: it is where you set things up, not
             where the work happens. */}
-        <div className={cn(collapsed ? 'mt-3 pt-3' : 'mt-4 pt-3', 'border-t border-[var(--border-subtle)] space-y-0.5')}>
+        <div className={cn(collapsed ? 'mt-3 pt-3' : 'mt-4 pt-3', 'border-t border-[var(--border-subtle)] space-y-px')}>
           <NavRow name="Settings" href="/settings" icon={SETTINGS_ICON} active={inSettings} collapsed={collapsed} hint="Mailboxes, deliverability, data, connections, team and billing" />
           {isAdmin && (
             <NavRow name="Admin" href="/admin" icon={ShieldCheck} active={location.pathname.startsWith('/admin')} collapsed={collapsed} />
@@ -259,7 +257,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
                 collapsed ? 'justify-center h-9 w-9 mx-auto' : 'gap-2.5 px-1.5 h-11',
               )}
             >
-              <span aria-hidden className="h-7 w-7 rounded-md flex items-center justify-center flex-shrink-0 bg-[var(--text-primary)] text-body font-semibold text-[var(--bg-surface)]">
+              <span aria-hidden className="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-body font-semibold text-white">
                 {workspaceName[0].toUpperCase()}
               </span>
               {!collapsed && (

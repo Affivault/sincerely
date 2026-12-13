@@ -27,7 +27,7 @@ import { SectionBar, SECTION_BAR_H } from './SectionBar';
 import { SettingsShell } from '../shared/SettingsShell';
 
 /** The paper margin around the sheet on a desktop. */
-const FRAME_GAP = 8;
+const FRAME_GAP = 0;
 
 /* `g` then key → destination (Linear-style two-stroke navigation) */
 const GO_MAP: Record<string, string> = {
@@ -103,7 +103,7 @@ function AppContent() {
   // only reachable by search, where the bar is the way back.
   const showBar = !!here.section && (here.section.tabs.filter((t) => !t.hidden).length > 1 || !!here.tab?.hidden);
   const fullBleed = location.pathname.startsWith('/inbox');
-  const sidebarW = collapsed ? 60 : 232;
+  const sidebarW = collapsed ? 60 : 240;
   const goPending = useRef<number | null>(null);
   const prevUnreadRef = useRef<number>(0);
   const originalFaviconHrefRef = useRef<string | null>(null);
@@ -295,27 +295,10 @@ function AppContent() {
       <Header />
       <Sidebar onShortcuts={() => setShortcutsOpen(true)} />
       {/*
-       * The sheet.
-       *
-       * On a desktop the work sits on one white sheet, inset from the
-       * window on a paper surround, with the sidebar on the same paper
-       * beside it - rather than a grey page under a top bar with cards
-       * dropped on it. The frame is drawn by a fixed overlay whose huge
-       * spread shadow paints the paper margin, so the WINDOW still
-       * scrolls: every sticky header, scroll listener and observer in the
-       * app keeps working exactly as it did, and the page simply passes
-       * under the frame's edge.
+       * The canvas: white, edge to edge, beside the sidebar's hairline.
+       * The window scrolls, so every sticky header and observer keeps
+       * working as it did.
        */}
-      {!narrow && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed z-[35] rounded-[var(--radius-xl)] border border-[var(--border-subtle)] transition-[left] duration-200 ease-out"
-          style={{
-            top: FRAME_GAP, right: FRAME_GAP, bottom: FRAME_GAP, left: sidebarW,
-            boxShadow: '0 0 0 100vmax var(--bg-app), 0 1px 2px rgba(0,0,0,0.03)',
-          }}
-        />
-      )}
       <div
         className="transition-[padding] duration-200 ease-out"
         style={{
@@ -334,7 +317,7 @@ function AppContent() {
       >
       {/* The Unibox owns its own surfaces; everywhere else the sheet is the
           canvas the cards lie on. */}
-      <div className={cn('min-h-[calc(100vh-16px)]', fullBleed ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-canvas)]')}>
+      <div className={cn('min-h-screen', fullBleed ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-canvas)]')}>
         <ViewAsBanner />
         <AnnouncementBanner />
         {showBar && here.section && <SectionBar section={here.section} active={here.tab} />}

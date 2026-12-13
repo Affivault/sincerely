@@ -317,16 +317,16 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
             aria-selected={filter === k}
             onClick={() => { setFilter(k); setCursor(0); }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors',
-              mode === 'home' ? 'h-7 px-2.5 text-caption' : 'h-8 px-3 text-body',
+              'inline-flex items-center gap-1.5 rounded-md border font-medium transition-colors',
+              mode === 'home' ? 'h-7 px-2 text-body' : 'h-8 px-3 text-body',
               filter === k
-                ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-surface)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]',
+                ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
             )}
           >
-            <Icon className={cn('h-3.5 w-3.5', filter === k ? 'opacity-80' : k === 'all' ? 'opacity-60' : KIND_META[k].tint)} />
+            <Icon className={cn('h-3.5 w-3.5', k === 'all' ? 'opacity-70' : KIND_META[k].tint)} />
             {k === 'all' ? 'Everything' : KIND_META[k].label}
-            <span className="tabular text-caption opacity-70">{n}</span>
+            <span className="tabular text-caption text-[var(--text-tertiary)]">{n}</span>
           </button>
         );
       })}
@@ -438,16 +438,19 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
     return (
       <section className="space-y-3" data-today>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)]">Today</h2>
-            <p className="text-caption text-[var(--text-tertiary)]">{summary}</p>
+          <div className="flex min-w-0 items-center gap-2">
+            <span aria-hidden className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+              <Waves className="h-3.5 w-3.5" strokeWidth={1.9} />
+            </span>
+            <h2 className="text-strong font-semibold text-[var(--text-primary)]">Today</h2>
+            <p className="truncate text-body text-[var(--text-tertiary)]">{summary}</p>
           </div>
-          <Link to="/flow" className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]" title="The same list, full screen, with keyboard shortcuts">
+          <Link to="/flow" className="btn-ghost h-7 px-2 text-body" title="The same list, full screen, with keyboard shortcuts">
             <Maximize2 className="h-3.5 w-3.5" /> Focus mode
           </Link>
         </div>
         {deckButton}
-        {total > 0 && chips}
+        {total > 0 && <div className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-1">{chips}</div>}
         {body}
         {dialog}
         {deckView}
