@@ -169,6 +169,8 @@ export function RevenuePage() {
           />
         </div>
       ) : (
+        <>
+        {!isLoading && <CampaignMoneyChart rows={sorted} />}
         <div className="panel overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[880px] text-left">
@@ -233,6 +235,7 @@ export function RevenuePage() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {!nothingAttributed && !isLoading && totals.strongShare !== null && totals.strongShare < 1 && (
@@ -242,6 +245,43 @@ export function RevenuePage() {
           be real, and named because they may well not be.
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Closed and weighted pipeline per campaign, side by side, for the campaigns
+ * that have either. One bar per campaign on a shared scale, so the table
+ * below reads at a glance.
+ */
+function CampaignMoneyChart({ rows }: { rows: CampaignRevenueRow[] }) {
+  const top = rows
+    .filter((r) => r.won_value > 0 || r.weighted_open > 0)
+    .sort((a, b) => (b.won_value + b.weighted_open) - (a.won_value + a.weighted_open))
+    .slice(0, 6);
+  if (top.length < 2) return null;
+  const max = Math.max(...top.map((r) => r.won_value + r.weighted_open), 1);
+  return (
+    <div className="panel p-5" data-revenue-chart>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-strong font-semibold text-[var(--text-primary)]">Where the money came from</h2>
+        <div className="flex items-center gap-4 text-caption text-[var(--text-secondary)]">
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Closed</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[color:color-mix(in_srgb,var(--indigo)_45%,transparent)]" /> Weighted pipeline</span>
+        </div>
+      </div>
+      <ul className="space-y-2.5">
+        {top.map((r) => (
+          <li key={r.id} className="grid grid-cols-[minmax(0,180px)_1fr_auto] items-center gap-3">
+            <Link to={`/analytics/revenue/${r.id}`} className="truncate text-body font-medium text-[var(--text-secondary)] hover:text-[var(--indigo-text)]">{r.name}</Link>
+            <div className="flex h-3 items-center gap-0.5" title={`${r.name}: ${money(r.won_value)} closed, ${money(r.weighted_open)} weighted pipeline`}>
+              {r.won_value > 0 && <span className="h-3 rounded-l-sm rounded-r-sm bg-emerald-500" style={{ width: `${(r.won_value / max) * 100}%` }} />}
+              {r.weighted_open > 0 && <span className="h-3 rounded-sm bg-[color:color-mix(in_srgb,var(--indigo)_45%,transparent)]" style={{ width: `${(r.weighted_open / max) * 100}%` }} />}
+            </div>
+            <span className="w-24 text-right text-caption tabular-nums text-[var(--text-primary)]">{money(r.won_value + r.weighted_open)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

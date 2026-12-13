@@ -151,6 +151,13 @@ function SequenceTimeline({ steps, compact }: { steps: SequenceTemplateStep[]; c
 
 // ─── Category Badge ─────────────────────────────────────────────────
 
+/** The same hue as each badge, as a solid dot for the filter chips and list rows. */
+const CATEGORY_DOT: Record<string, string> = {
+  cold_outreach: 'bg-blue-500', follow_up: 'bg-amber-500', introduction: 'bg-green-500',
+  meeting_request: 'bg-purple-500', nurture: 'bg-teal-500', re_engagement: 'bg-rose-500',
+  custom: 'bg-[var(--text-tertiary)]',
+};
+
 const CATEGORY_COLORS: Record<TemplateCategory, string> = {
   cold_outreach: 'bg-blue-500/10 text-blue-600 dark:text-blue-300',
   follow_up: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
@@ -189,12 +196,13 @@ function TemplateListRow({ title, snippet, category, isPreset, meta, active, onC
     <button
       onClick={onClick}
       className={cn(
-        'w-full text-left px-3 py-2.5 rounded-lg border transition-colors',
+        'relative w-full text-left px-3 py-2.5 rounded-lg border transition-colors',
         active
           ? 'bg-[var(--bg-surface)] border-[var(--border-subtle)] shadow-[0_1px_2px_rgba(27,27,31,0.05)]'
           : 'border-transparent hover:bg-[var(--bg-hover)]'
       )}
     >
+      {active && <span aria-hidden className={cn('absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full', CATEGORY_DOT[category] || CATEGORY_DOT.custom)} />}
       <div className="flex items-center gap-2 min-w-0">
         <span className={cn('text-strong font-semibold truncate', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
           {title}
@@ -947,6 +955,7 @@ export function TemplatesPage() {
                       : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
                   )}
                 >
+                  {value !== 'all' && <span className={cn('h-1.5 w-1.5 rounded-full', CATEGORY_DOT[value] || CATEGORY_DOT.custom)} />}
                   {label}
                   <span className="tabular text-micro opacity-75">{n}</span>
                 </button>

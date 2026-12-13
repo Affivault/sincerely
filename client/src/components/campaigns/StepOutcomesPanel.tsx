@@ -21,14 +21,29 @@ function money(v: number): string {
   return formatMoney(v);
 }
 
-function ArmLine({ label, arm, best }: { label: string; arm: StepOutcomeArm; best: boolean }) {
+function ArmLine({ label, arm, best, peak }: { label: string; arm: StepOutcomeArm; best: boolean; peak: number }) {
   return (
-    <div className={cn('flex items-center gap-3 text-caption', best ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}>
-      <span className="w-5 font-semibold">{label}</span>
+    <div className={cn(
+      'flex items-center gap-3 rounded-md px-2 py-1 -mx-2 text-caption',
+      best ? 'bg-amber-500/[0.08] text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]',
+    )}>
+      <span className={cn(
+        'inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-micro font-bold',
+        best ? 'bg-amber-500 text-white' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
+      )}>{label}</span>
       <span className="w-20 tabular">{arm.sent.toLocaleString()} sent</span>
+      <span className="hidden w-24 sm:block">
+        <span className="block h-1 rounded-full bg-[var(--bg-elevated)]">
+          <span className={cn('block h-1 rounded-full', best ? 'bg-amber-500' : 'bg-[var(--text-tertiary)] opacity-50')} style={{ width: `${Math.min(100, (arm.meetings_per_100 / peak) * 100)}%` }} />
+        </span>
+      </span>
       <span className="w-28 tabular">{arm.meetings_per_100.toFixed(1)} meetings/100</span>
       <span className="tabular">{money(arm.revenue_per_100)}/100</span>
-      {best && <Trophy className="h-3 w-3 text-amber-500" />}
+      {best && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-micro font-semibold text-amber-700 ring-1 ring-inset ring-amber-500/30 dark:text-amber-300" data-winner-badge>
+          <Trophy className="h-3 w-3" /> Winner
+        </span>
+      )}
     </div>
   );
 }
@@ -80,8 +95,8 @@ export function StepOutcomesPanel({ campaignId }: { campaignId: string }) {
             {s.split && s.a && s.b && (
               <div className="ml-12 mt-1.5 space-y-1 border-l border-[var(--border-subtle)] pl-3">
                 <p className="flex items-center gap-1 text-caption font-medium text-[var(--text-tertiary)]"><GitBranch className="h-3 w-3" /> Split test</p>
-                <ArmLine label="A" arm={s.a} best={s.suggestion?.variant === 'a'} />
-                <ArmLine label="B" arm={s.b} best={s.suggestion?.variant === 'b'} />
+                <ArmLine label="A" arm={s.a} best={s.suggestion?.variant === 'a'} peak={Math.max(0.1, s.a.meetings_per_100, s.b.meetings_per_100)} />
+                <ArmLine label="B" arm={s.b} best={s.suggestion?.variant === 'b'} peak={Math.max(0.1, s.a.meetings_per_100, s.b.meetings_per_100)} />
                 {s.suggestion && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg bg-emerald-500/[0.07] px-2.5 py-1.5">
                     <span className="text-caption text-[var(--text-secondary)]">{s.suggestion.text}</span>
