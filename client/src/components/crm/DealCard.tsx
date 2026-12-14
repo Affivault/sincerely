@@ -1,5 +1,5 @@
 import { CompanyLogo } from '../shared/CompanyLogo';
-import { Clock, Trophy, XCircle } from 'lucide-react';
+import { Clock, Sparkles, Trophy, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar } from '../shared/Avatar';
 import { usePeek } from '../peek/usePeek';
@@ -156,6 +156,12 @@ export function DealCard({
         <div className="mt-1.5 flex min-w-0">
           <DealContactLine activity={health.activity} />
         </div>
+      )}
+      {/* Relay's next step, while they are waiting on you. */}
+      {open && health?.activity?.next_step && (
+        <p className="relay-line mt-1.5 max-w-full" data-relay-next title={health.activity.next_step}>
+          <Sparkles className="h-3 w-3 flex-shrink-0" /><b>Relay</b><span className="line-clamp-2">{health.activity.next_step}</span>
+        </p>
       )}
 
       <div className="mt-2.5 flex items-center gap-2">

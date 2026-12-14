@@ -1,5 +1,6 @@
 import { StepOutcomesPanel } from '../../components/campaigns/StepOutcomesPanel';
 import { ForecastPanel } from '../../components/campaigns/ForecastPanel';
+import { LatestReplies } from '../../components/campaigns/LatestReplies';
 import { usePeek } from '../../components/peek/usePeek';
 import { useState, useMemo, useId } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -568,6 +569,8 @@ export function CampaignDetailPage() {
                 </dl>
               </section>
             )}
+
+            {campaign.status !== 'draft' && <LatestReplies campaignId={id!} />}
 
             {/* Before launch, and while it runs: when it will finish and what it should return. */}
             {['draft', 'scheduled', 'running', 'paused'].includes(campaign.status) && (

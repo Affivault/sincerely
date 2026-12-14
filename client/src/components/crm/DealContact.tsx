@@ -1,4 +1,4 @@
-import { MessagesSquare, Reply, Send, CalendarCheck, Phone, UserX, Crown, Mail } from 'lucide-react';
+import { MessagesSquare, Reply, Send, CalendarCheck, Phone, UserX, Crown, Mail, Sparkles } from 'lucide-react';
 import { Avatar } from '../shared/Avatar';
 import {
   agoLabel, agoShort, dealContactShort, DEAL_CONTACT_COOLING_DAYS, DEAL_CONTACT_QUIET_DAYS, RHYTHM_DAYS,
@@ -242,6 +242,12 @@ export function DealContactPanel({ activity, open, onWrite }: {
         )}
         <p className="min-w-0 pt-0.5 text-strong font-semibold leading-snug text-[var(--text-primary)]">{activity.sentence}</p>
       </div>
+
+      {open && activity.next_step && (
+        <p className="relay-line mt-3" data-relay-next>
+          <Sparkles className="h-3 w-3 flex-shrink-0" /><b>Relay</b>{activity.next_step}
+        </p>
+      )}
 
       {waitingOn && open && onWrite && (
         <button

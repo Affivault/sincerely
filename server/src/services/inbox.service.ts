@@ -417,8 +417,14 @@ export const inboxService = {
     /** Scope to one contact by id - mail linked to them, plus any matching their address. */
     contact_id?: string;
     mail_kind?: string;
+    /** Replies to one campaign, for its page. */
+    campaign_id?: string;
   }) {
     const { page, limit, from, to } = getPagination(params);
+    const campaignId = typeof params.campaign_id === 'string' ? params.campaign_id.trim() : '';
+    if (campaignId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(campaignId)) {
+      throw new AppError('campaign_id must be a UUID', 400);
+    }
 
     const contactId = typeof params.contact_id === 'string' ? params.contact_id.trim() : '';
     if (contactId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(contactId)) {
@@ -442,6 +448,8 @@ export const inboxService = {
       .from('inbox_messages')
       .select('*, contacts(first_name, last_name, email), campaigns(name), smtp_accounts(id, email_address, label)', { count: 'exact' });
     query = owners.length === 1 ? query.eq('user_id', userId) : query.in('user_id', owners);
+
+    if (campaignId) query = query.eq('campaign_id', campaignId);
 
     // Every message to/from a specific contact (both directions, all folders) —
     // powers the "all past emails" view on the contact page.

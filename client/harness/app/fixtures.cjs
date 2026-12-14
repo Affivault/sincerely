@@ -120,6 +120,7 @@ const dealActivity = (d, i) => {
     last_heard: at ? { at: ago(by === 'them' ? days : days + 6), email: d.contact_email, name } : null,
     days_since: days, days_since_heard: days === null ? null : by === 'them' ? days : days + 6, pace,
     ball: by === 'them' ? 'you' : by === 'you' ? 'them' : null,
+    next_step: by === 'them' ? ['Send pricing and offer two call times.', 'Send the invite for Thursday 2pm.', 'Share one line on how you differ.'][i % 3] : null,
     people: [], engaged: days === null ? 0 : 1, total: 1, sentence, rhythm: [],
   };
 };
@@ -424,7 +425,7 @@ function answer(method, path, q, postData) {
     case '/analytics/campaigns': if (PRE) return []; return campaigns.map((c) => ({ id: c.id, name: c.name, status: c.status, created_at: c.created_at, sent: c.sent_count, opened: c.opened_count, clicked: c.clicked_count, replied: c.replied_count, bounced: c.bounced_count, open_rate: c.open_rate, click_rate: c.click_rate, reply_rate: c.reply_rate, bounce_rate: c.bounce_rate }));
     case '/inbox': return page(q.get('folder') === 'sent' ? [] : q.get('folder') === 'other'
       ? otherMail.filter((m) => !q.get('mail_kind') || m.mail_kind === q.get('mail_kind'))
-      : inbox.filter((m) => !q.get('contact_id') || m.contact_id === q.get('contact_id')).slice(0, Number(q.get('limit')) || 50));
+      : inbox.filter((m) => (!q.get('contact_id') || m.contact_id === q.get('contact_id')) && (!q.get('campaign_id') || m.campaign_id === q.get('campaign_id'))).slice(0, Number(q.get('limit')) || 50));
     case '/inbox/scheduled': return [];
     case '/inbox/sync/progress': return mailboxes.map((b) => ({ smtp_account_id: b.id, email_address: b.email_address, window_months: 6, oldest_synced_at: ago(180), history_complete: true, stored: 412, last_synced_at: ago(0.01), last_error: null }));
     case '/smtp-accounts': return mailboxes;
@@ -649,7 +650,7 @@ function more(P, q, seg) {
   }
   if (/^\/companies\/co\d+\/activity$/.test(P)) {
     const i = Number(seg[2].slice(2)) - 1; const c = contacts[i] || contacts[0];
-    return { contacts: [{ id: c.id, email: c.email, first_name: c.first_name, last_name: c.last_name }], messages: inbox.filter((m) => m.contact_id === c.id).map((m) => ({ id: m.id, subject: m.subject, from_email: m.from_email, to_email: m.to_email, contact_email: c.email, contact_name: m.contact_name, direction: 'inbound', received_at: m.received_at, body_text: m.body_text })), notes: [], tasks: tasks.filter((t) => t.contact_id === c.id), events: events.filter((e) => e.contact_id === c.id) };
+    return { contacts: [{ id: c.id, email: c.email, first_name: c.first_name, last_name: c.last_name }], messages: inbox.filter((m) => m.contact_id === c.id).map((m) => ({ id: m.id, subject: m.subject, from_email: m.from_email, to_email: m.to_email, contact_email: c.email, contact_name: m.contact_name, direction: 'inbound', received_at: m.received_at, body_text: m.body_text, relay_next_step: m.relay_next_step })), notes: [], tasks: tasks.filter((t) => t.contact_id === c.id), events: events.filter((e) => e.contact_id === c.id) };
   }
   if (/^\/crm\/contact\/c\d+\/summary$/.test(P)) {
     const own = deals.filter((d) => d.contact_id === seg[3]);

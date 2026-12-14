@@ -23,7 +23,7 @@ const MAX_DEALS = 500;
 /** What can sit in a PostgREST in-list unquoted. `_` and `%` are fine there: it is not a LIKE. */
 const ENCODABLE = /^[^\s,()"'\\]+@[^\s,()"'\\]+$/;
 
-interface Mail { from_email: string | null; to_email: string | null; direction: string | null; received_at: string; auto_reply_kind?: string | null }
+interface Mail { from_email: string | null; to_email: string | null; direction: string | null; received_at: string; auto_reply_kind?: string | null; relay_next_step?: string | null }
 
 /** Hours they took to answer each of our emails, oldest first. */
 export function responseHours(mail: Mail[], addresses: Set<string>): number[] {
@@ -106,7 +106,7 @@ export async function healthForDeals(userId: string, dealIds?: string[]): Promis
     const list = `(${slice.join(',')})`;
     const { data, error: mErr } = await supabaseAdmin
       .from('inbox_messages')
-      .select('from_email, to_email, direction, received_at, auto_reply_kind')
+      .select('from_email, to_email, direction, received_at, auto_reply_kind, relay_next_step')
       .eq('user_id', userId)
       .gte('received_at', since)
       .or(`from_email.in.${list},to_email.in.${list}`)
@@ -196,6 +196,13 @@ export async function healthForDeals(userId: string, dealIds?: string[]): Promis
       ...scoreDeal(signals),
       activity: dealContactActivity({ people: roster.get(d.id) || [], touches: [...touches, ...(held.get(d.id) || [])], windowDays: WINDOW_DAYS }),
     };
+    // While they are waiting on us, Relay's read of their latest email says
+    // what to do next. Mail is newest first.
+    const activity = out[d.id].activity;
+    if (activity?.ball === 'you') {
+      const latestIn = mail.find((m, i) => touches[i]?.kind === 'email_in');
+      activity.next_step = latestIn?.relay_next_step?.trim() || null;
+    }
   }
   return out;
 }

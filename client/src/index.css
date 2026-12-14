@@ -740,15 +740,20 @@
    * between blocks, so the column reads as one set of notes about the
    * record instead of a stack of boxes.
    */
+  /* People-first (2026-12): no box. One ruled line, hairlines between
+     cells, the first cell flush with the page text, as on Home. */
   .fact-strip {
     display: grid;
-    gap: 1px;
-    overflow: hidden;
-    background: var(--border-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    gap: 0;
+    background: transparent;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
   }
-  .fact-strip > * { background: var(--bg-surface); }
+  .fact-strip > * { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+  .fact-strip > :first-child { padding-left: 0 !important; }
+  @media (min-width: 640px) {
+    .fact-strip > * + * { border-left: 1px solid var(--border-subtle); }
+  }
   .record-section {
     padding: 16px 2px;
     border-top: 1px solid var(--border-subtle);

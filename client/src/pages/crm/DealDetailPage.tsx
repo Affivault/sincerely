@@ -241,7 +241,7 @@ export function DealDetailPage() {
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="page-title">{deal.title}</h1>
+              <h1 className="home-h1">{deal.title}</h1>
               {deal.label && (
                 <span className={cn('rounded-full border px-2 py-0.5 text-micro font-semibold capitalize', LABEL_TONE[deal.label])}>
                   {deal.label}

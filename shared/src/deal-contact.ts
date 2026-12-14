@@ -90,6 +90,8 @@ export interface DealContactActivity {
   sentence: string;
   /** Every touch in the last RHYTHM_DAYS, newest first, for the rhythm strip. */
   rhythm: Array<{ days_ago: number; kind: 'in' | 'out' | 'met' }>;
+  /** Relay's next step from their latest email, while the ball is with you. */
+  next_step?: string | null;
 }
 
 /** How far back the rhythm strip on the deal page looks. */

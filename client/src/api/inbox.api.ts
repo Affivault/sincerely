@@ -75,6 +75,8 @@ export const inboxApi = {
     contact_id?: string;
     /** With folder 'other': just newsletters, notifications, receipts... */
     mail_kind?: string;
+    /** Replies to one campaign. */
+    campaign_id?: string;
   }) => {
     const { data } = await apiClient.get<PaginatedResponse<InboxMessageWithContext>>('/inbox', { params });
     return data;
