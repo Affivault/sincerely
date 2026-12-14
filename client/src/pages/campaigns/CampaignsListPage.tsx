@@ -379,13 +379,13 @@ export function CampaignsListPage() {
         {/* Led by what came of the sends - replies, yeses, meetings - with
             opens and clicks underneath and marked as estimates, since Apple
             Mail opens every message it fetches. */}
-        <div className="panel mb-2 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden !bg-[var(--border-subtle)] [&>*]:bg-[var(--bg-surface)]">
+        <div className="fact-strip mb-2 grid-cols-2 sm:grid-cols-4">
           <MetricChip icon={Send}              label="Sent"       value={aggregateStats.sent}       tone="indigo" />
           <MetricChip icon={MessageSquare}     label="Replies"    value={aggregateStats.replied}    tone="emerald" readout={replyAgg} />
           <MetricChip icon={MessageSquare}     label="Interested" value={aggregateStats.interested} tone="emerald" />
           <MetricChip icon={MessageSquare}     label="Meetings"   value={aggregateStats.meetings}   tone="emerald" />
         </div>
-        <p className="mb-5 flex flex-wrap gap-x-4 gap-y-1 px-1 text-caption text-[var(--text-tertiary)]">
+        <p className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-caption text-[var(--text-tertiary)]">
           <span title={openAgg.hint}>Opens (est.) <span className="tabular font-medium text-[var(--text-secondary)]">{aggregateStats.opened.toLocaleString()}</span>{openAgg.isRate && <> · {openAgg.label}</>}</span>
           <span title={clickAgg.hint}>Clicks <span className="tabular font-medium text-[var(--text-secondary)]">{aggregateStats.clicked.toLocaleString()}</span>{clickAgg.isRate && <> · {clickAgg.label}</>}</span>
           <span title={bounceAgg.hint}>Bounces <span className="tabular font-medium text-[var(--text-secondary)]">{aggregateStats.bounced.toLocaleString()}</span>{bounceAgg.isRate && <> · {bounceAgg.label}</>}</span>

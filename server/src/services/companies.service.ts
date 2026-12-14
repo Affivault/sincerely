@@ -174,7 +174,7 @@ export const companiesService = {
       emails.length
         ? supabaseAdmin
             .from('inbox_messages')
-            .select('id, subject, from_email, to_email, direction, received_at, body_text')
+            .select('id, subject, from_email, to_email, direction, received_at, body_text, relay_next_step')
             .eq('user_id', userId)
             .or(
               `from_email.in.(${emails.map(quoteForOr).join(',')}),to_email.in.(${emails

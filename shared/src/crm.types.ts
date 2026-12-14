@@ -486,6 +486,7 @@ export interface CompanyActivityMessage {
   direction: 'inbound' | 'outbound';
   received_at: string;
   body_text: string | null;
+  relay_next_step?: string | null;
 }
 
 /** Everything on a company's page, in one request. */

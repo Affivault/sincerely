@@ -238,7 +238,7 @@ export function ListsRail({
       className={cn(
         'w-full flex items-center gap-2.5 px-2 rounded-lg text-left transition-colors',
         nested ? 'h-8 pl-[18px]' : 'h-9',
-        active ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] dark:bg-[var(--bg-active)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+        active ? 'bg-[var(--bg-active)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
       )}
     >
       {nested ? (
@@ -265,7 +265,7 @@ export function ListsRail({
   );
 
   return (
-    <div className="sticky top-[calc(var(--chrome-h,56px)+4px)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 max-h-[calc(100vh-var(--chrome-h,56px)-24px)] overflow-y-auto">
+    <div className="sticky top-[calc(var(--chrome-h,56px)+4px)] border-r border-[var(--border-subtle)] py-1 pr-3 max-h-[calc(100vh-var(--chrome-h,56px)-24px)] overflow-y-auto">
       {/* Header: what these lists are for, and the two ways to add */}
       <div className="flex items-start gap-2 px-1.5 pt-1 pb-2">
         <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)]">

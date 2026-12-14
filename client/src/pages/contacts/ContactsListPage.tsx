@@ -308,7 +308,8 @@ function VerificationBadge({ c }: { c: any }) {
     );
   }
   return (
-    <span title={s.tip} className={cn('inline-flex items-center gap-1.5 px-1.5 h-[20px] rounded-md text-micro font-semibold ring-1 ring-inset ring-black/[0.06] dark:ring-white/10', STATE_STYLE[s.state].badge)}>
+    // A dot and a word, no pill: the email cell already carries the colour.
+    <span title={s.tip} className="inline-flex items-center gap-1.5 h-[20px] text-caption font-medium text-[var(--text-secondary)]">
       <span className={cn('h-1.5 w-1.5 rounded-full', STATE_STYLE[s.state].dot)} />
       {s.label}
     </span>

@@ -182,7 +182,7 @@ function MomentCard({ moment: m, onWrite, onAdd, onDismiss }: {
           <p className="text-strong font-semibold text-[var(--text-primary)]">{m.headline}</p>
           {m.detail && <p className="mt-1 text-body text-[var(--text-secondary)]">{m.detail}</p>}
           {m.evidence_quote && (
-            <blockquote className="mt-2.5 border-l-2 border-[rgba(90,107,212,0.4)] pl-3.5 font-serif text-strong italic leading-relaxed text-[var(--text-primary)]">
+            <blockquote className="mt-2.5 border-l-2 border-[rgba(90,107,212,0.4)] pl-3.5 text-strong font-medium leading-relaxed text-[var(--text-primary)]">
               "{m.evidence_quote}"
               {m.evidence_url && (
                 <a href={m.evidence_url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 not-italic text-caption font-medium text-[var(--indigo-text)] hover:underline">

@@ -17,6 +17,7 @@ import { usePeek } from '../../components/peek/usePeek';
 import { COMPANY_SIZE_OPTIONS } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import { CompanyLogo } from '../../components/shared/CompanyLogo';
+import { LastWords } from '../../components/people/LastWords';
 import { DEAL_STAGES, type CompanyActivity, formatDate, formatMoney } from '@lemlist/shared';
 import {
   ArrowLeft, Building2, Users, Handshake, Globe, MapPin, Factory, Linkedin,
@@ -138,6 +139,12 @@ export function CompanyDetailPage() {
     queryFn: () => companiesApi.activity(id!),
     enabled: !!id,
   });
+  // Whoever there wrote to us last, for the top of the page.
+  const lastIn = [...(activity?.messages || [])]
+    .filter((m) => m.direction !== 'outbound')
+    .sort((a, b) => b.received_at.localeCompare(a.received_at))[0];
+  const lastInPerson = lastIn ? activity?.contacts.find((c) => c.email === lastIn.contact_email) : undefined;
+
 
   const save = async (patch: Record<string, string | null>) => {
     try {
@@ -257,8 +264,8 @@ export function CompanyDetailPage() {
                 value={company.name}
                 placeholder="Unnamed company"
                 ariaLabel="company name"
-                textClassName="page-title"
-                inputClassName="page-title"
+                textClassName="home-h1"
+                inputClassName="home-h1"
                 onSave={(next) => save({ name: next })}
               />
             </h1>
@@ -300,6 +307,12 @@ export function CompanyDetailPage() {
           </button>
         </div>
       </div>
+
+      {/* Who there spoke last, and what they said, before the facts. */}
+      <LastWords
+        who={[lastInPerson?.first_name, lastInPerson?.last_name].filter(Boolean).join(' ') || lastIn?.contact_name || 'They'}
+        message={lastIn}
+      />
 
       <div className="fact-strip grid-cols-2 lg:grid-cols-4">
         <Stat

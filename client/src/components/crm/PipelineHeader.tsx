@@ -205,7 +205,7 @@ export function PipelineHeader({
       {/* One ledger rather than a row of cards: these are one account of
           the same pipeline, read left to right. */}
       <div className={cn(
-        'grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--border-subtle)] shadow-[var(--shadow-sm)]',
+        'fact-strip grid-cols-2',
         'max-lg:[&>*:last-child:nth-child(odd)]:col-span-2',
         arr.open > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
       )}>

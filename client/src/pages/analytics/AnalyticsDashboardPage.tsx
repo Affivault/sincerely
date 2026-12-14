@@ -94,9 +94,9 @@ async function downloadCsv(url: string, filename: string) {
    reserved for bounces. */
 const CHART_COLORS = {
   sent: '#5A6BD4',
-  opened: '#C2771F',
-  clicked: '#B5489B',
-  replied: '#0E9F86',
+  opened: '#94A0E6',
+  clicked: '#3A47A8',
+  replied: '#2A9D6E',
   bounced: '#D9484F',
 };
 
