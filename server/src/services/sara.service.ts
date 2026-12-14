@@ -316,8 +316,8 @@ export function classifyReply(
   let draftReply = REPLY_TEMPLATES[intent];
   if (draftReply) {
     draftReply = draftReply
-      .replace(/\{\{first_name\}\}/g, contactData?.first_name || 'there')
-      .replace(/\{\{company\}\}/g, contactData?.company || 'your team');
+      .replace(/\{\{first_name\}\}/g, () => contactData?.first_name || 'there')
+      .replace(/\{\{company\}\}/g, () => contactData?.company || 'your team');
   }
 
   const reasoning = bestMatch

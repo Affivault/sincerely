@@ -1632,14 +1632,33 @@ export async function processScheduledEmails(): Promise<number> {
         continue;
       }
 
-      // Monthly cap — skip (leave scheduled) if the owner is out of quota.
-      if (smtpAccount.user_id && !(await billingService.reserveEmailQuota(smtpAccount.user_id))) {
-        console.log(`[ScheduledEmails] User ${smtpAccount.user_id} over quota — leaving message ${msg.id} scheduled`);
-        await supabaseAdmin.from('inbox_messages').update({ sara_status: 'scheduled' }).eq('id', msg.id);
-        continue;
-      }
-
+      // Read before the quota is reserved, so a password that cannot be read
+      // does not spend a send that never happens.
       const smtpPassword = await mailboxSecret(smtpAccount.smtp_pass_encrypted);
+
+      /*
+       * Monthly cap: leave it scheduled if the owner is out of emails, but
+       * for when that changes. It used to go back on the claim time, so it
+       * was due again on the next tick and re-tried every 30 seconds until
+       * the month turned. A reservation that failed (rather than refused)
+       * is tried again in a few minutes, not marked failed.
+       */
+      if (smtpAccount.user_id) {
+        const reserved = await billingService.reserveEmailQuota(smtpAccount.user_id).catch(() => null);
+        if (reserved !== true) {
+          const overCap = reserved === false
+            && await billingService.isOverMonthlyCap(smtpAccount.user_id);
+          const now = new Date();
+          const retryAt = overCap
+            ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+            : new Date(Date.now() + 10 * 60_000);
+          console.log(`[ScheduledEmails] ${overCap ? `User ${smtpAccount.user_id} over quota` : 'Could not reserve a send'} — message ${msg.id} waits until ${retryAt.toISOString()}`);
+          await supabaseAdmin.from('inbox_messages')
+            .update({ sara_status: 'scheduled', sara_action: retryAt.toISOString() })
+            .eq('id', msg.id);
+          continue;
+        }
+      }
 
       const doSend = () => sendViaSmtp({
         smtpHost: smtpAccount.smtp_host,

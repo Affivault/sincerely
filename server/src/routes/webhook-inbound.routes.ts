@@ -31,43 +31,34 @@ webhookInboundRoutes.post('/:campaignId', async (req: Request, res: Response) =>
       return;
     }
 
-    // Find the campaign contact that is waiting for this webhook event
-    const { data: contacts } = await supabaseAdmin
-      .from('campaign_contacts')
-      .select('id, contact_id')
-      .eq('campaign_id', campaignId)
-      .eq('waiting_for_webhook', event);
-
-    if (!contacts || contacts.length === 0) {
-      res.status(200).json({ matched: 0, message: 'No contacts waiting for this event' });
-      return;
-    }
-
-    // Filter to the specific contact by email. Compare case-insensitively —
-    // stored emails aren't guaranteed lowercase (only some write paths
-    // normalize), and external systems typically send lowercase addresses.
+    /*
+     * The enrolment waiting for this event, found by the person's email in
+     * the same query. It used to read every waiting enrolment first and then
+     * look their contacts up by id: past PostgREST's 1,000-row page the
+     * person was simply not in the first read, and a long id list could
+     * outgrow the URL. ILIKE with its wildcards escaped is a case-blind
+     * equals: stored emails are not all lowercase.
+     */
     const normalizedEmail = String(contact_email).trim().toLowerCase();
-    const { data: candidateContacts } = await supabaseAdmin
-      .from('contacts')
-      .select('id, email')
-      .in('id', contacts.map((c: any) => c.contact_id));
-    const matchingContacts = (candidateContacts ?? []).filter(
-      (c: any) => c.email?.trim().toLowerCase() === normalizedEmail
-    );
+    const pattern = normalizedEmail.replace(/([%_\\])/g, '\\$1');
+    const { data: waiting, error: waitingErr } = await supabaseAdmin
+      .from('campaign_contacts')
+      .select('id, contact_id, contacts!inner(email)')
+      .eq('campaign_id', campaignId)
+      .eq('waiting_for_webhook', event)
+      .ilike('contacts.email', pattern)
+      .limit(50);
+    if (waitingErr) throw new Error(waitingErr.message);
 
-    if (!matchingContacts || matchingContacts.length === 0) {
+    if (!waiting || waiting.length === 0) {
       res.status(200).json({ matched: 0, message: 'Contact not found or not waiting' });
       return;
     }
 
-    // Resume each matching campaign contact
     let resumed = 0;
-    for (const mc of matchingContacts) {
-      const cc = contacts.find((c: any) => c.contact_id === mc.id);
-      if (cc) {
-        await resumeWebhookWait(cc.id, event);
-        resumed++;
-      }
+    for (const cc of waiting as any[]) {
+      await resumeWebhookWait(cc.id, event);
+      resumed++;
     }
 
     res.json({ matched: resumed, message: `Resumed ${resumed} contact(s)` });

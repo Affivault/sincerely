@@ -278,7 +278,7 @@ export function composeWarmupMessage(
   const pickOne = <T>(arr: T[]): T => arr[Math.floor(rand() * arr.length) % arr.length];
   const first = firstNameOf(recipient.from_name, recipient.email_address);
   const me = firstNameOf(sender.from_name, sender.email_address);
-  const opener = first === 'there' ? pickOne(W_OPENERS_NO_NAME) : pickOne(W_OPENERS).replace('{first}', first);
+  const opener = first === 'there' ? pickOne(W_OPENERS_NO_NAME) : pickOne(W_OPENERS).replace('{first}', () => first);
   const lines = [opener, '', pickOne(W_MIDDLES) + ' ' + pickOne(W_ASKS), '', pickOne(W_SIGNOFFS)];
   if (me !== 'there') lines.push(me);
   return { subject: pickOne(W_SUBJECTS), body: lines.join('\n') };

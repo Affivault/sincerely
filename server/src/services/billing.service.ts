@@ -157,6 +157,21 @@ export const billingService = {
   },
 
   /**
+   * True only when the month's emails are used up: not when sending is on
+   * hold, and not when the numbers could not be read. Lets a refused
+   * reservation tell "wait for next month" from "try again shortly".
+   */
+  async isOverMonthlyCap(userId: string): Promise<boolean> {
+    try {
+      const limits = await this.getLimits(userId);
+      if (limits.emailsPerMonth < 0) return false;
+      return (await this.getEmailsSentThisPeriod(userId)) >= limits.emailsPerMonth;
+    } catch {
+      return false;
+    }
+  },
+
+  /**
    * Atomically reserve one email against the monthly cap. Returns true if the
    * send is allowed (and counts it), false if it would exceed the limit. Use
    * this on every real send path so the cap can't be raced or bypassed.
