@@ -27,7 +27,7 @@ function UsageMeter({ icon: Icon, label, used, limit }: {
   const remaining = unlimited ? null : Math.max(0, limit - used);
 
   return (
-    <div className="panel p-4">
+    <div className="px-5 py-4">
       <div className="flex items-center gap-2 text-[var(--text-tertiary)]">
         <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} style={{ color: 'var(--indigo)' }} />
         <span className="text-body font-medium truncate">{label}</span>
@@ -146,7 +146,7 @@ export function BillingPage() {
 
       {/* Current plan summary */}
       {/* The plan is the hero: a brand-tinted card with the plan mark. */}
-      <div className="panel relative overflow-hidden p-5 mb-4 !border-[rgba(90,107,212,0.3)] bg-gradient-to-br from-[var(--indigo-subtle)] via-[var(--bg-surface)] to-[var(--bg-surface)]" data-plan-hero>
+      <div className="relative mb-6" data-plan-hero>
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div className="flex min-w-0 items-start gap-3.5">
           <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-white shadow-[0_6px_16px_-6px_rgba(75,91,194,0.6)]">
@@ -183,7 +183,7 @@ export function BillingPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+        <div className="fact-strip grid-cols-1 sm:grid-cols-2 mt-5">
           <UsageMeter icon={Mail} label="Emails this month" used={usage?.emailsSent ?? 0} limit={usage?.emailsLimit ?? 0} />
           <UsageMeter icon={Inbox} label="Connected inboxes" used={usage?.inboxes ?? 0} limit={usage?.inboxLimit ?? 0} />
         </div>
