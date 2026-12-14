@@ -3,6 +3,7 @@ import { Users, Shuffle, AlertTriangle, Loader2, PauseCircle } from 'lucide-reac
 import toast from 'react-hot-toast';
 import { bookingLinksApi } from '../../api/booking.api';
 import { cn } from '../../lib/utils';
+import { Toggle } from '../ui/Toggle';
 import {
   ROUND_ROBIN_STRATEGIES, ROUND_ROBIN_MAX_HOSTS, ROUND_ROBIN_WINDOW_DAYS,
   type BookingLinkHost, type RoundRobinStatus, type RoundRobinStrategy,
@@ -69,24 +70,15 @@ export function RoundRobinTeamCard() {
             <p className="mt-1.5 text-caption text-[var(--text-tertiary)]">Only the team owner or an admin can change this.</p>
           )}
         </div>
-        <button
-          role="switch"
-          aria-checked={data.enabled}
-          aria-label="Round-robin booking for the team"
-          disabled={!data.can_manage || set.isPending}
-          onClick={() => set.mutate(!data.enabled)}
-          title={data.can_manage ? undefined : 'Only the team owner or an admin can change this'}
-          className={cn(
-            "relative h-5 w-9 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 after:absolute after:-inset-1 after:content-['']",
-            data.enabled ? 'bg-[var(--indigo)]' : 'bg-[var(--border-subtle)]',
-          )}
-          data-round-robin-switch
-        >
-          <span className={cn(
-            'absolute top-[2px] h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
-            data.enabled ? 'translate-x-[18px]' : 'translate-x-[2px]',
-          )} />
-        </button>
+        {/* The shared switch: the hand-rolled one lost its knob. */}
+        <span title={data.can_manage ? undefined : 'Only the team owner or an admin can change this'} data-round-robin-switch>
+          <Toggle
+            checked={data.enabled}
+            onChange={(v) => set.mutate(v)}
+            disabled={!data.can_manage || set.isPending}
+            aria-label="Round-robin booking for the team"
+          />
+        </span>
       </div>
     </div>
   );
