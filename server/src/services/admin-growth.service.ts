@@ -120,7 +120,8 @@ async function recipientsFor(audience: AdminBroadcastAudience, kind: AdminBroadc
 }
 
 /** {{first_name}} becomes their first name, or "there". */
-const personal = (text: string, r: { firstName: string | null }) => text.replace(/\{\{\s*first_?name\s*\}\}/gi, r.firstName || 'there');
+// A function, not a string: a name with "$&" or "$'" in it would otherwise be read as a replacement pattern.
+const personal = (text: string, r: { firstName: string | null }) => text.replace(/\{\{\s*first_?name\s*\}\}/gi, () => r.firstName || 'there');
 
 function validInput(input: Partial<AdminBroadcastInput> | undefined): AdminBroadcastInput {
   const subject = String(input?.subject ?? '').trim();
@@ -181,19 +182,23 @@ async function update(id: string, patch: Record<string, any>) {
 async function run(id: string, sender: NonNullable<Awaited<ReturnType<typeof senderFor>>>, input: AdminBroadcastInput, to: Recipient[]) {
   const flag = { stop: false };
   running.set(id, flag);
-  let sent = 0, failed = 0, lastError: string | null = null;
+  let sent = 0, failed = 0, inARow = 0, lastError: string | null = null;
   try {
     for (const [i, r] of to.entries()) {
       if (flag.stop) break;
       try {
         await sendOne(sender, r.email, input.subject, input.body, input.kind, r.firstName);
         sent++;
+        inARow = 0;
       } catch (err) {
         failed++;
+        inARow++;
         lastError = `${r.email}: ${(err as Error)?.message || err}`.slice(0, 300);
         console.warn(`[Broadcast] ${id} to ${r.email} failed: ${(err as Error)?.message || err}`);
         // A mailbox that refuses five in a row is not going to start working.
-        if (failed >= 5 && sent === 0) { lastError = `Stopped after 5 failures in a row. ${lastError}`; break; }
+        // It used to stop only when nothing at all had gone, so a mailbox that
+        // died after the first send was tried on every remaining account.
+        if (inARow >= 5) { lastError = `Stopped after 5 failures in a row. ${lastError}`; break; }
       }
       if ((i + 1) % 5 === 0) await update(id, { sent, failed, error: lastError });
       if (i < to.length - 1 && !flag.stop) await new Promise((r) => setTimeout(r, GAP_MS + Math.random() * GAP_MS / 2));

@@ -554,7 +554,57 @@ async function _processNextStepInner(campaignContactId: string): Promise<void> {
 /**
  * Process an email step - queue the email for sending via BullMQ.
  */
+/**
+ * What one email send has reserved and not yet used: the campaign's daily
+ * slot, the account's monthly slot and the recipient domain's hourly slot.
+ * Released exactly once, whichever way the send goes.
+ */
+class SendReservations {
+  daily: { campaignId: string; period: Date } | null = null;
+  quotaOwner: string | null = null;
+  domain: { ownerId: string; reservation: domainThrottle.DomainReservation } | null = null;
+  claimed = false;
+
+  /** Give back everything still held. Safe to call more than once. */
+  async release(): Promise<void> {
+    const { daily, quotaOwner, domain } = this;
+    this.daily = null;
+    this.quotaOwner = null;
+    this.domain = null;
+    if (quotaOwner) await billingService.refundEmailQuota(quotaOwner);
+    if (daily) await refundCampaignDailySend(daily.campaignId, daily.period);
+    if (domain) await domainThrottle.refundDomainSend(domain.ownerId, domain.reservation);
+  }
+
+  /** The send happened: what was reserved is spent. */
+  spend(): void {
+    this.daily = null;
+    this.quotaOwner = null;
+    this.domain = null;
+  }
+}
+
+/**
+ * Process an email step.
+ *
+ * Every read between reserving the send slots and claiming the contact (the
+ * plan's limits, the booking link, the company record) used to be able to
+ * throw straight out: the slots were never given back, and the contact was
+ * marked 'error' for good over one slow query. Now anything thrown before
+ * the claim gives the slots back and is retried like any other failed read.
+ */
 async function processEmailStep(cc: any, step: any): Promise<void> {
+  const held = new SendReservations();
+  try {
+    await processEmailStepInner(cc, step, held);
+  } catch (err: any) {
+    await held.release();
+    if (err instanceof TransientSequenceError || held.claimed) throw err;
+    throw new TransientSequenceError(`Could not prepare the send: ${err?.message || err}`);
+  }
+}
+
+async function processEmailStepInner(cc: any, step: any, held: SendReservations): Promise<void> {
   // Check skip_if_replied
   if (step.skip_if_replied) {
     const { count } = await supabaseAdmin
@@ -608,7 +658,9 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
   // Per-recipient days would reset the same cap at two dozen different hours.
   const dailyLimit = cc.campaigns?.daily_limit || 0;
   const dailyPeriodStart = startOfDayInTimezone(cc.campaigns?.timezone || 'UTC');
-  if (dailyLimit > 0 && !(await reserveCampaignDailySend(cc.campaign_id, dailyPeriodStart, dailyLimit))) {
+  const dailyGranted = dailyLimit > 0 ? await reserveCampaignDailySend(cc.campaign_id, dailyPeriodStart, dailyLimit) : true;
+  if (dailyLimit > 0 && dailyGranted) held.daily = { campaignId: cc.campaign_id, period: dailyPeriodStart };
+  if (!dailyGranted) {
     // Reschedule to next send window so the sequence worker doesn't re-pick
     // this contact every 30 seconds until midnight.
     const nextWindow = getNextSendWindowStart(cc.campaigns, cc, await campaignBlackoutDates(cc.campaigns));
@@ -622,7 +674,7 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
   // The owner has put a hold on this account's sending: check again in an
   // hour, so it carries on soon after the hold is lifted.
   if (ownerId && await accountControls.isSendingPaused(ownerId)) {
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
+    await held.release();
     await supabaseAdmin
       .from('campaign_contacts')
       .update({ next_send_at: new Date(Date.now() + 60 * 60 * 1000).toISOString() })
@@ -632,16 +684,37 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
 
   // Monthly email cap — atomically reserve a slot. If exhausted, reschedule to
   // the start of next month so the contact auto-resumes when the quota resets.
-  if (ownerId && !(await billingService.reserveEmailQuota(ownerId))) {
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
-    const now = new Date();
-    const nextPeriod = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-    await supabaseAdmin
-      .from('campaign_contacts')
-      .update({ next_send_at: nextPeriod.toISOString() })
-      .eq('id', cc.id);
-    console.log(`[Sequence] Monthly email limit reached for user ${ownerId} — rescheduling contact ${cc.id} to ${nextPeriod.toISOString()}`);
-    return;
+  if (ownerId) {
+    if (await billingService.reserveEmailQuota(ownerId)) {
+      held.quotaOwner = ownerId;
+    } else {
+      await held.release();
+      /*
+       * Refused because the month's emails are used up, or because the
+       * reservation itself failed (the RPC timed out)? Only the first is a
+       * reason to wait for next month. The second used to park the contact
+       * until the 1st over one slow query.
+       */
+      const overCap = await billingService.isOverMonthlyCap(ownerId);
+      const now = new Date();
+      const retryAt = overCap
+        ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+        : new Date(Date.now() + READ_RETRY_MS);
+      await supabaseAdmin
+        .from('campaign_contacts')
+        .update({ next_send_at: retryAt.toISOString() })
+        .eq('id', cc.id);
+      // Say so on the campaign page: a campaign that goes quiet for the rest
+      // of the month with no reason given looks broken. Cleared by the next
+      // send that goes out.
+      if (overCap) {
+        await recordStall(cc.campaign_id, 'This month\u2019s emails on your plan are used up, so sending carries on by itself on the 1st. Upgrade your plan to keep sending now.');
+      }
+      console.log(overCap
+        ? `[Sequence] Monthly email limit reached for user ${ownerId} — rescheduling contact ${cc.id} to ${retryAt.toISOString()}`
+        : `[Sequence] Could not reserve a monthly send for user ${ownerId} — retrying contact ${cc.id} at ${retryAt.toISOString()}`);
+      return;
+    }
   }
 
   // A receiving provider the autopilot has paused (it started refusing this
@@ -649,8 +722,7 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
   // the refusal. Fails open - see providerHeldUntil.
   const heldUntil = ownerId ? await providerHeldUntil(ownerId, cc.contacts.email) : null;
   if (heldUntil) {
-    if (ownerId) await billingService.refundEmailQuota(ownerId);
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
+    await held.release();
     await supabaseAdmin
       .from('campaign_contacts')
       .update({ next_send_at: heldUntil.toISOString() })
@@ -669,9 +741,10 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
     ? await domainThrottle.reserveDomainSend(ownerId, cc.contacts.email)
     : { granted: true, domain: '', period: null, retryAt: null };
 
+  if (ownerId && domainReservation.granted) held.domain = { ownerId, reservation: domainReservation };
+
   if (!domainReservation.granted) {
-    if (ownerId) await billingService.refundEmailQuota(ownerId);
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
+    await held.release();
     const retryAt = domainReservation.retryAt || new Date(Date.now() + 3600_000);
     await supabaseAdmin
       .from('campaign_contacts')
@@ -742,21 +815,18 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
     .select('id')
     .maybeSingle();
   if (nullifyErr) {
-    if (ownerId) await billingService.refundEmailQuota(ownerId);
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
-    if (ownerId) await domainThrottle.refundDomainSend(ownerId, domainReservation);
+    await held.release();
     throw new TransientSequenceError(`Failed to lock contact ${cc.id} for processing: ${nullifyErr.message}`);
   }
   if (!claimed) {
     // Lost the race to a concurrent processDueSteps() run — the other caller
     // already claimed this contact for this step. Don't send a duplicate, and
     // give back the slots reserved above (the winner reserved its own).
-    if (ownerId) await billingService.refundEmailQuota(ownerId);
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
-    if (ownerId) await domainThrottle.refundDomainSend(ownerId, domainReservation);
+    await held.release();
     console.log(`[Sequence] Contact ${cc.id} already claimed by a concurrent run — skipping`);
     return;
   }
+  held.claimed = true;
 
   // Send email DIRECTLY (no BullMQ queue — eliminates Redis dependency)
   // sendCampaignEmail handles: SMTP selection, sending, activity recording, step advancement
@@ -775,15 +845,14 @@ async function processEmailStep(cc: any, step: any): Promise<void> {
       ab_variant: isAbTest ? (useVariantB ? 'b' : 'a') : undefined,
     });
     // (Quota already reserved above before sending.)
+    held.spend();
     // Whatever was blocking this campaign clearly isn't any more.
     await recordStall(cc.campaign_id, null);
   } catch (err: any) {
     if (!err.retryAt) console.error(`[Sequence] Email send failed for ${cc.contacts.email}:`, err.message);
 
     // The send never happened — give back the slots reserved above.
-    if (ownerId) await billingService.refundEmailQuota(ownerId);
-    if (dailyLimit > 0) await refundCampaignDailySend(cc.campaign_id, dailyPeriodStart);
-    if (ownerId) await domainThrottle.refundDomainSend(ownerId, domainReservation);
+    await held.release();
 
     // sendCampaignEmail annotates failures it can explain in plain language
     // (every mailbox at capacity, none verified). Keep it where the campaign
@@ -1163,24 +1232,31 @@ async function processWebhookWaitStep(cc: any, step: any): Promise<void> {
   const timeoutHours = step.webhook_timeout_hours ?? 72;
   const waitUntil = new Date(Date.now() + timeoutHours * 3600000);
 
-  try {
-    await supabaseAdmin
-      .from('campaign_contacts')
-      .update({
-        current_step_order: step.step_order,
-        next_send_at: null,
-        waiting_for_webhook: step.webhook_event,
-        webhook_wait_until: waitUntil.toISOString(),
-        webhook_received_at: null,
-      })
-      .eq('id', cc.id);
-  } catch (err: any) {
+  // supabase-js reports a failed write in `error`, it does not throw: the
+  // catch that used to sit here never ran, and a failed write left the
+  // contact due, so it was picked up again every 30 seconds.
+  const { error: waitErr } = await supabaseAdmin
+    .from('campaign_contacts')
+    .update({
+      current_step_order: step.step_order,
+      next_send_at: null,
+      waiting_for_webhook: step.webhook_event,
+      webhook_wait_until: waitUntil.toISOString(),
+      webhook_received_at: null,
+    })
+    .eq('id', cc.id)
+    .eq('current_step_order', step.step_order);
+  if (waitErr) {
+    if (!/waiting_for_webhook|webhook_wait_until|webhook_received_at/.test(waitErr.message || '')) {
+      throw new TransientSequenceError(`Could not start the webhook wait: ${waitErr.message}`);
+    }
     // If webhook columns don't exist, just pause the contact
-    console.warn('[Sequence] webhook columns missing, pausing contact:', err.message);
+    console.warn('[Sequence] webhook columns missing, pausing contact:', waitErr.message);
     await supabaseAdmin
       .from('campaign_contacts')
       .update({ current_step_order: step.step_order, next_send_at: null })
-      .eq('id', cc.id);
+      .eq('id', cc.id)
+      .eq('current_step_order', step.step_order);
   }
 
   fireEvent(cc.campaigns.user_id, 'sequence.step_executed', {
