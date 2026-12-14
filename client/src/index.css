@@ -749,10 +749,10 @@
     border-top: 1px solid var(--border-subtle);
     border-bottom: 1px solid var(--border-subtle);
   }
-  .fact-strip > * { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+  .fact-strip > * { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; border: 0 !important; }
   .fact-strip > :first-child { padding-left: 0 !important; }
   @media (min-width: 640px) {
-    .fact-strip > * + * { border-left: 1px solid var(--border-subtle); }
+    .fact-strip > * + * { border-left: 1px solid var(--border-subtle) !important; }
   }
   .record-section {
     padding: 16px 2px;

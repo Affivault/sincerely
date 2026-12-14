@@ -186,7 +186,7 @@ export function DealInsightsPage() {
         ) : (
           <div className="space-y-4">
             {/* Headline */}
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="fact-strip grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-3">
                 <p className="text-caption font-medium text-[var(--text-tertiary)]">Win rate</p>
                 <p className="mt-1 text-display font-semibold leading-none tabular-nums text-[var(--text-primary)]">

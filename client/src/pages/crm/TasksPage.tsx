@@ -14,6 +14,7 @@ import {
 } from '../../components/crm/CrmPrimitives';
 import { CheckSquare, Handshake, ListTodo, Check, Linkedin, Copy, ArrowRight, Flag, AlertTriangle, CalendarClock, CheckCircle2 } from 'lucide-react';
 import { Avatar } from '../../components/shared/Avatar';
+import { LastSaidLine } from '../../components/people/LastSaidLine';
 import toast from 'react-hot-toast';
 import type { CrmTask, TaskType } from '@lemlist/shared';
 import { TASK_TYPES, isLinkedinStep } from '@lemlist/shared';
@@ -225,6 +226,12 @@ function TaskRow({ task, onEdit, onToggle, onSnooze }: {
             </>
           )}
         </div>
+        {/* People first: for what is due now, the last thing this person
+            wrote, so the call or email starts from their words. Only for
+            overdue and today, to keep the page to a handful of reads. */}
+        {!task.is_done && task.contact_id && (due.tone === 'over' || due.tone === 'today') && (
+          <LastSaidLine contactId={task.contact_id} name={contactName} />
+        )}
       </div>
 
       {linkedin && !task.is_done && (
