@@ -3,7 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDraftRecovery, useUnsavedChangesWarning } from '../../hooks/useDraftRecovery';
 import { draftAgeLabel, firstBlocker, plural, effectiveThreadMode, baseSubject } from '@lemlist/shared';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { campaignsApi, type WrittenSequence } from '../../api/campaigns.api';
+import { campaignsApi, type WrittenSequence, type LiveEditLine, type LiveEditPreview } from '../../api/campaigns.api';
 import { WriteWithRelay } from '../../components/campaigns/WriteWithRelay';
 import { PersonalizationPanel, TimezoneCoverageNote, countGaps, shouldPauseLaunch } from '../../components/campaigns/PersonalizationPanel';
 import { ReadinessSummary } from '../../components/delivery/ReadinessPanel';
@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { Spinner } from '../../components/ui/Spinner';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
+import { LiveReviewDialog } from '../../components/campaigns/LiveReviewDialog';
 import { Avatar } from '../../components/shared/Avatar';
 import { SpamWordHint } from '../../components/shared/SpamWordHint';
 import { FlowBuilder } from '../../components/campaigns/FlowBuilder';
@@ -789,46 +790,11 @@ export function CampaignCreatePage() {
   };
 
   const createCampaignMutation = useMutation({
-    mutationFn: (input: CreateCampaignInput) => {
-      if (isLive) {
-        // The start time belongs to the launch, not to an edit.
-        const { scheduled_at: _start, ...live } = input as CreateCampaignInput & { scheduled_at?: string };
-        return campaignsApi.update(id!, live);
-      }
-      return isEdit ? campaignsApi.update(id!, input) : campaignsApi.create(input);
-    },
+    mutationFn: (input: CreateCampaignInput) =>
+      isEdit ? campaignsApi.update(id!, input) : campaignsApi.create(input),
     onSuccess: async (campaign) => {
       const campaignId = isEdit ? id! : campaign.id;
 
-      if (isLive) {
-        // One call for the whole sequence: the server rewrites the steps
-        // and moves everyone part-way through in a single transaction.
-        // Settings are already saved by now; say which later part did not.
-        let part = 'the steps';
-        try {
-          await campaignsApi.saveSequence(campaignId, steps.map((st, i) => ({ ...st, step_order: i })));
-          part = 'the mailboxes';
-          await campaignsApi.setSenderPool(campaignId, senderPoolIds);
-          part = 'the people';
-          if (campaignContacts?.data) {
-            const originalContactIds = campaignContacts.data.map((cc: any) => cc.contact_id);
-            const removedContactIds = originalContactIds.filter((cid: string) => !selectedContactIds.includes(cid));
-            if (removedContactIds.length > 0) await campaignsApi.removeContacts(campaignId, removedContactIds);
-            const originalSet = new Set(originalContactIds);
-            const addedContactIds = selectedContactIds.filter((cid) => !originalSet.has(cid));
-            if (addedContactIds.length > 0) await campaignsApi.addContacts(campaignId, addedContactIds);
-          }
-          queryClient.invalidateQueries({ queryKey: ['campaigns'] });
-          queryClient.invalidateQueries({ queryKey: ['sender-pool', campaignId] });
-          draft.clear();
-          toast.success('Changes saved. They apply to every email not sent yet.');
-          navigate(`/campaigns/${campaignId}`);
-        } catch (err: any) {
-          queryClient.invalidateQueries({ queryKey: ['campaigns'] });
-          toast.error(`Settings saved, but ${part} were not: ${err.response?.data?.error || 'please try again'}`);
-        }
-        return;
-      }
 
       // Everything below runs after the campaign row itself is already
       // created/updated — a failure here must still surface to the user
@@ -1065,7 +1031,97 @@ export function CampaignCreatePage() {
     return added > 0 || removed > 0 ? { added, removed } : null;
   }, [isEdit, campaignContacts, selectedContactIds]);
 
+  /* ── Live campaigns: review in people, then one save ─────────────
+     * A running campaign is never saved blind. Save changes first asks the
+     * server what the edit would do (services/live-edit, a dry run of the
+     * same planner the save uses) and shows it line by line; the save then
+     * writes steps and settings together and records the change, which the
+     * campaign page can undo for 10 minutes. */
+  const [liveReview, setLiveReview] = useState<{ open: boolean; loading: boolean; preview: LiveEditPreview | null }>(
+    { open: false, loading: false, preview: null });
+  const [includeFinished, setIncludeFinished] = useState(false);
+  const [liveSaving, setLiveSaving] = useState(false);
+  const liveSteps = () => steps.map((st, i) => ({ ...st, step_order: i }));
+  const liveSettings = () => {
+    // The start time belongs to the launch, not to an edit.
+    const { scheduled_at: _start, ...rest } = campaignForm as CreateCampaignInput & { scheduled_at?: string };
+    return rest as Record<string, unknown>;
+  };
+  const liveExtraLines = useMemo<LiveEditLine[]>(() => {
+    if (!isLive) return [];
+    const out: LiveEditLine[] = [];
+    const before = new Set(existingSenderPool || []);
+    const poolChanged = before.size !== senderPoolIds.length || senderPoolIds.some((m) => !before.has(m));
+    if (existingSenderPool && poolChanged) {
+      out.push({ kind: 'settings', people: 0, text: `Sending from ${senderPoolIds.length} mailbox${senderPoolIds.length === 1 ? '' : 'es'} from the next email on.` });
+    }
+    if (audienceDiff?.added) out.push({ kind: 'added', people: audienceDiff.added, text: `${audienceDiff.added.toLocaleString()} ${audienceDiff.added === 1 ? 'person' : 'people'} added: they start at the first step.` });
+    if (audienceDiff?.removed) out.push({ kind: 'removed', people: audienceDiff.removed, text: `${audienceDiff.removed.toLocaleString()} ${audienceDiff.removed === 1 ? 'person' : 'people'} removed: they get nothing more from this campaign.` });
+    return out;
+  }, [isLive, existingSenderPool, senderPoolIds, audienceDiff]);
+
+  const openLiveReview = async () => {
+    setIncludeFinished(false);
+    setLiveReview({ open: true, loading: true, preview: null });
+    try {
+      const preview = await campaignsApi.previewSequence(id!, liveSteps(), liveSettings());
+      setLiveReview({ open: true, loading: false, preview });
+    } catch (err: any) {
+      setLiveReview({ open: false, loading: false, preview: null });
+      toast.error(err.response?.data?.error || 'Could not work out what this change does');
+    }
+  };
+
+  const saveLive = async () => {
+    setLiveSaving(true);
+    let part = 'the steps and settings';
+    try {
+      await campaignsApi.saveSequence(id!, liveSteps(), { settings: liveSettings(), include_finished: includeFinished });
+      part = 'the mailboxes';
+      await campaignsApi.setSenderPool(id!, senderPoolIds);
+      part = 'the people';
+      if (campaignContacts?.data) {
+        const originalContactIds = campaignContacts.data.map((cc: any) => cc.contact_id);
+        const removedContactIds = originalContactIds.filter((cid: string) => !selectedContactIds.includes(cid));
+        if (removedContactIds.length > 0) await campaignsApi.removeContacts(id!, removedContactIds);
+        const originalSet = new Set(originalContactIds);
+        const addedContactIds = selectedContactIds.filter((cid) => !originalSet.has(cid));
+        if (addedContactIds.length > 0) await campaignsApi.addContacts(id!, addedContactIds);
+      }
+      queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+      queryClient.invalidateQueries({ queryKey: ['sender-pool', id] });
+      queryClient.invalidateQueries({ queryKey: ['campaign-changes', id] });
+      queryClient.invalidateQueries({ queryKey: ['step-counts', id] });
+      draft.clear();
+      setLiveReview({ open: false, loading: false, preview: null });
+      toast.success('Changes are live. You can undo them for 10 minutes from the campaign page.');
+      navigate(`/campaigns/${id}`);
+    } catch (err: any) {
+      queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+      const why = err.response?.data?.error || 'please try again';
+      toast.error(part === 'the steps and settings' ? `Nothing was saved: ${why}` : `Steps and settings saved, but ${part} were not: ${why}`);
+    } finally {
+      setLiveSaving(false);
+    }
+  };
+
+  const { data: stepCountRows } = useQuery({
+    queryKey: ['step-counts', id],
+    queryFn: () => campaignsApi.stepCounts(id!),
+    enabled: isLive,
+    staleTime: 60_000,
+  });
+  const stepCounts = useMemo(
+    () => (stepCountRows ? Object.fromEntries(stepCountRows.map((c) => [c.step_id, c])) : undefined),
+    [stepCountRows],
+  );
+
   const handleSave = () => {
+    if (isLive) {
+      if (!campaignForm.name) { toast.error('Give the campaign a name first'); focusName(); return; }
+      void openLiveReview();
+      return;
+    }
     if (!campaignForm.name) {
       toast.error('Give the campaign a name first');
       focusName();
@@ -1283,10 +1339,10 @@ export function CampaignCreatePage() {
             </button>
             <button
               onClick={handleSave}
-              disabled={createCampaignMutation.isPending || !campaignForm.name}
+              disabled={liveSaving || liveReview.loading || !campaignForm.name}
               className="btn-primary h-7 px-3"
             >
-              {createCampaignMutation.isPending ? 'Saving…' : 'Save changes'}
+              {liveSaving ? 'Saving…' : 'Review & save'}
             </button>
           </>
         )}
@@ -1326,6 +1382,19 @@ export function CampaignCreatePage() {
         </>}
       </header>
 
+      {isLive && (
+        <LiveReviewDialog
+          isOpen={liveReview.open}
+          onClose={() => !liveSaving && setLiveReview({ open: false, loading: false, preview: null })}
+          loading={liveReview.loading}
+          preview={liveReview.preview}
+          extraLines={liveExtraLines}
+          includeFinished={includeFinished}
+          onIncludeFinished={setIncludeFinished}
+          onConfirm={() => void saveLive()}
+          saving={liveSaving}
+        />
+      )}
       {isLive && (
         <div
           role="status"
@@ -1705,6 +1774,7 @@ export function CampaignCreatePage() {
                       onEditStep={(i) => setEditingStep(i === -1 ? null : i)}
                       editingStep={editingStep}
                       campaignId={isEdit ? id : undefined}
+                      counts={stepCounts}
                     />
                     </div>
                   </div>
@@ -2376,8 +2446,8 @@ export function CampaignCreatePage() {
             </div>
             );
             const saveBtn = isLive ? (
-            <Button onClick={handleSave} disabled={createCampaignMutation.isPending || !campaignForm.name}>
-              {createCampaignMutation.isPending ? 'Saving…' : 'Save changes'}
+            <Button onClick={handleSave} disabled={liveSaving || liveReview.loading || !campaignForm.name}>
+              {liveSaving ? 'Saving…' : 'Review & save'}
             </Button>
             ) : (
             <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>

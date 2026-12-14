@@ -1,3 +1,4 @@
+import { StepReach, type StepCount } from './StepReach';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { usePopover } from '../../hooks/usePopover';
 import { useQuery } from '@tanstack/react-query';
@@ -41,6 +42,8 @@ interface FlowBuilderProps {
   editingStep: number | null;
   /** Present once the campaign has been saved — lets the webhook_wait step show its inbound URL. */
   campaignId?: string;
+  /** On a live campaign: who has had and who will still get each step, by step id. */
+  counts?: Record<string, StepCount>;
 }
 
 /** Read-only inbound webhook URL + one-click copy, shown inside a webhook_wait step's config panel. */
@@ -836,7 +839,7 @@ function DelayChip({ step, onUpdate, onRemove, onMoveUp, onMoveDown, isFirst, is
 }
 
 
-export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, campaignId }: FlowBuilderProps) {
+export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, campaignId, counts }: FlowBuilderProps) {
   const makeStep = (type: StepType): FlowStep => ({
     _clientKey: `step-${crypto.randomUUID()}`,
     step_type: type,
@@ -1058,6 +1061,7 @@ export function FlowBuilder({ steps, onStepsChange, onEditStep, editingStep, cam
               threadSubject={threadSubjects[index]}
             />
           )}
+          {counts && step.id && (step.step_type === 'email' || isLinkedinStep(step.step_type)) && <StepReach count={counts[step.id]} />}
         </div>
       ))}
 

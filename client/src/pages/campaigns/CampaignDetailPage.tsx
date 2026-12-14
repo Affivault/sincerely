@@ -5,6 +5,8 @@ import { usePeek } from '../../components/peek/usePeek';
 import { useState, useMemo, useId } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { StepWordingEditor } from '../../components/campaigns/StepWordingEditor';
+import { StepReach } from '../../components/campaigns/StepReach';
+import { CampaignChangesCard } from '../../components/campaigns/CampaignChangesCard';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { campaignsApi } from '../../api/campaigns.api';
 import { InlineEdit } from '../../components/ui/InlineEdit';
@@ -156,6 +158,18 @@ export function CampaignDetailPage() {
     initialTab === 'sequence' || initialTab === 'contacts' ? initialTab : 'overview',
   );
   const [editingStep, setEditingStep] = useState<{ step: CampaignStep; index: number } | null>(null);
+  // Who has had each step and who will still get it - on a launched
+  // campaign, so a wording fix is never made blind.
+  const { data: stepCountRows } = useQuery({
+    queryKey: ['step-counts', id],
+    queryFn: () => campaignsApi.stepCounts(id!),
+    enabled: !!id && activeTab === 'sequence',
+    staleTime: 60_000,
+  });
+  const stepCounts = useMemo(
+    () => (stepCountRows ? Object.fromEntries(stepCountRows.map((c) => [c.step_id, c])) : null),
+    [stepCountRows],
+  );
   const [contactSearch, setContactSearch] = useState('');
   const [contactStatusFilter, setContactStatusFilter] = useState('');
 
@@ -593,6 +607,10 @@ export function CampaignDetailPage() {
           <aside className="space-y-9 lg:sticky lg:top-6 lg:self-start" data-campaign-rail>
             <ContactProgressCard campaign={campaign} />
 
+            {/* What was changed while it ran, by whom and for how many - with
+                Undo on the newest for 10 minutes (services/live-edit). */}
+            {campaign.status !== 'draft' && <CampaignChangesCard campaignId={id!} />}
+
             {/* Who it emails, by traffic light. Changeable while it runs: the
                 sender reads it before every email. */}
             <CampaignLightsCard campaignId={id!} lights={(campaign as any).send_lights} />
@@ -633,13 +651,17 @@ export function CampaignDetailPage() {
             <>
               <div className="overflow-hidden rounded-obj border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]" data-sequence-list>
               {campaign.steps.map((step: CampaignStep, index: number) => (
-                <SequenceStepCard
-                  key={step.id}
-                  step={step}
-                  index={index}
-                  ab={abByStep.get(step.id) ?? null}
-                  onEditWording={['running', 'paused', 'scheduled'].includes(campaign.status) ? () => setEditingStep({ step, index }) : undefined}
-                />
+                <div key={step.id}>
+                  <SequenceStepCard
+                    step={step}
+                    index={index}
+                    ab={abByStep.get(step.id) ?? null}
+                    onEditWording={['running', 'paused', 'scheduled'].includes(campaign.status) ? () => setEditingStep({ step, index }) : undefined}
+                  />
+                  {stepCounts && (step.step_type === 'email' || String(step.step_type).startsWith('linkedin')) && (
+                    <StepReach count={stepCounts[step.id]} className="-mt-2 px-4 pb-3" />
+                  )}
+                </div>
               ))}
               </div>
 
