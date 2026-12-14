@@ -20,7 +20,13 @@ function useCountdown(until: string | null): string | null {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (!until) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const end = Date.parse(until);
+    const t = setInterval(() => {
+      const n = Date.now();
+      setNow(n);
+      // Stop ticking once the window has closed.
+      if (n >= end) clearInterval(t);
+    }, 1000);
     return () => clearInterval(t);
   }, [until]);
   if (!until) return null;
@@ -43,7 +49,10 @@ function ChangeRow({ change, campaignId }: { change: CampaignChange; campaignId:
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       queryClient.invalidateQueries({ queryKey: ['step-counts', campaignId] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.error || 'Could not undo that change'),
+    onError: (err: any) => {
+      toast.error(err.response?.data?.error || 'Could not undo that change');
+      queryClient.invalidateQueries({ queryKey: ['campaign-changes', campaignId] });
+    },
   });
 
   return (
