@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { crmApi } from '../../api/crm.api';
 import { PageHeader } from '../../components/shared/PageHeader';
+import { LastSaidLine } from '../../components/people/LastSaidLine';
 import { cn } from '../../lib/utils';
 import {
   ActivityModal, MeetingModal, TASK_TYPE_ICON, TASK_TYPE_TONE,
@@ -555,7 +556,7 @@ export function CalendarPage() {
 
         <Refreshing active={stale}>
           {view === 'agenda' ? (
-            <div className="panel overflow-hidden">
+            <div className="overflow-hidden border-y border-[var(--border-subtle)]">
               {agenda.length === 0 ? (
                 <div className="px-4 py-10 text-center">
                   <CalendarDays className="h-6 w-6 mx-auto text-[var(--text-tertiary)] mb-2" />
@@ -622,6 +623,10 @@ export function CalendarPage() {
                               <span className="inline-flex items-center gap-1 truncate"><Handshake className="h-3 w-3" />{deal.title}</span>
                             )}
                           </span>
+                          {/* Before a meeting, what they last said to you. */}
+                          {item.kind === 'event' && item.event.status !== 'cancelled' && (contactId || item.event.contact_email) && (
+                            <LastSaidLine contactId={contactId} email={item.event.contact_email} name={contactName} />
+                          )}
                         </span>
                         {contactId && (
                           <Link
