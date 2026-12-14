@@ -1,6 +1,8 @@
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
-import { LINKEDIN_WAIT_CONNECTED_MAX_DAYS } from '@lemlist/shared';
+import { LINKEDIN_WAIT_CONNECTED_MAX_DAYS, StepType } from '@lemlist/shared';
+
+const STEP_TYPES = new Set<string>(Object.values(StepType));
 
 /**
  * Columns a client may write on a step. Both add() and update() used to spread
@@ -21,6 +23,11 @@ export function pickStep(input: any): Record<string, any> {
   const out: Record<string, any> = {};
   if (!input || typeof input !== 'object') return out;
   for (const k of STEP_KEYS) if (input[k] !== undefined) out[k] = input[k];
+  // The sender only knows these; anything else would sit in the sequence
+  // and stall everyone who reached it.
+  if ('step_type' in out && out.step_type !== null && !STEP_TYPES.has(out.step_type)) {
+    throw new AppError(`Unknown step type: ${String(out.step_type).slice(0, 40)}`, 400);
+  }
   if ('thread_mode' in out && !['reply', 'new', null].includes(out.thread_mode)) {
     throw new AppError('thread_mode must be reply, new or null', 400);
   }
