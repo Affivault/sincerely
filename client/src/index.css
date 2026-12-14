@@ -1402,21 +1402,19 @@
 /* ─────────────────────────────────────────────────────────────────────
    People first.
 
-   What a person wrote is set like a letter, in the serif, and what the
-   app says is set in the sans. No other outreach tool does this, and it
-   is the one place the name Sincerely shows up on the screen.
+   What a person wrote is set a step larger and in full ink, so their
+   words read before the app's own labels.
    ───────────────────────────────────────────────────────────────────── */
 @layer components {
   .said {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 15.5px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.55;
     letter-spacing: -0.003em;
     color: var(--text-primary);
   }
   .said-lg {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 17px;
+    font-size: 15.5px;
+    font-weight: 500;
     line-height: 1.6;
     color: var(--text-primary);
   }

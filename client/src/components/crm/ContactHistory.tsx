@@ -764,7 +764,7 @@ export function ContactHistory({
                       {e.detail && !(e.email && openEmail === e.id) && (
                         <p className={cn(
                           'mt-1',
-                          // Their words read as a letter; ours stay in the UI face.
+                          // Their words read first; ours stay quieter.
                           e.kind === 'email_in' ? 'said text-[var(--text-primary)]' : 'text-body text-[var(--text-secondary)]',
                           e.kind === 'note' ? 'whitespace-pre-wrap' : 'line-clamp-2',
                         )}>
@@ -782,7 +782,7 @@ export function ContactHistory({
                           </button>
                           {openEmail === e.id && (
                             <div className="mt-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] overflow-hidden">
-                              <EmailBody html={e.email.body_html} text={e.email.body_text} letter={e.kind === 'email_in'} />
+                              <EmailBody html={e.email.body_html} text={e.email.body_text} />
                             </div>
                           )}
                         </>

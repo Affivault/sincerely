@@ -1373,7 +1373,7 @@ function TimelineMessage({ msg, threadSubject, threadCampaign, isCurrent, expand
             }>
               {/* A reading column: long lines across a wide pane are hard to follow. */}
               <div className="max-w-[720px]">
-                <EmailBody html={msg.body_html} text={msg.body_text} letter={!isOutbound} />
+                <EmailBody html={msg.body_html} text={msg.body_text} />
               </div>
               <AttachmentList items={msg.attachments} messageId={msg.id} canDownload={!msg.read_only} />
             </ErrorBoundary>
