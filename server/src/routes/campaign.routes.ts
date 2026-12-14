@@ -84,6 +84,13 @@ campaignRoutes.put('/:id/steps/reorder', campaignsController.reorderSteps);
 // The whole sequence at once - the only way to add, remove or move steps
 // once a campaign has launched (services/live-sequence).
 campaignRoutes.put('/:id/sequence', campaignsController.saveSequence);
+// Live editing with the effect shown first (services/live-edit): what a
+// save would do to whom, who has had / is waiting for each step, and the
+// campaign's change history with undo for the newest change.
+campaignRoutes.post('/:id/sequence/preview', campaignsController.previewSequence);
+campaignRoutes.get('/:id/step-counts', campaignsController.stepCounts);
+campaignRoutes.get('/:id/changes', campaignsController.changes);
+campaignRoutes.post('/:id/changes/:changeId/undo', campaignsController.undoChange);
 campaignRoutes.put('/:id/steps/:stepId', campaignsController.updateStep);
 campaignRoutes.delete('/:id/steps/:stepId', campaignsController.deleteStep);
 

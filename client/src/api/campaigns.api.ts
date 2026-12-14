@@ -1,3 +1,19 @@
+export interface StepCount { step_id: string; step_order: number; had: number; waiting: number; next24h: number }
+
+export interface LiveEditLine { kind: 'added' | 'reworded' | 'timing' | 'changed' | 'moved' | 'removed' | 'settings' | 'finished'; text: string; people: number }
+export interface LiveEditPreview { lines: LiveEditLine[]; people_reached: number; finished_eligible: number }
+export interface CampaignChange {
+  id: string;
+  summary: string;
+  lines: LiveEditLine[];
+  people_reached: number;
+  undo_of: string | null;
+  undone_at: string | null;
+  created_at: string;
+  can_undo: boolean;
+  undo_until: string | null;
+}
+
 import type { ImproveStatus } from '@lemlist/shared';
 import { apiClient } from './client';
 import type {
@@ -177,8 +193,39 @@ export const campaignsApi = {
    * steps once a campaign has launched: the server moves everyone part-way
    * through so nobody gets a step twice.
    */
-  saveSequence: async (campaignId: string, steps: Array<CreateStepInput & { id?: string }>) => {
-    const { data } = await apiClient.put<{ steps: CampaignStep[]; moved: number }>(`/campaigns/${campaignId}/sequence`, { steps });
+  saveSequence: async (
+    campaignId: string,
+    steps: Array<CreateStepInput & { id?: string }>,
+    extra: { settings?: Record<string, unknown>; include_finished?: boolean } = {},
+  ) => {
+    const { data } = await apiClient.put<{ steps: CampaignStep[]; moved: number; change_id: string | null; reopened: number }>(
+      `/campaigns/${campaignId}/sequence`, { steps, ...extra });
+    return data;
+  },
+
+  /** What a live save would do, in people, before it is made. Writes nothing. */
+  previewSequence: async (
+    campaignId: string,
+    steps: Array<CreateStepInput & { id?: string }>,
+    settings?: Record<string, unknown>,
+  ) => {
+    const { data } = await apiClient.post<LiveEditPreview>(`/campaigns/${campaignId}/sequence/preview`, { steps, settings });
+    return data;
+  },
+
+  /** Per step of a live campaign: who has had it, who will still get it, who gets it in 24h. */
+  stepCounts: async (campaignId: string) => {
+    const { data } = await apiClient.get<StepCount[]>(`/campaigns/${campaignId}/step-counts`);
+    return data;
+  },
+
+  changes: async (campaignId: string) => {
+    const { data } = await apiClient.get<{ available: boolean; changes: CampaignChange[] }>(`/campaigns/${campaignId}/changes`);
+    return data;
+  },
+
+  undoChange: async (campaignId: string, changeId: string) => {
+    const { data } = await apiClient.post(`/campaigns/${campaignId}/changes/${changeId}/undo`);
     return data;
   },
 

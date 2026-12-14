@@ -4,7 +4,7 @@ import { AuthRequest } from '../middleware/auth.middleware.js';
 import { campaignsService } from '../services/campaigns.service.js';
 import { sequenceWriterService } from '../services/sequence-writer.service.js';
 import { campaignStepsService } from '../services/campaign-steps.service.js';
-import { liveSequenceService } from '../services/live-sequence.service.js';
+import { liveEditService } from '../services/live-edit.service.js';
 import { campaignContactsService } from '../services/campaign-contacts.service.js';
 import { resumePausedContacts, pauseEnrolments } from '../services/account-pause.service.js';
 import { campaignForecast } from '../services/forecast.service.js';
@@ -255,7 +255,32 @@ export const campaignsController = {
    */
   async saveSequence(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      res.json(await liveSequenceService.save(req.userId!, req.params.id, req.body?.steps));
+      res.json(await liveEditService.save(req.userId!, req.params.id, req.body || {}));
+    } catch (err) { next(err); }
+  },
+
+  /** What a save would do, in people, before it is made (services/live-edit). */
+  async previewSequence(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      res.json(await liveEditService.preview(req.userId!, req.params.id, req.body || {}));
+    } catch (err) { next(err); }
+  },
+
+  async stepCounts(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      res.json(await liveEditService.stepCounts(req.userId!, req.params.id));
+    } catch (err) { next(err); }
+  },
+
+  async changes(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      res.json(await liveEditService.history(req.userId!, req.params.id));
+    } catch (err) { next(err); }
+  },
+
+  async undoChange(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      res.json(await liveEditService.undo(req.userId!, req.params.id, req.params.changeId));
     } catch (err) { next(err); }
   },
 

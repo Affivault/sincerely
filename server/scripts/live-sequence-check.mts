@@ -205,5 +205,40 @@ console.log('\nThe sender and the database agree');
   is('the whole sequence saves in one call', /put\('\/:id\/sequence', campaignsController\.saveSequence\)/.test(routes));
 }
 
+{
+  console.log('\nReview, change log and undo');
+  const { summarise, UNDO_WINDOW_MS } = await import('../src/services/live-edit.service.js');
+  is('undo lasts 10 minutes', UNDO_WINDOW_MS === 10 * 60_000);
+  is('an empty change reads as no changes', summarise([]) === 'No changes');
+  const four = summarise([
+    { kind: 'reworded', text: 'Step 2 email: new wording.', people: 3 },
+    { kind: 'added', text: 'New step 4 email: reaches 5 people.', people: 5 },
+    { kind: 'settings', text: 'Sending hours changed.', people: 0 },
+    { kind: 'removed', text: 'Old step 3 removed.', people: 0 },
+  ]);
+  is('a long change is summed up in three parts and a count', /and 1 more$/.test(four) && four.startsWith('Step 2 email'), four);
+
+  const svc = read('../src/services/live-edit.service.ts');
+  is('people who replied are never reopened', /activity_type', 'replied'\)/.test(svc));
+  is('only the newest change can be undone', /Only the most recent change can be undone/.test(svc));
+  is('undo is claimed first so a double click cannot undo twice', /\.is\('undone_at', null\)/.test(svc));
+  is('a failed undo gives the change back', /update\(\{ undone_at: null \}\)/.test(svc));
+
+  const routes = read('../src/routes/campaign.routes.ts');
+  is('review, counts, history and undo have routes',
+    /post\('\/:id\/sequence\/preview'/.test(routes) && /get\('\/:id\/step-counts'/.test(routes)
+    && /get\('\/:id\/changes'/.test(routes) && /post\('\/:id\/changes\/:changeId\/undo'/.test(routes));
+
+  const sql = read('../../supabase/migrations/126_campaign_changes.sql');
+  is('126 is server-only (RLS on, no policies)', /ENABLE ROW LEVEL SECURITY/.test(sql) && !/CREATE POLICY/i.test(sql));
+  is('126 has no explicit transaction', !/^\s*(BEGIN|COMMIT)\s*;/mi.test(sql));
+  is('126 is plain ASCII', /^[\x00-\x7F]*$/.test(sql));
+
+  const builder = read('../../client/src/pages/campaigns/CampaignCreatePage.tsx');
+  is('a live save goes through the review sheet', /openLiveReview/.test(builder) && /LiveReviewDialog/.test(builder));
+  const detail = read('../../client/src/pages/campaigns/CampaignDetailPage.tsx');
+  is('the campaign page shows step counts and the change log', /StepReach/.test(detail) && /CampaignChangesCard/.test(detail));
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

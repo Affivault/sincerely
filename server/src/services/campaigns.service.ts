@@ -94,7 +94,7 @@ export const LIVE_EDITABLE_STEP_FIELDS = new Set(['subject', 'subject_b', 'body_
   // step comes due, so a change applies to whoever is waiting on it.
   'linkedin_wait_days']);
 
-function sameValue(a: unknown, b: unknown): boolean {
+export function sameValue(a: unknown, b: unknown): boolean {
   if ((a === null || a === undefined || a === '') && (b === null || b === undefined || b === '')) return true;
   if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b);
   return JSON.stringify(a) === JSON.stringify(b);
