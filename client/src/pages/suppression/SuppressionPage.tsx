@@ -233,12 +233,13 @@ export function SuppressionPage() {
         ) : (
           <>
             <Card padding="none" className="overflow-hidden">
+              <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-elevated)_60%,transparent)]">
                     <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Email</th>
                     <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Reason</th>
-                    <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Notes</th>
+                    <th className="hidden text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)] sm:table-cell">Notes</th>
                     <th className="text-left px-4 py-2.5 text-micro font-medium text-[var(--text-tertiary)]">Added</th>
                     <th className="px-4 py-2.5"><span className="sr-only">Actions</span></th>
                   </tr>
@@ -255,8 +256,8 @@ export function SuppressionPage() {
                             {meta.label}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 text-body text-[var(--text-secondary)] truncate max-w-xs">{entry.notes || <span className="text-[var(--text-tertiary)]">—</span>}</td>
-                        <td className="px-4 py-2.5 text-body text-[var(--text-secondary)] tabular">{formatDate(entry.created_at)}</td>
+                        <td className="hidden px-4 py-2.5 text-body text-[var(--text-secondary)] truncate max-w-xs sm:table-cell">{entry.notes || <span className="text-[var(--text-tertiary)]">—</span>}</td>
+                        <td className="whitespace-nowrap px-4 py-2.5 text-body text-[var(--text-secondary)] tabular">{formatDate(entry.created_at)}</td>
                         <td className="px-4 py-2.5 text-right">
                           <button aria-label={`Remove ${entry.email} from the suppression list`}
                             onClick={() => confirm(
@@ -273,6 +274,7 @@ export function SuppressionPage() {
                   })}
                 </tbody>
               </table>
+              </div>
             </Card>
 
             {totalPages > 1 && (

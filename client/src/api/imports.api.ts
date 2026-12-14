@@ -53,8 +53,13 @@ export interface SheetPreview {
 export interface SheetRunResult { import_id: string | null; total: number; created: number; updated: number; held: number; errors: number }
 
 export const importsApi = {
-  list: async (params: { page?: number; limit?: number; sheet_sync_id?: string } = {}) =>
-    (await apiClient.get<{ data: ImportRunRow[]; total: number; unavailable?: boolean }>('/imports', { params })).data,
+  // Normalised here: the history page polls this and read `.data.some(...)`
+  // straight off the body, so any other shape crashed the whole page.
+  list: async (params: { page?: number; limit?: number; sheet_sync_id?: string } = {}) => {
+    const body = (await apiClient.get<{ data: ImportRunRow[]; total: number; unavailable?: boolean }>('/imports', { params })).data as any;
+    const data: ImportRunRow[] = Array.isArray(body?.data) ? body.data : [];
+    return { data, total: typeof body?.total === 'number' ? body.total : data.length, unavailable: !!body?.unavailable };
+  },
 
   /** Open a run before the first batch. id is null before migration 111. */
   start: async (input: { source?: string; origin?: 'file' | 'paste'; list_id?: string | null; kind?: 'lead' | 'contact'; total?: number }) => {
@@ -73,8 +78,10 @@ export const importsApi = {
   undo: async (id: string) =>
     (await apiClient.post<{ deleted: number; kept_in_campaigns: number }>(`/imports/${id}/undo`, {}, { timeout: 120_000 })).data,
 
-  sheets: async () =>
-    (await apiClient.get<{ data: SheetSync[]; unavailable?: boolean }>('/imports/sheets')).data,
+  sheets: async () => {
+    const body = (await apiClient.get<{ data: SheetSync[]; unavailable?: boolean }>('/imports/sheets')).data as any;
+    return { data: (Array.isArray(body?.data) ? body.data : []) as SheetSync[], unavailable: !!body?.unavailable };
+  },
 
   sheetPreview: async (sheetUrl: string) =>
     (await apiClient.post<SheetPreview>('/imports/sheets/preview', { sheet_url: sheetUrl }, { timeout: 60_000 })).data,
