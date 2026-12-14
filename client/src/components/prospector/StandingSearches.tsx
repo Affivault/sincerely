@@ -162,7 +162,7 @@ export function StandingSearches({ folded = false }: { folded?: boolean } = {}) 
   }
 
   return (
-    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+    <section className="border-y border-[var(--border-subtle)] py-3">
       <h2 className="mb-2 flex items-center gap-1.5 text-strong font-semibold text-[var(--text-primary)]">
         <Radar className="h-4 w-4 text-[var(--indigo-text)]" /> Standing searches
       </h2>

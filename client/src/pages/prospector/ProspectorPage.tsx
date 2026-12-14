@@ -453,14 +453,10 @@ export function ProspectorPage() {
           )}
 
           {!results ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-default)] bg-[var(--bg-surface)] py-20 text-center px-6">
-              <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center" aria-hidden>
-                <span className="absolute inset-0 rounded-full bg-[var(--indigo-subtle)] opacity-60" />
-                <span className="absolute inset-3 rounded-full bg-[var(--indigo-subtle)]" />
-                <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(42,52,140,0.45)]">
-                  <Radar className="h-5 w-5" strokeWidth={1.9} />
-                </span>
-              </div>
+            <div className="border-y border-[var(--border-subtle)] py-14 text-center px-6">
+              <span className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--indigo-subtle)] text-[var(--indigo-text)]" aria-hidden>
+                <Radar className="h-4 w-4" strokeWidth={1.9} />
+              </span>
               <p className="text-heading font-semibold text-[var(--text-primary)]">Find your next customers</p>
               <p className="text-body text-[var(--text-tertiary)] mt-1 max-w-md mx-auto">
                 Stack as many filters as you like: towns, regions, whole markets, titles, skills, past employers. The match count updates as you go. Each new page of results costs {creditsLabel(CREDIT_PRICES.search)} and each email found costs {creditsLabel(CREDIT_PRICES.reveal)}. Found emails land in your lead lists, ready for campaigns.

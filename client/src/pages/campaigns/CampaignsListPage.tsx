@@ -526,7 +526,6 @@ export function CampaignsListPage() {
                         className="panel w-full p-3.5 text-left hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className={cn('h-1.5 w-1.5 rounded-full flex-shrink-0', STATUS_DOT[c.status] || 'bg-slate-400')} />
                           <span className="min-w-0 flex-1 truncate text-strong font-semibold text-[var(--text-primary)]">{c.name}</span>
                           <StatusBadge status={c.status} type="campaign" />
                         </div>
