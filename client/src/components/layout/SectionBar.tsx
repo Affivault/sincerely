@@ -14,7 +14,7 @@ import { useMomentsCount } from '../../hooks/useMomentsCount';
  * along from wherever you already are. Sticky, so switching never needs a
  * scroll back to the top.
  */
-export const SECTION_BAR_H = 44;
+export const SECTION_BAR_H = 48;
 
 export function SectionBar({ section, active }: { section: Section; active: SectionTab | null }) {
   const strip = useActiveIntoView<HTMLDivElement>(active?.href);
@@ -42,14 +42,15 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
       className="sticky z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]"
       style={{ height: SECTION_BAR_H, top: 'var(--frame-top, 56px)' }}
     >
-      <div ref={strip} className="h-full max-w-[1760px] mx-auto flex items-stretch gap-1 px-2 sm:px-4 lg:px-6 overflow-x-auto scrollbar-none">
-        {/* The place's name, unless its first tab already says it -
-            "Campaigns | Campaigns" read as a stutter. */}
-        {!section.tabs.some((t) => t.label === section.name) && (
-          <span className="hidden md:flex items-center pr-4 mr-1.5 text-strong font-semibold text-[var(--text-primary)] border-r border-[var(--border-subtle)] my-2.5 flex-shrink-0">
-            {section.name}
+      <div ref={strip} className="h-full max-w-[1760px] mx-auto flex items-stretch gap-0.5 px-2 sm:px-4 lg:px-6 overflow-x-auto scrollbar-none">
+        {/* The place, as a page header: its icon and name, then its views. */}
+        <span className="hidden md:flex items-center gap-2 pr-3 mr-1 flex-shrink-0">
+          <span aria-hidden className="flex h-[22px] w-[22px] items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+            <section.icon className="h-3.5 w-3.5" strokeWidth={1.9} />
           </span>
-        )}
+          <span className="text-strong font-semibold text-[var(--text-primary)]">{section.name}</span>
+        </span>
+        <span aria-hidden className="hidden md:block my-3.5 mr-2 w-px flex-shrink-0 bg-[var(--border-subtle)]" />
         {section.tabs.filter((tab) => !tab.hidden || active?.href === tab.href).map((tab) => {
           const on = active?.href === tab.href;
           return (
@@ -58,27 +59,22 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
               to={tab.href}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'relative flex items-center gap-1.5 px-2.5 text-strong font-medium whitespace-nowrap transition-colors flex-shrink-0 rounded-md',
-                on ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]',
+                'my-auto flex h-7 items-center gap-1.5 px-2 text-strong font-medium whitespace-nowrap transition-colors flex-shrink-0 rounded-md',
+                on
+                  ? 'bg-[var(--bg-active)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
               )}
             >
-              <tab.icon className={cn('h-3.5 w-3.5', on ? 'opacity-90' : 'opacity-60')} strokeWidth={1.8} />
+              <tab.icon className={cn('h-3.5 w-3.5', on ? 'opacity-90' : 'opacity-70')} strokeWidth={1.8} />
               {tab.label}
               {tab.href === '/moments' && momentsCount > 0 && (
                 <span
-                  className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-[var(--indigo)] text-white text-micro font-semibold leading-none tabular-nums"
+                  className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded bg-[var(--indigo)] text-white text-micro font-semibold leading-none tabular-nums"
                   aria-label={`${momentsCount} new`}
                 >
                   {momentsCount > 99 ? '99+' : momentsCount}
                 </span>
               )}
-              <span
-                aria-hidden
-                className={cn(
-                  'absolute left-2.5 right-2.5 bottom-0 h-[1.5px] transition-opacity duration-150',
-                  on ? 'bg-[var(--text-primary)] opacity-100' : 'opacity-0',
-                )}
-              />
             </Link>
           );
         })}

@@ -30,40 +30,40 @@
      * can act on. There is no second brand colour. Status hues are pigment,
      * not neon: moss, ochre, brick.
      */
-    --bg-app: #F4F5F7;
+    --bg-app: #F7F7F5;
     --bg-surface: #FFFFFF;
     /* The sheet the work sits on, behind the cards. A breath of paper in
        it, so a white card is a thing lying on the page rather than an
        outline drawn on more white. */
-    --bg-canvas: #FAFBFC;
+    --bg-canvas: #FFFFFF;
     /* Floating action bars (the selection bar): dark in both themes. */
     --bg-floating: #15171C;
-    --bg-elevated: #F2F3F6;
-    --bg-hover: #EFF1F4;
-    --bg-active: #E6E9EE;
-    --bg-muted: #FAFAFB;
-    --bg-inset: #F2F3F6;
+    --bg-elevated: #F4F4F2;
+    --bg-hover: #F0F0ED;
+    --bg-active: #E8E8E4;
+    --bg-muted: #FAFAF8;
+    --bg-inset: #F3F3F0;
     /* What you type into. White on paper: a field filled with the page's
        own grey read as switched off, most of all inside a white dialog.
        After dark it stays a well, a step below the surface around it. */
     --bg-field: #FFFFFF;
 
-    --border-subtle: #E8EAEF;
-    --border-default: #DCDFE6;
-    --border-strong: #C3C8D2;
+    --border-subtle: #ECEBE7;
+    --border-default: #E1E0DB;
+    --border-strong: #C7C6C0;
 
-    --text-primary: #101218;
+    --text-primary: #17171B;
     /* Tertiary and muted were 3.0-3.4:1 and 1.8:1 on paper - under the 4.5:1
        WCAG asks of text. Tertiary now passes on every surface (4.6-5.2:1);
        secondary moves down a step so the two still read as two tiers.
        Muted is for icons, dots and disabled things, held to 3:1. */
-    --text-secondary: #454A57;
-    --text-tertiary: #646A78;
-    --text-muted: #8A909D;
+    --text-secondary: #4A4950;
+    --text-tertiary: #69686F;
+    --text-muted: #8E8D93;
     /* What a form control's edge is drawn in: 3:1 against the page (1.4.11). */
-    --border-control: #C6CAD3;
+    --border-control: #C8C7C1;
     /* A field under the pointer: one step firmer, not a jump to ink. */
-    --border-control-hover: #A2A8B4;
+    --border-control-hover: #A5A49E;
 
     --accent: #101218;
     --accent-hover: #2A2B30;
@@ -110,7 +110,7 @@
     --glow-indigo: none;
     /* The press-me button: a lit top edge and a short contact shadow in the
        ink, so it reads as something you can push rather than a flat tile. */
-    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px #4F5FC9, 0 1px 2px rgba(42, 52, 140, 0.28), 0 2px 6px -2px rgba(42, 52, 140, 0.24);
+    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px #4F5FC9, 0 1px 2px rgba(42, 52, 140, 0.2);
     /* The one edge an outlined control has: a hairline ring, not a border
        plus a shadow, so it sits on the page instead of floating over it. */
     --hairline: 0 0 0 1px rgba(16, 18, 24, 0.1), 0 1px 2px rgba(16, 18, 24, 0.06);
@@ -151,8 +151,8 @@
     --shadow-xl: 0 0 0 1px rgba(24, 25, 29, 0.04), 0 2px 4px -1px rgba(24, 25, 29, 0.05), 0 18px 40px -12px rgba(24, 25, 29, 0.18);
     /* A sheet resting on a sheet. At 3% it was not there at all, and a white
        card on the white page was held up by its hairline alone. */
-    --shadow-card: 0 0 0 1px rgba(16, 18, 24, 0.035), 0 1px 2px rgba(16, 18, 24, 0.05), 0 4px 12px -6px rgba(16, 18, 24, 0.08);
-    --shadow-card-hover: 0 0 0 1px rgba(16, 18, 24, 0.05), 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -10px rgba(16, 18, 24, 0.16);
+    --shadow-card: 0 1px 2px rgba(16, 18, 24, 0.03);
+    --shadow-card-hover: 0 1px 2px rgba(16, 18, 24, 0.04), 0 4px 12px -4px rgba(16, 18, 24, 0.08);
     --shadow-glow: 0 0 0 1px rgba(47, 63, 156, 0.16);
     --shadow-glow-sm: 0 0 0 1px rgba(47, 63, 156, 0.12);
 
@@ -171,8 +171,8 @@
     --radius-xs: 3px;
     --radius-sm: 5px;
     --radius-md: 8px;
-    --radius-lg: 10px;
-    --radius-xl: 14px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
     --radius-2xl: 16px;
 
     /* Motion system - a single, consistent easing language across the app */
@@ -196,19 +196,19 @@
 
   .dark {
     /* The same desk after dark: graphite with a trace of the ink in it. */
-    --bg-app: #131417;
-    --bg-surface: #1A1B1F;
-    --bg-canvas: #16171A;
+    --bg-app: #121212;
+    --bg-surface: #1B1B1C;
+    --bg-canvas: #151515;
     --bg-floating: #2A2B31;
     --bg-elevated: #212226;
-    --bg-hover: #25262B;
-    --bg-active: #2D2E34;
+    --bg-hover: #252524;
+    --bg-active: #2E2E2C;
     --bg-muted: #16171A;
     --bg-inset: #0F1012;
     --bg-field: #131417;
 
-    --border-subtle: #26272C;
-    --border-default: #303136;
+    --border-subtle: #272726;
+    --border-default: #31312F;
     --border-strong: #46474E;
 
     --text-primary: #EDEDEA;
@@ -266,7 +266,7 @@
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 2px 4px -1px rgba(0, 0, 0, 0.3), 0 12px 24px -6px rgba(0, 0, 0, 0.45);
     --shadow-xl: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 8px -2px rgba(0, 0, 0, 0.4), 0 24px 48px -10px rgba(0, 0, 0, 0.55);
-    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.015), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-card: none;
     --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 6px 18px -6px rgba(0, 0, 0, 0.5);
     --shadow-glow: 0 0 0 1px rgba(110, 126, 220, 0.2);
     --shadow-glow-sm: 0 0 0 1px rgba(110, 126, 220, 0.14);
@@ -747,7 +747,6 @@
     background: var(--border-subtle);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
   }
   .fact-strip > * { background: var(--bg-surface); }
   .record-section {
@@ -928,10 +927,10 @@
   /* The title of a page: one size, one weight, everywhere. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     color: var(--text-primary);
   }
 
@@ -1398,4 +1397,76 @@
 .dark .relay-card {
   background: linear-gradient(135deg, rgba(90,107,212,0.16), rgba(90,107,212,0.04) 60%), var(--bg-surface);
   box-shadow: 0 0 0 1px rgba(117,132,227,0.3);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   People first.
+
+   What a person wrote is set a step larger and in full ink, so their
+   words read before the app's own labels.
+   ───────────────────────────────────────────────────────────────────── */
+@layer components {
+  .said {
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: -0.003em;
+    color: var(--text-primary);
+  }
+  .said-lg {
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  /* Relay's next step, wherever work is: one quiet line in the brand ink. */
+  .relay-line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 9px 4px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--indigo) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--indigo) 14%, transparent);
+  }
+  .relay-line > b {
+    font-weight: 600;
+    color: var(--indigo-text);
+  }
+  .home-h1 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+  .home-h2 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+  .figure-md {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  /* The rail beside the people: no boxes, just sections under a rule. */
+  .home-rail .panel {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin-inline: -16px;
+    padding-block: 8px;
+  }
+  .home-rail .panel > div:first-child { border-bottom: 0; }
+  .home-rail > * + * { border-top: 1px solid var(--border-subtle); }
 }

@@ -32,7 +32,7 @@ import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { usePendingRemoval } from '../../components/ui/UndoBar';
 import { Button } from '../../components/ui/Button';
 import { Avatar } from '../../components/shared/Avatar';
-import { cn } from '../../lib/utils';
+import { cn, formatRelativeTime } from '../../lib/utils';
 import { ArrowLeft, Trash2, Mail, Building2, Briefcase, Phone, Linkedin, Globe, Send, FolderOpen, Plus, X, ArrowRightLeft, Check, Copy, CalendarPlus, ArrowUpRight, Ban, ExternalLink, Sparkles, Megaphone, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CREDIT_PRICES, creditsLabel, deepCheckSkipped } from '@lemlist/shared';
@@ -296,6 +296,10 @@ export function ContactDetailPage() {
   // A queued or failed send is not a touch yet; the history shows it with its state.
   const sentEmails = sortedEmails.filter((m) => !(m.direction === 'outbound' && ['scheduled', 'sending', 'failed'].includes(m.sara_status)));
   const activity = (timeline || []) as any[];
+  // The last thing they said in their own words, for the header: a person
+  // page opens on the person, not on a form.
+  const lastHeard = sentEmails.find((m) => m.direction !== 'outbound' && !m.auto_reply_kind && (m.body_text || m.body_html));
+  const lastHeardText = lastHeard ? ownWords(lastHeard.body_text || stripTags(lastHeard.body_html || '')) : '';
   // contact_id is what puts the meeting on this profile's history — the
   // server can also match on email, but don't rely on that when we know it.
   const eventPrefill = { contact_id: contact.id, contact_name: fullName || contact.email, contact_email: contact.email };
@@ -324,8 +328,8 @@ export function ContactDetailPage() {
               value={fullName}
               placeholder={contact.email}
               ariaLabel="name"
-              textClassName="page-title"
-              inputClassName="page-title"
+              textClassName="home-h1"
+              inputClassName="home-h1"
               onSave={(next) => {
                 // First token is the given name, the remainder the surname, so
                 // "van der Berg" stays in one piece.
@@ -410,6 +414,29 @@ export function ContactDetailPage() {
           />
         </div>
       </div>
+
+      {lastHeardText && (
+        <section data-person-said className="max-w-[78ch] border-l-2 border-[var(--border-default)] pl-4">
+          <p className="text-caption font-medium text-[var(--text-tertiary)]">
+            {(contact.first_name || 'They')} wrote {formatRelativeTime(lastHeard.received_at)}
+            {lastHeard.subject ? <span className="text-[var(--text-muted)]"> · {lastHeard.subject}</span> : null}
+          </p>
+          <p className="said-lg mt-1 line-clamp-4 text-[var(--text-primary)]">{lastHeardText}</p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {lastHeard.relay_next_step && (
+              <p className="relay-line" data-relay-next>
+                <Sparkles className="h-3 w-3" /><b>Relay</b>{lastHeard.relay_next_step}
+              </p>
+            )}
+            <button
+              onClick={() => navigate(`/inbox?message=${lastHeard.id}`)}
+              className="inline-flex items-center gap-1 text-caption font-medium text-[var(--indigo-text)] hover:underline"
+            >
+              Reply <ArrowUpRight className="h-3 w-3" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Where things stand with this person, before anything is read. */}
       <WhereWeAre
@@ -977,4 +1004,24 @@ function InfoRow({
       </div>
     </div>
   );
+}
+
+/** Their own words: drops quoted history and signatures below "On ... wrote:". */
+function ownWords(text: string): string {
+  const out: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t.startsWith('>')) break;
+    if (/^On .+wrote:?$/i.test(t) || /^-{2,}\s*$/.test(t) || /^From: /i.test(t)) break;
+    out.push(t);
+  }
+  // A one- or two-word last line after a blank one is a sign-off ("Maud").
+  while (out.length && !out[out.length - 1]) out.pop();
+  const last = out[out.length - 1] || '';
+  if (out.length > 2 && !out[out.length - 2] && last.split(/\s+/).length <= 2) out.pop();
+  return out.join(' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+}
+
+function stripTags(html: string): string {
+  return html.replace(/<(br|\/p|\/div)[^>]*>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, KanbanSquare } from 'lucide-react';
 import { summarisePipeline, formatMoney, formatDayMonth, isOpen, type Deal } from '@lemlist/shared';
 import { crmApi } from '../../api/crm.api';
 
@@ -52,8 +52,8 @@ export function PipelineSnapshot() {
   if (deals.length === 0) {
     return (
       <section className="panel overflow-hidden" data-pipeline-snapshot="empty">
-        <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-          <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em] leading-tight">Pipeline</h2>
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)]">
+          <h2 className="flex items-center gap-2 text-strong font-semibold text-[var(--text-primary)] leading-tight"><KanbanSquare aria-hidden className="h-3.5 w-3.5 text-[var(--text-tertiary)]" strokeWidth={1.9} />Pipeline</h2>
           <Link to="/deals" className="text-body font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex min-h-6 items-center gap-0.5 transition-colors">
             Deals <ChevronRight className="h-3.5 w-3.5" />
           </Link>
@@ -80,8 +80,8 @@ export function PipelineSnapshot() {
 
   return (
     <section className="panel overflow-hidden" data-pipeline-snapshot>
-      <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-        <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em] leading-tight">Pipeline</h2>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)]">
+        <h2 className="flex items-center gap-2 text-strong font-semibold text-[var(--text-primary)] leading-tight"><KanbanSquare aria-hidden className="h-3.5 w-3.5 text-[var(--text-tertiary)]" strokeWidth={1.9} />Pipeline</h2>
         <Link to="/deals" className="text-body font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] inline-flex min-h-6 items-center gap-0.5 transition-colors">
           Deals <ChevronRight className="h-3.5 w-3.5" />
         </Link>

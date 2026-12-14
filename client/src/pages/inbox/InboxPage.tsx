@@ -1295,7 +1295,7 @@ function TimelineMessage({ msg, threadSubject, threadCampaign, isCurrent, expand
         // Yours are marked by an ink edge, not by a different shape: the
         // conversation reads top to bottom as one column of mail.
         isOutbound && 'shadow-[inset_3px_0_0_var(--indigo)]',
-        isCurrent && !isOutbound && 'ring-1 ring-[rgba(47,63,156,0.22)]',
+        isCurrent && !isOutbound && 'border-[var(--border-default)] shadow-[var(--shadow-card-hover)]',
         !expanded && 'hover:border-[var(--border-default)]',
       )}>
         <button

@@ -14,7 +14,7 @@ import { SetupChecklist } from '../../components/setup/SetupChecklist';
 import { InlineEmpty } from '../../components/shared/EmptyState';
 import { PipelineSnapshot } from '../../components/dashboard/PipelineSnapshot';
 import { rateReadout, averageRateReadout, rateBarWidth, type RateReadout, formatDayMonth } from '@lemlist/shared';
-import { Send, MousePointerClick, MessageSquare, CalendarCheck, ChevronRight, ArrowUp, ArrowDown, Megaphone, Activity } from 'lucide-react';
+import { Send, MousePointerClick, MessageSquare, CalendarCheck, ChevronRight, ArrowUp, ArrowDown, Megaphone, Activity, Trophy, ShieldCheck, TrendingUp } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { cn } from '../../lib/utils';
@@ -100,7 +100,7 @@ function MetricCell({ label, value, delta, active, onClick, readout }: {
       aria-pressed={active}
       className={cn(
         'relative flex-1 min-w-0 px-4 py-3 text-left transition-colors',
-        active ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-muted)] hover:bg-[var(--bg-surface)]'
+        active ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)]'
       )}
       title={readout?.hint}
     >
@@ -124,12 +124,15 @@ function MetricCell({ label, value, delta, active, onClick, readout }: {
 }
 
 /* ─── Panel header ──────────────────────────────────── */
-function Head({ title, desc, action }: { title: string; desc?: string; action?: React.ReactNode }) {
+function Head({ title, desc, action, icon: Icon }: { title: string; desc?: string; action?: React.ReactNode; icon?: React.ElementType }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
-      <div className="min-w-0">
-        <h2 className="text-strong font-semibold text-[var(--text-primary)] tracking-[-0.01em] leading-tight truncate">{title}</h2>
-        {desc && <p className="text-body text-[var(--text-tertiary)] leading-tight mt-0.5 truncate">{desc}</p>}
+    <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)]">
+      <div className="flex min-w-0 items-start gap-2">
+        {Icon && <Icon aria-hidden className="mt-px h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" strokeWidth={1.9} />}
+        <div className="min-w-0">
+          <h2 className="text-strong font-semibold text-[var(--text-primary)] leading-tight truncate">{title}</h2>
+          {desc && <p className="text-body text-[var(--text-tertiary)] leading-tight mt-1 truncate">{desc}</p>}
+        </div>
       </div>
       {action && <div className="flex-shrink-0">{action}</div>}
     </div>
@@ -395,7 +398,7 @@ export function DashboardPage() {
   const everSent = campaigns.some((c) => Number(c.sent) > 0) || Number(s.total_sent) > 0;
 
   return (
-    <div className="stagger pb-8 space-y-6">
+    <div className="stagger mx-auto max-w-[1240px] space-y-8 pb-10 pt-2">
       {/* ── The day, said the way a colleague would, then set out once as
           a ledger. Anything that has stopped, or changed while you were
           away, is said between the two. ── */}
@@ -435,10 +438,10 @@ export function DashboardPage() {
           meetings, moments, deals and tasks, most urgent first - takes the
           wide column; the rail beside it is the clock, the money and the
           campaigns that are earning it. ── */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px] xl:gap-14 xl:grid-cols-[minmax(0,1fr)_320px]">
         <TodayQueue mode="home" />
 
-        <aside className="flex min-w-0 flex-col gap-4" aria-label="Schedule, pipeline and campaigns">
+        <aside className="home-rail flex min-w-0 flex-col" aria-label="Schedule, pipeline and campaigns">
           {/* The deals the outreach is for. Always here: deals do not wait
               for a campaign, and a section that hid itself when it had
               nothing to show read as a section that had gone missing. */}
@@ -447,7 +450,7 @@ export function DashboardPage() {
 
           {everSent && (
             <section className="panel overflow-hidden" data-whats-working>
-              <Head title="What's working" desc={leaderboardDesc} action={<MoreLink to="/analytics" label="All" />} />
+              <Head icon={Trophy} title="What's working" desc={leaderboardDesc} action={<MoreLink to="/analytics" label="All" />} />
               {topCampaigns.length > 0 ? (
                 <ol className="divide-y divide-[var(--border-subtle)]">
                   {topCampaigns.map((c, i) => {
@@ -500,7 +503,7 @@ export function DashboardPage() {
             <section className="panel overflow-hidden" data-list-quality>
               {/* It scores the contacts, not a mailbox: "Inbox health 97" with
                   nothing sent was a claim about mail that did not exist. */}
-              <Head title="List quality" desc="How safe your contacts are to email" action={<MoreLink to="/verification" label="Details" />} />
+              <Head icon={ShieldCheck} title="List quality" desc="How safe your contacts are to email" action={<MoreLink to="/verification" label="Details" />} />
               <InboxHealth score={listScore} verified={verified} bounced={bounced} suppressed={suppressed} />
             </section>
           )}
@@ -512,9 +515,9 @@ export function DashboardPage() {
           change. ── */}
       {everSent && (
       <section className={cn('panel overflow-hidden transition-opacity duration-300', refreshing && 'opacity-60')} data-performance>
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--border-subtle)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border-subtle)]">
           <div>
-            <h2 className="text-heading font-semibold text-[var(--text-primary)] tracking-[-0.01em]">How it is going</h2>
+            <h2 className="flex items-center gap-2 text-strong font-semibold text-[var(--text-primary)]"><TrendingUp aria-hidden className="h-3.5 w-3.5 text-[var(--text-tertiary)]" strokeWidth={1.9} />How it is going</h2>
             <p className="text-body text-[var(--text-tertiary)]">
               <span className="font-semibold tabular text-[var(--text-secondary)]">{fmtFull(metricTotal)}</span>
               {' '}{METRICS[metric].label.toLowerCase()} in the last {period} days, with the change on the {period} before

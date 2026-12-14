@@ -763,7 +763,9 @@ export function ContactHistory({
                       {e.meta && <p className="text-caption text-[var(--text-tertiary)]">{e.meta}</p>}
                       {e.detail && !(e.email && openEmail === e.id) && (
                         <p className={cn(
-                          'text-body text-[var(--text-secondary)] mt-1',
+                          'mt-1',
+                          // Their words read first; ours stay quieter.
+                          e.kind === 'email_in' ? 'said text-[var(--text-primary)]' : 'text-body text-[var(--text-secondary)]',
                           e.kind === 'note' ? 'whitespace-pre-wrap' : 'line-clamp-2',
                         )}>
                           {e.kind === 'note' ? e.detail : preview(e.detail)}

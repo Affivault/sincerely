@@ -12,7 +12,8 @@ import {
   ActivityModal, TASK_TYPE_ICON, TASK_TYPE_TONE, PRIORITY_TONE,
   dueLabel, DUE_TONE, startOfDay,
 } from '../../components/crm/CrmPrimitives';
-import { CheckSquare, Handshake, User, ListTodo, Check, Linkedin, Copy, ArrowRight, Flag } from 'lucide-react';
+import { CheckSquare, Handshake, ListTodo, Check, Linkedin, Copy, ArrowRight, Flag, AlertTriangle, CalendarClock, CheckCircle2 } from 'lucide-react';
+import { Avatar } from '../../components/shared/Avatar';
 import toast from 'react-hot-toast';
 import type { CrmTask, TaskType } from '@lemlist/shared';
 import { TASK_TYPES, isLinkedinStep } from '@lemlist/shared';
@@ -83,12 +84,15 @@ function bucketTasks(tasks: CrmTask[]): Bucket[] {
 
 /* One cell of the counters strip. The number takes its tone only when it
    is asking for something - an overdue count of zero is not red. */
-function StatCard({ label, value, tone }: {
+function StatCard({ icon: Icon, label, value, tone }: {
   icon?: typeof CheckSquare; label: string; value: string | number; tone?: string;
 }) {
   return (
     <div className="px-4 py-3.5">
-      <p className="text-caption font-medium text-[var(--text-tertiary)]">{label}</p>
+      <p className="flex items-center gap-1.5 text-caption font-medium text-[var(--text-tertiary)]">
+        {Icon && <Icon className={cn('h-3.5 w-3.5', tone || 'text-[var(--text-tertiary)]')} />}
+        {label}
+      </p>
       <p className={cn('mt-1.5 text-display font-semibold tabular leading-none tracking-[-0.03em]', tone || 'text-[var(--text-primary)]')}>{value}</p>
     </div>
   );
@@ -199,12 +203,12 @@ function TaskRow({ task, onEdit, onToggle, onSnooze }: {
                 <Link
                   to={`/contacts/${task.contact_id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex min-h-6 items-center gap-1 hover:text-[var(--indigo-text)] hover:underline truncate"
+                  className="inline-flex min-h-6 items-center gap-1.5 hover:text-[var(--indigo-text)] hover:underline truncate"
                 >
-                  <User className="h-3 w-3" />{contactName}
+                  <Avatar name={contactName} size="sm" />{contactName}
                 </Link>
               ) : (
-                <span className="inline-flex items-center gap-1 truncate"><User className="h-3 w-3" />{contactName}</span>
+                <span className="inline-flex items-center gap-1.5 truncate"><Avatar name={contactName} size="sm" />{contactName}</span>
               )}
             </>
           )}
@@ -412,10 +416,10 @@ export function TasksPage() {
       <div className="space-y-4">
         {/* At-a-glance */}
         <div className="fact-strip grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Overdue" value={stats.overdue} tone={stats.overdue > 0 ? 'text-rose-600 dark:text-rose-400' : undefined} />
-          <StatCard label="Due today" value={stats.today} tone={stats.today > 0 ? 'text-amber-700 dark:text-amber-400' : undefined} />
-          <StatCard label="Open" value={stats.open} />
-          <StatCard label="Done today" value={stats.doneToday} tone={stats.doneToday > 0 ? 'text-emerald-700 dark:text-emerald-400' : undefined} />
+          <StatCard icon={AlertTriangle} label="Overdue" value={stats.overdue} tone={stats.overdue > 0 ? 'text-rose-600 dark:text-rose-400' : undefined} />
+          <StatCard icon={CalendarClock} label="Due today" value={stats.today} tone={stats.today > 0 ? 'text-amber-700 dark:text-amber-400' : undefined} />
+          <StatCard icon={ListTodo} label="Open" value={stats.open} />
+          <StatCard icon={CheckCircle2} label="Done today" value={stats.doneToday} tone={stats.doneToday > 0 ? 'text-emerald-700 dark:text-emerald-400' : undefined} />
         </div>
 
         {agentHandling > 0 && (
