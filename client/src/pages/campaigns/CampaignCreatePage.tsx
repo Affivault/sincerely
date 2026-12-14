@@ -1092,6 +1092,7 @@ export function CampaignCreatePage() {
       queryClient.invalidateQueries({ queryKey: ['sender-pool', id] });
       queryClient.invalidateQueries({ queryKey: ['campaign-changes', id] });
       queryClient.invalidateQueries({ queryKey: ['step-counts', id] });
+      queryClient.invalidateQueries({ queryKey: ['campaign-contacts'] });
       draft.clear();
       setLiveReview({ open: false, loading: false, preview: null });
       toast.success('Changes are live. You can undo them for 10 minutes from the campaign page.');
@@ -1099,7 +1100,7 @@ export function CampaignCreatePage() {
     } catch (err: any) {
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       const why = err.response?.data?.error || 'please try again';
-      toast.error(part === 'the steps and settings' ? `Nothing was saved: ${why}` : `Steps and settings saved, but ${part} were not: ${why}`);
+      toast.error(part === 'the steps and settings' ? `Could not save the changes: ${why}` : `Steps and settings saved, but ${part} were not: ${why}`);
     } finally {
       setLiveSaving(false);
     }

@@ -20,7 +20,7 @@ import type { PersonalizationAudit, PersonalizationTag, TimezoneCoverage } from 
  * of hole as the one closed on contacts and campaign steps. Anything not
  * named here is dropped: id, user_id, timestamps, computed counters.
  */
-const UPDATABLE_CAMPAIGN_FIELDS = new Set([
+export const UPDATABLE_CAMPAIGN_FIELDS = new Set([
   'name', 'smtp_account_id', 'scheduled_at', 'timezone',
   'send_window_start', 'send_window_end', 'send_days',
   'dcs_threshold', 'daily_limit',
