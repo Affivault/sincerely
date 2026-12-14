@@ -209,7 +209,7 @@ export const campaignsService = {
       .eq('id', campaignId)
       .eq('user_id', userId)
       .maybeSingle();
-    if (error) throw new AppError(error.message, 500);
+    if (error && error.code !== '22P02') throw new AppError(error.message, 500);
     if (!data) throw new AppError('Campaign not found', 404);
   },
 
@@ -227,7 +227,7 @@ export const campaignsService = {
       .eq('id', campaignId)
       .eq('user_id', userId)
       .maybeSingle();
-    if (error) throw new AppError(error.message, 500);
+    if (error && error.code !== '22P02') throw new AppError(error.message, 500);
     if (!data) throw new AppError('Campaign not found', 404);
     if (data.status !== 'draft') {
       throw new AppError('Can only edit steps while the campaign is in draft status', 400);
@@ -404,7 +404,7 @@ export const campaignsService = {
       .eq('user_id', userId)
       .maybeSingle();
 
-    if (error) throw new AppError(error.message, 500);
+    if (error && error.code !== '22P02') throw new AppError(error.message, 500);
     if (!data) throw new AppError('Campaign not found', 404);
 
     const { data: steps } = await supabaseAdmin

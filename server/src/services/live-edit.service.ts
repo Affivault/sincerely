@@ -65,16 +65,19 @@ const stepWord = (type?: string) =>
 async function loadPeople(campaignId: string): Promise<Person[]> {
   const out: Person[] = [];
   const PAGE = 1000;
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabaseAdmin
+  // Paged by id rather than by offset, so page 50 costs what page 1 does.
+  let after: string | null = null;
+  for (;;) {
+    let q = supabaseAdmin
       .from('campaign_contacts')
-      .select('status, current_step_order, next_send_at, waiting_for_webhook, waiting_for_task_id')
-      .eq('campaign_id', campaignId)
-      .order('id')
-      .range(from, from + PAGE - 1);
+      .select('id, status, current_step_order, next_send_at, waiting_for_webhook, waiting_for_task_id')
+      .eq('campaign_id', campaignId);
+    if (after) q = q.gt('id', after);
+    const { data, error } = await q.order('id').limit(PAGE);
     if (error) throw new AppError(error.message, 500);
     out.push(...((data || []) as Person[]));
     if (!data || data.length < PAGE) break;
+    after = (data[data.length - 1] as any).id;
   }
   return out;
 }
@@ -475,7 +478,7 @@ export const liveEditService = {
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (error) throw new AppError(error.message, 500);
+    if (error) throw new AppError('Could not load the change history. Try again in a moment.', 500);
     if (!newest || newest.id !== changeId) throw new AppError('Only the most recent change can be undone.', 409);
     if (newest.undone_at) throw new AppError('That change has already been undone.', 409);
     if (newest.undo_of) throw new AppError('That change was itself an undo.', 409);

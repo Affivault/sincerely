@@ -51,7 +51,7 @@ export function LiveReviewDialog({ isOpen, onClose, loading, preview, extraLines
       footer={
         <div className="flex w-full items-center justify-between gap-3">
           <span className="text-caption text-[var(--text-tertiary)]">
-            {preview && preview.people_reached > 0 && `Reaches ${preview.people_reached.toLocaleString()} people still in the campaign. You can undo for 10 minutes.`}
+            {preview && preview.people_reached > 0 && `Reaches ${preview.people_reached.toLocaleString()} people still in the campaign. Step and setting changes can be undone for 10 minutes${extraLines.length ? '; mailbox and people changes cannot' : ''}.`}
           </span>
           <div className="flex items-center gap-2">
             <Button variant="secondary" onClick={onClose} disabled={saving}>Keep editing</Button>

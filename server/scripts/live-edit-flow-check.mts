@@ -88,6 +88,7 @@ function query(table: string) {
     neq(c: string, v: any) { filters.push((r) => r[c] !== v); return b; },
     in(c: string, v: any[]) { filters.push((r) => v.includes(r[c])); return b; },
     is(c: string, v: any) { filters.push((r) => (r[c] ?? null) === v); return b; },
+    gt(c: string, v: any) { filters.push((r) => r[c] > v); return b; },
     gte(c: string, v: any) { filters.push((r) => r[c] >= v); return b; },
     lte(c: string, v: any) { filters.push((r) => r[c] <= v); return b; },
     order(c: string, o?: any) { orders.push([c, o?.ascending !== false]); return b; },
@@ -290,6 +291,18 @@ function nextSend(id: string): string | null {
   is('after 10 minutes the change is no longer undoable', h.changes[0]?.can_undo === false);
   is('and an undo is refused', !!(await refused(() => liveEditService.undo(USER, CAMPAIGN, res.change_id!), /10 minutes/)));
   is('another user cannot undo it', !!(await refused(() => liveEditService.undo('user-2', CAMPAIGN, res.change_id!), /not found/i)));
+}
+
+{
+  console.log('\nGuards and big campaigns');
+  reset();
+  const bad = asInput(steps()); bad[1].step_type = 'fax';
+  is('an unknown step type is refused', !!(await refused(() => liveEditService.save(USER, CAMPAIGN, { steps: bad }), /Unknown step type/)));
+  for (let i = 0; i < 2500; i++) {
+    db.campaign_contacts.push({ id: `bulk-${String(i).padStart(5, '0')}`, campaign_id: CAMPAIGN, contact_id: `bc-${i}`, status: 'active', current_step_order: 1, next_send_at: later(), waiting_for_webhook: null, waiting_for_task_id: null });
+  }
+  const counts = await liveEditService.stepCounts(USER, CAMPAIGN);
+  is('everyone past the first 1,000 is counted', counts[1].waiting === 2502, String(counts[1].waiting));
 }
 
 Date.now = realNow;
