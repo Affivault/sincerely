@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Send, MessageSquareReply, ShieldAlert, CalendarCheck, Percent, Inbox, type LucideIcon } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 
 import { formatLongWeekdayDate, formatTime, type RateReadout } from '@lemlist/shared';
 import { analyticsApi, type TrendDataPoint } from '../../api/analytics.api';
@@ -47,36 +47,30 @@ function Change({ now, before, invert }: { now: number; before: number; invert?:
   if (diff === 0) return <span>same as yesterday</span>;
   const good = invert ? diff < 0 : diff > 0;
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={cn(
-        'inline-flex items-center h-[18px] px-1 rounded text-micro font-semibold tabular',
-        good ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/[0.1]' : 'text-rose-700 dark:text-rose-300 bg-rose-500/[0.1]',
-      )}>
+    <span title="Compared with yesterday">
+      <span className={cn('font-semibold tabular', good ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}>
         {diff > 0 ? '+' : '\u2212'}{n(Math.abs(diff))}
-      </span>
-      vs yesterday
+      </span>{' '}vs yesterday
     </span>
   );
 }
 
-/** One column of the ledger. No icon: the label already says what it is. */
-function Cell({ to, label, icon: Icon, value, sub, alert, quiet, className, children }: {
-  to: string; label: string; icon: LucideIcon; value: string; sub: ReactNode;
+/** One figure in the day's line. No box and no icon: the label says what it is. */
+function Cell({ to, label, value, sub, alert, quiet, className, children }: {
+  to: string; label: string; value: string; sub: ReactNode;
   alert?: boolean; quiet?: boolean; className?: string; children?: ReactNode;
 }) {
   return (
-    <Link to={to} className={cn('group flex min-w-0 items-end justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-[var(--bg-muted)]', className)}>
+    <Link to={to} className={cn('group flex min-w-0 items-end justify-between gap-3 py-1 pr-6 transition-opacity hover:opacity-80', className)}>
       <span className="min-w-0">
-        <span className="flex items-center gap-1.5 text-body font-medium text-[var(--text-tertiary)]">
-          <Icon aria-hidden className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.9} />
-          {label}
+        <span className="block text-body text-[var(--text-tertiary)]">{label}</span>
+        <span className="mt-1.5 flex items-baseline gap-2">
+          <span className={cn(
+            'figure-md tabular',
+            quiet ? 'text-[var(--text-tertiary)]' : alert ? 'text-[var(--error)]' : 'text-[var(--text-primary)]',
+          )}>{value}</span>
+          <span className="truncate text-caption text-[var(--text-tertiary)]">{sub}</span>
         </span>
-        <span className={cn(
-          'mt-2 block font-semibold tabular leading-none tracking-[-0.02em]',
-          quiet ? 'text-heading text-[var(--text-tertiary)]' : 'text-display',
-          !quiet && (alert ? 'text-[var(--error)]' : 'text-[var(--text-primary)]'),
-        )}>{value}</span>
-        <span className="mt-1.5 block truncate text-caption text-[var(--text-tertiary)]">{sub}</span>
       </span>
       {children}
     </Link>
@@ -138,7 +132,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <p className="text-body font-medium text-[var(--text-tertiary)]">{formatLongWeekdayDate(new Date())}</p>
-            <h1 className="page-title mt-1">
+            <h1 className="home-h1 mt-1.5">
               {greeting()}, <span className="capitalize">{name}</span>
             </h1>
           </div>
@@ -153,7 +147,7 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           </div>
         </div>
 
-        <p className="mt-3 max-w-[78ch] text-strong leading-[1.7] text-[var(--text-secondary)]" data-brief>
+        <p className="mt-3 max-w-[72ch] text-heading leading-[1.65] text-[var(--text-secondary)]" data-brief>
           {!everSent ? (
             <>Nothing has been sent from this workspace yet. The first campaign is the next step, and Relay can draft it with you.</>
           ) : t ? (
@@ -192,17 +186,12 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
         <section
           aria-label="Today so far"
           data-today-pulse
-          className="fact-strip grid-cols-2 sm:grid-cols-4 lg:grid-cols-[1fr_1fr_1fr_1fr_1.7fr]"
+          className="grid grid-cols-2 gap-y-4 border-y border-[var(--border-subtle)] py-4 sm:grid-cols-4 lg:grid-cols-[auto_auto_auto_auto_1fr] lg:gap-x-4"
         >
-          <Cell to="/campaigns" icon={Send} label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />}>
-            <Spark small values={trend.map((d) => Number(d.sent) || 0)} />
-          </Cell>
-          <Cell to="/inbox" icon={MessageSquareReply} label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />}>
-            <Spark small values={trend.map((d) => Number(d.replied) || 0)} />
-          </Cell>
+          <Cell to="/campaigns" label="Sent today" value={n(t.sent)} sub={<Change now={t.sent} before={t.sent_yesterday} />} />
+          <Cell to="/inbox" label="Replies" value={n(t.replied)} sub={<Change now={t.replied} before={t.replied_yesterday} />} />
           <Cell
             to="/leads"
-            icon={ShieldAlert}
             label="Bounces"
             value={n(t.bounced)}
             alert={highBounce}
@@ -212,7 +201,6 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           />
           <Cell
             to="/calendar"
-            icon={CalendarCheck}
             label="Meetings today"
             value={n(t.meetings)}
             sub={next
@@ -221,12 +209,11 @@ export function DayBrief({ name, period, activeCampaigns, contacts, sentInPeriod
           />
           <Cell
             to="/analytics"
-            icon={Percent}
             label="Reply rate"
             value={reply.label}
             quiet={!reply.isRate}
             sub={<>Last {period} days</>}
-            className="col-span-2 sm:col-span-4 lg:col-span-1"
+            className="col-span-2 sm:col-span-4 lg:col-span-1 lg:border-l lg:border-[var(--border-subtle)] lg:pl-6"
           >
             <Spark values={trend.map((d) => Number(d.replied) || 0)} />
           </Cell>

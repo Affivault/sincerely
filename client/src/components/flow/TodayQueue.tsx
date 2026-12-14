@@ -306,7 +306,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
     .filter((k) => k === 'all' || k === filter || counts[k] > 0);
 
   const chips = (
-    <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Show">
+    <div className={cn('flex flex-wrap items-center', mode === 'home' ? 'gap-5' : 'gap-1.5')} role="tablist" aria-label="Show">
       {kinds.map((k) => {
         const n = k === 'all' ? total : counts[k];
         const Icon = k === 'all' ? Waves : KIND_META[k].icon;
@@ -317,14 +317,17 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
             aria-selected={filter === k}
             onClick={() => { setFilter(k); setCursor(0); }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md border font-medium transition-colors',
-              mode === 'home' ? 'h-7 px-2 text-body' : 'h-8 px-3 text-body',
-              filter === k
-                ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
-                : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+              'inline-flex items-center gap-1.5 font-medium transition-colors',
+              mode === 'home'
+                ? cn('relative h-9 px-0.5 text-strong', filter === k
+                    ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:rounded-full after:bg-[var(--text-primary)]'
+                    : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]')
+                : cn('h-8 rounded-md border px-3 text-body', filter === k
+                    ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'),
             )}
           >
-            <Icon className={cn('h-3.5 w-3.5', k === 'all' ? 'opacity-70' : KIND_META[k].tint)} />
+            {mode !== 'home' && <Icon className={cn('h-3.5 w-3.5', k === 'all' ? 'opacity-70' : KIND_META[k].tint)} />}
             {k === 'all' ? 'Everything' : KIND_META[k].label}
             <span className="tabular text-caption text-[var(--text-tertiary)]">{n}</span>
           </button>
@@ -366,7 +369,12 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
   ) : (
     // One list, not a pile of cards: rows share a sheet and are told apart
     // by a hairline, the way an inbox is - which is what this is.
-    <div ref={listRef} className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)]">
+    <div ref={listRef} className={cn(
+      'divide-y divide-[var(--border-subtle)]',
+      mode === 'home'
+        ? 'border-b border-[var(--border-subtle)]'
+        : 'overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]',
+    )}>
       {visible.map((item, i) => (
         <FlowCard
           key={item.key}
@@ -378,6 +386,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
           onSender={(id) => setSenders((m) => ({ ...m, [item.key]: id }))}
           editing={editing === item.key}
           showKeys={mode === 'focus'}
+          home={mode === 'home'}
           onSelect={() => setCursor(i)}
           onDraft={(t) => setDrafts((d) => ({ ...d, [item.key]: t }))}
           onEditDone={() => setEditing(null)}
@@ -436,22 +445,21 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
 
   if (mode === 'home') {
     return (
-      <section className="space-y-3" data-today>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span aria-hidden className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
-              <Waves className="h-3.5 w-3.5" strokeWidth={1.9} />
-            </span>
-            <h2 className="text-strong font-semibold text-[var(--text-primary)]">Today</h2>
-            <p className="truncate text-body text-[var(--text-tertiary)]">{summary}</p>
+      <section className="space-y-2" data-today>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="home-h2">Waiting on you</h2>
+            <p className="mt-0.5 truncate text-body text-[var(--text-tertiary)]">{summary}</p>
           </div>
-          <Link to="/flow" className="btn-ghost h-7 px-2 text-body" title="The same list, full screen, with keyboard shortcuts">
+          <Link to="/flow" className="inline-flex items-center gap-1.5 text-body font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)]" title="The same list, full screen, with keyboard shortcuts">
             <Maximize2 className="h-3.5 w-3.5" /> Focus mode
           </Link>
         </div>
         {deckButton}
-        {total > 0 && <div className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-1">{chips}</div>}
-        {body}
+        <div>
+          {total > 0 && <div className="border-b border-[var(--border-subtle)]">{chips}</div>}
+          {body}
+        </div>
         {dialog}
         {deckView}
       </section>
@@ -512,7 +520,7 @@ function Kbd({ children, on }: { children: React.ReactNode; on: boolean }) {
 const QUIET_UNTIL_CHOSEN = '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100';
 
 function FlowCard({
-  item, selected, expanded, draft, editing, showKeys, sender, onSender,
+  item, selected, expanded, draft, editing, showKeys, sender, onSender, home,
   onSelect, onDraft, onEditDone, onPrimary, onSend, onDone, onSnooze, onOpen, onToggle, onOutcomeSaved,
 }: {
   item: FlowItem; selected: boolean; expanded: boolean; draft: string; editing: boolean;
@@ -520,6 +528,8 @@ function FlowCard({
   sender: string | null; onSender: (id: string) => void;
   /** Key hints only where the keys work: focus mode, not Home. */
   showKeys: boolean;
+  /** On Home: the person's own words set like a letter, Relay's next step under them. */
+  home?: boolean;
   onSelect: () => void; onDraft: (t: string) => void; onEditDone: () => void;
   onPrimary: () => void; onSend: () => void; onDone: () => void; onSnooze: () => void; onOpen: () => void; onToggle: () => void;
   onOutcomeSaved: () => void;
@@ -535,7 +545,7 @@ function FlowCard({
 
   if (item.reply) {
     const r = item.reply;
-    title = r.contact_name ? `${r.contact_name}${r.company ? ` · ${r.company}` : ''}` : r.from_email;
+    title = r.contact_name || r.from_email;
     // What they said, not the subject line every reply in a thread shares.
     sub = r.snippet ? <span title={r.subject || undefined}>{r.snippet}</span> : <span>{r.subject || '(no subject)'}</span>;
     // The row never sends. It shows the draft; Send sits under the text.
@@ -585,13 +595,13 @@ function FlowCard({
       onFocus={onSelect}
       className={cn(
         'group relative transition-colors duration-100',
-        selected ? 'bg-[var(--bg-muted)]' : 'hover:bg-[var(--bg-muted)]',
+        home ? '' : selected ? 'bg-[var(--bg-muted)]' : 'hover:bg-[var(--bg-muted)]',
       )}
     >
-      <div className="flex items-start gap-3.5 px-4 py-3.5">
+      <div className={cn('flex items-start gap-3.5', home ? 'py-4' : 'px-4 py-3.5')}>
         {/* The selected row is marked in the margin, the way a reader
             marks the line they are on - an ink rule, not a glowing ring. */}
-        {selected && <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--indigo)]" />}
+        {selected && !home && <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--indigo)]" />}
         {/* A reply is a person, so it leads with them; everything else
             leads with what kind of thing it is. */}
         {item.reply ? (
@@ -604,6 +614,7 @@ function FlowCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate text-body font-semibold text-[var(--text-primary)]">{title}</span>
+            {item.reply?.contact_name && item.reply.company && <span className="-ml-1 truncate text-body text-[var(--text-tertiary)]">· {item.reply.company}</span>}
             {item.reply?.intent && (
               <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-micro font-medium text-[var(--text-secondary)]">
                 {replyIntentLabel(item.reply.intent)}
@@ -627,7 +638,17 @@ function FlowCard({
               </a>
             )}
           </div>
-          <p className="mt-1 line-clamp-2 max-w-[62ch] text-body leading-relaxed text-[var(--text-secondary)]">{sub}</p>
+          {home && item.reply ? (
+            <p className="said mt-1 line-clamp-2 max-w-[60ch]" data-said>{sub}</p>
+          ) : (
+            <p className="mt-1 line-clamp-2 max-w-[62ch] text-body leading-relaxed text-[var(--text-secondary)]">{sub}</p>
+          )}
+          {home && item.reply?.next_step && !expanded && (
+            <p className="relay-line mt-1.5" data-relay-next>
+              <Sparkles aria-hidden className="h-3 w-3 flex-shrink-0 translate-y-0.5 text-[var(--indigo-text)]" />
+              <b>Relay</b>{item.reply.next_step}
+            </p>
+          )}
           {/* Which email this answers: the campaign, the thread, our mailbox. */}
           {item.reply && <div className="mt-1"><ReplyContext reply={item.reply} /></div>}
         </div>

@@ -100,7 +100,7 @@ function MetricCell({ label, value, delta, active, onClick, readout }: {
       aria-pressed={active}
       className={cn(
         'relative flex-1 min-w-0 px-4 py-3 text-left transition-colors',
-        active ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-muted)] hover:bg-[var(--bg-surface)]'
+        active ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)]'
       )}
       title={readout?.hint}
     >
@@ -398,7 +398,7 @@ export function DashboardPage() {
   const everSent = campaigns.some((c) => Number(c.sent) > 0) || Number(s.total_sent) > 0;
 
   return (
-    <div className="stagger pb-8 space-y-6">
+    <div className="stagger mx-auto max-w-[1240px] space-y-8 pb-10 pt-2">
       {/* ── The day, said the way a colleague would, then set out once as
           a ledger. Anything that has stopped, or changed while you were
           away, is said between the two. ── */}
@@ -438,10 +438,10 @@ export function DashboardPage() {
           meetings, moments, deals and tasks, most urgent first - takes the
           wide column; the rail beside it is the clock, the money and the
           campaigns that are earning it. ── */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px] xl:gap-14 xl:grid-cols-[minmax(0,1fr)_320px]">
         <TodayQueue mode="home" />
 
-        <aside className="flex min-w-0 flex-col gap-4" aria-label="Schedule, pipeline and campaigns">
+        <aside className="home-rail flex min-w-0 flex-col" aria-label="Schedule, pipeline and campaigns">
           {/* The deals the outreach is for. Always here: deals do not wait
               for a campaign, and a section that hid itself when it had
               nothing to show read as a section that had gone missing. */}

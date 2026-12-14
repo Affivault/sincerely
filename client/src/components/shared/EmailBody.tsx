@@ -37,7 +37,11 @@ function isPlainLooking(html: string): boolean {
    Renders received/sent email HTML in a sandboxed, self-sizing iframe so
    remote styles can't leak into the app. Shared by the Unibox and the
    contact page's conversation history. */
-export function EmailBody({ html, text }: { html: string | null; text: string | null }) {
+export function EmailBody({ html, text, letter }: {
+  html: string | null; text: string | null;
+  /** A person's own words: a plain email is set like a letter, in the serif. Designed mail keeps its own type. */
+  letter?: boolean;
+}) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(200);
   // The history a reply quotes is folded away, like every mail client does:
@@ -64,11 +68,18 @@ export function EmailBody({ html, text }: { html: string | null; text: string | 
     }
 
     const dark = theme === 'dark' && (!parts.isHtml || isPlainLooking(bodyContent));
+    const asLetter = !!letter && (!parts.isHtml || isPlainLooking(bodyContent));
+    const letterStyle = asLetter
+      ? "body{font-family:'Newsreader',Georgia,serif;font-size:17px;line-height:1.62;letter-spacing:-0.003em;color:#17171B;} blockquote,pre{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13.5px;}"
+      : '';
+    const letterFont = asLetter
+      ? '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"/>'
+      : '';
     const palette = dark
       ? 'html{color-scheme:dark;background:transparent;} body{color:#E6E6EA;} a{color:#9AA6F0 !important;} blockquote{border-left-color:#3A3A42 !important;color:#A0A0AA !important;} pre{background:#232329 !important;} hr{border-top-color:#2E2E35 !important;}'
       : '';
 
-    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><style>
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>${letterFont}<style>
 body {
   margin: 0;
   padding: 20px 24px;
@@ -90,10 +101,11 @@ table { border-collapse: collapse; max-width: 100%; }
 hr { border: none; border-top: 1px solid #ECECEF; margin: 18px 0; }
 p { margin: 0 0 13px; }
 h1, h2, h3, h4 { margin: 0 0 10px; line-height: 1.35; }
+${letterStyle}
 ${palette}
 </style><base target="_blank"></head><body>${bodyContent}</body></html>`;
     return { srcDoc: doc, dark };
-  }, [parts, showQuoted, theme]);
+  }, [parts, showQuoted, theme, letter]);
 
   useEffect(() => {
     const iframe = iframeRef.current;
