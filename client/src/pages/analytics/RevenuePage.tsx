@@ -57,7 +57,6 @@ function Stat({ icon: Icon, label, value, sub, tone }: {
   return (
     <div className={cn(
       'card px-4 py-3.5',
-      tone === 'money' && '!border-emerald-500/25 !bg-emerald-500/[0.05]',
     )}>
       <p className="flex items-center gap-1.5 text-caption font-medium text-[var(--text-tertiary)]">
         <span className={cn(
@@ -130,7 +129,7 @@ export function RevenuePage() {
           {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[86px] rounded-xl" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="fact-strip grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <Stat
             icon={Banknote} tone="money" label="Closed from outreach"
             value={money(totals.won)}

@@ -93,7 +93,7 @@ function Counts({ summary }: { summary: PlacementSummary }) {
   }
 
   return (
-    <div className="flex divide-x divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
+    <div className="fact-strip auto-cols-fr grid-flow-col">
       {cells.map((c) => (
         <div key={c.label} className="flex-1 px-4 py-3" title={c.hint}>
           <div className={cn('text-title font-semibold tabular leading-none tracking-[-0.02em]', c.className)}>{c.value}</div>

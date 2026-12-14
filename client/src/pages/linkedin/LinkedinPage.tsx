@@ -454,7 +454,7 @@ export function LinkedinPage() {
         </div>
       )}
 
-      <div className={cn('grid grid-cols-1 gap-3', data.week ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}>
+      <div className={cn('fact-strip grid-cols-1', data.week ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}>
         <Meter label="Invites today" used={data.today.connects} limit={s.daily_connect_limit} tone="var(--indigo)" />
         <Meter label="Messages today" used={data.today.messages} limit={s.daily_message_limit} tone="#0ea5e9" />
         <Meter label="Profile visits today" used={data.today.visits} limit={s.daily_visit_limit} tone="#10b981" />
@@ -469,7 +469,7 @@ export function LinkedinPage() {
       {/* The agent's own work, each on a cap of its own, so a busy day of
           invite checks can never eat into the invites themselves. */}
       {data.upkeep && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="fact-strip grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <Meter label="Replies checked today" used={data.today.inbox_reads ?? 0}
             limit={s.daily_inbox_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_inbox_limit.default} tone="#0ea5e9" />
           <Meter label="Invites checked today" used={data.today.checks ?? 0}

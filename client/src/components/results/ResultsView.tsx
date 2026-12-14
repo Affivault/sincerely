@@ -66,7 +66,7 @@ function Step({ label, value, sub, money, now, before, prevLabel, highlight }: {
 
 export function ResultsPath({ current: c, before: b, prevLabel }: { current: ResultsNumbers; before: ResultsNumbers; prevLabel: string }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" data-results-path>
+    <div className="fact-strip grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" data-results-path>
       <Step label="Emails sent" value={c.sent} now={c.sent} before={b.sent} prevLabel={prevLabel} />
       <Step label="Replies" value={c.replies} now={c.replies} before={b.replies} prevLabel={prevLabel}
         sub={pct(rateOf(c.replies, c.sent, 50)) ? `${pct(rateOf(c.replies, c.sent, 50))} of sent` : null} />
@@ -93,11 +93,11 @@ export function ResultsView({ report, linkCampaigns = true }: { report: ResultsR
   const nothing = !r.current.sent && !r.current.replies && !r.current.meetings && !r.current.deals && !r.current.won_deals;
   return (
     <div className="space-y-4" data-results>
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
+      <div className="pb-1 pt-1">
         <p className="text-caption font-medium text-[var(--text-tertiary)]">
           {r.period.label}{r.period.partial ? ' so far' : ''}
         </p>
-        <p className="mt-1.5 text-[1.375rem] font-semibold leading-snug text-[var(--text-primary)]" data-results-headline>{headlineParts(r.headline)}</p>
+        <p className="mt-1.5 home-h2 max-w-3xl !leading-snug" data-results-headline>{headlineParts(r.headline)}</p>
         {!nothing && (
           <p className="mt-1 text-caption text-[var(--text-tertiary)]">Compared with {r.previous.label}. Only what came from outreach is counted: replies to campaign emails, and meetings and deals that a campaign started.</p>
         )}

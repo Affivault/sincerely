@@ -314,6 +314,35 @@ function answer(method, path, q, postData) {
   // A person page's engagement score and duplicate check.
   if (method === 'GET' && /^\/contacts\/[^/]+\/engagement$/.test(path)) return { score: 72, factors: [{ kind: 'reply', count: 2, points: 40 }, { kind: 'click', count: 3, points: 18 }, { kind: 'open', count: 9, points: 14 }], last_at: new Date(Date.now() - 3600000).toISOString(), stored: true };
   if (method === 'GET' && /^\/contacts\/[^/]+\/duplicates$/.test(path)) return { groups: [], total: 0 };
+  // The duplicates page: two likely people, one by address, one by name.
+  if (method === 'GET' && path === '/contacts/duplicates') {
+    const dc = (id, email, first, last, company, title, extra = {}) => ({ id, email, first_name: first, last_name: last, company, job_title: title, phone: null, linkedin_url: null, website: null, location: 'London, UK', lifecycle: 'prospect', custom_fields: null, created_at: ago(20), updated_at: ago(2), activity: { campaigns: 1, meetings: 0, notes: 0, deals: 0 }, ...extra });
+    return { total: 2, groups: [
+      { key: 'c1,dup1', reasons: ['email'], contacts: [dc('c1', 'maud@northbeam.io', 'Maud', 'Grevstad', 'Northbeam', 'Head of Partnerships', { activity: { campaigns: 2, meetings: 1, notes: 2, deals: 1 } }), dc('dup1', 'Maud@northbeam.io', 'Maud', null, 'Northbeam', null)] },
+      { key: 'c4,dup2', reasons: ['name_company', 'linkedin'], contacts: [dc('c4', 'jonas@fernhill.de', 'Jonas', 'Keller', 'Fernhill', 'COO', { linkedin_url: 'https://linkedin.com/in/jonaskeller' }), dc('dup2', 'j.keller@fernhill.de', 'Jonas', 'Keller', 'Fernhill', 'Chief Operating Officer', { linkedin_url: 'https://linkedin.com/in/jonaskeller' })] },
+    ] };
+  }
+  // Sending health: one healthy, one to watch, one at risk.
+  if (method === 'GET' && path === '/smtp-accounts/health') {
+    const day = (i) => new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const verdicts = [
+      { status: 'healthy', reason: 'Sending cleanly: 1 bounce in 14 days and the domain vouches for it.', findings: [{ status: 'healthy', text: 'Sending cleanly.' }], next_step: { kind: 'none', label: '' } },
+      { status: 'watch', reason: 'Coming back from a rest at part speed.', findings: [{ status: 'watch', text: 'Coming back from a rest at part speed.' }, { status: 'watch', text: 'affivault.com has no DMARC record. Gmail and Yahoo expect one from bulk senders.' }], next_step: { kind: 'view_autopilot', label: 'See what the autopilot saw' } },
+      { status: 'at_risk', reason: 'affivault.io is missing SPF and DKIM, which most providers now require.', findings: [{ status: 'at_risk', text: 'affivault.io is missing SPF and DKIM, which most providers now require.' }, { status: 'watch', text: 'A gap of 30-45s between emails sends in bursts providers notice.' }], next_step: { kind: 'authenticate_domain', label: 'Fix the DNS records' } },
+    ];
+    const list = mailboxes.slice(0, 3).map((b, i) => {
+      const dom = (b.email_address || '').split('@')[1] || 'affivault.com';
+      return { id: b.id, label: b.label, email_address: b.email_address, is_active: true, is_verified: true, sends_today: b.sends_today || 12, daily_send_limit: 50, allowance_today: [50, 25, 20][i], gap_min: 90, gap_max: 240, next_send_allowed_at: null,
+        warmup: { on: i === 1, day: i === 1 ? 9 : 0, ramp_days: 21, allowance: 25, target: 50, complete: i !== 1 },
+        autopilot: { state: ['active', 'recovering', 'active'][i], reason: i === 1 ? '3 refusals from Outlook in a day' : null, rest_until: null },
+        totals_14d: { sent: [612, 288, 140][i], bounced: [1, 6, 4][i], blocked: [0, 3, 0][i], complained: 0, bounce_rate: [0.002, 0.021, 0.029][i], complaint_rate: 0 },
+        trend: Array.from({ length: 14 }, (_, d) => ({ date: day(13 - d), sent: Math.round([44, 21, 10][i] * (0.7 + ((d * 7 + i) % 5) / 10)), bounced: d % 6 === i ? 1 : 0, complained: 0 })),
+        domain: { domain: dom, domain_id: i === 2 ? null : 'dm1', checked: true, spf: i !== 2, dkim: i !== 2, dmarc: i === 0, last_checked_at: ago(1) },
+        placement: i === 0 ? { test_id: 'pt1', at: ago(2), verdict: 'good', inbox_rate: 0.9, headline: '9 of 10 reached the inbox' } : null,
+        blacklists: null, health: verdicts[i] };
+    });
+    return { generated_at: new Date().toISOString(), mailboxes: list, counts: { healthy: 1, watch: 1, at_risk: 1 }, placement_available: true };
+  }
   // Creating and launching from the builder.
   if (method === 'POST' && path === '/campaigns') return { id: 'cmpNew', name: 'New', status: 'draft' };
   if (method === 'POST' && /^\/campaigns\/[^/]+\/launch$/.test(path) && !process.env.CONTENT) return { ok: true };

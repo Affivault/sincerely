@@ -134,7 +134,7 @@ export function SchedulesPage() {
           </Button>
         </Card>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
           {creating && (
             <ScheduleEditor
               onCancel={() => setCreating(false)}
@@ -180,7 +180,7 @@ function ScheduleCard({ schedule, now, onEdit, onDelete, onMakeDefault }: {
   const parts = timePartsInZone(now, schedule.timezone);
   const active = isSendingNow(schedule, now);
   return (
-    <div className="card card-hover relative overflow-hidden p-4">
+    <div className="relative overflow-hidden py-4 pl-4 pr-1 transition-colors hover:bg-[var(--bg-hover)]">
       <span className={cn('absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full', schedule.is_default ? 'bg-[var(--indigo)]' : 'bg-slate-300')} />
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
