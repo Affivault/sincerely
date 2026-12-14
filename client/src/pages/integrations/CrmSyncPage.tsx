@@ -218,7 +218,7 @@ export function CrmSyncPage() {
       )}
 
       {/* At a glance */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="fact-strip grid-cols-2 lg:grid-cols-4">
         <Stat label={`People linked to ${crm}`} value={overview.linked.toLocaleString()} />
         <Stat label={`Sent to ${crm} (24h)`} value={overview.moved_24h.to_crm.toLocaleString()} icon={<ArrowUpRight className="h-3.5 w-3.5" />} />
         <Stat label={`From ${crm} (24h)`} value={overview.moved_24h.from_crm.toLocaleString()} icon={<ArrowDownLeft className="h-3.5 w-3.5" />} />

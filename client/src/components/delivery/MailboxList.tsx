@@ -197,9 +197,10 @@ function Row({
           <span className="hidden flex-shrink-0 items-center gap-5 text-right sm:flex">
             <span className="w-16">
               <span className="block text-body tabular text-[var(--text-secondary)]">
-                {account.sends_today}<span className="text-[var(--text-tertiary)]">/{allowance.sendable ? formatDailyLimit(limit) : '0'}</span>
+                {account.sends_today}{allowance.sendable && <span className="text-[var(--text-tertiary)]">/{formatDailyLimit(limit)}</span>}
               </span>
-              <span className="block text-micro text-[var(--text-tertiary)]">today</span>
+              {/* "19/0" read as a broken limit; a resting mailbox says so. */}
+              <span className="block text-micro text-[var(--text-tertiary)]">{allowance.sendable ? 'today' : 'today, paused'}</span>
             </span>
             {score === null ? (
               <span className="w-14">
