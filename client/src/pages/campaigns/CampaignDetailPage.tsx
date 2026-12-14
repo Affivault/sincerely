@@ -433,6 +433,13 @@ export function CampaignDetailPage() {
           {/* A scheduled campaign can be held or called off before it starts;
               it used to show no actions at all, so the only way to stop one
               was to wait for it to send. */}
+          {/* The full builder opens on a live campaign too, and saves straight
+              onto it: no pause, nobody gets a step twice. */}
+          {(campaign.status === 'running' || campaign.status === 'scheduled' || campaign.status === 'paused') && (
+            <button onClick={() => navigate(`/campaigns/${id}/edit`)} className="btn-secondary" title="Change steps, schedule, mailboxes, people or settings while it runs">
+              Edit campaign
+            </button>
+          )}
           {(campaign.status === 'running' || campaign.status === 'scheduled') && (
             <button onClick={() => pauseMutation.mutate()} disabled={pauseMutation.isPending} className="btn-secondary disabled:opacity-50 disabled:pointer-events-none">
               Pause

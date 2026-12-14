@@ -17,7 +17,7 @@ const STEP_KEYS = [
   'linkedin_note', 'thread_mode', 'linkedin_wait_days',
 ] as const;
 
-function pickStep(input: any): Record<string, any> {
+export function pickStep(input: any): Record<string, any> {
   const out: Record<string, any> = {};
   if (!input || typeof input !== 'object') return out;
   for (const k of STEP_KEYS) if (input[k] !== undefined) out[k] = input[k];

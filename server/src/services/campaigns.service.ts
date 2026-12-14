@@ -129,6 +129,72 @@ function withRates(row: any) {
   };
 }
 
+/**
+ * Settings that may change while a campaign is live (scheduled, running or
+ * paused).
+ *
+ * Every one of them is read from the campaign row at the moment an email
+ * is sent - the window and days by isWithinSendWindow, the limits and gaps
+ * by the reservation calls, the mailbox and tracking by the sender - so a
+ * change reaches the next send and nothing already sent. The one setting
+ * left out is scheduled_at: a scheduled launch has already stamped its
+ * start time on every enrolment.
+ */
+export const LIVE_CAMPAIGN_FIELDS = new Set([...UPDATABLE_CAMPAIGN_FIELDS].filter((k) => k !== 'scheduled_at'));
+
+/** Fields a finished campaign may still change: labels, nothing that sends. */
+const FINISHED_CAMPAIGN_FIELDS = new Set(['name', 'send_lights']);
+
+function sameInstant(a: unknown, b: unknown): boolean {
+  if (!a && !b) return true;
+  const ta = Date.parse(String(a ?? ''));
+  const tb = Date.parse(String(b ?? ''));
+  return Number.isFinite(ta) && Number.isFinite(tb) ? ta === tb : sameValue(a, b);
+}
+
+/**
+ * The part of a campaign form post that may be written at this campaign's
+ * stage.
+ *
+ * Drafts take everything. A live campaign takes LIVE_CAMPAIGN_FIELDS; a
+ * finished one only its name and lights. A field outside the allowed set
+ * that is sent back unchanged (the builder posts the whole form) is dropped
+ * quietly, and one that would really change is refused by name, so nobody
+ * believes a change landed when it did not.
+ */
+export function liveCampaignPatch(existing: Record<string, any>, input: any): Record<string, any> {
+  if (!input || typeof input !== 'object') return {};
+  if (existing.status === 'draft') return input;
+  const allowed = ['scheduled', 'running', 'paused'].includes(existing.status) ? LIVE_CAMPAIGN_FIELDS : FINISHED_CAMPAIGN_FIELDS;
+  const out: Record<string, any> = {};
+  const refused: string[] = [];
+  for (const [key, value] of Object.entries(input)) {
+    if (value === undefined || !UPDATABLE_CAMPAIGN_FIELDS.has(key)) continue;
+    if (allowed.has(key)) { out[key] = value; continue; }
+    const same = key === 'scheduled_at' ? sameInstant(existing[key], value) : sameValue(existing[key], value);
+    if (!same) refused.push(key === 'scheduled_at' ? 'the start time' : key);
+  }
+  if (refused.length > 0) {
+    throw new AppError(
+      existing.status === 'completed' || existing.status === 'cancelled'
+        ? `This campaign has finished, so only its name can change - not ${refused.join(', ')}.`
+        : `A launched campaign cannot change ${refused.join(', ')}. Everything else can be edited while it runs.`,
+      400,
+    );
+  }
+  if ('name' in out) {
+    const name = String(out.name ?? '').trim();
+    if (!name) throw new AppError('A campaign needs a name', 400);
+    out.name = name.slice(0, 200);
+  }
+  if ('send_lights' in out) {
+    const lights = normalizeSendLights(out.send_lights);
+    if (!lights || lights.length === 0) throw new AppError('Choose at least one light to send to', 400);
+    out.send_lights = lights;
+  }
+  return out;
+}
+
 export const campaignsService = {
   /**
    * Verify the campaign belongs to this user before delegating to a sub-resource
@@ -371,30 +437,10 @@ export const campaignsService = {
 
   async update(userId: string, id: string, input: any) {
     const existing = await this.get(userId, id);
-    // A name is a label for the person, not for the recipients: it may change
-    // at any stage. Everything else waits for a draft.
-    // Who it emails can be narrowed (or widened) while it runs: the
-    // sender reads send_lights before every email, so a change applies to
-    // the next send rather than needing a new campaign.
-    const anyStage = input && typeof input === 'object'
-      && Object.keys(input).length > 0
-      && Object.keys(input).every((k) => k === 'name' || k === 'send_lights');
-    if (anyStage) {
-      const next: Record<string, any> = {};
-      if ('name' in input) {
-        const name = String(input.name ?? '').trim();
-        if (!name) throw new AppError('A campaign needs a name', 400);
-        next.name = name.slice(0, 200);
-      }
-      if ('send_lights' in input) {
-        const lights = normalizeSendLights(input.send_lights);
-        if (!lights || lights.length === 0) throw new AppError('Choose at least one light to send to', 400);
-        next.send_lights = lights;
-      }
-      input = next;
-    } else if (existing.status !== 'draft') {
-      throw new AppError('Can only edit campaigns in draft status', 400);
-    }
+    input = liveCampaignPatch(existing, input);
+    // The builder posts its whole form; on a live campaign that can leave
+    // nothing to write, which is a successful save of no changes.
+    if (Object.keys(pickCampaignFields(input, UPDATABLE_CAMPAIGN_FIELDS)).length === 0) return existing;
 
     if (input.smtp_account_id) {
       await this.assertSmtpAccountOwnership(userId, input.smtp_account_id);

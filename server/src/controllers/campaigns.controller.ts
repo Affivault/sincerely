@@ -4,6 +4,7 @@ import { AuthRequest } from '../middleware/auth.middleware.js';
 import { campaignsService } from '../services/campaigns.service.js';
 import { sequenceWriterService } from '../services/sequence-writer.service.js';
 import { campaignStepsService } from '../services/campaign-steps.service.js';
+import { liveSequenceService } from '../services/live-sequence.service.js';
 import { campaignContactsService } from '../services/campaign-contacts.service.js';
 import { resumePausedContacts, pauseEnrolments } from '../services/account-pause.service.js';
 import { campaignForecast } from '../services/forecast.service.js';
@@ -243,6 +244,18 @@ export const campaignsController = {
       await campaignsService.assertEditableSteps(req.userId!, req.params.id);
       await campaignStepsService.delete(req.params.id, req.params.stepId);
       res.status(204).send();
+    } catch (err) { next(err); }
+  },
+
+  /**
+   * The whole sequence in one save, at any stage before the campaign
+   * finishes: add, remove, reorder and reword steps on a running campaign
+   * without pausing it. See services/live-sequence for how people part-way
+   * through keep their place.
+   */
+  async saveSequence(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      res.json(await liveSequenceService.save(req.userId!, req.params.id, req.body?.steps));
     } catch (err) { next(err); }
   },
 

@@ -15,6 +15,7 @@ import { settingsService } from './settings.service.js';
 import { trackingBaseUrl } from './tracking-domain.service.js';
 import { isLinkedinStep } from '@lemlist/shared';
 import { mailboxSecret, smtpAuth, describeMicrosoftSmtpError } from './mailbox-oauth.service.js';
+import { resumeAfterLiveEdit } from './live-sequence.service.js';
 
 /**
  * Email Sender Service
@@ -1071,20 +1072,31 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
       const waitMs = Math.max(delaySecs * 1000, builtinMs);
       const nextSendAt = new Date(Date.now() + waitMs);
       console.log(`[EmailSender] Next step in ${Math.round(waitMs / 1000)}s (throttle ${delaySecs}s, built-in ${Math.round(builtinMs / 1000)}s)`);
-      const { error: advanceError } = await supabaseAdmin
+      // Guarded on the place this send was claimed at: a live edit of the
+      // steps (services/live-sequence) may have moved the person while the
+      // email was going out, and a place worked out from the old steps
+      // must not overwrite theirs. Then only their next send is scheduled.
+      const { data: advanced, error: advanceError } = await supabaseAdmin
         .from('campaign_contacts')
         .update({ current_step_order: nextStepOrder, next_send_at: nextSendAt.toISOString() })
-        .eq('id', campaignContactId);
+        .eq('id', campaignContactId)
+        .eq('current_step_order', currentStep.step_order)
+        .select('id')
+        .maybeSingle();
       // The email is already sent — never throw after a successful send, or the
       // caller marks the contact errored and re-sends this step next run
       // (duplicate email). Log the advancement failure instead.
       if (advanceError) console.error(`[EmailSender] Sent OK but failed to advance contact ${campaignContactId}: ${advanceError.message}`);
+      else if (!advanced) await resumeAfterLiveEdit(campaignContactId, currentStep.step_order).catch((e: any) => console.error(`[EmailSender] Could not reschedule ${campaignContactId} after a live edit: ${e?.message}`));
     } else {
       const { error: completeError } = await supabaseAdmin
         .from('campaign_contacts')
         .update({ status: 'completed', completed_at: new Date().toISOString() })
         .eq('id', campaignContactId)
-        .in('status', ['pending', 'active']);
+        .in('status', ['pending', 'active'])
+        // Not if a live edit moved them on to steps added since this read.
+        .eq('current_step_order', currentStep.step_order);
+      if (!completeError) await resumeAfterLiveEdit(campaignContactId, currentStep.step_order).catch(() => {});
       if (completeError) console.error(`[EmailSender] Sent OK but failed to complete contact ${campaignContactId}: ${completeError.message}`);
 
       // Flip the campaign itself to completed once every contact has finished, and

@@ -96,7 +96,7 @@ console.log('\nthe server keeps the promise');
   is('enrolment turns away red and risky when not chosen', /drop\(id, 'light_red'/.test(enrol) && /drop\(id, 'light_amber'/.test(enrol));
   const camp = read('../src/services/campaigns.service.ts');
   is('a new campaign is created green-only', /send_lights: DEFAULT_SEND_LIGHTS, \.\.\.pickCampaignFields/.test(camp));
-  is('the lights can be changed while it runs', /k === 'send_lights'/.test(camp));
+  is('the lights can be changed while it runs', /LIVE_CAMPAIGN_FIELDS = new Set\(\[\.\.\.UPDATABLE_CAMPAIGN_FIELDS\]/.test(camp) && /'send_lights'/.test(camp));
   const contacts = read('../src/services/contacts.service.ts');
   is('the list filter treats unchecked as amber', /dcs_verified_at\.is\.null,is_bounced\.is\.false/.test(contacts));
   is('the counts use the shared definition', /emailState\(\{ \.\.\.r, email: 'counted' \}\)/.test(contacts));

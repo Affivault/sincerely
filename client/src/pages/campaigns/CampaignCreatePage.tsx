@@ -61,6 +61,9 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  * set up for you from your healthy mailboxes, so it comes last, before
  * the review, for anyone who wants to change it.
  */
+const isLiveStatus = (status?: string) => status === 'running' || status === 'paused' || status === 'scheduled';
+const isFinishedStatus = (status?: string) => status === 'completed' || status === 'cancelled';
+
 const WIZARD_STEPS = [
   { label: 'Sending', icon: Settings, description: 'Set up for you' },
   { label: 'Sequence', icon: Layers, description: 'What you will say' },
@@ -213,6 +216,9 @@ export function CampaignCreatePage() {
     queryFn: () => campaignsApi.get(id!),
     enabled: isEdit,
   });
+  // Launched and not finished: edits save onto the running campaign.
+  const isLive = isEdit && !!existingCampaign && isLiveStatus(existingCampaign.status);
+  const stepLabel = (i: number) => (i === 3 && isLive ? 'Review' : WIZARD_STEPS[i].label);
 
   /* ═══════════════════════════════════════════════════════════════════
      Not losing the work.
@@ -273,14 +279,13 @@ export function CampaignCreatePage() {
     toast.success('Draft restored');
   };
 
-  // A campaign's sequence can only be edited while it's still a draft — once
-  // it's running, contacts are mid-sequence and track their position by step
-  // index, so editing steps would shift that index out from under them.
-  // Bounce out to the read-only detail page instead of letting the user fill
-  // out the whole wizard only to hit a save error at the end.
+  // A launched campaign opens here too, in live mode: everything saves
+  // straight onto the running campaign (services/live-sequence moves the
+  // people part-way through so nobody gets a step twice). Only a finished
+  // one has nothing left to change, so that one goes back to its page.
   useEffect(() => {
-    if (isEdit && existingCampaign && existingCampaign.status !== 'draft' && !launched) {
-      toast.error('This campaign has already launched — only draft campaigns can be edited.');
+    if (isEdit && existingCampaign && isFinishedStatus(existingCampaign.status) && !launched) {
+      toast.error('This campaign has finished, so there is nothing left to change. Duplicate it to run a new version.');
       navigate(`/campaigns/${id}`, { replace: true });
     }
   }, [isEdit, existingCampaign, id, navigate, launched]);
@@ -784,10 +789,46 @@ export function CampaignCreatePage() {
   };
 
   const createCampaignMutation = useMutation({
-    mutationFn: (input: CreateCampaignInput) =>
-      isEdit ? campaignsApi.update(id!, input) : campaignsApi.create(input),
+    mutationFn: (input: CreateCampaignInput) => {
+      if (isLive) {
+        // The start time belongs to the launch, not to an edit.
+        const { scheduled_at: _start, ...live } = input as CreateCampaignInput & { scheduled_at?: string };
+        return campaignsApi.update(id!, live);
+      }
+      return isEdit ? campaignsApi.update(id!, input) : campaignsApi.create(input);
+    },
     onSuccess: async (campaign) => {
       const campaignId = isEdit ? id! : campaign.id;
+
+      if (isLive) {
+        // One call for the whole sequence: the server rewrites the steps
+        // and moves everyone part-way through in a single transaction.
+        // Settings are already saved by now; say which later part did not.
+        let part = 'the steps';
+        try {
+          await campaignsApi.saveSequence(campaignId, steps.map((st, i) => ({ ...st, step_order: i })));
+          part = 'the mailboxes';
+          await campaignsApi.setSenderPool(campaignId, senderPoolIds);
+          part = 'the people';
+          if (campaignContacts?.data) {
+            const originalContactIds = campaignContacts.data.map((cc: any) => cc.contact_id);
+            const removedContactIds = originalContactIds.filter((cid: string) => !selectedContactIds.includes(cid));
+            if (removedContactIds.length > 0) await campaignsApi.removeContacts(campaignId, removedContactIds);
+            const originalSet = new Set(originalContactIds);
+            const addedContactIds = selectedContactIds.filter((cid) => !originalSet.has(cid));
+            if (addedContactIds.length > 0) await campaignsApi.addContacts(campaignId, addedContactIds);
+          }
+          queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+          queryClient.invalidateQueries({ queryKey: ['sender-pool', campaignId] });
+          draft.clear();
+          toast.success('Changes saved. They apply to every email not sent yet.');
+          navigate(`/campaigns/${campaignId}`);
+        } catch (err: any) {
+          queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+          toast.error(`Settings saved, but ${part} were not: ${err.response?.data?.error || 'please try again'}`);
+        }
+        return;
+      }
 
       // Everything below runs after the campaign row itself is already
       // created/updated — a failure here must still surface to the user
@@ -1070,12 +1111,7 @@ export function CampaignCreatePage() {
     );
   }
 
-  // A campaign's sequence can only be edited while it's still a draft — once
-  // it's running, contacts are mid-sequence and track their position by step
-  // index, so editing steps would shift that index out from under them.
-  // Bounce out to the read-only detail page instead of letting the user fill
-  // out the whole wizard only to hit a save error at the end.
-  if (isEdit && existingCampaign && existingCampaign.status !== 'draft' && !launched) {
+  if (isEdit && existingCampaign && isFinishedStatus(existingCampaign.status) && !launched) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Spinner size="lg" />
@@ -1227,11 +1263,11 @@ export function CampaignCreatePage() {
 
         {totalIssues > 0 ? (
           <IssuesMenu
-            sections={WIZARD_ORDER.map((i) => ({ step: i, label: WIZARD_STEPS[i].label, issues: sectionIssues[i] }))}
+            sections={WIZARD_ORDER.map((i) => ({ step: i, label: stepLabel(i), issues: sectionIssues[i] }))}
             total={totalIssues}
             onGo={(step, issue) => (issue === 'Campaign name' ? focusName() : setWizardStep(step))}
           />
-        ) : isReady ? (
+        ) : isReady && !isLive ? (
           <span className="inline-flex items-center gap-1.5 px-1 text-caption font-medium text-[var(--text-secondary)]" title="Ready to launch">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             <span className="hidden sm:inline">Ready to launch</span>
@@ -1239,8 +1275,23 @@ export function CampaignCreatePage() {
           </span>
         ) : null}
 
+        {/* Live: one Save, straight onto the running campaign. */}
+        {isLive && (
+          <>
+            <button onClick={() => navigate(`/campaigns/${id}`)} className="btn-secondary h-7 px-2.5">
+              Cancel
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={createCampaignMutation.isPending || !campaignForm.name}
+              className="btn-primary h-7 px-3"
+            >
+              {createCampaignMutation.isPending ? 'Saving…' : 'Save changes'}
+            </button>
+          </>
+        )}
         {/* Review has its own Save and Launch, beside the facts they act on. */}
-        {wizardStep !== 3 && <>
+        {!isLive && wizardStep !== 3 && <>
         <button
           onClick={handleSave}
           disabled={createCampaignMutation.isPending || !campaignForm.name}
@@ -1275,6 +1326,22 @@ export function CampaignCreatePage() {
         </>}
       </header>
 
+      {isLive && (
+        <div
+          role="status"
+          data-live-edit
+          className="flex-shrink-0 flex items-start gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-caption text-[var(--text-secondary)]"
+        >
+          <span aria-hidden className={cn('mt-[5px] h-1.5 w-1.5 flex-shrink-0 rounded-full', existingCampaign?.status === 'running' ? 'bg-emerald-500' : 'bg-amber-500')} />
+          <span>
+            <span className="font-medium text-[var(--text-primary)]">
+              {existingCampaign?.status === 'running' ? 'This campaign is sending.' : existingCampaign?.status === 'paused' ? 'This campaign is paused.' : 'This campaign is scheduled.'}
+            </span>{' '}
+            Changes apply to every email not sent yet, with no need to pause. Nobody gets a step twice, and people part-way through pick up your changes to later steps.
+          </span>
+        </div>
+      )}
+
       {/* ── Sections ─────────────────────────────────────────
           Tabs that carry what each section holds, so the bar reads as a
           summary of the campaign as well as a way around it. */}
@@ -1296,7 +1363,7 @@ export function CampaignCreatePage() {
               i === 3 ? (isReady ? 'ok' : totalIssues > 0 ? 'warn' : 'neutral')
               : n > 0 && status !== 'empty' ? 'warn'
               : status === 'ok' ? 'ok' : 'neutral';
-            return { id: i, label: WIZARD_STEPS[i].label, fact, tone };
+            return { id: i, label: stepLabel(i), fact, tone };
           })}
         />
       </div>
@@ -1574,7 +1641,7 @@ export function CampaignCreatePage() {
                   People
                 </Button>
                 <Button onClick={() => setWizardStep(3)}>
-                  Launch
+                  {stepLabel(3)}
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -2276,7 +2343,7 @@ export function CampaignCreatePage() {
               (campaignForm.blackout_dates || []).length > 0 && plural((campaignForm.blackout_dates || []).length, 'closed day', 'closed days'),
             ].filter(Boolean) as string[];
 
-            const startPicker = (
+            const startPicker = isLive ? null : (
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-body font-medium text-[var(--text-secondary)]">Start</span>
               <div role="radiogroup" aria-label="When to start" className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] p-0.5">
@@ -2308,12 +2375,16 @@ export function CampaignCreatePage() {
               )}
             </div>
             );
-            const saveBtn = (
+            const saveBtn = isLive ? (
+            <Button onClick={handleSave} disabled={createCampaignMutation.isPending || !campaignForm.name}>
+              {createCampaignMutation.isPending ? 'Saving…' : 'Save changes'}
+            </Button>
+            ) : (
             <Button variant="secondary" onClick={handleSave} disabled={createCampaignMutation.isPending || launching}>
               {createCampaignMutation.isPending ? 'Saving…' : 'Save draft'}
             </Button>
             );
-            const launchBtn = (
+            const launchBtn = isLive ? null : (
             <button
               disabled={launching || createCampaignMutation.isPending}
               {...blockedProps(firstBlocker([
