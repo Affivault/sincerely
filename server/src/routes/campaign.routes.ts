@@ -81,6 +81,9 @@ campaignRoutes.get('/:id/forecast', campaignsController.forecast);
 campaignRoutes.get('/:id/steps', campaignsController.getSteps);
 campaignRoutes.post('/:id/steps', campaignsController.addStep);
 campaignRoutes.put('/:id/steps/reorder', campaignsController.reorderSteps);
+// The whole sequence at once - the only way to add, remove or move steps
+// once a campaign has launched (services/live-sequence).
+campaignRoutes.put('/:id/sequence', campaignsController.saveSequence);
 campaignRoutes.put('/:id/steps/:stepId', campaignsController.updateStep);
 campaignRoutes.delete('/:id/steps/:stepId', campaignsController.deleteStep);
 

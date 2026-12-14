@@ -172,6 +172,16 @@ export const campaignsApi = {
     await apiClient.delete(`/campaigns/${campaignId}/steps/${stepId}`);
   },
 
+  /**
+   * The whole sequence in one save. The only way to add, remove or move
+   * steps once a campaign has launched: the server moves everyone part-way
+   * through so nobody gets a step twice.
+   */
+  saveSequence: async (campaignId: string, steps: Array<CreateStepInput & { id?: string }>) => {
+    const { data } = await apiClient.put<{ steps: CampaignStep[]; moved: number }>(`/campaigns/${campaignId}/sequence`, { steps });
+    return data;
+  },
+
   reorderSteps: async (campaignId: string, stepIds: string[]) => {
     await apiClient.put(`/campaigns/${campaignId}/steps/reorder`, { step_ids: stepIds });
   },

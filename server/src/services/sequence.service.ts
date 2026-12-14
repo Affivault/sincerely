@@ -15,6 +15,7 @@ import * as domainThrottle from './domain-throttle.service.js';
 import { providerHeldUntil } from './autopilot.service.js';
 import { isLinkedinStep, inferTimezone, isBlackoutDay, normalizeLinkedinUrl, isLinkedinProfileUrl, LINKEDIN_NOTE_MAX } from '@lemlist/shared';
 import { campaignBlackoutDates } from './blackout.service.js';
+import { resumeAfterLiveEdit } from './live-sequence.service.js';
 import { stepHasVariantB, assignVariant, classifyRejection, normalizeSendLights, lightGate, emailState } from '@lemlist/shared';
 import { verifyContact } from './verification.service.js';
 import { withCompanyRecord } from './company-tags.service.js';
@@ -983,13 +984,17 @@ async function processDelayStep(cc: any, step: any): Promise<void> {
 
   const nextSendAt = new Date(Date.now() + delayMs);
 
+  // Guarded: a live edit of the steps may have moved this person since
+  // their place was read (services/live-sequence). They are still due,
+  // so the next run picks them up from the new place.
   await supabaseAdmin
     .from('campaign_contacts')
     .update({
       current_step_order: step.step_order + 1,
       next_send_at: nextSendAt.toISOString(),
     })
-    .eq('id', cc.id);
+    .eq('id', cc.id)
+    .eq('current_step_order', step.step_order);
 
   fireEvent(cc.campaigns.user_id, 'sequence.step_executed', {
     campaign_id: cc.campaign_id,
@@ -1019,7 +1024,11 @@ async function processConditionStep(cc: any, step: any, allSteps: any[]): Promis
           current_step_order: step.false_branch_step,
           next_send_at: new Date().toISOString(),
         })
-        .eq('id', cc.id);
+        .eq('id', cc.id)
+        // The branch target is a step number from the steps as read; a
+        // live edit since then has moved this person, and the next run
+        // evaluates the condition again from the new place.
+        .eq('current_step_order', step.step_order);
     } else {
       // No false branch defined - end sequence for this contact
       await markCompleted(cc.id);
@@ -1759,6 +1768,14 @@ async function processDueBatch(): Promise<number> {
 // Helpers
 // ============================================
 
+function builtinWaitMs(step: any): number {
+  // Steps that carry their own "N days after the previous step" wait:
+  // emails and LinkedIn touches both do.
+  return step && (step.step_type === 'email' || isLinkedinStep(step.step_type))
+    ? ((step.delay_days || 0) * 86400000) + ((step.delay_hours || 0) * 3600000) + ((step.delay_minutes || 0) * 60000)
+    : 0;
+}
+
 export async function advanceToNextStep(
   campaignContactId: string,
   currentStepOrder: number,
@@ -1771,19 +1788,33 @@ export async function advanceToNextStep(
     // Honor the next email step's built-in "send N after previous step"
     // timing even when we got here by skipping a step (skip_if_replied,
     // condition branch): the wait belongs to the email, not to the path.
-    // Steps that carry their own "N days after the previous step" wait:
-    // emails and LinkedIn touches both do.
-    const builtinMs = (nextStep.step_type === 'email' || isLinkedinStep(nextStep.step_type))
-      ? ((nextStep.delay_days || 0) * 86400000) + ((nextStep.delay_hours || 0) * 3600000) + ((nextStep.delay_minutes || 0) * 60000)
-      : 0;
-    await supabaseAdmin
+    //
+    // Guarded on the place this run started from. A campaign's steps can
+    // change while it runs (services/live-sequence), and that moves
+    // people's places; a send already under way when that happens must
+    // not write back a place worked out from the old steps.
+    const { data: moved, error } = await supabaseAdmin
       .from('campaign_contacts')
       .update({
         current_step_order: nextStepOrder,
-        next_send_at: new Date(Date.now() + builtinMs).toISOString(),
+        next_send_at: new Date(Date.now() + builtinWaitMs(nextStep)).toISOString(),
       })
-      .eq('id', campaignContactId);
+      .eq('id', campaignContactId)
+      .eq('current_step_order', currentStepOrder)
+      .select('id')
+      .maybeSingle();
+    // Logged, not thrown: the step has gone out, and a contact left on it
+    // is picked up by reapStrandedContacts, which knows it was sent.
+    if (error) { console.error(`[Sequence] Failed to advance contact ${campaignContactId}: ${error.message}`); return; }
+    if (!moved) await resumeAfterLiveEdit(campaignContactId, currentStepOrder);
   } else {
+    // The old steps say this was the last one; the current steps may not.
+    const { data: cc } = await supabaseAdmin
+      .from('campaign_contacts').select('current_step_order').eq('id', campaignContactId).maybeSingle();
+    if (cc && (cc.current_step_order || 0) !== currentStepOrder) {
+      await resumeAfterLiveEdit(campaignContactId, currentStepOrder);
+      return;
+    }
     await markCompleted(campaignContactId);
   }
 }
