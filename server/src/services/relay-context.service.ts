@@ -94,7 +94,9 @@ async function campaignTurns(message: any): Promise<Turn[]> {
 async function inboxTurns(message: any): Promise<Turn[]> {
   const other = String(message.direction === 'outbound' ? message.to_email : message.from_email || '').toLowerCase();
   if (!other || !message.user_id) return [];
-  const safe = other.replace(/"/g, '');
+  // Wildcards escaped: ILIKE is a case-blind equals here, and the "_" in
+  // jo_smith@ otherwise matches any character, pulling in other people's mail.
+  const safe = other.replace(/([%_\\])/g, '\\$1').replace(/"/g, '');
   const { data } = await supabaseAdmin
     .from('inbox_messages')
     .select('id, direction, subject, body_text, body_html, received_at')

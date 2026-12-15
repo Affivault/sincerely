@@ -469,13 +469,23 @@ export const calendarSync = {
       // otherwise a day that is genuinely free is indistinguishable from a
       // day that was never fetched, and the cache would report it busy or
       // unknown forever.
-      for (let d = new Date(from); d <= to; d = new Date(d.getTime() + 86_400_000)) {
-        byDay.set(d.toISOString().slice(0, 10), []);
+      //
+      // Walked by UTC date, not from `from`'s time of day: stepping 24 hours
+      // from 15:00 skipped the last day whenever `to` fell earlier in its
+      // day, so that day's meetings were never cached and read as free
+      // when Google was unreachable.
+      const dayOf = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+      for (let t = dayOf(from); t <= dayOf(to); t += 86_400_000) {
+        byDay.set(new Date(t).toISOString().slice(0, 10), []);
       }
+      // Filed under every day it touches, so a meeting across midnight is
+      // still busy when only the second day is asked for.
       for (const i of intervals) {
-        const key = i.start.toISOString().slice(0, 10);
-        const list = byDay.get(key);
-        if (list) list.push({ start: i.start.toISOString(), end: i.end.toISOString() });
+        const last = dayOf(new Date(i.end.getTime() - 1));
+        for (let t = dayOf(i.start); t <= last; t += 86_400_000) {
+          const list = byDay.get(new Date(t).toISOString().slice(0, 10));
+          if (list) list.push({ start: i.start.toISOString(), end: i.end.toISOString() });
+        }
       }
 
       const rows = [...byDay.entries()].map(([day, list]) => ({
