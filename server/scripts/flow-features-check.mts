@@ -147,6 +147,7 @@ console.log('\nwiring');
   is('free mail is never treated as a company', /isFreeMailDomain\(domain\)/.test(srv('services/account-pause.service.ts')));
   is('the day\'s list is on Home, and full screen at /flow', /path="\/flow"/.test(cli('App.tsx')) && /<TodayQueue mode="home" \/>/.test(cli('pages/dashboard/DashboardPage.tsx')) && /match: \['\/start', '\/flow'\]/.test(cli('lib/sections.ts')));
   is('nothing user-facing still says SARA', !/SARA/.test(cli('pages/inbox/InboxPage.tsx')) && !/SARA/.test(cli('pages/settings/SettingsPage.tsx')));
+  is('the homepage description says Relay, not SARA', !/SARA/.test(cli('../index.html')) && /Relay/.test(cli('../index.html')));
 }
 
 console.log('\nreview fixes');
