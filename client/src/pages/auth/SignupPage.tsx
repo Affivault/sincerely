@@ -1,18 +1,25 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { platformQuery } from '../../lib/platform';
 import { useAuth } from '../../context/AuthContext';
-import toast from 'react-hot-toast';
+import { countEvent, useJourneyView } from '../../lib/conversion';
+import { useSignInProviders } from '../../lib/oauthSignIn';
 import { AuthShell } from '../../components/AuthShell';
 import { OAuthButtons } from '../../components/auth/OAuthButtons';
 import '../sincerely-landing.css';
 
 export function SignupPage() {
-  const { signUp, resendConfirmation, signInWithOAuth } = useAuth();
+  const { signUp, resendConfirmation } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  useJourneyView('signup');
+  const providers = useSignInProviders();
+  const [visible, show] = useState(false);
+  const [error, fail] = useState('');
+  const [seconds, wait] = useState(0);
+  const [resent, setResent] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [resending, setResending] = useState(false);
@@ -24,48 +31,57 @@ export function SignupPage() {
     ? (mode === 'invite' ? 'Sign-ups are by invitation right now, and this address is not on the list.' : 'Sign-ups are closed right now.')
     : message);
 
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = window.setTimeout(() => wait(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+  useEffect(() => { if (submitted) heading.current?.focus(); }, [submitted]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (loading) return;
-
-    if (password !== confirmPassword) {
-      toast.error('Passwords do not match');
-      return;
-    }
-
-    if (password.length < 6) {
-      toast.error('Password must be at least 6 characters');
-      return;
-    }
-
+    if (loading || submitted || mode === 'closed') return;
     setLoading(true);
-
-    const { error } = await signUp(email, password);
-    if (error) {
-      toast.error(signupError(error.message));
-    } else {
-      toast.success('Account created! Check your email for confirmation.');
+    fail('');
+    countEvent('submit');
+    try {
+      const result = await signUp(email.trim(), password);
+      if (result.error) {
+        countEvent('error');
+        fail(signupError(result.error.message));
+        return;
+      }
+      setPassword('');
+      show(false);
+      wait(60);
       setSubmitted(true);
+      countEvent('verify_prompt');
+    } catch {
+      countEvent('error');
+      fail('We couldn’t reach Sincerely. Check your connection and try again.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   const handleResend = async () => {
-    if (!email) {
-      toast.error('Enter your email first');
-      return;
-    }
+    if (resending || seconds) return;
+    fail('');
     setResending(true);
-    const { error } = await resendConfirmation(email);
-    if (error) toast.error(error.message);
-    else toast.success('Confirmation email resent — check your inbox.');
-    setResending(false);
+    setResent(false);
+    countEvent('resend');
+    try {
+      const result = await resendConfirmation(email.trim());
+      if (result.error) fail(result.error.message);
+      else { wait(60); setResent(true); }
+    } catch {
+      fail('Couldn’t request another link. Check your connection and try again.');
+    } finally { setResending(false); }
   };
 
   const steps = [
     { n: '1', t: 'Connect your mailbox', d: 'Google, Microsoft or any SMTP server' },
-    { n: '2', t: 'Bring your leads', d: 'Upload a CSV - the columns are matched for you' },
+    { n: '2', t: 'Add your contacts', d: 'Upload a CSV - the columns are matched for you' },
     { n: '3', t: 'Launch, then read the replies', d: 'Relay sorts each one by what the person wants' },
   ];
 
@@ -73,11 +89,10 @@ export function SignupPage() {
     <>
       <h1 className="md-auth__headline">
         Your first campaign,<br />
-        this afternoon.
+        step by step.
       </h1>
       <p className="md-auth__lede">
-        Three steps from an empty account to replies arriving. Free to start,
-        no credit card.
+        After you verify your email, guided setup walks you through your first send.
       </p>
       <ol className="md-auth__steps">
         {steps.map((s) => (
@@ -96,8 +111,24 @@ export function SignupPage() {
 
   return (
     <AuthShell brand={brand}>
-      <h1 className="md-auth__form-h1">Create your account</h1>
-      <p className="md-auth__form-sub">Get started for free — no credit card required</p>
+      {error && <p role="alert" className="md-auth__notice">{error}</p>}
+      {submitted ? (
+        <>
+          <h1 className="md-auth__form-h1" tabIndex={-1} ref={heading}>Check your email</h1>
+          <p className="md-auth__form-sub" style={{overflowWrap:'anywhere'}}>
+            Open the confirmation link sent to <strong>{email}</strong> to finish signing up.
+            If it hasn’t arrived, check spam or request another link.
+          </p>
+          {resent && <p role="status">New link requested. Use the latest email.</p>}
+          <button type="button" className="md-auth__submit" disabled={resending || seconds > 0} onClick={handleResend}>
+            {resending ? 'Requesting…' : seconds ? `Resend in ${seconds}s` : 'Resend confirmation email'}
+          </button>
+          <button type="button" className="md-auth__notice-btn" disabled={resending}
+            onClick={() => { setSubmitted(false); setResent(false); fail(''); }}>Change email</button>
+        </>
+      ) : <>
+      <h1 className="md-auth__form-h1">{mode === 'closed' ? 'Signups are paused' : 'Create your account'}</h1>
+      {mode !== 'closed' && <p className="md-auth__form-sub">Start free. No credit card required.</p>}
       {mode !== 'open' && (
         <p role="status" className="md-auth__form-sub" style={{ padding: '10px 12px', borderRadius: 10, background: 'rgba(245, 158, 11, 0.12)' }}>
           {mode === 'closed'
@@ -106,14 +137,15 @@ export function SignupPage() {
         </p>
       )}
 
-      <OAuthButtons onError={signupError} />
+      {mode !== 'closed' && <>
+      <OAuthButtons onError={signupError} onStart={countEvent} />
 
-      <div className="md-auth__divider">or with email</div>
+      {(providers.google || providers.azure) && <div className="md-auth__divider">or with email</div>}
 
       <form onSubmit={handleSubmit}>
         <div className="md-auth__field">
           <label htmlFor="email" className="md-auth__label">Work email</label>
-          <input
+          <input disabled={loading}
             id="email"
             type="email"
             autoComplete="email"
@@ -127,9 +159,10 @@ export function SignupPage() {
 
         <div className="md-auth__field">
           <label htmlFor="password" className="md-auth__label">Password</label>
-          <input
+          <div style={{position:'relative'}}>
+          <input disabled={loading} minLength={6} style={{paddingRight:72}}
             id="password"
-            type="password"
+            type={visible ? 'text' : 'password'}
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -137,20 +170,9 @@ export function SignupPage() {
             required
             className="md-auth__input"
           />
-        </div>
-
-        <div className="md-auth__field">
-          <label htmlFor="confirmPassword" className="md-auth__label">Confirm password</label>
-          <input
-            id="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Confirm your password"
-            required
-            className="md-auth__input"
-          />
+          <button type="button" className="md-auth__link" style={{position:'absolute',right:12,top:0,height:'100%'}}
+            aria-controls="password" onClick={() => show(!visible)}>{visible ? 'Hide' : 'Show'}</button>
+          </div>
         </div>
 
         <button type="submit" disabled={loading} className="md-auth__submit">
@@ -158,26 +180,13 @@ export function SignupPage() {
         </button>
       </form>
 
-      {submitted && (
-        <div className="md-auth__notice md-auth__notice--center">
-          We sent a confirmation link to <strong>{email}</strong>. Didn't get it?
-          <br />
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={resending}
-            className="md-auth__notice-btn"
-          >
-            {resending ? 'Resending…' : 'Resend confirmation email'}
-          </button>
-        </div>
-      )}
-
       <p className="md-auth__fine">
         By signing up, you agree to our{' '}
         <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
       </p>
 
+      </>}
+      </>}
       <p className="md-auth__foot">
         Already have an account?{' '}
         <Link to="/login" className="md-auth__link">Sign in</Link>

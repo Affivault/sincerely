@@ -18,7 +18,7 @@ const PROVIDERS: Array<{ id: SignInProvider; name: string; Icon: () => JSX.Eleme
   { id: 'azure', name: 'Microsoft', Icon: MicrosoftIcon },
 ];
 
-export function OAuthButtons({ onError }: { onError?: (message: string) => string }) {
+export function OAuthButtons({ onError, onStart }: { onStart?: (p: SignInProvider) => void; onError?: (message: string) => string }) {
   const { signInWithOAuth } = useAuth();
   const available = useSignInProviders();
   const [busy, setBusy] = useState<SignInProvider | null>(null);
@@ -29,6 +29,7 @@ export function OAuthButtons({ onError }: { onError?: (message: string) => strin
   const go = async (p: SignInProvider) => {
     if (busy) return;
     setBusy(p);
+    onStart?.(p);
     rememberSignIn(p);
     const { error } = await signInWithOAuth(p);
     if (error) {

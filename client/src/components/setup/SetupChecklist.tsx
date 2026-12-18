@@ -113,7 +113,7 @@ function StepRow({ step, index }: { step: SetupStep; index: number }) {
 export function SetupChecklist() {
   const { user } = useAuth();
   const [hidden, setHidden] = useSetupChecklistHidden(user?.id);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['setup-state'],
     queryFn: setupApi.get,
     // Doing a step means leaving this page and coming back, so the answer
@@ -125,6 +125,8 @@ export function SetupChecklist() {
   });
 
   if (hidden) return null;
+
+  if (isError) return <div role="alert" className="p-4">We couldn’t load your setup progress. <button className="underline" onClick={() => void refetch()}>Try again</button></div>;
 
   if (isLoading) return <div className="h-40 rounded-xl bg-[var(--bg-elevated)] animate-pulse" />;
 

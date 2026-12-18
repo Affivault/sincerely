@@ -1,3 +1,4 @@
+import { useJourneyView } from '../../lib/conversion';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyNamed } from '../../lib/chunkReload';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -51,10 +52,11 @@ function writeList(id: string | null) {
 }
 
 export function StartPage() {
-  const { data: setup } = useQuery({ queryKey: ['setup-state'], queryFn: setupApi.get, staleTime: 0, refetchOnWindowFocus: true });
-  const { data: accounts = [] } = useQuery({ queryKey: ['smtp-accounts'], queryFn: smtpApi.list });
-  const { data: domains = [] } = useQuery({ queryKey: ['domains'], queryFn: domainApi.list });
-  const { data: lists = [] } = useQuery({ queryKey: ['lists', 'lead'], queryFn: () => listsApi.list('lead') });
+  useJourneyView('guided');
+  const { isError: setupFailed, isLoading: setupPending, data: setup } = useQuery({ queryKey: ['setup-state'], queryFn: setupApi.get, staleTime: 0, refetchOnWindowFocus: true });
+  const { isError: accountsFailed, isLoading: accountsPending, data: accounts = [] } = useQuery({ queryKey: ['smtp-accounts'], queryFn: smtpApi.list });
+  const { isError: domainsFailed, isLoading: domainsPending, data: domains = [] } = useQuery({ queryKey: ['domains'], queryFn: domainApi.list });
+  const { isError: listsFailed, isLoading: listsPending, data: lists = [] } = useQuery({ queryKey: ['lists', 'lead'], queryFn: () => listsApi.list('lead') });
   const [listId, setListId] = useState<string | null>(readList);
   const [skipDomain, setSkipDomain] = useState(false);
 
@@ -84,6 +86,11 @@ export function StartPage() {
   const [open, setOpen] = useState<StepId | null>(null);
   const active = open ?? current;
   const count = order.filter((id) => done[id]).length;
+
+  if (setupFailed || accountsFailed || domainsFailed || listsFailed)
+    return <p role="alert" className="p-6">We couldn’t load your setup. <button className="underline" onClick={() => window.location.reload()}>Try again</button></p>;
+  if (setupPending || accountsPending || domainsPending || listsPending)
+    return <p role="status" className="p-6">Checking your progress…</p>;
 
   const step = (id: StepId, n: number, title: string, summary: string, icon: React.ElementType, body: React.ReactNode) => (
     <StepCard

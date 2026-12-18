@@ -1,3 +1,4 @@
+import { useJourneyView } from '../lib/conversion';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -190,6 +191,7 @@ function HeroMockup() {
 
 /* ─────────────── PAGE ────────────────────────────────────────────────────── */
 export function LandingPageV2() {
+  useJourneyView('landing');
   const [sent, setSent] = useState(1_849_321);
 
   useEffect(() => {
@@ -252,7 +254,7 @@ export function LandingPageV2() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Link to="/login"  className="bg" style={{ padding: '7px 18px', fontSize: 13.5 }}>Sign in</Link>
-            <Link to="/signup" className="bp" style={{ padding: '8px 20px', fontSize: 13.5 }}>Get started →</Link>
+            <Link to="/signup?entry=nav" className="bp" style={{ padding: '8px 20px', fontSize: 13.5 }}>Get started →</Link>
           </div>
         </div>
       </nav>
@@ -313,7 +315,7 @@ export function LandingPageV2() {
 
               {/* CTAs */}
               <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 44, flexWrap: 'wrap' }}>
-                <Link to="/signup" className="bp">Start free — no card required</Link>
+                <Link to="/signup?entry=hero" className="bp">Start free — no card required</Link>
                 <a href="#demo" className="bg">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.2" />
@@ -589,7 +591,7 @@ export function LandingPageV2() {
                 </div>
               ))}
 
-              <Link to="/signup" className="bp" style={{ width: '100%', justifyContent: 'center', marginTop: 26, padding: '14px 28px', fontSize: 15.5 }}>
+              <Link to="/signup?entry=pricing" className="bp" style={{ width: '100%', justifyContent: 'center', marginTop: 26, padding: '14px 28px', fontSize: 15.5 }}>
                 Start free 10-day trial →
               </Link>
               <div style={{ textAlign: 'center', marginTop: 13, fontSize: 12.5, color: '#94A3B8', letterSpacing: '-.01em' }}>
@@ -612,7 +614,7 @@ export function LandingPageV2() {
             Join 10,000+ sales teams already using Sincerely to scale their outreach without scaling their headcount.
           </p>
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/signup" className="bw" style={{ padding: '14px 32px', fontSize: 16 }}>Get started free</Link>
+            <Link to="/signup?entry=footer" className="bw" style={{ padding: '14px 32px', fontSize: 16 }}>Get started free</Link>
             <Link to="/login" style={{
               display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none',
               color: 'rgba(255,255,255,.75)', fontSize: 16, fontWeight: 500, padding: '14px 24px',

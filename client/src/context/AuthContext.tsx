@@ -1,3 +1,4 @@
+import { signupEntry } from '../lib/conversion';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { type Session, type User, type Provider } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -94,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
       options: {
+        data: { signup_entry: signupEntry() },
         emailRedirectTo: window.location.origin,
       },
     });

@@ -21,7 +21,7 @@ export const setupService = {
     const [mailboxes, domains, contacts, campaigns] = await Promise.all([
       supabaseAdmin
         .from('smtp_accounts')
-        .select('id, is_active, is_verified, total_sent')
+        .select('id, is_active, is_verified, total_sent, is_seed')
         .eq('user_id', userId),
       supabaseAdmin
         .from('sending_domains')
@@ -37,7 +37,10 @@ export const setupService = {
         .eq('user_id', userId),
     ]);
 
-    const accountRows = mailboxes.data || [];
+    for (const result of [mailboxes, domains, contacts, campaigns]) {
+      if (result.error) throw result.error;
+    }
+    const accountRows = (mailboxes.data || []).filter(a => !a.is_seed);
     const domainRows = domains.data || [];
     const campaignRows = campaigns.data || [];
     const contactCount = contacts.count || 0;
@@ -60,10 +63,11 @@ export const setupService = {
     let campaignsWithSteps = 0;
     if (campaignRows.length > 0) {
       // By owner through the join rather than an id list of every campaign.
-      const { data: steps } = await supabaseAdmin
+      const { data: steps, error } = await supabaseAdmin
         .from('campaign_steps')
         .select('campaign_id, campaigns!inner(user_id)')
         .eq('campaigns.user_id', userId);
+      if (error) throw error;
       campaignsWithSteps = new Set((steps || []).map((s: any) => s.campaign_id)).size;
     }
 
@@ -73,13 +77,13 @@ export const setupService = {
     const steps: SetupStep[] = [
       {
         id: 'mailbox',
-        label: 'Connect a mailbox',
+        label: !activeMailboxes.length && unverifiedMailboxes.length ? 'Test your mailbox' : 'Connect a mailbox',
         detail: 'Sincerely sends from your own address, so replies land in your inbox and your domain builds its own reputation.',
         done: activeMailboxes.length > 0,
         current: false,
         // Straight into the connect wizard while there is nothing to manage yet.
-        href: activeMailboxes.length > 0 ? '/email-accounts' : '/email-accounts?connect=1',
-        cta: 'Connect',
+        href: activeMailboxes.length + unverifiedMailboxes.length > 0 ? '/email-accounts' : '/email-accounts?connect=1',
+        cta: unverifiedMailboxes.length ? 'Review mailbox' : 'Connect',
         // "4 connected" beside "5 have not passed a test" read as a
         // contradiction. They are two groups: ready, and not yet tested.
         progress: activeMailboxes.length > 0
@@ -92,7 +96,7 @@ export const setupService = {
       {
         id: 'domain',
         label: 'Authenticate your domain',
-        detail: 'SPF and DKIM are what stop your mail going to spam. Without them a cold campaign mostly does not arrive.',
+        detail: 'Add SPF and DKIM records so receiving servers can verify mail from your domain.',
         done: verifiedDomains.length > 0,
         current: false,
         href: '/email-accounts?tab=domains',

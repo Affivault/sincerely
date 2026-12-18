@@ -1,3 +1,4 @@
+import { useJourneyView } from '../lib/conversion';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -32,7 +33,7 @@ function LdHeader() {
         </nav>
         <div className="ld-header__actions">
           <Link className="ld-login" to="/login">Sign in</Link>
-          <Link className="ld-btn ld-btn--primary" to="/signup">Start free <ArrowRight size={14} strokeWidth={2.2} /></Link>
+          <Link className="ld-btn ld-btn--primary" to="/signup?entry=nav">Start free <ArrowRight size={14} strokeWidth={2.2} /></Link>
         </div>
       </div>
     </header>
@@ -79,7 +80,7 @@ function PlanCard({ id, hot }: { id: PlanId; hot?: boolean }) {
         {custom ? <b>Custom</b> : <><b>${p.priceMonthly}</b><span>/month</span></>}
       </div>
       <p className="ld-plan__note">
-        {custom ? 'Tailored to your volume' : `or $${p.priceAnnual} billed yearly — 2 months free`}
+        {custom ? 'Tailored to your volume' : `or $${p.priceAnnual} billed yearly`}
       </p>
       <ul>
         <li><Check size={14} strokeWidth={2.4} /> {p.maxInboxes < 0 ? 'Unlimited' : p.maxInboxes} sending inbox{p.maxInboxes === 1 ? '' : 'es'}</li>
@@ -88,7 +89,7 @@ function PlanCard({ id, hot }: { id: PlanId; hot?: boolean }) {
         <li className={p.features.abTesting ? '' : 'is-off'}><Check size={14} strokeWidth={2.4} /> A/B subject &amp; body testing</li>
         <li><Check size={14} strokeWidth={2.4} /> Unified inbox &amp; analytics</li>
       </ul>
-      <Link className={`ld-btn ${hot ? 'ld-btn--accent' : 'ld-btn--ghost'}`} to="/signup" style={{ width: '100%' }}>
+      <Link className={`ld-btn ${hot ? 'ld-btn--accent' : 'ld-btn--ghost'}`} to="/signup?entry=pricing" style={{ width: '100%' }}>
         {custom ? 'Contact sales' : 'Start 10-day trial'}
       </Link>
     </div>
@@ -96,6 +97,7 @@ function PlanCard({ id, hot }: { id: PlanId; hot?: boolean }) {
 }
 
 export function LandingPage() {
+  useJourneyView('landing');
   return (
     <div className="ld" id="top">
       <LdHeader />
@@ -113,7 +115,7 @@ export function LandingPage() {
             <strong> so the only emails you touch are the ones worth money.</strong>
           </p>
           <div className="ld-hero__ctas ld-rise" style={{ animationDelay: '180ms' }}>
-            <Link className="ld-btn ld-btn--accent ld-btn--lg" to="/signup">Start sending free <ArrowRight size={15} strokeWidth={2.2} /></Link>
+            <Link className="ld-btn ld-btn--accent ld-btn--lg" to="/signup?entry=hero">Start free <ArrowRight size={15} strokeWidth={2.2} /></Link>
             <a className="ld-btn ld-btn--ghost ld-btn--lg" href="#how">See how it works</a>
           </div>
           <p className="ld-hero__trust ld-rise" style={{ animationDelay: '240ms' }}>
@@ -305,7 +307,7 @@ export function LandingPage() {
           <h2>Your next customer already<br />opened the email. <em>Answer them.</em></h2>
           <p>Connect an inbox, load your list, launch before lunch. Relay covers the replies from day one.</p>
           <div className="ld-cta__row">
-            <Link className="ld-btn ld-btn--ghost ld-btn--lg" to="/signup">Get started free</Link>
+            <Link className="ld-btn ld-btn--ghost ld-btn--lg" to="/signup?entry=footer">Get started free</Link>
             <Link className="ld-btn ld-btn--accent ld-btn--lg" to="/login">Sign in <ArrowRight size={15} strokeWidth={2.2} /></Link>
           </div>
           <p className="ld-cta__fine">Free plan to start · 10-day trial on paid plans · Cancel anytime</p>
