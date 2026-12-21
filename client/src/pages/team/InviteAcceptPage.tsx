@@ -74,7 +74,7 @@ export function InviteAcceptPage() {
           <p className="text-strong text-[var(--text-secondary)]">Redirecting to your team page…</p>
           <button
             onClick={() => navigate('/team')}
-            className="mt-2 px-4 py-2 rounded-xl bg-[var(--indigo)] text-white text-strong font-semibold hover:opacity-90"
+            className="mt-2 px-4 py-2 rounded-xl bg-[var(--indigo)] text-[var(--on-indigo)] text-strong font-semibold hover:opacity-90"
           >
             Go to team now
           </button>
@@ -91,7 +91,7 @@ export function InviteAcceptPage() {
         <p className="text-strong text-[var(--text-secondary)]">{error}</p>
         <button
           onClick={() => navigate('/dashboard')}
-          className="mt-4 px-4 py-2 rounded-xl bg-[var(--indigo)] text-white text-strong font-semibold hover:opacity-90"
+          className="mt-4 px-4 py-2 rounded-xl bg-[var(--indigo)] text-[var(--on-indigo)] text-strong font-semibold hover:opacity-90"
         >
           Go to Dashboard
         </button>

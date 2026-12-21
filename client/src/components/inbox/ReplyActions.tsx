@@ -219,7 +219,7 @@ function ActionButton({
       className={cn(
         'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption font-medium transition-colors',
         primary
-          ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[var(--indigo)] hover:text-white'
+          ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] hover:bg-[var(--indigo)] hover:text-[var(--on-indigo)]'
           : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
       )}
     >

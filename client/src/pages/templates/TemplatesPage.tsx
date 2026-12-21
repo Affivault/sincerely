@@ -339,7 +339,7 @@ function EmailEditorModal({
           <button
             type="button"
             onClick={restoreDraft}
-            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-white hover:opacity-90"
+            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-[var(--on-indigo)] hover:opacity-90"
             data-draft-restore
           >
             Restore it
@@ -694,7 +694,7 @@ function SequenceDetailBody({ template }: { template: SequenceTemplate }) {
               >
                 <span className={cn(
                   'w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-micro font-bold',
-                  idx === i ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                  idx === i ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                 )}>
                   {i + 1}
                 </span>

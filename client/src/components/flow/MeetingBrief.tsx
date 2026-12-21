@@ -147,7 +147,7 @@ export function MeetingBrief({ eventId }: { eventId: string }) {
         )}
         {b.event.conferencing_url && (
           <a href={b.event.conferencing_url} target="_blank" rel="noreferrer"
-             className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-medium hover:opacity-90">
+             className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium hover:opacity-90">
             Join
           </a>
         )}
@@ -230,7 +230,7 @@ export function MeetingOutcome({ eventId, onDone }: { eventId: string; onDone?: 
         <button
           type="submit"
           disabled={!text.trim() || save.isPending}
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-white text-body font-medium hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium hover:opacity-90 disabled:opacity-50"
         >
           {save.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
           Save outcome

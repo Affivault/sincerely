@@ -1278,7 +1278,7 @@ export function CampaignCreatePage() {
           <button
             type="button"
             onClick={restoreDraft}
-            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-white hover:opacity-90"
+            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-[var(--on-indigo)] hover:opacity-90"
             data-draft-restore
           >
             Restore it
@@ -2465,7 +2465,7 @@ export function CampaignCreatePage() {
               className={cn(
                 'inline-flex h-9 items-center gap-2 rounded-md px-4 text-strong font-medium transition-colors',
                 isReady && !(sendMode === 'schedule' && !scheduleAt)
-                  ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
+                  ? 'bg-[var(--indigo)] text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)]'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-not-allowed',
               )}
             >

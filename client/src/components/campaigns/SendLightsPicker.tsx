@@ -128,7 +128,7 @@ export function SendLightsPicker({ value, onChange, contactIds, compact, onWillS
             >
               <span className={cn(
                 'flex h-4 w-4 items-center justify-center rounded border flex-shrink-0 transition-colors',
-                on ? 'border-transparent bg-[var(--indigo)] text-white' : 'border-[var(--border-strong)] bg-[var(--bg-surface)]',
+                on ? 'border-transparent bg-[var(--indigo)] text-[var(--on-indigo)]' : 'border-[var(--border-strong)] bg-[var(--bg-surface)]',
               )}>
                 {on && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
               </span>

@@ -12,7 +12,7 @@
  *   attention  - worth a look soon (paused, objection, risky)
  *   negative   - something is wrong or has stopped (bounced, failed)
  *   info       - a state worth knowing, neither good nor bad (scheduled)
- *   brand      - the best outcome, in the product's own ink (wants a meeting)
+ *   brand      - the best outcome, in Relay's fountain-pen ink (wants a meeting)
  */
 export type Tone = 'neutral' | 'positive' | 'attention' | 'negative' | 'info' | 'brand';
 
@@ -28,12 +28,12 @@ interface ToneClasses {
 }
 
 export const TONE: Record<Tone, ToneClasses> = {
-  neutral:   { bg: 'bg-[var(--bg-elevated)] ring-1 ring-inset ring-[var(--border-subtle)]', text: 'text-[var(--text-secondary)]', solid: 'bg-[var(--text-tertiary)]', icon: 'text-[var(--text-tertiary)]' },
-  positive:  { bg: 'bg-emerald-500/[0.12] ring-1 ring-inset ring-emerald-600/20', text: 'text-emerald-700 dark:text-emerald-300', solid: 'bg-emerald-500', icon: 'text-emerald-600 dark:text-emerald-400' },
-  attention: { bg: 'bg-amber-500/[0.16] ring-1 ring-inset ring-amber-600/25', text: 'text-amber-800 dark:text-amber-300', solid: 'bg-amber-500', icon: 'text-amber-600 dark:text-amber-400' },
-  negative:  { bg: 'bg-rose-500/[0.12] ring-1 ring-inset ring-rose-600/20', text: 'text-rose-700 dark:text-rose-300', solid: 'bg-rose-500', icon: 'text-rose-600 dark:text-rose-400' },
-  info:      { bg: 'bg-sky-500/[0.12] ring-1 ring-inset ring-sky-600/20', text: 'text-sky-700 dark:text-sky-300', solid: 'bg-sky-500', icon: 'text-sky-600 dark:text-sky-400' },
-  brand:     { bg: 'bg-[var(--indigo-subtle)] ring-1 ring-inset ring-[rgba(90,107,212,0.25)]', text: 'text-[var(--indigo-text)]', solid: 'bg-[var(--indigo)]', icon: 'text-[var(--indigo-text)]' },
+  neutral:   { bg: 'bg-transparent ring-1 ring-inset ring-[var(--border-default)]', text: 'text-[var(--text-secondary)]', solid: 'bg-[var(--text-tertiary)]', icon: 'text-[var(--text-tertiary)]' },
+  positive:  { bg: 'bg-emerald-500/[0.06] ring-1 ring-inset ring-emerald-600/30', text: 'text-emerald-700 dark:text-emerald-300', solid: 'bg-emerald-500', icon: 'text-emerald-600 dark:text-emerald-400' },
+  attention: { bg: 'bg-amber-500/[0.07] ring-1 ring-inset ring-amber-600/30', text: 'text-amber-700 dark:text-amber-300', solid: 'bg-amber-500', icon: 'text-amber-600 dark:text-amber-400' },
+  negative:  { bg: 'bg-rose-500/[0.06] ring-1 ring-inset ring-rose-600/30', text: 'text-rose-700 dark:text-rose-300', solid: 'bg-rose-500', icon: 'text-rose-600 dark:text-rose-400' },
+  info:      { bg: 'bg-transparent ring-1 ring-inset ring-sky-600/30', text: 'text-sky-700 dark:text-sky-300', solid: 'bg-sky-500', icon: 'text-sky-600 dark:text-sky-400' },
+  brand:     { bg: 'bg-[var(--pen-tint)] ring-1 ring-inset ring-[var(--pen-line)]', text: 'text-[var(--pen)]', solid: 'bg-[var(--pen)]', icon: 'text-[var(--pen)]' },
 };
 
 /** The pill: soft ground, toned text. Size and padding stay with the caller. */

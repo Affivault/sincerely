@@ -72,7 +72,7 @@ export function DealHealthPanel({ health, onAction }: { health?: DealHealth | nu
         {health.next_action !== 'none' && onAction && (
           <button
             onClick={() => onAction(health.next_action)}
-            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--indigo)] text-white text-caption font-medium hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-caption font-medium hover:opacity-90 transition-opacity"
           >
             <ActionIcon className="h-3.5 w-3.5" />
             {DEAL_ACTION_LABEL[health.next_action]}

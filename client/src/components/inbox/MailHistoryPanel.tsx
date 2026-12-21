@@ -74,7 +74,7 @@ function MailboxRow({
                 className={cn(
                   'h-7 rounded-md px-2.5 text-caption font-semibold transition-colors disabled:opacity-50',
                   active
-                    ? 'bg-[var(--indigo)] text-white'
+                    ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                 )}
                 title={`Keep ${syncWindowLabel(months).toLowerCase()} of this mailbox`}
@@ -146,7 +146,7 @@ function MailboxRow({
                 type="button"
                 onClick={onRepair}
                 disabled={repairing}
-                className="h-6 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2 text-micro font-semibold text-white disabled:opacity-50"
+                className="h-6 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2 text-micro font-semibold text-[var(--on-indigo)] disabled:opacity-50"
                 data-repair-hosts
               >
                 {repairing ? 'Checking…' : 'Fix this for me'}

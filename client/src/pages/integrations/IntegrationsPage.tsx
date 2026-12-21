@@ -116,7 +116,7 @@ function BrandTile({ providerId, size = 'md' }: { providerId: string; size?: 'md
    the page no longer shows a dozen equal blue buttons. */
 const RECOMMENDED = new Set(['slack', 'hubspot']);
 const OUTLINE_BTN = 'bg-[var(--bg-surface)] border border-[var(--border-control)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]';
-const SOLID_BTN = 'bg-[var(--indigo)] text-white hover:opacity-90 shadow-[var(--glow-indigo)]';
+const SOLID_BTN = 'bg-[var(--indigo)] text-[var(--on-indigo)] hover:opacity-90 shadow-[var(--glow-indigo)]';
 
 /** "Connected to #wins · Acme" line for OAuth-connected providers. */
 function connectionMeta(row: UserIntegration): string | null {
@@ -265,7 +265,7 @@ export function IntegrationsPage() {
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h3 className="text-strong font-semibold text-[var(--text-primary)]">{meta.name}</h3>
                         {recommended && (
-                          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--indigo)] px-2 py-0.5 text-micro font-semibold text-white">
+                          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--indigo)] px-2 py-0.5 text-micro font-semibold text-[var(--on-indigo)]">
                             Recommended
                           </span>
                         )}
@@ -547,7 +547,7 @@ function ProviderModal({
               </p>
               <button
                 onClick={onOAuthStart}
-                className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:opacity-90 transition-all shadow-[var(--glow-indigo)]"
+                className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-semibold hover:opacity-90 transition-all shadow-[var(--glow-indigo)]"
               >
                 Connect with {meta.name}
               </button>
@@ -577,7 +577,7 @@ function ProviderModal({
               <div className="flex flex-wrap items-center gap-2">
                 {appLink && (
                   <a href={appLink} target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:opacity-90 transition-all shadow-[var(--glow-indigo)]">
+                    className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-semibold hover:opacity-90 transition-all shadow-[var(--glow-indigo)]">
                     Open in {meta.name} <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
@@ -817,7 +817,7 @@ function ProviderModal({
           {showWebhook && <button
             onClick={() => connectMutation.mutate()}
             disabled={!canSubmit || (meta.supportedEvents.length > 0 && events.length === 0) || connectMutation.isPending}
-            className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:opacity-90 transition-all disabled:opacity-50 shadow-[var(--glow-indigo)]"
+            className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-semibold hover:opacity-90 transition-all disabled:opacity-50 shadow-[var(--glow-indigo)]"
           >
             {connectMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {existing ? 'Save & test' : 'Connect & test'}

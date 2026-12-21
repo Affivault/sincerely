@@ -69,7 +69,7 @@ export function SectionBar({ section, active }: { section: Section; active: Sect
               {tab.label}
               {tab.href === '/moments' && momentsCount > 0 && (
                 <span
-                  className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded bg-[var(--indigo)] text-white text-micro font-semibold leading-none tabular-nums"
+                  className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded bg-[var(--indigo)] text-[var(--on-indigo)] text-micro font-semibold leading-none tabular-nums"
                   aria-label={`${momentsCount} new`}
                 >
                   {momentsCount > 99 ? '99+' : momentsCount}

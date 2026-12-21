@@ -350,7 +350,7 @@ export function SignatureEditor({ value, onChange, minHeight = 180 }: { value: s
                   className={inputCls}
                 />
                 <div className="flex justify-end">
-                  <button type="button" onClick={applyLink} className="h-7 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white">Add link</button>
+                  <button type="button" onClick={applyLink} className="h-7 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-[var(--on-indigo)]">Add link</button>
                 </div>
               </div>
             </Popover>
@@ -372,7 +372,7 @@ export function SignatureEditor({ value, onChange, minHeight = 180 }: { value: s
                     type="button"
                     disabled={!/^https:\/\//i.test(imgUrl.trim())}
                     onClick={() => { insertImage(imgUrl.trim(), 120, ''); setImgUrl(''); setOpen(null); }}
-                    className="h-8 shrink-0 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white disabled:opacity-40"
+                    className="h-8 shrink-0 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-[var(--on-indigo)] disabled:opacity-40"
                   >
                     Add
                   </button>

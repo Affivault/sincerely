@@ -86,7 +86,7 @@ function HealthGauge({ score, size = 160 }: { score: number; size?: number }) {
   const r = size / 2 - 14;
   const c = 2 * Math.PI * r;
   const offset = c - (score / 100) * c;
-  const stroke = score >= 80 ? '#3F8763' : score >= 50 ? '#B88124' : '#B54B53';
+  const stroke = score >= 80 ? '#4F6B5C' : score >= 50 ? '#7A6A3F' : '#9A5748';
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -252,7 +252,7 @@ export function VerificationPage() {
               <button
                 type="submit"
                 disabled={!emailInput || isPending}
-                className="inline-flex items-center gap-1.5 px-4 h-11 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40 transition-all"
+                className="inline-flex items-center gap-1.5 px-4 h-11 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-strong font-medium hover:bg-[var(--indigo-hover)] disabled:opacity-40 transition-all"
               >
                 {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                 Verify

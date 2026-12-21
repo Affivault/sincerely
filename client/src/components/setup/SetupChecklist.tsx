@@ -39,7 +39,7 @@ function StepRow({ step, index }: { step: SetupStep; index: number }) {
           step.done
             ? 'bg-emerald-500 text-white'
             : step.current
-              ? 'bg-[var(--indigo)] text-white'
+              ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
               : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]',
         )}
       >
@@ -84,7 +84,7 @@ function StepRow({ step, index }: { step: SetupStep; index: number }) {
       {step.current && (
         <Link
           to={step.href}
-          className="mt-px inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-[var(--indigo)] px-2.5 py-1.5 text-caption font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-px inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-[var(--indigo)] px-2.5 py-1.5 text-caption font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90"
         >
           {step.cta}
           <ArrowRight className="h-3 w-3" />
@@ -154,7 +154,7 @@ export function SetupChecklist() {
               {data.done_count}/{data.steps.length}
             </span>
             {/* The same steps, walked on one page and mostly done in place. */}
-            <Link to="/start" className="inline-flex items-center gap-1 rounded-md bg-[var(--indigo)] px-2.5 h-7 text-caption font-medium text-white hover:bg-[var(--indigo-hover)]" data-guided-start>
+            <Link to="/start" className="inline-flex items-center gap-1 rounded-md bg-[var(--indigo)] px-2.5 h-7 text-caption font-medium text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)]" data-guided-start>
               Guided setup <ArrowRight className="h-3 w-3" />
             </Link>
             <button
@@ -172,7 +172,7 @@ export function SetupChecklist() {
 
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
           <div
-            className="h-full rounded-full bg-[var(--indigo)] transition-[width] duration-500"
+            className="h-full rounded-full bg-[var(--pen)] transition-[width] duration-500"
             style={{ width: `${pct}%` }}
           />
         </div>

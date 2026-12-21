@@ -32,9 +32,11 @@ function full(v: number, currency?: string | null): string {
 }
 
 const STAGE_BAR: Record<DealStage, string> = {
-  lead: 'bg-slate-400',
-  qualified: 'bg-[var(--indigo)]',
-  proposal: 'bg-amber-500',
+  // Open stages run light grey to ink as a deal moves on; only the outcome
+  // gets a colour.
+  lead: 'bg-slate-300',
+  qualified: 'bg-slate-500',
+  proposal: 'bg-[var(--indigo)]',
   won: 'bg-emerald-500',
   lost: 'bg-rose-500',
 };

@@ -168,7 +168,7 @@ export function ManageBookingPage() {
                     className={cn(
                       'rounded-md border px-2.5 py-1 text-body tabular transition-colors',
                       picked?.start === s.start
-                        ? 'border-[var(--indigo)] bg-[var(--indigo)] text-white'
+                        ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--on-indigo)]'
                         : 'border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--indigo)]',
                     )}
                   >

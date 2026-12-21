@@ -137,7 +137,7 @@ export function ReplyDeck({ items, senders, onSender, onSend, onSnooze, onOpen, 
             <button onClick={next} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-body font-medium text-[var(--text-secondary)]">
               <X className="h-4 w-4" /> Skip
             </button>
-            <button onClick={send} disabled={!canSend} className={cn('inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--indigo)] text-body font-semibold text-white', !canSend && 'opacity-50')}>
+            <button onClick={send} disabled={!canSend} className={cn('inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--indigo)] text-body font-semibold text-[var(--on-indigo)]', !canSend && 'opacity-50')}>
               Send
             </button>
           </div>

@@ -219,7 +219,7 @@ function QuickPlanner({ deal, panelProps, pos, onDone }: {
               aria-pressed={type === t.id}
               className={cn(
                 'inline-flex items-center gap-1 rounded-full px-2 py-1 text-micro font-semibold transition-colors',
-                type === t.id ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
+                type === t.id ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
               )}
             >
               <I className="h-3 w-3" />{t.label}
@@ -255,7 +255,7 @@ function QuickPlanner({ deal, panelProps, pos, onDone }: {
         type="button"
         onClick={() => save.mutate()}
         disabled={save.isPending}
-        className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--indigo)] text-body font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--indigo)] text-body font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {save.isPending ? 'Saving…' : 'Add to the plan'}
       </button>

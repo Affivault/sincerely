@@ -330,7 +330,7 @@ function Stepper({ step }: { step: WizardStep }) {
             <span className={cn(
               'flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-micro font-bold transition-colors',
               done ? 'bg-emerald-500 text-white'
-                : current ? 'bg-[var(--indigo)] text-white ring-4 ring-[var(--indigo-subtle)]'
+                : current ? 'bg-[var(--indigo)] text-[var(--on-indigo)] ring-4 ring-[var(--indigo-subtle)]'
                 : 'border border-[var(--border-default)] text-[var(--text-tertiary)]',
             )}>
               {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}

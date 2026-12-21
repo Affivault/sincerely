@@ -384,14 +384,14 @@ const INTENT_COLORS: Record<string, { bg: string; text: string; label: string }>
 
 /** Solid hex per intent — used for sidebar dots where Tailwind classes don't fit. */
 const INTENT_HEX: Record<string, string> = {
-  interested: '#3F8763',
-  meeting: '#4D6BB0',
-  objection: '#B88124',
-  not_now: '#64748B',
-  unsubscribe: '#BE4A3B',
-  out_of_office: '#6E4E8E',
-  bounce: '#BE4A3B',
-  other: '#64748B',
+  interested: '#4F6B5C',
+  meeting: '#2F48B8',
+  objection: '#7A6A3F',
+  not_now: '#6E6E73',
+  unsubscribe: '#9A5748',
+  out_of_office: '#6B3F62',
+  bounce: '#9A5748',
+  other: '#6E6E73',
 };
 
 const TAG_OPTIONS = [
@@ -402,14 +402,14 @@ const TAG_OPTIONS = [
 
 /* Dot colors for the intent rows in the mail-nav rail */
 const INTENT_DOTS: Record<string, string> = {
-  interested: '#3F8763',
-  meeting: '#4D6BB0',
-  not_now: '#64748B',
-  objection: '#B88124',
-  out_of_office: '#6E4E8E',
-  unsubscribe: '#BE4A3B',
-  bounce: '#B54B53',
-  other: '#94A3B8',
+  interested: '#4F6B5C',
+  meeting: '#2F48B8',
+  not_now: '#6E6E73',
+  objection: '#7A6A3F',
+  out_of_office: '#6B3F62',
+  unsubscribe: '#9A5748',
+  bounce: '#9A5748',
+  other: '#8E8E88',
 };
 
 /*
@@ -687,7 +687,7 @@ function ComposeModal({ onClose, onSend, onSchedule, sending, smtpAccounts, temp
                 onSend({ to, subject, body: b.body, body_html: b.body_html, smtp_account_id: senderId || undefined, attachments, nudge_days: nudgeDays });
               }}
               disabled={!canSend}
-              className="flex items-center gap-2 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+              className="flex items-center gap-2 h-9 px-4 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
             >
               {sending ? 'Sending…' : 'Send'}
             </button>
@@ -1120,7 +1120,7 @@ function ScheduleSendPicker({ onSchedule, onClose, id, align = 'left' }: { onSch
           <CustomTimePicker value={selectedTime} onChange={setSelectedTime} />
           <button
             onClick={handleConfirmSchedule}
-            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[var(--indigo)] text-white text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
+            className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-strong font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(24,25,29,0.35)]"
           >
             Schedule for {selectedDateLabel} · {selectedTimeLabel}
           </button>
@@ -1161,7 +1161,7 @@ function FolderSelector({ folders, active, onChange }: {
         <CurrentIcon className="h-3.5 w-3.5" />
         {current.label}
         {current.count ? (
-          <span className="text-micro bg-[var(--indigo)] text-white rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 font-bold">{current.count}</span>
+          <span className="text-micro bg-[var(--indigo)] text-[var(--on-indigo)] rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 font-bold">{current.count}</span>
         ) : null}
         <ChevronDown className={`h-3 w-3 text-[var(--text-tertiary)] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -1181,10 +1181,10 @@ function FolderSelector({ folders, active, onChange }: {
                 <FolderIcon className={`h-3.5 w-3.5 ${isActive ? 'text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]'}`} />
                 <span className="flex-1">{f.label}</span>
                 {f.count ? (
-                  <span className="text-micro bg-[var(--indigo)] text-white rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 font-bold">{f.count}</span>
+                  <span className="text-micro bg-[var(--indigo)] text-[var(--on-indigo)] rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 font-bold">{f.count}</span>
                 ) : null}
                 {isActive && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-[var(--indigo)]" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[var(--pen)]" />
                 )}
               </button>
             );
@@ -1308,7 +1308,7 @@ function TimelineMessage({ msg, threadSubject, threadCampaign, isCurrent, expand
           )}
         >
           {isOutbound ? (
-            <span className={cn('flex flex-shrink-0 items-center justify-center rounded-full bg-[var(--indigo)] text-white font-semibold', expanded ? 'h-9 w-9 text-caption' : 'h-7 w-7 text-micro')}>
+            <span className={cn('flex flex-shrink-0 items-center justify-center rounded-full bg-[var(--indigo)] text-[var(--on-indigo)] font-semibold', expanded ? 'h-9 w-9 text-caption' : 'h-7 w-7 text-micro')}>
               You
             </span>
           ) : (
@@ -1823,7 +1823,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
                   className={cn(
                     'h-6 px-2 rounded-md text-micro font-semibold transition-colors',
                     s.id === stage
-                      ? 'bg-[var(--indigo)] text-white'
+                      ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                       : 'border border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
                   )}
                 >
@@ -1861,7 +1861,7 @@ function ThreadDealPanel({ msg }: { msg: Message }) {
             <button
               type="submit"
               disabled={!title.trim() || create.isPending}
-              className="h-8 flex-1 rounded-md bg-[var(--indigo)] text-caption font-medium text-white hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
+              className="h-8 flex-1 rounded-md bg-[var(--indigo)] text-caption font-medium text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)] disabled:opacity-50 transition-colors"
             >
               {create.isPending ? 'Creating…' : 'Create deal'}
             </button>
@@ -2374,7 +2374,7 @@ function NavRow({ item, active, collapsed, count, onClick }: {
         </>
       )}
       {collapsed && count != null && count > 0 && (
-        <span className="absolute top-1 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--indigo)]" />
+        <span className="absolute top-1 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--pen)]" />
       )}
     </button>
   );
@@ -3925,7 +3925,7 @@ export function InboxPage() {
                             disabled={!canSendReply}
                             title={`Send (${MOD_KEY}+Enter)`}
                             className={cn(
-                              'flex items-center gap-2 h-8 px-3.5 bg-[var(--indigo)] text-white text-body font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
+                              'flex items-center gap-2 h-8 px-3.5 bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium whitespace-nowrap hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40',
                               replyMode === 'reply' ? 'rounded-l-md' : 'rounded-md',
                             )}
                           >
@@ -3942,7 +3942,7 @@ export function InboxPage() {
                               // nowhere to keep files until then.
                               disabled={replyEditor.isEmpty || replyMut.isPending || replyFiles.count > 0}
                               title={replyFiles.count > 0 ? 'Scheduled replies cannot carry attachments yet - send now, or remove the files' : 'Schedule send'}
-                              className="flex items-center justify-center w-8 h-8 rounded-r-md border-l border-white/20 bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40"
+                              className="flex items-center justify-center w-8 h-8 rounded-r-md border-l border-white/20 bg-[var(--indigo)] text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)] transition-colors disabled:opacity-40"
                             >
                               <CalendarClock className="h-3.5 w-3.5" />
                             </button>
@@ -4280,7 +4280,7 @@ export function InboxPage() {
                     className={cn(
                       'inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-body font-medium transition-colors disabled:opacity-40',
                       d.id === 'interested'
-                        ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
+                        ? 'bg-[var(--indigo)] text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)]'
                         : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                     )}
                   >
@@ -4455,7 +4455,7 @@ export function InboxPage() {
                           isSelected ? 'bg-[var(--indigo-subtle)]' : isPicked ? 'bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-muted)]',
                         )}
                       >
-                        {isSelected && <span aria-hidden className="absolute left-0 inset-y-0 w-[3px] bg-[var(--indigo)]" />}
+                        {isSelected && <span aria-hidden className="absolute left-0 inset-y-0 w-[2px] bg-[var(--pen)]" />}
                         {inTriageQueue && (
                           <input
                             type="checkbox"
@@ -4475,7 +4475,7 @@ export function InboxPage() {
                             <Avatar name={avatarSeed} email={msg.from_email} size="md" />
                           )}
                           {conv.hasUnread && !isOutbound && (
-                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--indigo)] ring-2 ring-[var(--bg-surface)]" />
+                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--pen)] ring-2 ring-[var(--bg-surface)]" />
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -4555,7 +4555,7 @@ export function InboxPage() {
                             <Avatar name={avatarSeed} email={msg.from_email} size="sm" />
                           )}
                           {conv.hasUnread && !isOutbound && (
-                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--indigo)] ring-2 ring-[var(--bg-surface)]" />
+                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--pen)] ring-2 ring-[var(--bg-surface)]" />
                           )}
                         </span>
                         <span className={cn('text-strong truncate', conv.hasUnread ? 'font-semibold text-[var(--text-primary)]' : 'font-medium text-[var(--text-secondary)]')}>

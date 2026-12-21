@@ -172,7 +172,7 @@ export function TodayPanel() {
             ))}
             {upcoming.map((e) => {
               const type = typeById.get(e.event_type_id || '');
-              const colour = e.colour || type?.colour || '#6366f1';
+              const colour = e.colour || type?.colour || '#2F48B8';
               const start = new Date(e.starts_at);
               const mins = durationMinutes(e as any, type?.duration_minutes);
               const end = resolveEnd(e as any, type?.duration_minutes);

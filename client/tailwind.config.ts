@@ -9,65 +9,48 @@ const config: Config = {
       // Without these, classes like bg-teal-500/12 generate nothing at all.
       opacity: { 8: '0.08', 12: '0.12' },
       /*
-       * The hues, retuned.
+       * The hues, on brand.
        *
-       * These replace Tailwind's own scales of the same names, which is
-       * deliberate: amber, emerald and rose alone are written some fifteen
-       * hundred times across the app, and at Tailwind's saturation they
-       * made every status chip, dot and icon read as a traffic light.
-       * Same eleven steps, same lightness ladder - so text-emerald-600 is
-       * still readable on white and bg-emerald-50 is still a whisper - at
-       * the chroma of ink and pigment rather than of a screen.
+       * The brand is near-black ink on paper, with three status pigments
+       * (sage, ochre, rust) and one fountain-pen blue for Relay and focus.
+       * These replace Tailwind's own scales of the same names on purpose:
+       * the app writes emerald, amber and rose some fifteen hundred times,
+       * so retuning the scales keeps every chip, dot and icon on brand
+       * without touching each one. Same eleven-step lightness ladder, so
+       * text-emerald-600 still reads on white and bg-emerald-50 is still a
+       * whisper.
        *
-       * indigo is the brand ink (see --indigo in index.css); violet and
-       * purple are plum; sky and blue are a slate blue; emerald and green
-       * are moss; amber is ochre; rose and red are brick.
+       *   emerald, green, lime          -> sage
+       *   amber, yellow, orange         -> ochre
+       *   rose, red                     -> rust
+       *   indigo                        -> pen
+       *   violet, purple, fuchsia, pink -> plum
+       *   sky, blue, cyan, teal         -> stone blue
+       *   slate, gray, zinc, neutral    -> warm paper greys
        */
       colors: {
-        indigo: {
-          50: '#F1F2FA', 100: '#E1E4F4', 200: '#C5CAEA', 300: '#9EA6DA', 400: '#7380C7',
-          500: '#4F5EB5', 600: '#3B4AA3', 700: '#2F3C8A', 800: '#283270', 900: '#242C5B', 950: '#161A36',
-        },
-        violet: {
-          50: '#F6F2F9', 100: '#EBE2F2', 200: '#D8C7E6', 300: '#BDA2D4', 400: '#9F7DBF',
-          500: '#8461A8', 600: '#6E4E8E', 700: '#5A4074', 800: '#4A365F', 900: '#3E2F4F', 950: '#251B31',
-        },
-        purple: {
-          50: '#F6F2F9', 100: '#EBE2F2', 200: '#D8C7E6', 300: '#BDA2D4', 400: '#9F7DBF',
-          500: '#8461A8', 600: '#6E4E8E', 700: '#5A4074', 800: '#4A365F', 900: '#3E2F4F', 950: '#251B31',
-        },
-        sky: {
-          50: '#F1F5F9', 100: '#DFE8F1', 200: '#C1D3E5', 300: '#96B5D2', 400: '#6993BC',
-          500: '#4A77A3', 600: '#3A6089', 700: '#304E6F', 800: '#2A415B', 900: '#25384D', 950: '#172433',
-        },
-        blue: {
-          50: '#F0F4FA', 100: '#DEE6F4', 200: '#BFCEEA', 300: '#95ADDA', 400: '#6B89C6',
-          500: '#4D6BB0', 600: '#3D5694', 700: '#334678', 800: '#2C3B62', 900: '#283451', 950: '#192033',
-        },
-        cyan: {
-          50: '#EFF6F7', 100: '#D9EAEC', 200: '#B5D6DA', 300: '#85B9C0', 400: '#5799A2',
-          500: '#3D7F89', 600: '#326772', 700: '#2C535C', 800: '#27444C', 900: '#243940', 950: '#142328',
-        },
-        emerald: {
-          50: '#F1F7F3', 100: '#DDEDE3', 200: '#BCDBC8', 300: '#8EC1A4', 400: '#5FA17E',
-          500: '#3F8763', 600: '#2F6E50', 700: '#285841', 800: '#224636', 900: '#1D3A2D', 950: '#0F2119',
-        },
-        green: {
-          50: '#F1F7F3', 100: '#DDEDE3', 200: '#BCDBC8', 300: '#8EC1A4', 400: '#5FA17E',
-          500: '#3F8763', 600: '#2F6E50', 700: '#285841', 800: '#224636', 900: '#1D3A2D', 950: '#0F2119',
-        },
-        amber: {
-          50: '#FBF6EC', 100: '#F5E9CF', 200: '#EBD39F', 300: '#DDB669', 400: '#CD9A3F',
-          500: '#B88124', 600: '#99671A', 700: '#7A5017', 800: '#613F17', 900: '#503416', 950: '#2E1C09',
-        },
-        rose: {
-          50: '#FBF2F2', 100: '#F6E0E0', 200: '#ECC3C4', 300: '#DD9A9D', 400: '#CB6E74',
-          500: '#B54B53', 600: '#993A42', 700: '#7D2F37', 800: '#672A31', 900: '#57262C', 950: '#311115',
-        },
-        red: {
-          50: '#FCF3F1', 100: '#F8E1DC', 200: '#F0C2B9', 300: '#E3978A', 400: '#D26B5C',
-          500: '#BE4A3B', 600: '#A23A2D', 700: '#842F25', 800: '#6C2921', 900: '#5A251E', 950: '#33110C',
-        },
+        indigo: { 50: '#EDF0FB', 100: '#E3E8F8', 200: '#C1CCF5', 300: '#9FB0F2', 400: '#7D90DE', 500: '#566CCB', 600: '#2F48B8', 700: '#263B99', 800: '#1D2C6F', 900: '#141D44', 950: '#10162F' },
+        violet: { 50: '#F6F1F5', 100: '#EDE3EC', 200: '#DEC4D9', 300: '#CFA6C6', 400: '#A97C9F', 500: '#8A5E80', 600: '#6B3F62', 700: '#5A3452', 800: '#41263B', 900: '#281924', 950: '#1C1219' },
+        purple: { 50: '#F6F1F5', 100: '#EDE3EC', 200: '#DEC4D9', 300: '#CFA6C6', 400: '#A97C9F', 500: '#8A5E80', 600: '#6B3F62', 700: '#5A3452', 800: '#41263B', 900: '#281924', 950: '#1C1219' },
+        fuchsia: { 50: '#F6F1F5', 100: '#EDE3EC', 200: '#DEC4D9', 300: '#CFA6C6', 400: '#A97C9F', 500: '#8A5E80', 600: '#6B3F62', 700: '#5A3452', 800: '#41263B', 900: '#281924', 950: '#1C1219' },
+        pink: { 50: '#F6F1F5', 100: '#EDE3EC', 200: '#DEC4D9', 300: '#CFA6C6', 400: '#A97C9F', 500: '#8A5E80', 600: '#6B3F62', 700: '#5A3452', 800: '#41263B', 900: '#281924', 950: '#1C1219' },
+        sky: { 50: '#F1F4F5', 100: '#E2E8EA', 200: '#C0D0D6', 300: '#9EB8C2', 400: '#7896A2', 500: '#5A7681', 600: '#3C5560', 700: '#33474F', 800: '#25353B', 900: '#182327', 950: '#111A1D' },
+        blue: { 50: '#F1F4F5', 100: '#E2E8EA', 200: '#C0D0D6', 300: '#9EB8C2', 400: '#7896A2', 500: '#5A7681', 600: '#3C5560', 700: '#33474F', 800: '#25353B', 900: '#182327', 950: '#111A1D' },
+        cyan: { 50: '#F1F4F5', 100: '#E2E8EA', 200: '#C0D0D6', 300: '#9EB8C2', 400: '#7896A2', 500: '#5A7681', 600: '#3C5560', 700: '#33474F', 800: '#25353B', 900: '#182327', 950: '#111A1D' },
+        teal: { 50: '#F1F4F5', 100: '#E2E8EA', 200: '#C0D0D6', 300: '#9EB8C2', 400: '#7896A2', 500: '#5A7681', 600: '#3C5560', 700: '#33474F', 800: '#25353B', 900: '#182327', 950: '#111A1D' },
+        emerald: { 50: '#F1F4F1', 100: '#E4ECE6', 200: '#C6D7CC', 300: '#A8C2B2', 400: '#8FA898', 500: '#6F8A7A', 600: '#4F6B5C', 700: '#3D5A4A', 800: '#2C4035', 900: '#1B2720', 950: '#121A15' },
+        green: { 50: '#F1F4F1', 100: '#E4ECE6', 200: '#C6D7CC', 300: '#A8C2B2', 400: '#8FA898', 500: '#6F8A7A', 600: '#4F6B5C', 700: '#3D5A4A', 800: '#2C4035', 900: '#1B2720', 950: '#121A15' },
+        lime: { 50: '#F1F4F1', 100: '#E4ECE6', 200: '#C6D7CC', 300: '#A8C2B2', 400: '#8FA898', 500: '#6F8A7A', 600: '#4F6B5C', 700: '#3D5A4A', 800: '#2C4035', 900: '#1B2720', 950: '#121A15' },
+        amber: { 50: '#F6F3EA', 100: '#F0E8D2', 200: '#E4D4AE', 300: '#D8C08A', 400: '#B9A883', 500: '#9A8961', 600: '#7A6A3F', 700: '#6B5524', 800: '#4B3C1A', 900: '#2C2311', 950: '#1C170C' },
+        yellow: { 50: '#F6F3EA', 100: '#F0E8D2', 200: '#E4D4AE', 300: '#D8C08A', 400: '#B9A883', 500: '#9A8961', 600: '#7A6A3F', 700: '#6B5524', 800: '#4B3C1A', 900: '#2C2311', 950: '#1C170C' },
+        orange: { 50: '#F6F3EA', 100: '#F0E8D2', 200: '#E4D4AE', 300: '#D8C08A', 400: '#B9A883', 500: '#9A8961', 600: '#7A6A3F', 700: '#6B5524', 800: '#4B3C1A', 900: '#2C2311', 950: '#1C170C' },
+        rose: { 50: '#F8F0ED', 100: '#F3E3DB', 200: '#EAC6B8', 300: '#E0A894', 400: '#C48B7E', 500: '#AF7163', 600: '#9A5748', 700: '#8A4532', 800: '#5F3124', 900: '#341C15', 950: '#1F120E' },
+        red: { 50: '#F8F0ED', 100: '#F3E3DB', 200: '#EAC6B8', 300: '#E0A894', 400: '#C48B7E', 500: '#AF7163', 600: '#9A5748', 700: '#8A4532', 800: '#5F3124', 900: '#341C15', 950: '#1F120E' },
+        slate: { 50: '#FAFAF8', 100: '#F0F0ED', 200: '#E6E6E1', 300: '#DCDCD6', 400: '#BDBDB6', 500: '#8E8E88', 600: '#6E6E73', 700: '#5F5F5A', 800: '#3F3F44', 900: '#26262A', 950: '#0B0B0D' },
+        gray: { 50: '#FAFAF8', 100: '#F0F0ED', 200: '#E6E6E1', 300: '#DCDCD6', 400: '#BDBDB6', 500: '#8E8E88', 600: '#6E6E73', 700: '#5F5F5A', 800: '#3F3F44', 900: '#26262A', 950: '#0B0B0D' },
+        zinc: { 50: '#FAFAF8', 100: '#F0F0ED', 200: '#E6E6E1', 300: '#DCDCD6', 400: '#BDBDB6', 500: '#8E8E88', 600: '#6E6E73', 700: '#5F5F5A', 800: '#3F3F44', 900: '#26262A', 950: '#0B0B0D' },
+        neutral: { 50: '#FAFAF8', 100: '#F0F0ED', 200: '#E6E6E1', 300: '#DCDCD6', 400: '#BDBDB6', 500: '#8E8E88', 600: '#6E6E73', 700: '#5F5F5A', 800: '#3F3F44', 900: '#26262A', 950: '#0B0B0D' },
+        stone: { 50: '#FAFAF8', 100: '#F0F0ED', 200: '#E6E6E1', 300: '#DCDCD6', 400: '#BDBDB6', 500: '#8E8E88', 600: '#6E6E73', 700: '#5F5F5A', 800: '#3F3F44', 900: '#26262A', 950: '#0B0B0D' },
         accent: {
           DEFAULT: 'var(--accent)',
           hover: 'var(--accent-hover)',

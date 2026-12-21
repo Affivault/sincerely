@@ -98,7 +98,7 @@ const STATUS_TABS = [
   { label: 'Cancelled', value: 'cancelled' },
 ];
 
-const FOLDER_COLORS = ['#3B4AA3', '#3F8763', '#B88124', '#A3507A', '#3D7F89', '#6E4E8E', '#BE4A3B', '#84CC16'];
+const FOLDER_COLORS = ['#2F48B8', '#4F6B5C', '#7A6A3F', '#6B3F62', '#3C5560', '#6B3F62', '#9A5748', '#4F6B5C'];
 
 export function CampaignsListPage() {
   const navigate = useNavigate();
@@ -418,7 +418,7 @@ export function CampaignsListPage() {
             count={allStatusesCampaigns.length}
             active={activeFolderId === 'all'}
             onClick={() => setActiveFolderId('all')}
-            color="#2F3F9C"
+            color="#2F48B8"
           />
           <FolderRow
             label="Uncategorised"
@@ -426,7 +426,7 @@ export function CampaignsListPage() {
             count={uncategorisedCount}
             active={activeFolderId === null}
             onClick={() => setActiveFolderId(null)}
-            color="#94A3B8"
+            color="#8E8E88"
             {...folderDropProps('uncat', null)}
           />
           {folders.length > 0 && (
@@ -1069,10 +1069,10 @@ function CampaignSnapshot({ campaign: c, onOpenReport }: { campaign: any; onOpen
             {sent === 0 && <span className="text-micro text-[var(--text-tertiary)]">No emails sent yet</span>}
           </div>
           <div className="space-y-2">
-            <FunnelRow icon={Send}              label="Reached" value={sent}    pct={sent ? 100 : 0} tone="#3B4AA3" />
-            <FunnelRow icon={Mail}              label="Opened"  value={opened}  pct={pct(opened)}    tone="#6E4E8E" />
-            <FunnelRow icon={MousePointerClick} label="Clicked" value={clicked} pct={pct(clicked)}   tone="#3D7F89" />
-            <FunnelRow icon={MessageSquare}     label="Replied" value={replied} pct={pct(replied)}   tone="#3F8763" />
+            <FunnelRow icon={Send}              label="Reached" value={sent}    pct={sent ? 100 : 0} tone="#2F48B8" />
+            <FunnelRow icon={Mail}              label="Opened"  value={opened}  pct={pct(opened)}    tone="#6B3F62" />
+            <FunnelRow icon={MousePointerClick} label="Clicked" value={clicked} pct={pct(clicked)}   tone="#3C5560" />
+            <FunnelRow icon={MessageSquare}     label="Replied" value={replied} pct={pct(replied)}   tone="#4F6B5C" />
           </div>
 
           {/* Delivery health */}
@@ -1102,14 +1102,14 @@ function CampaignSnapshot({ campaign: c, onOpenReport }: { campaign: any; onOpen
               <span className="text-caption text-[var(--text-tertiary)] tabular">{totalContacts.toLocaleString()} contacts</span>
             </div>
             <div className="flex h-2.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-              {seg(completed, '#3B4AA3', `${completed} completed`)}
-              {seg(active, '#3F8763', `${active} active`)}
-              {seg(Number(c.bounced_contacts) || 0, '#B54B53', `${Number(c.bounced_contacts) || 0} bounced`)}
+              {seg(completed, '#2F48B8', `${completed} completed`)}
+              {seg(active, '#4F6B5C', `${active} active`)}
+              {seg(Number(c.bounced_contacts) || 0, '#9A5748', `${Number(c.bounced_contacts) || 0} bounced`)}
               {seg(remaining, 'var(--border-strong)', `${remaining} not started`)}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
-              <LegendDot color="#3F8763" icon={Users}        label="Active"    value={active} />
-              <LegendDot color="#3B4AA3" icon={CheckCircle2} label="Completed" value={completed} />
+              <LegendDot color="#4F6B5C" icon={Users}        label="Active"    value={active} />
+              <LegendDot color="#2F48B8" icon={CheckCircle2} label="Completed" value={completed} />
               {remaining > 0 && <LegendDot color="var(--border-strong)" label="Pending" value={remaining} />}
             </div>
           </div>

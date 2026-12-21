@@ -436,7 +436,7 @@ export function TodayQueue({ mode }: { mode: 'home' | 'focus' }) {
   const deckButton = replies.length > 0 ? (
     <button
       onClick={() => setDeck(true)}
-      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--indigo)] py-2.5 text-body font-semibold text-white md:hidden"
+      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--indigo)] py-2.5 text-body font-semibold text-[var(--on-indigo)] md:hidden"
       data-open-deck
     >
       Go through {replies.length} {replies.length === 1 ? 'reply' : 'replies'}
@@ -601,7 +601,7 @@ function FlowCard({
       <div className={cn('flex items-start gap-3.5', home ? 'py-4' : 'px-4 py-3.5')}>
         {/* The selected row is marked in the margin, the way a reader
             marks the line they are on - an ink rule, not a glowing ring. */}
-        {selected && !home && <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--indigo)]" />}
+        {selected && !home && <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--pen)]" />}
         {/* A reply is a person, so it leads with them; everything else
             leads with what kind of thing it is. */}
         {item.reply ? (
@@ -681,7 +681,7 @@ function FlowCard({
               // Six identical blue buttons stacked down a page is a wall,
               // and it says every row is the most important one.
               selected
-                ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)]'
+                ? 'bg-[var(--indigo)] text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)]'
                 : 'border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]',
             )}
           >
@@ -732,7 +732,7 @@ function FlowCard({
               <button
                 onClick={onSend}
                 disabled={!draft.trim() || !(sender || item.reply.mailbox)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-white transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--indigo)] px-3 text-caption font-medium text-[var(--on-indigo)] transition-colors hover:bg-[var(--indigo-hover)] disabled:opacity-50"
                 data-send-reply
               >
                 Send reply

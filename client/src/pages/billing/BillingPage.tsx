@@ -23,7 +23,7 @@ function UsageMeter({ icon: Icon, label, used, limit }: {
   const unlimited = isUnlimited(limit);
   const pct = unlimited ? 0 : Math.min(100, limit > 0 ? (used / limit) * 100 : 0);
   // Restrained by default; the meter only warms as a functional signal near the cap.
-  const color = pct >= 90 ? '#BE4A3B' : pct >= 75 ? '#B88124' : 'var(--indigo)';
+  const color = pct >= 90 ? '#9A5748' : pct >= 75 ? '#7A6A3F' : 'var(--indigo)';
   const remaining = unlimited ? null : Math.max(0, limit - used);
 
   return (
@@ -149,7 +149,7 @@ export function BillingPage() {
       <div className="relative mb-6" data-plan-hero>
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div className="flex min-w-0 items-start gap-3.5">
-          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-white shadow-[0_6px_16px_-6px_rgba(75,91,194,0.6)]">
+          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-[var(--on-indigo)] shadow-[0_6px_16px_-6px_rgba(75,91,194,0.6)]">
             {currentPlan === 'scale' ? <Building2 className="h-5 w-5" /> : currentPlan === 'growth' ? <Zap className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
           </span>
           <div className="min-w-0">
@@ -231,7 +231,7 @@ export function BillingPage() {
               )}
             >
               {featured && !isCurrent && (
-                <span className="absolute -top-2.5 left-5 text-caption font-medium px-2 py-0.5 rounded-full bg-[var(--indigo)] text-white shadow-sm">
+                <span className="absolute -top-2.5 left-5 text-caption font-medium px-2 py-0.5 rounded-full bg-[var(--indigo)] text-[var(--on-indigo)] shadow-sm">
                   Most popular
                 </span>
               )}
@@ -291,7 +291,7 @@ export function BillingPage() {
                   isCurrent
                     ? 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] cursor-default'
                     : featured
-                      ? 'bg-[var(--indigo)] text-white hover:opacity-90 disabled:opacity-60'
+                      ? 'bg-[var(--indigo)] text-[var(--on-indigo)] hover:opacity-90 disabled:opacity-60'
                       : 'border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-60'
                 )}
               >

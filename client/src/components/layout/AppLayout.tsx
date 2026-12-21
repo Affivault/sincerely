@@ -176,7 +176,7 @@ function AppContent() {
       const r = size * 0.16;
       ctx.beginPath();
       ctx.arc(size - r, r, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#BE4A3B';
+      ctx.fillStyle = '#9A5748';
       ctx.strokeStyle = 'white';
       ctx.lineWidth = size * 0.03;
       ctx.fill();

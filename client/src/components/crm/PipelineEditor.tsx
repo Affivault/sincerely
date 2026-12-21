@@ -619,7 +619,7 @@ export function PipelineEditor({
                       onClick={() => set(sel.key, { rot_days: d })}
                       className={cn(
                         'rounded-full px-2.5 py-1 text-caption font-semibold tabular-nums transition-colors',
-                        stale(sel) === d ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
+                        stale(sel) === d ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
                       )}
                     >
                       {d}d

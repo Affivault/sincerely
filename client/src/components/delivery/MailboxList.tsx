@@ -238,7 +238,7 @@ function Row({
             type="button"
             onClick={remedy.run}
             disabled={remedy.disabled}
-            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90 disabled:opacity-50"
             data-remedy
           >
             {remedy.label}

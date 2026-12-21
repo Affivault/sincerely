@@ -676,7 +676,7 @@ export function BulkImportPage() {
                   className={cn(
                     'flex h-6 w-6 items-center justify-center rounded-full transition-all',
                     done && 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-                    current && 'bg-[var(--indigo)] text-white shadow-[var(--glow-indigo)]',
+                    current && 'bg-[var(--indigo)] text-[var(--on-indigo)] shadow-[var(--glow-indigo)]',
                     !done && !current && 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]'
                   )}
                 >
@@ -733,7 +733,7 @@ export function BulkImportPage() {
             <span className={cn(
               'flex h-14 w-14 items-center justify-center rounded-2xl mb-4 transition-all',
               isDragging
-                ? 'bg-[var(--indigo)] text-white scale-110'
+                ? 'bg-[var(--indigo)] text-[var(--on-indigo)] scale-110'
                 : 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] ring-1 ring-inset ring-[rgba(90,107,212,0.2)]'
             )}>
               {parsing ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6" strokeWidth={1.5} />}
@@ -1330,7 +1330,7 @@ export function BulkImportPage() {
                 [!listChoiceValid, 'Choose a list, name a new one, or switch to "No list"'],
               ]), startImport)}
               className={cn(
-                'inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
+                'inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium hover:bg-[var(--indigo-hover)] transition-all',
                 (!mappingValid || (importableCount === 0 && !(keepHeld && holdable.length > 0)) || !listChoiceValid) && BLOCKED_CLASS,
               )}
             >
@@ -1648,7 +1648,7 @@ export function BulkImportPage() {
                   const base = filedAs === 'contact' ? '/contacts' : '/leads';
                   navigate(targetListId ? `${base}?list=${targetListId}` : base);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium hover:bg-[var(--indigo-hover)] transition-all"
               >
                 {filedAs === 'contact' ? 'View contacts' : 'View leads'}
                 <ArrowRight className="h-3.5 w-3.5" />

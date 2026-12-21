@@ -93,11 +93,11 @@ async function downloadCsv(url: string, filename: string) {
    Replied, the outcome that matters, is the strongest green; rose stays
    reserved for bounces. */
 const CHART_COLORS = {
-  sent: '#5A6BD4',
-  opened: '#94A0E6',
-  clicked: '#3A47A8',
-  replied: '#2A9D6E',
-  bounced: '#D9484F',
+  sent: '#2F48B8',
+  opened: '#9FB0F2',
+  clicked: '#3C5560',
+  replied: '#4F6B5C',
+  bounced: '#9A5748',
 };
 
 const tooltipStyle = {
@@ -429,7 +429,7 @@ function CampaignLeaderboard({
                 <div className="flex items-center gap-2.5">
                   <span className={cn(
                     'flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-micro font-bold tabular-nums',
-                    rank === 0 ? 'bg-[var(--indigo)] text-white' : rank < 3 ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]',
+                    rank === 0 ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : rank < 3 ? 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)]' : 'text-[var(--text-tertiary)]',
                   )}>{rank + 1}</span>
                   <span
                     className={cn(
@@ -536,7 +536,7 @@ function DeliverabilitySection({
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const avgDcs = safeNum(overview?.avg_dcs_score);
-  const dcsColor = avgDcs >= 80 ? '#3F8763' : avgDcs >= 50 ? '#B88124' : '#BE4A3B';
+  const dcsColor = avgDcs >= 80 ? '#4F6B5C' : avgDcs >= 50 ? '#7A6A3F' : '#9A5748';
   const circumference = 2 * Math.PI * 36;
   const progress = circumference - (avgDcs / 100) * circumference;
 
@@ -574,8 +574,8 @@ function DeliverabilitySection({
         </div>
         <div className="w-full space-y-1.5">
           {[
-            { label: 'Verified (DCS≥60)', value: safeNum(overview?.verified_contacts), color: '#3F8763' },
-            { label: 'Bounced contacts', value: safeNum(overview?.bounced_contacts), color: '#BE4A3B' },
+            { label: 'Verified (DCS≥60)', value: safeNum(overview?.verified_contacts), color: '#4F6B5C' },
+            { label: 'Bounced contacts', value: safeNum(overview?.bounced_contacts), color: '#9A5748' },
           ].map((row) => (
             <div key={row.label} className="flex items-center justify-between text-caption">
               <div className="flex items-center gap-1.5">
@@ -709,7 +709,7 @@ function ContactsTab({ contacts }: { contacts: CampaignContact[] }) {
             className={cn(
               'inline-flex items-center gap-1.5 px-2.5 h-7 rounded-lg text-caption font-medium border transition-all',
               filter === f
-                ? 'bg-[var(--indigo)] border-[var(--indigo)] text-white'
+                ? 'bg-[var(--indigo)] border-[var(--indigo)] text-[var(--on-indigo)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
             )}
           >
@@ -800,7 +800,7 @@ function ContactsTab({ contacts }: { contacts: CampaignContact[] }) {
                   <td className="py-2.5 px-3">
                     <div className="flex items-center gap-2 justify-end">
                       <div className="w-16">
-                        <MetricBar value={score} max={100} color={score >= 70 ? '#3F8763' : score >= 40 ? '#B88124' : '#94A3B8'} />
+                        <MetricBar value={score} max={100} color={score >= 70 ? '#4F6B5C' : score >= 40 ? '#7A6A3F' : '#8E8E88'} />
                       </div>
                       <span className={cn(
                         'text-caption font-bold tabular-nums w-7 text-right',
@@ -1410,11 +1410,11 @@ export function AnalyticsDashboardPage() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {[
-                      { label: 'Sent', value: campaignStats.sent, sub: campaignStats.contacts_reached != null ? `to ${fmtNum(campaignStats.contacts_reached)} contacts` : undefined, color: '#3B4AA3', icon: Send },
-                      { label: 'Open rate', value: fmtPct(campaignStats.open_rate), sub: fmtNum(campaignStats.opened) + ' opens', color: '#3F8763', icon: Mail },
-                      { label: 'Click rate', value: fmtPct(campaignStats.click_rate), sub: fmtNum(campaignStats.clicked) + ' clicks', color: '#B88124', icon: MousePointerClick },
-                      { label: 'Reply rate', value: fmtPct(campaignStats.reply_rate), sub: fmtNum(campaignStats.replied) + ' replies', color: '#A3507A', icon: MessageSquare },
-                      { label: 'Bounce rate', value: fmtPct(campaignStats.bounce_rate), sub: fmtNum(campaignStats.bounced) + ' bounced', color: '#BE4A3B', icon: AlertTriangle },
+                      { label: 'Sent', value: campaignStats.sent, sub: campaignStats.contacts_reached != null ? `to ${fmtNum(campaignStats.contacts_reached)} contacts` : undefined, color: '#2F48B8', icon: Send },
+                      { label: 'Open rate', value: fmtPct(campaignStats.open_rate), sub: fmtNum(campaignStats.opened) + ' opens', color: '#4F6B5C', icon: Mail },
+                      { label: 'Click rate', value: fmtPct(campaignStats.click_rate), sub: fmtNum(campaignStats.clicked) + ' clicks', color: '#7A6A3F', icon: MousePointerClick },
+                      { label: 'Reply rate', value: fmtPct(campaignStats.reply_rate), sub: fmtNum(campaignStats.replied) + ' replies', color: '#6B3F62', icon: MessageSquare },
+                      { label: 'Bounce rate', value: fmtPct(campaignStats.bounce_rate), sub: fmtNum(campaignStats.bounced) + ' bounced', color: '#9A5748', icon: AlertTriangle },
                     ].map(({ label, value, sub, color, icon: Icon }) => (
                       <div key={label} className="p-4 panel hover:border-[var(--border-default)] transition-all">
                         <div className="flex items-center justify-center h-7 w-7 rounded-lg mb-3" style={{ backgroundColor: `${color}18` }}>

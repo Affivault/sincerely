@@ -75,7 +75,7 @@ export function PersonFiltersMenu({ value, onChange, lifecycle }: {
         data-person-filters
       >
         Filters
-        {count > 0 && <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-[var(--indigo)] px-1 text-micro font-semibold text-white tabular">{count}</span>}
+        {count > 0 && <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-[var(--indigo)] px-1 text-micro font-semibold text-[var(--on-indigo)] tabular">{count}</span>}
         <ChevronDown className={cn('h-3 w-3 opacity-60 transition-transform', open && 'rotate-180')} />
       </button>
 
@@ -98,7 +98,7 @@ export function PersonFiltersMenu({ value, onChange, lifecycle }: {
                       )}
                     >
                       <span className="truncate">{f.label}</span>
-                      {active[f.key] && <span className="h-1.5 w-1.5 rounded-full bg-[var(--indigo)] flex-shrink-0" />}
+                      {active[f.key] && <span className="h-1.5 w-1.5 rounded-full bg-[var(--pen)] flex-shrink-0" />}
                     </button>
                   ))}
                 </div>
@@ -113,7 +113,7 @@ export function PersonFiltersMenu({ value, onChange, lifecycle }: {
                 )}
               >
                 Engagement
-                {active.engagement_min && <span className="h-1.5 w-1.5 rounded-full bg-[var(--indigo)]" />}
+                {active.engagement_min && <span className="h-1.5 w-1.5 rounded-full bg-[var(--pen)]" />}
               </button>
             </nav>
 

@@ -60,7 +60,7 @@ function ActionButton({ a, primary }: { a: BarAction; primary?: boolean }) {
       data-action={a.testId}
       className={cn(
         BTN,
-        primary ? 'bg-[var(--indigo)] text-white hover:bg-[var(--indigo-hover)] shadow-[0_1px_0_rgba(255,255,255,0.15)_inset]' : GHOST,
+        primary ? 'bg-[var(--indigo)] text-[var(--on-indigo)] hover:bg-[var(--indigo-hover)] shadow-[0_1px_0_rgba(255,255,255,0.15)_inset]' : GHOST,
         a.danger && 'text-rose-300 hover:text-rose-200 hover:bg-rose-500/15',
       )}
     >

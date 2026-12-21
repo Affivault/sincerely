@@ -110,7 +110,7 @@ export function StartPage() {
       />
       <div className="max-w-3xl space-y-3" data-start>
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-          <div className="h-full rounded-full bg-[var(--indigo)] transition-[width] duration-500" style={{ width: `${(count / 5) * 100}%` }} />
+          <div className="h-full rounded-full bg-[var(--pen)] transition-[width] duration-500" style={{ width: `${(count / 5) * 100}%` }} />
         </div>
 
         {step('mailbox', 1, 'Connect the mailbox you send from',
@@ -157,7 +157,7 @@ function StepCard({ n, title, summary, icon: Icon, done, current, expanded, lock
         <span className={cn(
           'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-body font-semibold',
           done ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-            : current ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]',
+            : current ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]',
         )}>
           {done ? <Check className="h-4 w-4" strokeWidth={3} /> : n}
         </span>

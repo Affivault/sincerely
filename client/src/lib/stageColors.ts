@@ -36,6 +36,7 @@ export const STAGE_TONE: Record<StageColor, StageTone> = {
 };
 
 export const STAGE_COLOR_LABEL: Record<StageColor, string> = {
-  slate: 'Slate', blue: 'Blue', indigo: 'Indigo', violet: 'Violet', pink: 'Pink', rose: 'Rose',
-  orange: 'Orange', amber: 'Amber', emerald: 'Green', teal: 'Teal', cyan: 'Cyan',
+  // Names as the brand draws them (tailwind.config.ts retunes each scale).
+  slate: 'Grey', blue: 'Stone', indigo: 'Pen', violet: 'Plum', pink: 'Plum', rose: 'Rust',
+  orange: 'Ochre', amber: 'Ochre', emerald: 'Sage', teal: 'Stone', cyan: 'Stone',
 };

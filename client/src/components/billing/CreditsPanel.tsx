@@ -56,7 +56,7 @@ export function CreditsPanel() {
         {limited && (
           <div className="w-full sm:w-56 mt-1">
             <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: low ? '#B88124' : 'var(--indigo)' }} />
+              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: low ? '#7A6A3F' : 'var(--indigo)' }} />
             </div>
           </div>
         )}
