@@ -3,8 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
 import { AlertTriangle } from 'lucide-react';
-import { AuthShell, BrandPreview } from '../../components/AuthShell';
+import { AuthShell } from '../../components/AuthShell';
 import '../sincerely-landing.css';
+import './access.css';
 
 export function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -84,22 +85,8 @@ export function ResetPasswordPage() {
     }
   };
 
-  const brand = (
-    <>
-      <h1 className="md-auth__headline">
-        Almost<br />
-        there.
-      </h1>
-      <p className="md-auth__lede">
-        Choose a new password and we'll sign you straight back into your
-        workspace — right where you left off.
-      </p>
-      <BrandPreview />
-    </>
-  );
-
   return (
-    <AuthShell brand={brand}>
+    <AuthShell>
       {invalid ? (
         <div style={{ textAlign: 'center' }}>
           <div className="md-auth__badge md-auth__badge--warn">

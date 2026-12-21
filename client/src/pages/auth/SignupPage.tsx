@@ -8,6 +8,7 @@ import { useSignInProviders } from '../../lib/oauthSignIn';
 import { AuthShell } from '../../components/AuthShell';
 import { OAuthButtons } from '../../components/auth/OAuthButtons';
 import '../sincerely-landing.css';
+import './access.css';
 
 export function SignupPage() {
   const { signUp, resendConfirmation } = useAuth();
@@ -83,38 +84,8 @@ export function SignupPage() {
     } finally { setResending(false); }
   };
 
-  const steps = [
-    { n: '1', t: 'Connect your mailbox', d: 'Google, Microsoft or any SMTP server' },
-    { n: '2', t: 'Add your contacts', d: 'Upload a CSV - the columns are matched for you' },
-    { n: '3', t: 'Launch your campaign', d: 'Review your sequence and schedule your first email' },
-  ];
-
-  const brand = (
-    <>
-      <h1 className="md-auth__headline">
-        Your first campaign,<br />
-        step by step.
-      </h1>
-      <p className="md-auth__lede">
-        After you verify your email, guided setup walks you through your first send.
-      </p>
-      <ol className="md-auth__steps">
-        {steps.map((s) => (
-          <li key={s.n} className="md-auth__step">
-            <span className="md-auth__step-n">{s.n}</span>
-            <span className="md-auth__step-body">
-              <span className="md-auth__step-t">{s.t}</span>
-              <span className="md-auth__step-d">{s.d}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-
-
   return (
-    <AuthShell brand={brand}>
+    <AuthShell>
       {error && <p role="alert" className="md-auth__notice">{error}</p>}
       {submitted ? (
         <>

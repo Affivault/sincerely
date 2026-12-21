@@ -2,18 +2,20 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { AuthShell, BrandPreview } from '../../components/AuthShell';
+import { AuthShell } from '../../components/AuthShell';
 import { OAuthButtons } from '../../components/auth/OAuthButtons';
 import { takeOAuthError, rememberSignIn } from '../../lib/oauthSignIn';
 import '../sincerely-landing.css';
+import './access.css';
 import { takeSignupRefusal } from '../../lib/platform';
 
 const SUSPENDED = 'This account has been suspended. Contact Sincerely support if you think this is a mistake.';
 
 export function LoginPage() {
-  const { signIn, signInWithOAuth } = useAuth();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Sent here because the account was suspended mid-session.
@@ -34,7 +36,7 @@ export function LoginPage() {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(email.trim(), password);
     if (!error) rememberSignIn('email');
     if (error) {
       // Network-level failures aren't the user's fault — send them to the
@@ -50,24 +52,10 @@ export function LoginPage() {
     setLoading(false);
   };
 
-  const brand = (
-    <>
-      <h1 className="md-auth__headline">
-        Cold email that<br />
-        books the meeting.
-      </h1>
-      <p className="md-auth__lede">
-        Send from your own mailboxes, read every reply in one place, and let
-        Relay draft the answer while you decide what to say.
-      </p>
-      <BrandPreview />
-    </>
-  );
-
   return (
-    <AuthShell brand={brand}>
+    <AuthShell>
       <h1 className="md-auth__form-h1">Welcome back</h1>
-      <p className="md-auth__form-sub">Sign in to your workspace to continue</p>
+      <p className="md-auth__form-sub">Sign in to your Sincerely workspace.</p>
 
       <OAuthButtons />
 
@@ -82,7 +70,7 @@ export function LoginPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@company.com"
             required
             className="md-auth__input"
           />
@@ -93,9 +81,10 @@ export function LoginPage() {
             <span>Password</span>
             <Link to="/forgot-password" className="md-auth__link" style={{ fontSize: 12 }}>Forgot password?</Link>
           </label>
+          <div className="password">
           <input
             id="password"
-            type="password"
+            type={visible ? 'text' : 'password'}
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -103,6 +92,8 @@ export function LoginPage() {
             required
             className="md-auth__input"
           />
+          <button type="button" className="md-auth__link" onClick={() => setVisible(v => !v)}>{visible ? 'Hide' : 'Show'}</button>
+          </div>
         </div>
 
         <button type="submit" disabled={loading} className="md-auth__submit">
@@ -111,7 +102,7 @@ export function LoginPage() {
       </form>
 
       <p className="md-auth__foot">
-        Don't have an account?{' '}
+        New to Sincerely?{' '}
         <Link to="/signup" className="md-auth__link">Create a free account</Link>
       </p>
     </AuthShell>

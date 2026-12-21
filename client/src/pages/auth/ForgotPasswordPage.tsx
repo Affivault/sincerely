@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Mail } from 'lucide-react';
-import { AuthShell, BrandPreview } from '../../components/AuthShell';
+import { AuthShell } from '../../components/AuthShell';
 import '../sincerely-landing.css';
+import './access.css';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -29,22 +30,8 @@ export function ForgotPasswordPage() {
     setLoading(false);
   };
 
-  const brand = (
-    <>
-      <h1 className="md-auth__headline">
-        Locked out?<br />
-        Let's fix that.
-      </h1>
-      <p className="md-auth__lede">
-        Enter the email on your account and we'll send a secure link to get you
-        back into your workspace in seconds.
-      </p>
-      <BrandPreview />
-    </>
-  );
-
   return (
-    <AuthShell brand={brand}>
+    <AuthShell>
       {sent ? (
         <div style={{ textAlign: 'center' }}>
           <div className="md-auth__badge md-auth__badge--ok">

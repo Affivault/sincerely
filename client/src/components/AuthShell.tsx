@@ -1,69 +1,27 @@
 import type { ReactNode } from 'react';
-import { SAMPLE_PREVIEW_CONTACT } from '@lemlist/shared';
 
-/**
- * Shared chrome for every auth screen (sign in, sign up, forgot / reset
- * password): the product on the left, on the same paper as the app, and the
- * form on the right - so the first screen someone sees looks like the
- * product they are signing in to.
- *
- * Pass `brand` for the top of the left panel and `brandFooter` for the block
- * pinned to its bottom (e.g. a testimonial). `children` is the form column.
- */
-
-/* Split design: white wordmark on the dark brand panel, dark wordmark on the
-   light form column (mobile). */
-function BrandLogo({ light = false }: { light?: boolean }) {
+export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <a
-      className="md-auth__logo"
-      href="/"
-      aria-label="Sincerely"
-      style={{ textDecoration: 'none', display: 'inline-flex' }}
-    >
-      <img
-        src={light ? '/logo.svg' : '/logo-dark.svg'}
-        alt="Sincerely"
-        style={{ height: 32, width: 'auto', display: 'block' }}
-        draggable={false}
-      />
-    </a>
-  );
-}
-
-export function AuthShell({
-  brand,
-  brandFooter,
-  children,
-}: {
-  brand: ReactNode;
-  brandFooter?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="md-auth">
-      <aside className="md-auth__brand">
-        <div className="md-auth__brand-bg" />
-        <div className="md-auth__brand-inner">
-          <BrandLogo light />
-          {brand}
-        </div>
-        {brandFooter}
-      </aside>
-
-      <main className="md-auth__form-wrap">
-        <div className="md-auth__form">
-          <div className="md-auth__mobile-logo">
-            <BrandLogo light />
-          </div>
-          {children}
-        </div>
+    <div className="md-auth access">
+      <main className="desk">
+      <a className="wordmark" href="/">sincerely</a>
+      <div className="md-auth__form">{children}</div>
+      <div className="base">
+      <a href="mailto:hello@usesincerely.com">Contact support</a>
+      <div>
+      <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+      </div>
+      </div>
       </main>
-    </div>
+      <aside aria-hidden="true" className="vista">
+      <p>From the first hello<br/>
+      <span>to a booked meeting.</span>
+      </p>
+      </aside>
+      </div>
   );
 }
 
-/** Google "G" mark — shared by the OAuth buttons on sign in / sign up. */
 export function GoogleIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -84,49 +42,5 @@ export function MicrosoftIcon() {
       <path fill="#00A4EF" d="M1 12h10v10H1z" />
       <path fill="#FFB900" d="M12 12h10v10H12z" />
     </svg>
-  );
-}
-
-/**
- * What the product looks like on a working morning - a still of the Today
- * list, labelled as an example.
- *
- * This replaced a row of figures ("18.4% avg reply rate", "4.2M sent this
- * week") and a quoted customer that nothing on the page could stand behind.
- * A login screen is read by people who are about to use the product; showing
- * them the product is both more honest and more persuasive.
- */
-export function BrandPreview() {
-  // The first row is the app's one sample contact (shared, so every preview
-  // agrees); the others are described by role rather than given invented names.
-  const c = SAMPLE_PREVIEW_CONTACT;
-  const rows = [
-    { i: `${c.first_name[0]}${c.last_name[0]}`, who: `${c.first_name} ${c.last_name} at ${c.company}`, tag: 'Wants a meeting', tone: 'brand', said: 'Could we do a call Thursday or Friday afternoon?', when: '2h' },
-    { i: 'H', who: 'Head of Sales at a fintech', tag: 'Interested', tone: 'ok', said: 'What would pricing look like for a team of 12?', when: '3h' },
-    { i: 'F', who: 'Founder at a broker', tag: 'Objection', tone: 'warn', said: 'We are locked in with a provider until March.', when: '4h' },
-  ];
-  return (
-    <figure className="md-auth__preview" aria-label="An example of the Today list">
-      <div className="md-auth__preview-card">
-        <div className="md-auth__preview-head">
-          <span className="md-auth__preview-title">Today</span>
-          <span className="md-auth__preview-sub">3 replies need you, most urgent first</span>
-        </div>
-        {rows.map((r, n) => (
-          <div key={r.i} className={`md-auth__preview-row${n === 0 ? ' is-on' : ''}`}>
-            <span className={`md-auth__preview-av md-auth__preview-av--${n}`}>{r.i}</span>
-            <span className="md-auth__preview-body">
-              <span className="md-auth__preview-line">
-                <span className="md-auth__preview-who">{r.who}</span>
-                <span className={`md-auth__preview-tag md-auth__preview-tag--${r.tone}`}>{r.tag}</span>
-                <span className="md-auth__preview-when">{r.when}</span>
-              </span>
-              <span className="md-auth__preview-said">{r.said}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <figcaption className="md-auth__preview-cap">An example morning: replies sorted by Relay, a draft ready for each.</figcaption>
-    </figure>
   );
 }
