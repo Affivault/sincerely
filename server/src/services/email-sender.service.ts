@@ -600,6 +600,16 @@ async function soonestSpacedMailbox(userId: string, pool: string[] = []): Promis
 
 
 /**
+ * May a follow-up go out from the mailbox the conversation started from?
+ * Only when that mailbox is one the campaign sends from. An empty pool means
+ * the campaign has no ticked list (single-mailbox setup), so any is allowed.
+ */
+export function followUpMayUseMailbox(previousId: string | null | undefined, pool: string[]): boolean {
+  if (!previousId) return false;
+  return pool.length === 0 || pool.includes(previousId);
+}
+
+/**
  * Send a single campaign email directly via the user's SMTP account.
  */
 export async function sendCampaignEmail(params: SendEmailParams): Promise<void> {
@@ -676,7 +686,19 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
    * disconnected, deleted - lets another one take over.
    */
   const previousMailboxId: string | null = last?.metadata?.smtp_account_id || null;
-  if (previousMailboxId) {
+  /*
+   * ...and only if that mailbox is one this campaign sends from. A mailbox
+   * that is not ticked for the campaign must never send for it, follow-ups
+   * included. Before, a conversation an unticked mailbox had started (the
+   * old last-resort fallback, fixed in #672) kept every follow-up on that
+   * mailbox. Now it carries on from the campaign's own pool instead.
+   */
+  const ownPool = previousMailboxId ? await sse.getCampaignPool(campaignId) : [];
+  const previousAllowed = followUpMayUseMailbox(previousMailboxId, ownPool);
+  if (previousMailboxId && !previousAllowed) {
+    console.log(`[EmailSender] Follow-up: ${previousMailboxId} is not one of this campaign's mailboxes; choosing from the campaign's own`);
+  }
+  if (previousMailboxId && previousAllowed) {
     const { data: previous } = await supabaseAdmin
       .from('smtp_accounts')
       .select('*')
