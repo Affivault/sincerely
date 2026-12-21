@@ -30,45 +30,45 @@
      * can act on. There is no second brand colour. Status hues are pigment,
      * not neon: moss, ochre, brick.
      */
-    --bg-app: #F7F7F5;
+    --bg-app: #F5F5F3;
     --bg-surface: #FFFFFF;
     /* The sheet the work sits on, behind the cards. A breath of paper in
        it, so a white card is a thing lying on the page rather than an
        outline drawn on more white. */
     --bg-canvas: #FFFFFF;
     /* Floating action bars (the selection bar): dark in both themes. */
-    --bg-floating: #15171C;
-    --bg-elevated: #F4F4F2;
-    --bg-hover: #F0F0ED;
-    --bg-active: #E8E8E4;
+    --bg-floating: #0B0B0D;
+    --bg-elevated: #F0F0ED;
+    --bg-hover: #EFEFEB;
+    --bg-active: #E6E6E1;
     --bg-muted: #FAFAF8;
-    --bg-inset: #F3F3F0;
+    --bg-inset: #F0F0EC;
     /* What you type into. White on paper: a field filled with the page's
        own grey read as switched off, most of all inside a white dialog.
        After dark it stays a well, a step below the surface around it. */
     --bg-field: #FFFFFF;
 
-    --border-subtle: #ECEBE7;
-    --border-default: #E1E0DB;
-    --border-strong: #C7C6C0;
+    --border-subtle: #E7E6E1;
+    --border-default: #DCDCD6;
+    --border-strong: #BDBDB6;
 
-    --text-primary: #17171B;
+    --text-primary: #0B0B0D;
     /* Tertiary and muted were 3.0-3.4:1 and 1.8:1 on paper - under the 4.5:1
        WCAG asks of text. Tertiary now passes on every surface (4.6-5.2:1);
        secondary moves down a step so the two still read as two tiers.
        Muted is for icons, dots and disabled things, held to 3:1. */
-    --text-secondary: #4A4950;
-    --text-tertiary: #69686F;
-    --text-muted: #8E8D93;
+    --text-secondary: #3F3F44;
+    --text-tertiary: #5F5F5A;
+    --text-muted: #6E6E73;
     /* What a form control's edge is drawn in: 3:1 against the page (1.4.11). */
-    --border-control: #C8C7C1;
+    --border-control: #C9C9C2;
     /* A field under the pointer: one step firmer, not a jump to ink. */
-    --border-control-hover: #A5A49E;
+    --border-control-hover: #8E8E88;
 
-    --accent: #101218;
-    --accent-hover: #2A2B30;
-    --accent-muted: #5B5C64;
-    --accent-subtle: #F2F3F6;
+    --accent: #0B0B0D;
+    --accent-hover: #26262A;
+    --accent-muted: #5F5F5A;
+    --accent-subtle: #F0F0ED;
 
     /*
      * The ink. Still called --indigo because eleven hundred places read it
@@ -76,19 +76,19 @@
      */
     /* One fill for both themes: buttons, toggles and bars are the same blue
        in light and dark, and only the paper behind them changes. */
-    --indigo: #5A6BD4;
-    --indigo-hover: #4B5BC2;
+    --indigo: #0B0B0D;
+    --indigo-hover: #26262A;
     /* The ink when it is the colour of words. The fill is a little light for
        small text on white, so words on paper keep the deeper blue; in dark
        they get a lighter one. */
-    --indigo-text: #3F50B8;
-    --indigo-subtle: rgba(90, 107, 212, 0.08);
+    --indigo-text: #0B0B0D;
+    --indigo-subtle: rgba(11, 11, 13, 0.05);
     /* The brand mark's fill: a soft top-lit gradient for icon tiles. */
-    --brand-grad-from: #7584E3;
-    --brand-grad-to: #4B5BC2;
+    --brand-grad-from: #3A3A40;
+    --brand-grad-to: #0B0B0D;
     /* Flat. A sheen on a button is what a stock button looks like. */
-    --indigo-grad: #5A6BD4;
-    --indigo-grad-hover: #4B5BC2;
+    --indigo-grad: #0B0B0D;
+    --indigo-grad-hover: #26262A;
 
     /*
      * The focus ring, and the lift under a primary button.
@@ -99,7 +99,7 @@
      * thing it was focusing. Tokens, so there is one of each and it
      * follows the theme like everything else.
      */
-    --ring-focus: 0 0 0 3px rgba(90, 107, 212, 0.18);
+    --ring-focus: 0 0 0 3px rgba(47, 72, 184, 0.20);
     /* The same ring around a field that is wrong. It was inline too, and
        in one colour for both themes. */
     --ring-error: 0 0 0 3px rgba(178, 58, 48, 0.12);
@@ -110,38 +110,38 @@
     --glow-indigo: none;
     /* The press-me button: a lit top edge and a short contact shadow in the
        ink, so it reads as something you can push rather than a flat tile. */
-    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px #4F5FC9, 0 1px 2px rgba(42, 52, 140, 0.2);
+    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 0 0 1px #0B0B0D, 0 1px 2px rgba(11, 11, 13, 0.25);
     /* The one edge an outlined control has: a hairline ring, not a border
        plus a shadow, so it sits on the page instead of floating over it. */
-    --hairline: 0 0 0 1px rgba(16, 18, 24, 0.1), 0 1px 2px rgba(16, 18, 24, 0.06);
-    --hairline-strong: 0 0 0 1px rgba(16, 18, 24, 0.17), 0 1px 3px rgba(16, 18, 24, 0.08);
+    --hairline: 0 0 0 1px rgba(11, 11, 13, 0.10), 0 1px 2px rgba(11, 11, 13, 0.05);
+    --hairline-strong: 0 0 0 1px rgba(11, 11, 13, 0.17), 0 1px 3px rgba(11, 11, 13, 0.07);
     /* Keyboard focus: a gap in the page colour, then the brand ring. */
-    --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(90, 107, 212, 0.55);
+    --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(47, 72, 184, 0.55);
 
     /* Category hues - pigments, for the few places a thing needs a colour
        of its own (a stage, a channel). Never decoration. */
-    --c-indigo: #3B4AA3;
-    --c-violet: #6E4E8E;
-    --c-fuchsia: #8E4A80;
-    --c-cyan: #326772;
-    --c-blue: #3D5694;
-    --c-emerald: #2F6E50;
-    --c-amber: #99671A;
-    --c-rose: #993A42;
+    --c-indigo: #2F48B8;
+    --c-violet: #6B3F62;
+    --c-fuchsia: #7A4A6E;
+    --c-cyan: #3C5560;
+    --c-blue: #3C5560;
+    --c-emerald: #4F6B5C;
+    --c-amber: #7A6A3F;
+    --c-rose: #9A5748;
 
     /* Status */
-    --success: #2F6E50;
-    --success-bg: #F1F7F3;
-    --success-border: #DDEDE3;
-    --warning: #8F5F14;
-    --warning-bg: #FBF6EC;
-    --warning-border: #F0E0BC;
-    --error: #B23A30;
-    --error-bg: #FCF3F1;
-    --error-border: #F5DDD7;
-    --info: #5B5C64;
-    --info-bg: #F3F4F7;
-    --info-border: #E8EAEF;
+    --success: #4F6B5C;
+    --success-bg: #F1F4F1;
+    --success-border: #DCE5DF;
+    --warning: #7A6A3F;
+    --warning-bg: #F6F3EA;
+    --warning-border: #E8E0CA;
+    --error: #9A5748;
+    --error-bg: #F8F0ED;
+    --error-border: #EDD9D3;
+    --info: #5F5F5A;
+    --info-bg: #F3F3F0;
+    --info-border: #E7E6E1;
 
     /* Hairline material - depth from 1px rules and contact shadows.
        Popovers alone get real elevation. */
@@ -153,24 +153,24 @@
        card on the white page was held up by its hairline alone. */
     --shadow-card: 0 1px 2px rgba(16, 18, 24, 0.03);
     --shadow-card-hover: 0 1px 2px rgba(16, 18, 24, 0.04), 0 4px 12px -4px rgba(16, 18, 24, 0.08);
-    --shadow-glow: 0 0 0 1px rgba(47, 63, 156, 0.16);
-    --shadow-glow-sm: 0 0 0 1px rgba(47, 63, 156, 0.12);
+    --shadow-glow: 0 0 0 1px rgba(11, 11, 13, 0.12);
+    --shadow-glow-sm: 0 0 0 1px rgba(11, 11, 13, 0.08);
 
     /* The gradients survive as names only; each is its own flat colour now. */
-    --gradient-brand: #2F3F9C;
-    --gradient-brand-soft: rgba(47, 63, 156, 0.06);
-    --gradient-success: #2F6E50;
-    --gradient-warning: #99671A;
-    --gradient-danger: #B23A30;
-    --gradient-info: #3D5694;
-    --gradient-amber: #99671A;
-    --gradient-violet: #6E4E8E;
+    --gradient-brand: #0B0B0D;
+    --gradient-brand-soft: rgba(11, 11, 13, 0.04);
+    --gradient-success: #4F6B5C;
+    --gradient-warning: #7A6A3F;
+    --gradient-danger: #9A5748;
+    --gradient-info: #3C5560;
+    --gradient-amber: #7A6A3F;
+    --gradient-violet: #6B3F62;
 
     --gradient-page: none;
 
     --radius-xs: 3px;
-    --radius-sm: 5px;
-    --radius-md: 8px;
+    --radius-sm: 6px;
+    --radius-md: 6px;
     --radius-lg: 8px;
     --radius-xl: 12px;
     --radius-2xl: 16px;
@@ -188,79 +188,95 @@
     --noise: none;
 
     --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Plus Jakarta Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-data: 'Geist Mono', 'SF Mono', Consolas, monospace;
+
+    /* Brand: one fountain-pen ink for Relay, unread and focus. */
+    --pen: #2F48B8;
+    --pen-tint: #EDF0FB;
+    --pen-line: rgba(47, 72, 184, 0.22);
+    --on-indigo: #FFFFFF;
+    --platinum: linear-gradient(160deg, #F4F5F7 0%, #C8CCD2 38%, #9A9EA6 62%, #E4E6EA 100%);
+    --row-hover: #EFEFEB;
+
+    /* Person tones: soft name-picked colours for avatars and list tiles. */
+    --tone-sage-bg: #E4ECE6;  --tone-sage-fg: #3D5A4A;
+    --tone-clay-bg: #F3E3DB;  --tone-clay-fg: #8A4532;
+    --tone-sand-bg: #F0E8D2;  --tone-sand-fg: #6B5524;
+    --tone-pen-bg: #E3E8F8;   --tone-pen-fg: #2F48B8;
+    --tone-plum-bg: #EDE3EC;  --tone-plum-fg: #6B3F62;
+    --tone-stone-bg: #E2E8EA; --tone-stone-fg: #3C5560;
 
     color-scheme: light;
   }
 
   .dark {
     /* The same desk after dark: graphite with a trace of the ink in it. */
-    --bg-app: #121212;
-    --bg-surface: #1B1B1C;
-    --bg-canvas: #151515;
-    --bg-floating: #2A2B31;
-    --bg-elevated: #212226;
-    --bg-hover: #252524;
-    --bg-active: #2E2E2C;
-    --bg-muted: #16171A;
-    --bg-inset: #0F1012;
-    --bg-field: #131417;
+    --bg-app: #0B0B0D;
+    --bg-surface: #141416;
+    --bg-canvas: #0F0F12;
+    --bg-floating: #1B1B1F;
+    --bg-elevated: #1B1B1F;
+    --bg-hover: #18181B;
+    --bg-active: #222226;
+    --bg-muted: #0F0F12;
+    --bg-inset: #0A0A0C;
+    --bg-field: #0F0F12;
 
-    --border-subtle: #272726;
-    --border-default: #31312F;
-    --border-strong: #46474E;
+    --border-subtle: #1D1D21;
+    --border-default: #2A2A2E;
+    --border-strong: #3A3A40;
 
-    --text-primary: #EDEDEA;
-    --text-secondary: #A4A5AC;
-    --text-tertiary: #8E8F97;
-    --text-muted: #75767E;
-    --border-control: #45464D;
-    --border-control-hover: #5C5D65;
+    --text-primary: #F5F5F3;
+    --text-secondary: #C4C4CC;
+    --text-tertiary: #9A9AA3;
+    --text-muted: #8A8A90;
+    --border-control: #4A4A50;
+    --border-control-hover: #6B6B72;
 
-    --accent: #EDEDEA;
-    --accent-hover: #DADAD6;
-    --accent-muted: #A4A5AC;
-    --accent-subtle: #17181B;
+    --accent: #F5F5F3;
+    --accent-hover: #FFFFFF;
+    --accent-muted: #9A9AA3;
+    --accent-subtle: #141416;
 
-    --indigo: #5A6BD4;
-    --indigo-hover: #4B5BC2;
-    --indigo-text: #8A98EA;
-    --indigo-subtle: rgba(110, 126, 220, 0.13);
-    --brand-grad-from: #7F8DE6;
-    --brand-grad-to: #5262C9;
-    --indigo-grad: #5A6BD4;
-    --indigo-grad-hover: #4B5BC2;
+    --indigo: #F5F5F3;
+    --indigo-hover: #FFFFFF;
+    --indigo-text: #F5F5F3;
+    --indigo-subtle: rgba(245, 245, 243, 0.07);
+    --brand-grad-from: #F5F5F3;
+    --brand-grad-to: #C8CCD2;
+    --indigo-grad: #F5F5F3;
+    --indigo-grad-hover: #FFFFFF;
 
-    --ring-focus: 0 0 0 3px rgba(110, 126, 220, 0.22);
+    --ring-focus: 0 0 0 3px rgba(159, 176, 242, 0.28);
     --ring-error: 0 0 0 3px rgba(210, 107, 92, 0.2);
     --glow-indigo: none;
-    --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px #4B5BC2, 0 1px 2px rgba(0, 0, 0, 0.4);
+    --btn-primary-shadow: 0 0 0 1px #F5F5F3;
     --hairline: 0 0 0 1px rgba(255, 255, 255, 0.1);
     --hairline-strong: 0 0 0 1px rgba(255, 255, 255, 0.2);
-    --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(138, 152, 234, 0.6);
+    --ring-button: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(159, 176, 242, 0.6);
 
-    --c-indigo: #8F9BE0;
-    --c-violet: #B39AD0;
-    --c-fuchsia: #C58CB8;
-    --c-cyan: #7DB3BB;
-    --c-blue: #8CA6D6;
-    --c-emerald: #7DB896;
-    --c-amber: #D9AE5E;
-    --c-rose: #D88A90;
+    --c-indigo: #9FB0F2;
+    --c-violet: #CFA6C6;
+    --c-fuchsia: #CFA6C6;
+    --c-cyan: #9EB8C2;
+    --c-blue: #9EB8C2;
+    --c-emerald: #8FA898;
+    --c-amber: #B9A883;
+    --c-rose: #C48B7E;
 
-    --success: #7DB896;
-    --success-bg: rgba(95, 161, 126, 0.10);
-    --success-border: rgba(95, 161, 126, 0.18);
-    --warning: #D9AE5E;
-    --warning-bg: rgba(205, 154, 63, 0.10);
-    --warning-border: rgba(205, 154, 63, 0.18);
-    --error: #E08A7D;
-    --error-bg: rgba(210, 107, 92, 0.10);
-    --error-border: rgba(210, 107, 92, 0.18);
-    --info: #A4A5AC;
-    --info-bg: rgba(164, 165, 172, 0.08);
-    --info-border: rgba(164, 165, 172, 0.15);
+    --success: #8FA898;
+    --success-bg: rgba(143, 168, 152, 0.08);
+    --success-border: rgba(143, 168, 152, 0.18);
+    --warning: #B9A883;
+    --warning-bg: rgba(185, 168, 131, 0.08);
+    --warning-border: rgba(185, 168, 131, 0.18);
+    --error: #C48B7E;
+    --error-bg: rgba(196, 139, 126, 0.08);
+    --error-border: rgba(196, 139, 126, 0.18);
+    --info: #9A9AA3;
+    --info-bg: rgba(154, 154, 163, 0.08);
+    --info-border: rgba(154, 154, 163, 0.15);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
@@ -268,24 +284,36 @@
     --shadow-xl: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 8px -2px rgba(0, 0, 0, 0.4), 0 24px 48px -10px rgba(0, 0, 0, 0.55);
     --shadow-card: none;
     --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 6px 18px -6px rgba(0, 0, 0, 0.5);
-    --shadow-glow: 0 0 0 1px rgba(110, 126, 220, 0.2);
-    --shadow-glow-sm: 0 0 0 1px rgba(110, 126, 220, 0.14);
+    --shadow-glow: 0 0 0 1px rgba(245, 245, 243, 0.14);
+    --shadow-glow-sm: 0 0 0 1px rgba(245, 245, 243, 0.10);
 
-    --gradient-brand: #5A6BD4;
-    --gradient-brand-soft: rgba(110, 126, 220, 0.10);
-    --gradient-success: #5FA17E;
-    --gradient-warning: #CD9A3F;
-    --gradient-danger: #D26B5C;
-    --gradient-info: #6B89C6;
-    --gradient-amber: #CD9A3F;
-    --gradient-violet: #9F7DBF;
+    --gradient-brand: #F5F5F3;
+    --gradient-brand-soft: rgba(245, 245, 243, 0.06);
+    --gradient-success: #8FA898;
+    --gradient-warning: #B9A883;
+    --gradient-danger: #C48B7E;
+    --gradient-info: #9EB8C2;
+    --gradient-amber: #B9A883;
+    --gradient-violet: #CFA6C6;
 
     --gradient-page: none;
 
-    --glass-bg: rgba(26, 27, 31, 0.86);
+    --glass-bg: rgba(20, 20, 22, 0.88);
     --glass-border: rgba(255, 255, 255, 0.07);
 
     color-scheme: dark;
+
+    --pen: #9FB0F2;
+    --pen-tint: rgba(143, 162, 240, 0.12);
+    --pen-line: rgba(159, 176, 242, 0.28);
+    --on-indigo: #0B0B0D;
+    --row-hover: #18181B;
+    --tone-sage-bg: #1E2A23;  --tone-sage-fg: #A8C2B2;
+    --tone-clay-bg: #2E201B;  --tone-clay-fg: #E0A894;
+    --tone-sand-bg: #2B2618;  --tone-sand-fg: #D8C08A;
+    --tone-pen-bg: #1C2240;   --tone-pen-fg: #9FB0F2;
+    --tone-plum-bg: #2A1E28;  --tone-plum-fg: #CFA6C6;
+    --tone-stone-bg: #1B2529; --tone-stone-fg: #9EB8C2;
   }
 
   html {
@@ -365,8 +393,8 @@
   select[multiple] { background-image: none; padding-right: 0.625rem !important; }
 
   ::selection {
-    background: color-mix(in srgb, var(--indigo) 22%, transparent);
-    color: inherit;
+    background: var(--pen-tint);
+    color: var(--text-primary);
   }
 
   ::-webkit-scrollbar {
@@ -528,7 +556,7 @@
   .btn-primary,
   .btn-brand {
     background: var(--indigo);
-    color: #ffffff;
+    color: var(--on-indigo);
     box-shadow: var(--btn-primary-shadow);
   }
   .btn-primary:hover:not(:disabled),
@@ -716,10 +744,10 @@
   }
 
   .stat-value {
-    @apply text-2xl font-semibold tracking-tight;
+    @apply text-2xl font-medium tracking-tight;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
   .stat-label {
     @apply text-[12px];
@@ -933,9 +961,9 @@
   .page-title {
     font-family: var(--font-display);
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.25;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
     color: var(--text-primary);
   }
 
@@ -1423,7 +1451,7 @@
     line-height: 1.6;
     color: var(--text-primary);
   }
-  /* Relay's next step, wherever work is: one quiet line in the brand ink. */
+  /* Relay's next step, wherever work is: one quiet line in fountain-pen ink. */
   .relay-line {
     display: inline-flex;
     align-items: baseline;
@@ -1434,34 +1462,35 @@
     font-size: 12px;
     line-height: 1.45;
     color: var(--text-primary);
-    background: color-mix(in srgb, var(--indigo) 7%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--indigo) 14%, transparent);
+    background: var(--pen-tint);
+    box-shadow: inset 0 0 0 1px var(--pen-line);
   }
-  .relay-line > b {
+  .relay-line > b,
+  .relay-line > svg {
     font-weight: 600;
-    color: var(--indigo-text);
+    color: var(--pen);
   }
   .home-h1 {
     font-family: var(--font-display);
     font-size: 30px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.12;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
     color: var(--text-primary);
   }
   .home-h2 {
     font-family: var(--font-display);
     font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
   }
   .figure-md {
     font-family: var(--font-display);
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
   }
   /* The rail beside the people: no boxes, just sections under a rule. */
   .home-rail .panel {
@@ -1474,4 +1503,65 @@
   }
   .home-rail .panel > div:first-child { border-bottom: 0; }
   .home-rail > * + * { border-top: 1px solid var(--border-subtle); }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   The wordmark brand (2026-12). Ink on paper; one fountain-pen blue for
+   Relay, unread and focus; six soft person tones; Geist Mono for data.
+   ───────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* The page you are on: a sheet of paper lifted off the sidebar. */
+  .nav-on {
+    background: var(--bg-surface);
+    box-shadow: 0 0 0 1px var(--border-default), 0 1px 2px rgba(11, 11, 13, 0.05);
+  }
+  .dark .nav-on {
+    background: var(--bg-active);
+    box-shadow: none;
+  }
+
+  /* Rows answer the pointer. */
+  tbody tr { transition: background-color 120ms ease-out; }
+  tbody tr:hover > td { background-color: var(--row-hover); }
+
+  /* The wordmark: lowercase, Geist 500, tight. */
+  .sx-wordmark {
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  /* The premium moment only: the wordmark in platinum. */
+  .sx-wordmark--platinum {
+    background: var(--platinum);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  /* The mark: a lowercase s on an ink tile. */
+  .sx-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #0B0B0D;
+    color: #F5F5F3;
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    padding-bottom: 0.08em;
+  }
+  .dark .sx-mark { box-shadow: inset 0 0 0 1px #2A2A2E; }
+
+  /* A status chip: outlined, in the data face. */
+  .chip-data {
+    font-family: var(--font-data);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    border-radius: 6px;
+  }
 }

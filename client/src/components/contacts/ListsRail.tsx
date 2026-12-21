@@ -1,3 +1,4 @@
+import { LIST_SWATCHES, listInk, listTileStyle } from '../../lib/personTone';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
@@ -24,7 +25,8 @@ import { cn } from '../../lib/utils';
    ═══════════════════════════════════════════════════════════════════════ */
 
 /** The palette lists and folders are drawn from. Readable as a mark in both themes. */
-export const LIST_COLORS = ['#4F5BD5', '#3F8763', '#B88124', '#BE4A3B', '#A3507A', '#3D7F89', '#6E4E8E', '#6B7280'];
+// The six person tones plus a plain grey (lib/personTone.ts).
+export const LIST_COLORS = LIST_SWATCHES;
 
 type SortMode = 'name' | 'size' | 'recent';
 const SORT_LABEL: Record<SortMode, string> = { name: 'A to Z', size: 'Largest first', recent: 'Newest first' };
@@ -196,7 +198,7 @@ export function ListsRail({
           <span
             aria-hidden
             className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md text-micro font-bold leading-none"
-            style={{ color: list.color || fallbackListColor(list.name), background: `color-mix(in srgb, ${list.color || fallbackListColor(list.name)} 15%, transparent)` }}
+            style={listTileStyle(list.color, list.name)}
           >
             {(list.name.trim()[0] || '#').toUpperCase()}
           </span>
@@ -286,7 +288,7 @@ export function ListsRail({
         <button
           type="button"
           onClick={onCreateList}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors"
         >
           New {noun} list
         </button>
@@ -406,7 +408,7 @@ export function ListsRail({
                       className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
                     >
                       <ChevronRight className={cn('h-3 w-3 flex-shrink-0 text-[var(--text-tertiary)] transition-transform', !isCollapsed && 'rotate-90')} />
-                      <Folder className="h-3.5 w-3.5 flex-shrink-0" style={{ color: g.folder!.color || 'var(--text-tertiary)' }} fill="currentColor" fillOpacity={0.18} />
+                      <Folder className="h-3.5 w-3.5 flex-shrink-0" style={{ color: g.folder!.color ? listInk(g.folder!.color, g.folder!.name) : 'var(--text-tertiary)' }} fill="currentColor" fillOpacity={0.18} />
                       <span className="truncate text-body font-semibold text-[var(--text-primary)]">{g.folder!.name}</span>
                       <span className="text-micro tabular-nums text-[var(--text-tertiary)]">{g.lists.length}</span>
                     </button>
@@ -519,9 +521,3 @@ function MenuItem({ icon: Icon, children, onClick, danger, active, iconColor }: 
 
 /* A list with no colour of its own still gets one, picked by its name, so
    the rail is not a column of identical grey tiles. */
-const LIST_FALLBACK = ['#5A6BD4', '#0E9F6E', '#D97706', '#7C3AED', '#0284C7', '#E11D48', '#0D9488'];
-function fallbackListColor(name: string): string {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
-  return LIST_FALLBACK[Math.abs(h) % LIST_FALLBACK.length];
-}

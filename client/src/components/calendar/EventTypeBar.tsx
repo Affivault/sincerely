@@ -167,7 +167,7 @@ function TypeEditor({ type, busy, onSave, onCancel, onArchive }: {
           <button
             onClick={() => onSave({ name, colour, duration_minutes: minutes, location_kind: location })}
             disabled={busy || !name.trim()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3 text-body font-semibold text-white hover:opacity-90 disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3 text-body font-semibold text-[var(--on-indigo)] hover:opacity-90 disabled:opacity-40"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {type ? 'Save' : 'Create'}

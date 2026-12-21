@@ -82,7 +82,7 @@ const EXEMPT_FILES: Record<string, string> = {
   'src/pages/assets/AssetBuilderPage.tsx':
     'the hex values are asset CONTENT - the fill of a shape being drawn',
   'src/components/shared/Avatar.tsx':
-    'an identity palette: eight gradients chosen to be distinct and assigned '
+    'an identity palette: six soft person tones chosen to be distinct and assigned '
     + 'by hashing a name. A semantic token here would make an avatar mean '
     + '"error", and let two people collide when the theme changed',
 };
@@ -119,12 +119,14 @@ console.log('\nthe tokens really do change with the theme');
      !!pick(light, '--indigo-text') && pick(light, '--indigo-text') !== pick(dark, '--indigo-text'),
      `${pick(light, '--indigo-text')} vs ${pick(dark, '--indigo-text')}`);
 
-  // The one exception, and on purpose: the button fill is the same blue in
-  // both themes. Only the paper behind it changes (owner's call, 2026-11).
-  is('but the --indigo fill is one blue in both themes',
-     !!pick(light, '--indigo') && pick(light, '--indigo') === pick(dark, '--indigo')
-       && pick(light, '--indigo-hover') === pick(dark, '--indigo-hover'),
+  // The brand (2026-12): primary is ink on paper by day and paper on night
+  // after dark, so the fill flips with the theme and so must the text on it.
+  is('the --indigo fill flips with the theme, ink by day and paper by night',
+     !!pick(light, '--indigo') && pick(light, '--indigo') !== pick(dark, '--indigo'),
      `${pick(light, '--indigo')} vs ${pick(dark, '--indigo')}`);
+  is('and the text on it flips with it',
+     !!pick(light, '--on-indigo') && pick(light, '--on-indigo') !== pick(dark, '--on-indigo'),
+     `${pick(light, '--on-indigo')} vs ${pick(dark, '--on-indigo')}`);
 
   is('and so does the focus ring',
      !!pick(light, '--ring-focus') && pick(light, '--ring-focus') !== pick(dark, '--ring-focus'),

@@ -253,7 +253,7 @@ export function DealContactPanel({ activity, open, onWrite }: {
         <button
           type="button"
           onClick={() => onWrite(waitingOn.email, waitingOn.name)}
-          className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--indigo)] text-caption font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--indigo)] text-caption font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90"
         >
           Reply to {waitingOn.name.split(/\s+/)[0]}
         </button>

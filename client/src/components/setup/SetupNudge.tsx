@@ -77,7 +77,7 @@ export function SetupNudge({ collapsed }: { collapsed: boolean }) {
 
       <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--bg-active)]">
         <div
-          className={cn('h-full rounded-full bg-[var(--indigo)] transition-[width] duration-500')}
+          className={cn('h-full rounded-full bg-[var(--pen)] transition-[width] duration-500')}
           style={{ width: `${nudge.percent}%` }}
         />
       </div>

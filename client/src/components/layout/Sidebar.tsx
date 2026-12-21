@@ -1,3 +1,4 @@
+import { listTileStyle } from '../../lib/personTone';
 import { useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -35,8 +36,9 @@ const rowBase =
   'group relative flex items-center rounded-md transition-colors duration-100 select-none';
 const rowInactive =
   'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]';
+// The page you are on: a raised paper card by day, a filled row after dark.
 const rowActive =
-  'bg-[var(--bg-active)] text-[var(--text-primary)]';
+  'nav-on text-[var(--text-primary)]';
 
 /* ─── NavRow ────────────────────────────────────────────────────── */
 function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
@@ -56,7 +58,7 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
       )}
     >
       <Icon
-        className={cn('h-[15px] w-[15px] flex-shrink-0 transition-colors', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]')}
+        className={cn('h-[15px] w-[15px] flex-shrink-0 transition-colors', active ? 'text-[var(--pen)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]')}
         strokeWidth={1.85}
       />
       {!collapsed && (
@@ -64,7 +66,7 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
       )}
       {badge != null && badge > 0 && (
         collapsed ? (
-          <span className="absolute -top-1 -right-1 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[var(--indigo)] text-white text-micro font-bold px-0.5 leading-none ring-2 ring-[var(--bg-app)]">
+          <span className="absolute -top-1 -right-1 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[var(--indigo)] text-[var(--on-indigo)] text-micro font-bold px-0.5 leading-none ring-2 ring-[var(--bg-app)]">
             {badge > 99 ? '99+' : badge}
           </span>
         ) : (
@@ -124,13 +126,6 @@ function GroupLabel({ children, to }: { children: React.ReactNode; to: string })
   );
 }
 
-const LIST_HUES = ['var(--c-indigo)', 'var(--c-emerald)', 'var(--c-amber)', 'var(--c-rose)', 'var(--c-cyan)', 'var(--c-violet)'];
-function hueFor(name: string): string {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return LIST_HUES[h % LIST_HUES.length];
-}
-
 const subRow = 'group flex h-[30px] items-center gap-2 rounded-md px-2 text-strong font-medium transition-colors';
 
 function RunningCampaigns() {
@@ -185,12 +180,11 @@ function PinnedLists() {
       <GroupLabel to="/leads">Lists</GroupLabel>
       <div className="space-y-px">
         {lists.map((l) => {
-          const hue = l.color || hueFor(l.name);
           const on = location.pathname === '/leads' && current === l.id;
           return (
             <NavLink key={l.id} to={`/leads?list=${l.id}`} className={cn(subRow, on ? rowActive : rowInactive)}>
               <span aria-hidden className="flex h-[15px] w-[15px] flex-shrink-0 items-center justify-center rounded text-micro font-bold"
-                style={{ color: hue, background: `color-mix(in srgb, ${hue} 16%, transparent)` }}>
+                style={listTileStyle(l.color, l.name)}>
                 {l.name.charAt(0).toUpperCase()}
               </span>
               <span className="flex-1 truncate">{l.name}</span>
@@ -352,7 +346,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
                 collapsed ? 'justify-center h-9 w-9 mx-auto' : 'gap-2.5 px-1.5 h-11',
               )}
             >
-              <span aria-hidden className="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-body font-semibold text-white">
+              <span aria-hidden className="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-body font-semibold text-[var(--on-indigo)]">
                 {workspaceName[0].toUpperCase()}
               </span>
               {!collapsed && (

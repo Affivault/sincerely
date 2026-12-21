@@ -239,7 +239,7 @@ export function MailboxDrawer({
                 <button
                   onClick={remedy.run}
                   disabled={remedy.busy}
-                  className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3 text-caption font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3 text-caption font-semibold text-[var(--on-indigo)] hover:opacity-90 disabled:opacity-60"
                 >
                   {remedy.busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{remedy.label}
                 </button>
@@ -405,7 +405,7 @@ export function MailboxDrawer({
                       onClick={() => !active && windowMutation.mutate({ id: account.id, months })}
                       className={cn(
                         'h-7 rounded-md px-2.5 text-caption font-semibold transition-colors',
-                        active ? 'bg-[var(--indigo)] text-white' : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                        active ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                       )}
                       title={`Keep ${syncWindowLabel(months).toLowerCase()}`}
                     >
@@ -437,7 +437,7 @@ export function MailboxDrawer({
         <footer className="flex items-center gap-2 border-t border-[var(--border-subtle)] px-5 py-3">
           <button
             onClick={() => onEdit(account)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3.5 text-body font-semibold text-white hover:opacity-90"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--indigo)] px-3.5 text-body font-semibold text-[var(--on-indigo)] hover:opacity-90"
           >
             Edit settings
           </button>

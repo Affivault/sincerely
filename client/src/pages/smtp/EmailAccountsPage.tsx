@@ -133,7 +133,7 @@ function SetupGuide({
                 ) : (
                   <span className={cn(
                     'flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-micro font-bold',
-                    active ? 'bg-[var(--indigo)] text-white' : 'border border-[var(--border-default)] text-[var(--text-tertiary)]',
+                    active ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'border border-[var(--border-default)] text-[var(--text-tertiary)]',
                   )}>{i + 1}</span>
                 )}
                 <span className={cn('text-body font-medium', step.done ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]')}>{step.label}</span>

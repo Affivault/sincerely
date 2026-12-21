@@ -177,7 +177,7 @@ export function BookingLinksPage() {
           {links.map((link) => {
             const Loc = LOCATION_ICON[link.event_type?.location_kind || 'video'] || CalendarIcon;
             const minutes = link.duration_minutes ?? link.event_type?.duration_minutes ?? 30;
-            const colour = link.event_type?.colour || '#6366f1';
+            const colour = link.event_type?.colour || '#2F48B8';
             const address = publicBookingUrl(link.slug).replace(/^https?:\/\//, '');
             const justCopied = copied === link.slug;
             const rate = link.views > 0 ? `${Math.round((link.bookings / link.views) * 100)}%` : '-';

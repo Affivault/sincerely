@@ -253,7 +253,7 @@ export function UpgradeNag() {
                       )}
                     >
                       {popular && (
-                        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 px-2 h-[19px] rounded-full text-micro font-semibold text-white [background:var(--indigo-grad)] shadow-[0_2px_6px_rgba(47,63,156,0.4)]">
+                        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 px-2 h-[19px] rounded-full text-micro font-semibold text-[var(--on-indigo)] [background:var(--indigo-grad)] shadow-[0_2px_6px_rgba(47,63,156,0.4)]">
                           <Zap className="h-2.5 w-2.5" /> MOST POPULAR
                         </span>
                       )}

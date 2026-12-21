@@ -727,7 +727,7 @@ export function CalendarPage() {
                       <div className="flex items-center justify-between mb-1">
                         <span className={cn(
                           'inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-caption font-semibold tabular',
-                          isToday ? 'bg-[var(--indigo)] text-white' : inMonth ? 'text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)]',
+                          isToday ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : inMonth ? 'text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)]',
                         )}>
                           {day.getDate()}
                         </span>

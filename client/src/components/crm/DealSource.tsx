@@ -111,7 +111,7 @@ export function DealSource({ deal }: { deal: any }) {
             <button
               onClick={() => save.mutate(choice || null)}
               disabled={save.isPending}
-              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-[var(--indigo)] text-white text-caption font-semibold disabled:opacity-50"
+              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-caption font-semibold disabled:opacity-50"
             >
               {save.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
               Save

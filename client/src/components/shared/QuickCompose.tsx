@@ -191,7 +191,7 @@ export function QuickCompose({
         <button
           onClick={() => canSend && send.mutate()}
           disabled={!canSend}
-          className="ml-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[var(--indigo)] text-caption font-semibold text-white hover:opacity-90 disabled:opacity-50 transition-opacity"
+          className="ml-auto inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[var(--indigo)] text-caption font-semibold text-[var(--on-indigo)] hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           {send.isPending
             ? <><Loader2 className="h-3 w-3 animate-spin" /> Sending…</>

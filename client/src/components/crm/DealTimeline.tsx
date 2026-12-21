@@ -129,7 +129,7 @@ function AddNote({ dealId, contactId }: { dealId: string; contactId: string | nu
           <button
             type="submit"
             disabled={save.isPending}
-            className="rounded-lg bg-[var(--indigo)] px-2.5 py-1 text-body font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-[var(--indigo)] px-2.5 py-1 text-body font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {save.isPending ? 'Saving…' : 'Save note'}
           </button>
@@ -354,7 +354,7 @@ export function DealTimeline({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-caption font-medium transition-colors',
                   writeTo?.email === r.email
-                    ? 'bg-[var(--indigo)] text-white'
+                    ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
                 )}
               >

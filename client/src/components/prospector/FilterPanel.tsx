@@ -88,7 +88,7 @@ function SectionHeading({ children, hint, tally, section }: {
     <div className="px-4 pt-4 pb-1.5">
       <h3 className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">
         {children}
-        {on > 0 && <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--indigo)] px-1 text-micro font-semibold normal-case tracking-normal text-white tabular" data-section-count>{on}</span>}
+        {on > 0 && <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--indigo)] px-1 text-micro font-semibold normal-case tracking-normal text-[var(--on-indigo)] tabular" data-section-count>{on}</span>}
       </h3>
       {hint && <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">{hint}</p>}
     </div>

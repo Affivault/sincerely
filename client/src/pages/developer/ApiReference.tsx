@@ -198,7 +198,7 @@ function TryIt({ ep, base, apiKey, setApiKey }: { ep: ApiEndpoint; base: string;
         onClick={send}
         disabled={busy || !keyLooksRight || !!missingPath}
         title={!keyLooksRight ? 'Paste an API key first' : missingPath ? `Fill in ${missingPath.name}` : undefined}
-        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:opacity-90 disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-semibold hover:opacity-90 disabled:opacity-50"
       >
         {busy ? <Spinner size="sm" /> : <Play className="h-3.5 w-3.5" />}
         Send {ep.method}

@@ -81,7 +81,7 @@ export function AdminCosts() {
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--bg-hover)', radius: 4 }}
                 formatter={(v: number, name: string) => [fineUsd(v), name === 'icypeas_usd' ? 'Icypeas' : 'AI model']} />
               <Bar dataKey="icypeas_usd" stackId="c" fill="var(--indigo)" isAnimationActive={!reduced} />
-              <Bar dataKey="ai_usd" stackId="c" fill="#A1A1AA" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+              <Bar dataKey="ai_usd" stackId="c" fill="#8E8E88" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
             </BarChart>
           </ChartCard>
           <ChartCard
@@ -94,9 +94,9 @@ export function AdminCosts() {
               <YAxis {...axis} width={48} allowDecimals={false} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--bg-hover)', radius: 4 }}
                 formatter={(v: number, name: string) => [v.toLocaleString(), name === 'worked' ? 'Answered' : 'Failed']} />
-              {data.ai_engine.daily_limit && <ReferenceLine y={data.ai_engine.daily_limit} stroke="#F59E0B" strokeDasharray="4 4" />}
+              {data.ai_engine.daily_limit && <ReferenceLine y={data.ai_engine.daily_limit} stroke="#7A6A3F" strokeDasharray="4 4" />}
               <Bar dataKey="worked" stackId="a" fill="var(--indigo)" isAnimationActive={!reduced} />
-              <Bar dataKey="ai_failed" stackId="a" fill="#EF4444" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+              <Bar dataKey="ai_failed" stackId="a" fill="#9A5748" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
             </BarChart>
           </ChartCard>
         </div>

@@ -173,7 +173,7 @@ export function CreateButton({ toggle, open, compact, triggerProps }: { toggle: 
       aria-expanded={open}
       title="Create"
       className={cn(
-        'flex flex-shrink-0 items-center justify-center rounded-md bg-[var(--indigo)] text-white shadow-[var(--btn-primary-shadow)] transition-colors hover:bg-[var(--indigo-hover)]',
+        'flex flex-shrink-0 items-center justify-center rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] shadow-[var(--btn-primary-shadow)] transition-colors hover:bg-[var(--indigo-hover)]',
         compact ? 'h-7 w-7' : 'h-[30px] w-[30px]',
       )}
     >
@@ -232,7 +232,7 @@ export function AccountMenu({ placement = 'above-left', onShortcuts, trigger }: 
                 <span className="text-caption text-[var(--text-secondary)]">in {daysUntil(usage.currentPeriodEnd)}d</span>
               </div>
             ) : usage.plan === 'free' ? (
-              <button onClick={() => go('/billing')} className="w-full mt-1 h-7 rounded-md text-caption font-semibold text-white bg-[var(--indigo)]">
+              <button onClick={() => go('/billing')} className="w-full mt-1 h-7 rounded-md text-caption font-semibold text-[var(--on-indigo)] bg-[var(--indigo)]">
                 Upgrade plan
               </button>
             ) : null}

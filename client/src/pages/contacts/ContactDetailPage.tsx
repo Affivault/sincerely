@@ -392,7 +392,7 @@ export function ContactDetailPage() {
           </button>
           <button
             onClick={() => setDealModal({ contact_name: fullName || contact.email, contact_email: contact.email, contact_id: contact.id, company: contact.company || null })}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-white text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-medium hover:bg-[var(--indigo-hover)] transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
           >
             New deal
           </button>

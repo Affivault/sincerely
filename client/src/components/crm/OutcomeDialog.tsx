@@ -86,7 +86,7 @@ export function OutcomeDialog({
               className={cn(
                 'rounded-lg px-2.5 py-1.5 text-body font-medium transition-colors',
                 picked === option
-                  ? 'bg-[var(--indigo)] text-white'
+                  ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
             >
@@ -99,7 +99,7 @@ export function OutcomeDialog({
             className={cn(
               'rounded-lg px-2.5 py-1.5 text-body font-medium transition-colors',
               picked === '__other'
-                ? 'bg-[var(--indigo)] text-white'
+                ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                 : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
             )}
           >

@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Sincerely brand logo — the gradient mark + "sincerely" wordmark, shipped as
- * the official SVG lockups in /public.
+ * Sincerely brand logo: the lowercase "sincerely" wordmark in Geist 500,
+ * outlined and shipped as SVG lockups in /public (ink and paper).
  *
  * Theme-aware by default: it shows the dark-ink logo on light surfaces and the
  * white logo on dark surfaces. Selection is driven purely by the `.dark` class
@@ -14,9 +14,10 @@ import type { CSSProperties } from 'react';
  * Sized for the app shell header by default; pass a `className` to override.
  */
 export function SincerelyLogo({ className = '', inverted = false }: { className?: string; inverted?: boolean }) {
-  // Fixed height tuned to the 56px app-shell header; CSS owns `display` so the
-  // theme-aware swap below isn't beaten by an inline value.
-  const dim: CSSProperties = { height: 28, width: 'auto' };
+  // Fixed height tuned to the 56px app-shell header (the wordmark sets at
+  // about 22px); CSS owns `display` so the theme-aware swap below isn't
+  // beaten by an inline value.
+  const dim: CSSProperties = { height: 19, width: 'auto' };
 
   // Fixed dark/coloured panel → always the white wordmark.
   if (inverted) {
@@ -46,9 +47,9 @@ export function SincerelyLogo({ className = '', inverted = false }: { className?
 }
 
 /**
- * Compact mark — just the gradient "S" badge, for favicon / collapsed contexts.
+ * Compact mark: a lowercase s on an ink tile, for favicon / collapsed contexts.
  * Sized by `className` (defaults to h-7 w-7).
  */
 export function SincerelyLogoMark({ className = 'h-7 w-7' }: { className?: string }) {
-  return <img src="/favicon.png" alt="Sincerely" className={className} draggable={false} />;
+  return <img src="/favicon.svg" alt="Sincerely" className={className} draggable={false} />;
 }

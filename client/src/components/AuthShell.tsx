@@ -24,7 +24,7 @@ function BrandLogo({ light = false }: { light?: boolean }) {
       <img
         src={light ? '/logo.svg' : '/logo-dark.svg'}
         alt="Sincerely"
-        style={{ height: 32, width: 'auto', display: 'block' }}
+        style={{ height: 24, width: 'auto', display: 'block' }}
         draggable={false}
       />
     </a>
@@ -45,7 +45,9 @@ export function AuthShell({
       <aside className="md-auth__brand">
         <div className="md-auth__brand-bg" />
         <div className="md-auth__brand-inner">
-          <BrandLogo light />
+          <a className="md-auth__logo" href="/" aria-label="Sincerely" style={{ textDecoration: 'none' }}>
+            <span className="md-auth__wordmark" aria-hidden>sincerely</span>
+          </a>
           {brand}
         </div>
         {brandFooter}

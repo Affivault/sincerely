@@ -136,7 +136,7 @@ function SetupGuide({ summary, onAddMailbox, onEnable }: {
             <li key={i} className={cn('flex gap-3 py-3', i > 0 && 'border-t border-[var(--border-subtle)]')}>
               <span className={cn(
                 'flex h-6 w-6 items-center justify-center rounded-full flex-shrink-0 text-caption font-semibold',
-                s.done ? 'bg-emerald-500 text-white' : active ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]'
+                s.done ? 'bg-emerald-500 text-[var(--on-indigo)]' : active ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)]'
               )}>
                 {s.done ? <CheckCircle2 className="h-4 w-4" /> : i + 1}
               </span>

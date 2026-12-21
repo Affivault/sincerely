@@ -137,7 +137,7 @@ export function TeamPage() {
             <p className="text-body text-[var(--text-secondary)] max-w-sm mb-4">Something went wrong fetching your organisation. Try again.</p>
             <button
               onClick={() => queryClient.invalidateQueries({ queryKey: ['team-org'] })}
-              className="h-8 px-3.5 rounded-lg bg-[var(--indigo)] text-white text-body font-semibold hover:brightness-110 transition-all"
+              className="h-8 px-3.5 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] text-body font-semibold hover:brightness-110 transition-all"
             >
               Retry
             </button>
@@ -176,7 +176,7 @@ export function TeamPage() {
 
       {/* Organisation identity */}
       <div className="panel p-4 mb-4 flex items-center gap-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--indigo)] text-white text-heading font-semibold flex-shrink-0">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--indigo)] text-[var(--on-indigo)] text-heading font-semibold flex-shrink-0">
           {(org?.name || 'W').trim().charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export function TeamPage() {
               <button aria-label="Save organisation name"
                 onClick={() => updateOrgMut.mutate(editOrgName)}
                 disabled={!editOrgName || updateOrgMut.isPending}
-                className="flex items-center justify-center h-8 w-8 rounded-lg bg-[var(--indigo)] text-white hover:opacity-90 disabled:opacity-50 transition"
+                className="flex items-center justify-center h-8 w-8 rounded-lg bg-[var(--indigo)] text-[var(--on-indigo)] hover:opacity-90 disabled:opacity-50 transition"
               >
                 <Check className="h-3.5 w-3.5" />
               </button>

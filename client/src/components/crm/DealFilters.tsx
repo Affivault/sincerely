@@ -183,7 +183,7 @@ export function DealFilters({
                 className={cn(
                   'flex-shrink-0 rounded-lg px-2 py-1 text-caption font-medium transition-colors',
                   on
-                    ? 'bg-[var(--indigo)] text-white'
+                    ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                     : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]',
                 )}
               >

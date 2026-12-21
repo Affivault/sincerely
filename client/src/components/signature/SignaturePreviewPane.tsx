@@ -70,7 +70,7 @@ function EmailFrame({ html, css, title }: { html: string; css: string; title: st
 
 function Avatar({ name }: { name: string }) {
   return (
-    <span aria-hidden className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--indigo)] text-caption font-semibold text-white">
+    <span aria-hidden className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--indigo)] text-caption font-semibold text-[var(--on-indigo)]">
       {(name.trim()[0] || 'S').toUpperCase()}
     </span>
   );

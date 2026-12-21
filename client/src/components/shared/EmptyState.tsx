@@ -28,7 +28,7 @@ export function EmptyState({
       <div className="relative mb-5 flex h-20 w-20 items-center justify-center" aria-hidden>
         <span className="absolute inset-0 rounded-full bg-[var(--indigo-subtle)] opacity-60" />
         <span className="absolute inset-3 rounded-full bg-[var(--indigo-subtle)]" />
-        <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(42,52,140,0.45)]">
+        <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-[var(--brand-grad-from)] to-[var(--brand-grad-to)] text-[var(--on-indigo)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(42,52,140,0.45)]">
           <Icon className="h-5 w-5" strokeWidth={1.9} />
         </span>
       </div>

@@ -214,7 +214,7 @@ export function SignatureStudio({ isOpen, onClose, initialHtml, onSave, fromName
           <button
             type="button"
             onClick={save}
-            className="h-9 rounded-lg bg-[var(--indigo)] px-4 text-strong font-medium text-white hover:opacity-90 disabled:opacity-40"
+            className="h-9 rounded-lg bg-[var(--indigo)] px-4 text-strong font-medium text-[var(--on-indigo)] hover:opacity-90 disabled:opacity-40"
             data-save-signature
           >
             Save

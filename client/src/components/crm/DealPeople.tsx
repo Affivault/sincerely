@@ -130,7 +130,7 @@ function AddParticipant({
             className={cn(
               'min-h-6 rounded-full px-2 py-0.5 text-micro font-medium transition-colors',
               role === r
-                ? 'bg-[var(--indigo)] text-white'
+                ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                 : 'bg-[var(--bg-surface)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
             )}
           >
@@ -273,7 +273,7 @@ function PersonRow({
                   aria-pressed={role === r}
                   className={cn(
                     'min-h-6 rounded-full px-1.5 py-0.5 text-micro font-medium transition-colors',
-                    role === r ? 'bg-[var(--indigo)] text-white' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+                    role === r ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
                   )}
                 >
                   {r}

@@ -204,7 +204,7 @@ export function ExportDialog({ isOpen, onClose, noun, selectedIds, view, viewCou
                 )}
               >
                 <span className={cn('mt-0.5 flex h-4 w-4 items-center justify-center rounded-full border flex-shrink-0',
-                  preset === p.id ? 'border-[var(--indigo)] bg-[var(--indigo)] text-white' : 'border-[var(--border-default)]')}>
+                  preset === p.id ? 'border-[var(--indigo)] bg-[var(--indigo)] text-[var(--on-indigo)]' : 'border-[var(--border-default)]')}>
                   {preset === p.id && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0">

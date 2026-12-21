@@ -1,4 +1,5 @@
 import { cn } from '../../lib/utils';
+import { PERSON_TONE_CLASS, toneFor } from '../../lib/personTone';
 
 interface AvatarProps {
   /** Display name — used for initials + colour seed */
@@ -19,29 +20,6 @@ const sizeMap = {
   xl: 'h-12 w-12 text-heading',
 };
 
-/*
- * Eight stable pigments, each a soft two-step gradient with white initials
- * and a hairline of light on top. The pale discs made every person in a
- * list look the same at a glance; these tell Maud from Tomas before the name
- * is read, and still sit together as one set (no rainbow neons).
- */
-const TONES = [
-  'bg-gradient-to-br from-indigo-400 to-indigo-600 text-white',
-  'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white',
-  'bg-gradient-to-br from-amber-400 to-orange-500 text-white',
-  'bg-gradient-to-br from-violet-400 to-violet-600 text-white',
-  'bg-gradient-to-br from-sky-400 to-sky-600 text-white',
-  'bg-gradient-to-br from-rose-400 to-rose-600 text-white',
-  'bg-gradient-to-br from-teal-400 to-cyan-600 text-white',
-  'bg-gradient-to-br from-slate-400 to-slate-600 text-white',
-];
-
-function hashCode(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-
 function initials(name?: string | null, email?: string | null): string {
   if (name) {
     const parts = name.trim().split(/\s+/);
@@ -53,13 +31,13 @@ function initials(name?: string | null, email?: string | null): string {
 }
 
 export function Avatar({ name, email, size = 'md', className, gradient }: AvatarProps) {
-  const seed = (name || email || '?').toLowerCase();
-  const tone = gradient || TONES[hashCode(seed) % TONES.length];
+  // One of six soft person tones, picked by name so a person keeps theirs.
+  const tone = gradient || PERSON_TONE_CLASS[toneFor(name || email)];
 
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-full font-semibold flex-shrink-0 tracking-[0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_0_0_1px_rgba(16,18,24,0.06)]',
+        'inline-flex items-center justify-center rounded-full font-semibold flex-shrink-0 tracking-[0.01em] shadow-[inset_0_0_0_1px_rgba(11,11,13,0.05)]',
         tone,
         sizeMap[size],
         className

@@ -346,7 +346,7 @@ function ScheduleEditor({ initial, onCancel, onSave, loading }: {
                 aria-pressed={days.includes(d.key)}
                 className={`px-3 py-1.5 rounded-lg text-strong font-medium transition-colors ${
                   days.includes(d.key)
-                    ? 'bg-[var(--indigo)] text-white'
+                    ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                     : 'bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                 }`}
               >

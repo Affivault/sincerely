@@ -145,7 +145,7 @@ export function TimeGrid({
 
   const minutesOf = (e: TimedEvent) => typeById.get(e.event_type_id || '')?.duration_minutes ?? null;
   const colourOf = (e: GridEvent) =>
-    e.colour || typeById.get(e.event_type_id || '')?.colour || '#6366f1';
+    e.colour || typeById.get(e.event_type_id || '')?.colour || '#2F48B8';
 
   /*
    * Open on the working day rather than at midnight. A calendar that starts
@@ -399,7 +399,7 @@ export function TimeGrid({
                 </p>
                 <p className={cn(
                   'mx-auto mt-0.5 flex h-6 w-6 items-center justify-center rounded-full text-strong font-semibold tabular',
-                  isToday ? 'bg-[var(--indigo)] text-white' : 'text-[var(--text-primary)]',
+                  isToday ? 'bg-[var(--indigo)] text-[var(--on-indigo)]' : 'text-[var(--text-primary)]',
                 )}>
                   {day.getDate()}
                 </p>

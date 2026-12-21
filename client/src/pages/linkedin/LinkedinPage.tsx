@@ -456,12 +456,12 @@ export function LinkedinPage() {
 
       <div className={cn('fact-strip grid-cols-1', data.week ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}>
         <Meter label="Invites today" used={data.today.connects} limit={s.daily_connect_limit} tone="var(--indigo)" />
-        <Meter label="Messages today" used={data.today.messages} limit={s.daily_message_limit} tone="#0ea5e9" />
-        <Meter label="Profile visits today" used={data.today.visits} limit={s.daily_visit_limit} tone="#10b981" />
+        <Meter label="Messages today" used={data.today.messages} limit={s.daily_message_limit} tone="#3C5560" />
+        <Meter label="Profile visits today" used={data.today.visits} limit={s.daily_visit_limit} tone="#4F6B5C" />
         {data.week && (
           <Meter
             label="Invites this week" used={data.week.connects}
-            limit={s.weekly_connect_limit ?? LINKEDIN_WEEKLY_CONNECT_DEFAULT} tone="#8b5cf6"
+            limit={s.weekly_connect_limit ?? LINKEDIN_WEEKLY_CONNECT_DEFAULT} tone="#6B3F62"
           />
         )}
       </div>
@@ -471,13 +471,13 @@ export function LinkedinPage() {
       {data.upkeep && (
         <div className="fact-strip grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <Meter label="Replies checked today" used={data.today.inbox_reads ?? 0}
-            limit={s.daily_inbox_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_inbox_limit.default} tone="#0ea5e9" />
+            limit={s.daily_inbox_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_inbox_limit.default} tone="#3C5560" />
           <Meter label="Invites checked today" used={data.today.checks ?? 0}
-            limit={s.daily_check_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_check_limit.default} tone="#10b981" />
+            limit={s.daily_check_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_check_limit.default} tone="#4F6B5C" />
           <Meter label="Invites withdrawn today" used={data.today.withdrawals ?? 0}
-            limit={s.daily_withdraw_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_withdraw_limit.default} tone="#f59e0b" />
+            limit={s.daily_withdraw_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_withdraw_limit.default} tone="#7A6A3F" />
           <Meter label="Profiles enriched today" used={data.today.enrichments ?? 0}
-            limit={s.daily_enrich_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_enrich_limit.default} tone="#8b5cf6" />
+            limit={s.daily_enrich_limit ?? LINKEDIN_UPKEEP_LIMITS.daily_enrich_limit.default} tone="#6B3F62" />
         </div>
       )}
 
@@ -631,7 +631,7 @@ export function LinkedinPage() {
                     className={cn(
                       'h-8 w-11 rounded-lg text-caption font-semibold transition-colors',
                       on
-                        ? 'bg-[var(--indigo)] text-white'
+                        ? 'bg-[var(--indigo)] text-[var(--on-indigo)]'
                         : 'border border-[var(--border-default)] text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)]',
                     )}
                   >
