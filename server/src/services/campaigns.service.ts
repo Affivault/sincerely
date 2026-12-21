@@ -966,12 +966,14 @@ export const campaignsService = {
     // reason it was stopped and any stall recorded before that. Whatever is
     // still wrong will be recorded again on the next failed send.
     //
-    // When a spam-complaint or open-rate guard paused it, the guards also
-    // start counting afresh from now (guard_since, 091): the evidence that
-    // paused it is what the user just dealt with, and judging it again on
-    // that would pause it again on the next tick.
+    // When a guard paused it (bounces, spam complaints or the open rate),
+    // the guards also start counting afresh from now (guard_since, 091): the
+    // evidence that paused it is what the user just dealt with, and judging
+    // it again on that would pause it again on the next tick. The bounce
+    // guard was left out of this, so a bounce-paused campaign sent one or
+    // two emails after every resume and paused again on the next bounce.
     const signal = (campaign as any).paused_signal as string | null | undefined;
-    const freshStart = signal === 'complaint_rate' || signal === 'open_collapse'
+    const freshStart = signal === 'bounce_rate' || signal === 'complaint_rate' || signal === 'open_collapse'
       ? { guard_since: new Date().toISOString() } : {};
     let { data, error } = await supabaseAdmin
       .from('campaigns')
