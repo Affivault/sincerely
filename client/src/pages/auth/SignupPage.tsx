@@ -26,10 +26,14 @@ export function SignupPage() {
   const { data: platform } = useQuery(platformQuery);
   const mode = platform?.signups ?? 'open';
 
-  // Supabase reports a sign-up the database turned away as a bare database error.
-  const signupError = (message: string) => (/SIGNUPS_CLOSED|Database error saving new user/i.test(message)
-    ? (mode === 'invite' ? 'Sign-ups are by invitation right now, and this address is not on the list.' : 'Sign-ups are closed right now.')
-    : message);
+  const signupError = (message: string) => {
+    if (/SIGNUPS_CLOSED|Database error saving new user/i.test(message)) {
+      if (mode === 'invite') return 'Sign-ups are by invitation. Use the email address on your invitation.';
+      if (mode === 'closed' || /SIGNUPS_CLOSED/i.test(message)) return 'Sign-ups are closed right now.';
+      return 'We couldn’t save your account. Try again in a few minutes or contact hello@usesincerely.com.';
+    }
+    return message;
+  };
 
   useEffect(() => {
     if (!seconds) return;
@@ -82,7 +86,7 @@ export function SignupPage() {
   const steps = [
     { n: '1', t: 'Connect your mailbox', d: 'Google, Microsoft or any SMTP server' },
     { n: '2', t: 'Add your contacts', d: 'Upload a CSV - the columns are matched for you' },
-    { n: '3', t: 'Launch, then read the replies', d: 'Relay sorts each one by what the person wants' },
+    { n: '3', t: 'Launch your campaign', d: 'Review your sequence and schedule your first email' },
   ];
 
   const brand = (

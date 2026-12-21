@@ -63,7 +63,7 @@ const FEATURES = [
 
 const FAQS = [
   { q: 'Do I need my own email accounts?', a: 'Yes — Sincerely sends through inboxes you connect (Google Workspace, Outlook, or any SMTP provider). That keeps your sending reputation yours, and lets you scale by adding inboxes.' },
-  { q: 'How does the free plan work?', a: 'The free plan includes 1 connected inbox and 100 emails a month, forever — no card required. Paid plans start a 10-day free trial when you subscribe.' },
+  { q: 'How does the free plan work?', a: 'The free plan includes 1 connected inbox and 100 emails a month, forever — no card required. First time Starter and Growth subscribers get a 10-day trial with a payment method. Cancel before it ends to avoid a charge.' },
   { q: 'What exactly does Relay do?', a: 'Relay reads incoming replies, classifies the intent (interested, objection, meeting request, out-of-office, unsubscribe, bounce) and drafts a contextual reply. You approve or edit before anything sends — high-confidence unsubscribes and bounces are handled automatically.' },
   { q: 'Will this hurt my domain reputation?', a: 'The opposite is the goal: per-inbox daily caps, warm-up mode for new accounts, live health scores, automatic bounce handling, and a suppression list all exist to protect deliverability.' },
   { q: 'Can I cancel anytime?', a: 'Yes. Manage or cancel from the billing page in two clicks — your plan stays active until the end of the period you paid for.' },
@@ -74,7 +74,7 @@ function PlanCard({ id, hot }: { id: PlanId; hot?: boolean }) {
   const custom = p.priceMonthly === null;
   return (
     <div className={`ld-plan ${hot ? 'ld-plan--hot' : ''}`}>
-      {hot && <span className="ld-plan__flag">MOST POPULAR</span>}
+      {hot && <span className="ld-plan__flag">RECOMMENDED</span>}
       <h3>{p.name}</h3>
       <div className="ld-plan__price">
         {custom ? <b>Custom</b> : <><b>${p.priceMonthly}</b><span>/month</span></>}
@@ -85,12 +85,12 @@ function PlanCard({ id, hot }: { id: PlanId; hot?: boolean }) {
       <ul>
         <li><Check size={14} strokeWidth={2.4} /> {p.maxInboxes < 0 ? 'Unlimited' : p.maxInboxes} sending inbox{p.maxInboxes === 1 ? '' : 'es'}</li>
         <li><Check size={14} strokeWidth={2.4} /> {p.emailsPerMonth < 0 ? 'Unlimited' : p.emailsPerMonth.toLocaleString()} emails / month</li>
-        <li className={p.features.sara ? '' : 'is-off'}><Check size={14} strokeWidth={2.4} /> Relay autonomous replies</li>
+        <li className={p.features.sara ? '' : 'is-off'}><Check size={14} strokeWidth={2.4} /> Relay reply drafts for approval</li>
         <li className={p.features.abTesting ? '' : 'is-off'}><Check size={14} strokeWidth={2.4} /> A/B subject &amp; body testing</li>
         <li><Check size={14} strokeWidth={2.4} /> Unified inbox &amp; analytics</li>
       </ul>
-      <Link className={`ld-btn ${hot ? 'ld-btn--accent' : 'ld-btn--ghost'}`} to="/signup?entry=pricing" style={{ width: '100%' }}>
-        {custom ? 'Contact sales' : 'Start 10-day trial'}
+      <Link className={`ld-btn ${hot ? 'ld-btn--accent' : 'ld-btn--ghost'}`} to={custom ? "mailto:hello@usesincerely.com?subject=Sincerely%20Scale%20plan" : "/signup?entry=pricing"} style={{ width: '100%' }}>
+        {custom ? 'Contact sales' : 'Create free account'}
       </Link>
     </div>
   );
@@ -175,7 +175,7 @@ export function LandingPage() {
             <div className="ld-step">
               <div className="ld-step__n">03</div>
               <h3>Launch. Relay takes the replies.</h3>
-              <p>Sequences send on your schedule. When replies land, Relay reads them, tags the intent, and drafts the answer — you approve, it sends, the meeting books.</p>
+              <p>Sequences send on your schedule. When replies land, Relay reads them, tags the intent, and drafts the answer — you approve the reply and your prospect can book a time.</p>
             </div>
           </div>
         </div>
@@ -232,11 +232,10 @@ export function LandingPage() {
           <div className="ld-split">
             <div className="ld-split__copy">
               <div className="ld-kicker">Relay — the Sincerely reply agent</div>
-              <h3>Every reply read, tagged, and drafted — before you open the tab.</h3>
+              <h3>Review the next reply with Relay on Growth.</h3>
               <p>
                 Interested? The draft is waiting. Objection? Countered, pending your
-                approval. Unsubscribe or bounce? Already suppressed, sequence already
-                stopped. Your reply desk shrinks to a single button: <strong>send</strong>.
+                approval. You can enable automatic handling for high confidence opt outs and bounces. Your reply desk shrinks to a single button: <strong>send</strong>.
               </p>
               <ul className="ld-checks">
                 <li><Check size={14} strokeWidth={2.4} /> Intent detection: interested, objection, meeting, OOO, unsubscribe</li>
@@ -276,7 +275,7 @@ export function LandingPage() {
         <div className="ld-wrap">
           <div className="ld-kicker">Pricing</div>
           <h2 className="ld-h2">Priced like a tool.<br />Works like a <em>team</em>.</h2>
-          <p className="ld-lede">Start free, no card. Every paid plan begins with a 10-day trial, and cancelling is two clicks on the billing page — we earn the renewal or we don't.</p>
+          <p className="ld-lede">Start free without a card. A first Starter or Growth subscription includes a 10-day trial with a payment method. Cancel before it ends to avoid a charge.</p>
           <div className="ld-plans">
             <PlanCard id="starter" />
             <PlanCard id="growth" hot />
@@ -305,7 +304,7 @@ export function LandingPage() {
       <section className="ld-cta">
         <div className="ld-wrap">
           <h2>Your next customer already<br />opened the email. <em>Answer them.</em></h2>
-          <p>Connect an inbox, load your list, launch before lunch. Relay covers the replies from day one.</p>
+          <p>Connect an inbox, load your list, launch before lunch. Upgrade to Growth for Relay drafts.</p>
           <div className="ld-cta__row">
             <Link className="ld-btn ld-btn--ghost ld-btn--lg" to="/signup?entry=footer">Get started free</Link>
             <Link className="ld-btn ld-btn--accent ld-btn--lg" to="/login">Sign in <ArrowRight size={15} strokeWidth={2.2} /></Link>

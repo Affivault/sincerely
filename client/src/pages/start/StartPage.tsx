@@ -108,20 +108,23 @@ export function StartPage() {
     <>
       <PageHeader
         icon={Rocket}
-        title={current ? 'Get your first campaign out' : 'You are live'}
+        title={current ? 'Set up your first campaign' : 'Campaign launched'}
         description={current
-          ? 'Five steps, in the order they depend on each other. Most take a minute, and none needs doing twice.'
-          : 'Your first campaign is sending. Replies land in your inbox, and Relay sorts them as they arrive.'}
+          ? 'Start with your mailbox. You can return here to finish the remaining steps.'
+          : 'Check the campaign schedule and activity for the first recorded send.'}
         meta={<span className="tabular">{count} of 5 done</span>}
         contentClassName="max-w-3xl"
       />
       <div className="max-w-3xl space-y-3" data-start>
+        <p className="text-body text-[var(--text-secondary)]">
+          You can start with one inbox on Free. <Link className="underline" to="/billing">Compare plans and usage</Link>
+        </p>
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
           <div className="h-full rounded-full bg-[var(--indigo)] transition-[width] duration-500" style={{ width: `${(count / 5) * 100}%` }} />
         </div>
 
         {step('mailbox', 1, 'Connect the mailbox you send from',
-          ready.length ? `${ready.map((a) => a.email_address).join(', ')}` : 'Tested before it is saved - two minutes.',
+          ready.length ? `${ready.map((a) => a.email_address).join(', ')}` : 'Test sending and receiving before launch.',
           Mail, <MailboxStep mailboxes={mailboxes} />)}
 
         {step('domain', 2, 'Prove the mail is really from you',
@@ -133,12 +136,12 @@ export function StartPage() {
           chosen ? `${chosen.name} - ${(chosen.contact_count || 0).toLocaleString()} people` : 'Drop a CSV - the columns are worked out for you.',
           Users, <LeadsStep lists={lists as any[]} chosenId={chosen?.id ?? null} onChoose={(id) => { setListId(id); writeList(id); setOpen(null); }} />)}
 
-        {step('sequence', 4, 'Let Relay write the emails',
+        {step('sequence', 4, 'Write your first sequence',
           done.sequence ? 'Written.' : 'A short sequence from what you sell and who they are - yours to edit.',
           Sparkles, <SequenceStep listId={chosen?.id ?? null} />)}
 
         {step('launch', 5, 'Check and launch',
-          done.launch ? 'Your first campaign is out.' : 'The launch check fixes what it can in place.',
+          done.launch ? 'Launched. Check activity for sends.' : 'The launch check fixes what it can in place.',
           Send, <LaunchStep launched={done.launch} />)}
       </div>
     </>
@@ -196,7 +199,7 @@ function MailboxStep({ mailboxes }: { mailboxes: SmtpAccount[] }) {
             <li key={a.id} className="flex items-center gap-2 text-body">
               <span className={cn('h-2 w-2 rounded-full', a.is_verified ? 'bg-emerald-500' : 'bg-amber-500')} />
               <span className="text-[var(--text-primary)]">{a.email_address}</span>
-              <span className="text-caption text-[var(--text-tertiary)]">{a.is_verified ? 'ready to send' : 'not passing its test yet'}</span>
+              <span className="text-caption text-[var(--text-tertiary)]">{a.is_verified ? 'ready to send' : <Link className="underline" to="/email-accounts">Review settings and test again</Link>}</span>
             </li>
           ))}
         </ul>
@@ -500,7 +503,7 @@ function LaunchStep({ launched }: { launched: boolean }) {
     return (
       <div className="space-y-3" data-start-done>
         <p className="text-body text-[var(--text-secondary)]">
-          It is sending on its schedule. Replies arrive in your inbox with Relay's read of each one; interested replies become deals on their own; and the autopilot rests any mailbox that starts bouncing.
+          Launch accepted. A paused campaign or a future send window can delay the first email. Open the campaign to check its schedule and activity.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link to="/inbox" className="btn-primary inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-body font-semibold">
@@ -515,7 +518,7 @@ function LaunchStep({ launched }: { launched: boolean }) {
   }
   return (
     <p className="text-body text-[var(--text-secondary)]">
-      In the builder, press Launch. It checks your mailboxes, DNS and capacity first and fixes what it can right there - anything it cannot fix, it explains. Come back here any time to see where you are.
+      <Link to="/campaigns" className="underline">Open your campaigns</Link> and choose the draft. In the builder, press Launch. It checks your mailboxes, DNS and capacity first and fixes what it can right there - anything it cannot fix, it explains. Come back here any time to see where you are.
     </p>
   );
 }

@@ -1,3 +1,4 @@
+import { milestone } from '../services/activation.service.js';
 import { withAutoSignature, campaignSignatureUse } from '@lemlist/shared';
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.middleware.js';
@@ -139,11 +140,16 @@ export const campaignsController = {
 
   async launch(req: AuthRequest, res: Response, next: NextFunction) {
     try {
+      void milestone(req.userId!, 'launch_attempt');
       const campaign = await campaignsService.launch(req.userId!, req.params.id, {
         acknowledgeWarnings: req.body?.acknowledge_warnings === true,
       });
+      void milestone(req.userId!, 'launched');
       res.json(campaign);
-    } catch (err) { next(err); }
+    } catch (err) {
+      void milestone(req.userId!, 'launch_failed');
+      next(err);
+    }
   },
 
   /** Whether this running campaign is actually running. */

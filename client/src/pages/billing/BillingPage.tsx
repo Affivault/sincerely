@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -67,29 +68,32 @@ export function BillingPage() {
     queryFn: billingApi.usage,
   });
 
-  // Toast + refresh plan on return from Stripe Checkout (so the nag clears once paid).
+  const [result, setResult] = useState<'checking' | 'pending' | 'confirmed' | 'cancelled' | null>(null);
+  const refreshPlan = async () => {
+    setResult('checking');
+    try {
+      const fresh = await billingApi.refresh();
+      await queryClient.cancelQueries({ queryKey: ['billing', 'usage'] });
+      queryClient.setQueryData(['billing', 'usage'], fresh);
+      setResult(['starter', 'growth'].includes(fresh.plan) &&
+        ['active', 'trialing'].includes(fresh.status) ? 'confirmed' : 'pending');
+    } catch {
+      setResult('pending');
+    }
+  };
+
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get('status');
-    if (status === 'success') {
-      toast.success('Subscription started — welcome aboard!');
-      // Webhooks are the source of truth, but re-sync straight from Stripe so
-      // the new plan shows even if the webhook is delayed or misconfigured.
-      billingApi.refresh().catch(() => {}).finally(() => {
-        queryClient.invalidateQueries({ queryKey: ['billing', 'usage'] });
-      });
-    } else if (status === 'changed') {
-      toast.success('Plan updated!');
-      queryClient.invalidateQueries({ queryKey: ['billing', 'usage'] });
-    } else if (status === 'cancel') {
-      toast('Checkout canceled.', { icon: '↩️' });
-    }
-    if (status) window.history.replaceState({}, '', '/billing');
-  }, [queryClient]);
+    if (!status || !['success', 'changed', 'cancel'].includes(status)) return;
+    window.history.replaceState(window.history.state, '', '/billing');
+    if (status === 'cancel') setResult('cancelled');
+    else void refreshPlan();
+  }, []);
 
   const onUpgrade = async (planId: PlanId) => {
-    if (busy) return;
+    if (busy || result === 'checking' || result === 'pending') return;
     if (planId === 'scale') {
-      window.location.href = 'mailto:info@affivault.com?subject=Sincerely%20Scale%20plan';
+      window.location.href = 'mailto:hello@usesincerely.com?subject=Sincerely%20Scale%20plan';
       return;
     }
     if (planId !== 'starter' && planId !== 'growth') return;
@@ -143,6 +147,14 @@ export function BillingPage() {
           )
         }
       />
+
+      {result && <div role="status" className="mb-5 rounded-lg border border-[var(--border-default)] p-4">
+        {result === 'checking' && 'Checking your plan with Stripe…'}
+        {result === 'pending' && <>Your subscription hasn’t been confirmed yet. Please don’t pay again. <button className="underline" onClick={refreshPlan}>Check again</button> · <a className="underline" href="mailto:hello@usesincerely.com?subject=Billing">Contact support</a></>}
+        {result === 'confirmed' && <>Your {usage?.planName} {isTrialing ? 'trial' : 'plan'} is active. </>}
+        {result === 'cancelled' && 'Checkout cancelled. You can continue with your current plan. '}
+        {['confirmed', 'cancelled'].includes(result) && <Link className="underline" to="/start">Continue guided setup</Link>}
+      </div>}
 
       {/* Current plan summary */}
       {/* The plan is the hero: a brand-tinted card with the plan mark. */}
@@ -208,12 +220,15 @@ export function BillingPage() {
               )}
             >
               {i}
-              {i === 'annual' && <span className="text-[var(--indigo-text)] font-semibold"> · save 2mo</span>}
             </button>
           ))}
         </div>
       </div>
 
+      <p className="text-body text-[var(--text-secondary)]">
+        First time Starter and Growth subscribers get a 10-day trial. A payment method is required.
+        Cancel before the trial ends to avoid a charge. Subscriptions renew automatically.
+      </p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {DISPLAY_PLANS.map((id) => {
           const plan = PLANS[id];
@@ -232,7 +247,7 @@ export function BillingPage() {
             >
               {featured && !isCurrent && (
                 <span className="absolute -top-2.5 left-5 text-caption font-medium px-2 py-0.5 rounded-full bg-[var(--indigo)] text-white shadow-sm">
-                  Most popular
+                  Recommended
                 </span>
               )}
 
@@ -279,12 +294,12 @@ export function BillingPage() {
                 <PlanLine>{fmtLimit(plan.maxInboxes)} sending inbox{plan.maxInboxes === 1 ? '' : 'es'}</PlanLine>
                 <PlanLine>{fmtLimit(plan.emailsPerMonth)} emails / month</PlanLine>
                 <PlanLine>{id === 'scale' ? 'Credits sized to your volume' : `${plan.prospectCredits.toLocaleString()} credits / month`}</PlanLine>
-                <PlanLine muted={!plan.features.sara}>Relay autonomous replies</PlanLine>
+                <PlanLine muted={!plan.features.sara}>Relay reply drafts for approval</PlanLine>
                 <PlanLine muted={!plan.features.abTesting}>A/B subject &amp; body testing</PlanLine>
               </ul>
 
               <button
-                disabled={isCurrent || busy === id}
+                disabled={result === 'checking' || result === 'pending' || isCurrent || !!busy}
                 onClick={() => onUpgrade(id)}
                 className={cn(
                   'mt-auto h-10 rounded-lg text-strong font-semibold transition-colors',

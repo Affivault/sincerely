@@ -96,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: {
         data: { signup_entry: signupEntry() },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: window.location.origin + '/start',
       },
     });
     return { error: error ? new Error(error.message) : null };
@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin + '/start' },
     });
     return { error: error ? new Error(error.message) : null };
   };

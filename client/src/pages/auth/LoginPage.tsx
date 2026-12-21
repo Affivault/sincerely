@@ -24,7 +24,7 @@ export function LoginPage() {
         toast.error(SUSPENDED, { duration: 8000 });
       }
     } catch { /* storage blocked */ }
-    if (takeSignupRefusal()) toast.error('Sign-ups are closed or by invitation right now, so no new account was made.', { duration: 8000 });
+    if (takeSignupRefusal()) toast.error('We couldn’t create your account. Check your invitation if you have one, or try again later.', { duration: 8000 });
     // A Google or Microsoft sign-in that came back with an error.
     const oauth = takeOAuthError();
     if (oauth) toast.error(oauth, { duration: 8000 });

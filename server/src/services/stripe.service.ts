@@ -1,3 +1,4 @@
+import { milestone } from '../services/activation.service.js';
 import Stripe from 'stripe';
 import { env } from '../config/env.js';
 import { supabaseAdmin } from '../config/supabase.js';
@@ -474,6 +475,11 @@ export const stripeService = {
         if (session.subscription) {
           const sub = await s.subscriptions.retrieve(session.subscription as string);
           await this.syncSubscription(sub, event.created);
+          if (session.mode === 'subscription' && session.client_reference_id &&
+              session.client_reference_id === sub.metadata?.user_id &&
+              (sub.status === 'active' || sub.status === 'trialing')) {
+            await milestone(session.client_reference_id, 'checkout_completed');
+          }
         } else if (session.mode === 'payment' && session.metadata?.kind === 'prospect_credits' && session.payment_status === 'paid') {
           await this.grantCreditPack(session);
         }

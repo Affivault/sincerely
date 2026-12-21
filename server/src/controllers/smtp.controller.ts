@@ -1,3 +1,4 @@
+import { milestone } from '../services/activation.service.js';
 import { withAutoSignature, campaignSignatureUse } from '@lemlist/shared';
 import { Response, NextFunction } from 'express';
 import dns from 'dns';
@@ -50,9 +51,14 @@ export const smtpController = {
       // ?verify=1: test first, save only if it works, and save it verified.
       const verify = req.query.verify === '1' || req.body?.verify === true;
       const { verify: _v, ...body } = req.body || {};
+      if (verify) void milestone(req.userId!, 'inbox_attempt');
       const account = await smtpService.create(req.userId!, body, { verify });
+      if (verify && account.is_verified && account.is_active) void milestone(req.userId!, 'inbox_verified');
       res.status(201).json(account);
-    } catch (err) { next(err); }
+    } catch (err) {
+      if (req.query.verify === '1' || req.body?.verify === true) void milestone(req.userId!, 'inbox_failed');
+      next(err);
+    }
   },
 
   async update(req: AuthRequest, res: Response, next: NextFunction) {

@@ -1,3 +1,4 @@
+import { milestone } from '../services/activation.service.js';
 import { Request, Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.middleware.js';
 import { billingService } from '../services/billing.service.js';
@@ -34,8 +35,10 @@ export const billingController = {
       }
       const billingInterval = interval === 'annual' ? 'annual' : 'monthly';
       const url = await stripeService.createCheckoutSession(req.userId!, req.userEmail, plan, billingInterval);
+      if (url.startsWith('https://checkout.stripe.com/')) void milestone(req.userId!, 'checkout_started');
       res.json({ url });
     } catch (err) {
+      void milestone(req.userId!, 'checkout_failed');
       next(err);
     }
   },
