@@ -56,6 +56,7 @@ import type { CampaignStep } from '@lemlist/shared';
 import { SEND_LIGHTS, LIGHT_LABEL, normalizeSendLights, type SendLight } from '@lemlist/shared';
 import { SendLightsPicker } from '../../components/campaigns/SendLightsPicker';
 import { LightDot } from '../../components/contacts/EmailLights';
+import { resumeConfirmFor } from './resumeConfirm';
 
 /** The campaign's traffic lights, with an edit that saves straight away. */
 function CampaignLightsCard({ campaignId, lights }: { campaignId: string; lights: unknown }) {
@@ -136,7 +137,7 @@ const PAUSE_TITLE: Record<string, string> = {
   open_collapse: 'Sending stopped: opens have collapsed',
 };
 const PAUSE_ADVICE: Record<string, string> = {
-  bounce_rate: 'Clean the list - remove or re-verify the addresses that bounced - before you resume.',
+  bounce_rate: 'Clean the list before you resume: remove addresses that were never verified, or send to green (verified) leads only. The guard counts afresh from when you resume.',
   complaint_rate: 'Look at who it is going to and what it says: people who did not expect to hear from you, or a first line that reads as a pitch, are what get reported. The guard counts afresh from when you resume.',
   open_collapse: 'Run an inbox placement test or check the mailboxes it sends from before you resume - a sudden fall in opens usually means the spam folder. The guard counts afresh from when you resume.',
 };
@@ -460,7 +461,11 @@ export function CampaignDetailPage() {
             </button>
           )}
           {campaign.status === 'paused' && (
-            <button onClick={() => resumeMutation.mutate()} disabled={resumeMutation.isPending} className="btn-primary disabled:opacity-50 disabled:pointer-events-none">
+            <button onClick={() => {
+              const ask = resumeConfirmFor(campaign);
+              if (ask) confirm(ask, () => resumeMutation.mutate());
+              else resumeMutation.mutate();
+            }} disabled={resumeMutation.isPending} className="btn-primary disabled:opacity-50 disabled:pointer-events-none">
               Resume
             </button>
           )}

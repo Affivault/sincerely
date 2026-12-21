@@ -98,14 +98,34 @@ export function invalidateGuardSettings(userId: string): void {
 export async function assessCampaign(userId: string, campaignId: string): Promise<BounceVerdict> {
   const { thresholdPercent } = await guardSettings(userId);
 
-  const [{ count: sentCount }, { count: bouncedCount }] = await Promise.all([
-    supabaseAdmin.from('campaign_activities')
+  /*
+   * Count from guard_since when it is set (091), like the complaint and
+   * open-rate guards. It is stamped when the user resumes a campaign this
+   * guard paused.
+   *
+   * It used to count the campaign's whole life. Once a campaign had tripped
+   * (10 of 39 bounced), every resume sent one or two emails and the next
+   * bounce paused it again: the old bounces never leave the history, so
+   * cleaning the list could not bring the rate back down. Counting afresh
+   * also brings back the 20-send floor, so the guard judges the list as it
+   * is now and still stops it if it keeps bouncing.
+   */
+  let since: string | null = null;
+  try {
+    const { data } = await supabaseAdmin.from('campaigns').select('*').eq('id', campaignId).maybeSingle();
+    since = (data as any)?.guard_since || null;
+  } catch {
+    // No campaign row or no column: judge the whole history, as before.
+  }
+  const count = (type: string) => {
+    let q = supabaseAdmin.from('campaign_activities')
       .select('*', { count: 'exact', head: true })
-      .eq('campaign_id', campaignId).eq('activity_type', 'sent'),
-    supabaseAdmin.from('campaign_activities')
-      .select('*', { count: 'exact', head: true })
-      .eq('campaign_id', campaignId).eq('activity_type', 'bounced'),
-  ]);
+      .eq('campaign_id', campaignId).eq('activity_type', type);
+    if (since) q = q.gte('occurred_at', since);
+    return q;
+  };
+
+  const [{ count: sentCount }, { count: bouncedCount }] = await Promise.all([count('sent'), count('bounced')]);
 
   const sent = sentCount || 0;
   const bounced = bouncedCount || 0;

@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { useConfirm } from '../../components/ui/ConfirmDialog';
+import { resumeConfirmFor } from './resumeConfirm';
 import { usePendingRemoval } from '../../components/ui/UndoBar';
 import { useLaunchPreflight } from '../../components/campaigns/LaunchPreflight';
 import { EmptyState } from '../../components/shared/EmptyState';
@@ -153,6 +154,7 @@ export function CampaignsListPage() {
   // campaign, which made it the most dangerous one. It goes through the
   // same preflight as every other launch now.
   const preflight = useLaunchPreflight();
+  const confirmResume = useConfirm();
   const pauseMut   = useMutation({ mutationFn: campaignsApi.pause,  onSuccess: () => { qc.invalidateQueries({ queryKey: ['campaigns'] }); toast.success('Paused'); }, onError: (e: any) => toast.error(e.response?.data?.error || 'Failed to pause') });
   const resumeMut  = useMutation({ mutationFn: campaignsApi.resume, onSuccess: () => { qc.invalidateQueries({ queryKey: ['campaigns'] }); toast.success('Resumed'); }, onError: (e: any) => toast.error(e.response?.data?.error || 'Failed to resume') });
   // Deletes wait behind the undo bar; the row leaves at once. Errors come
@@ -589,7 +591,11 @@ export function CampaignsListPage() {
                             onOpen={() => navigate(`/campaigns/${campaign.id}`)}
                             onLaunch={() => preflight.launch(campaign.id, campaign.name)}
                             onPause={()  => pauseMut.mutate(campaign.id)}
-                            onResume={() => resumeMut.mutate(campaign.id)}
+                            onResume={() => {
+                              const ask = resumeConfirmFor(campaign);
+                              if (ask) confirmResume(ask, () => resumeMut.mutate(campaign.id));
+                              else resumeMut.mutate(campaign.id);
+                            }}
                             launchBusy={preflight.isLaunching(campaign.id)}
                             pauseBusy={pauseMut.isPending && pauseMut.variables === campaign.id}
                             resumeBusy={resumeMut.isPending && resumeMut.variables === campaign.id}
@@ -988,7 +994,7 @@ function CampaignRow({ campaign, revenue, expanded, onToggleSnapshot, onOpen, on
           <button onClick={onPause} disabled={pauseBusy} title={campaign.status === 'scheduled' ? 'Hold — do not start yet' : 'Pause'} aria-label={campaign.status === 'scheduled' ? `Hold ${campaign.name}` : `Pause ${campaign.name}`} className="icon-btn h-6 w-6 shrink-0 disabled:opacity-50 disabled:pointer-events-none"><Pause className="h-3.5 w-3.5" /></button>
         )}
         {campaign.status === 'paused' && (
-          <button onClick={onResume} disabled={resumeBusy} title="Resume" aria-label={`Resume ${campaign.name}`} className="icon-btn h-6 w-6 shrink-0 !text-[var(--indigo-text)] hover:!bg-[var(--indigo-subtle)] disabled:opacity-50 disabled:pointer-events-none"><Play className="h-3.5 w-3.5" /></button>
+          <button onClick={onResume} disabled={resumeBusy} title={campaign.paused_reason ? `Resume. ${campaign.paused_reason}` : 'Resume'} aria-label={`Resume ${campaign.name}`} className="icon-btn h-6 w-6 shrink-0 !text-[var(--indigo-text)] hover:!bg-[var(--indigo-subtle)] disabled:opacity-50 disabled:pointer-events-none"><Play className="h-3.5 w-3.5" /></button>
         )}
         <button onClick={onEdit} title="Edit" aria-label={`Edit ${campaign.name}`} className="icon-btn h-6 w-6 shrink-0"><Pencil className="h-3.5 w-3.5" /></button>
         <button onClick={(e) => { e.stopPropagation(); onContextMenu(e); }} title="More" aria-label={`More actions for ${campaign.name}`} aria-haspopup="true" aria-expanded={!!menuOpen} aria-controls={menuOpen ? menuId : undefined} className="icon-btn h-6 w-6 shrink-0"><MoreVertical className="h-3.5 w-3.5" /></button>
