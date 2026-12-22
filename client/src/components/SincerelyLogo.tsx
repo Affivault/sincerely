@@ -13,11 +13,12 @@ import type { CSSProperties } from 'react';
  *
  * Sized for the app shell header by default; pass a `className` to override.
  */
-export function SincerelyLogo({ className = '', inverted = false }: { className?: string; inverted?: boolean }) {
+export function SincerelyLogo({ className = '', inverted = false, size = 'md' }: { className?: string; inverted?: boolean; size?: 'sm' | 'md' }) {
   // Fixed height tuned to the 56px app-shell header (the wordmark sets at
   // about 22px); CSS owns `display` so the theme-aware swap below isn't
   // beaten by an inline value.
-  const dim: CSSProperties = { height: 19, width: 'auto' };
+  // sm fits the collapsed sidebar rail, which keeps the whole wordmark.
+  const dim: CSSProperties = { height: size === 'sm' ? 14 : 19, width: 'auto' };
 
   // Fixed dark/coloured panel → always the white wordmark.
   if (inverted) {

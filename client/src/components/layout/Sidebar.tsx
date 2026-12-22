@@ -16,7 +16,7 @@ import { listsApi } from '../../api/contacts.api';
 import { useIsOwner } from '../../hooks/useIsOwner';
 import { SECTIONS, SETTINGS_ICON, locate, isSettingsPath } from '../../lib/sections';
 import { useCommandPalette } from '../../context/CommandPaletteContext';
-import { SincerelyLogo, SincerelyLogoMark } from '../SincerelyLogo';
+import { SincerelyLogo } from '../SincerelyLogo';
 import { AccountMenu, CreateButton, CreateMenu } from './ShellMenus';
 import { HEADER_H } from './Header';
 
@@ -66,7 +66,7 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
       )}
       {badge != null && badge > 0 && (
         collapsed ? (
-          <span className="absolute -top-1 -right-1 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[var(--indigo)] text-[var(--on-indigo)] text-micro font-bold px-0.5 leading-none ring-2 ring-[var(--bg-app)]">
+          <span className="absolute -top-1.5 left-[22px] flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--pen)] text-[var(--bg-surface)] text-micro font-semibold px-1 leading-none tabular-nums ring-2 ring-[var(--bg-app)]">
             {badge > 99 ? '99+' : badge}
           </span>
         ) : (
@@ -235,7 +235,7 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       aria-label="Sidebar"
       className={cn(
         'fixed bottom-0 left-0 z-40 flex flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-app)] transition-[width,transform,visibility] duration-200 ease-out',
-        narrow ? 'w-[264px] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[240px]',
+        narrow ? 'w-[264px] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[88px]' : 'w-[240px]',
         // Invisible as well as off-screen, so a closed drawer's links are out of the Tab order.
         narrow && !drawerOpen && 'invisible -translate-x-full shadow-none',
       )}
@@ -245,23 +245,22 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
           one column of chrome that is left. */}
       {!narrow && (
         <div className={cn('flex-shrink-0 pt-3', collapsed ? 'px-2.5' : 'px-3')}>
+          {/* The wordmark never collapses: only the labels below it do. */}
           <div className={cn('flex items-center h-8', collapsed ? 'justify-center' : 'justify-between pl-1.5')}>
-            {collapsed ? (
-              <button onClick={toggle} type="button" aria-label="Expand sidebar" aria-expanded={false} aria-controls={SIDEBAR_ID} title="Expand sidebar" className="group relative flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]">
-                <SincerelyLogoMark className="h-6 w-6 group-hover:opacity-0 transition-opacity" />
-                <PanelLeftOpen aria-hidden className="absolute h-4 w-4 text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity" />
+            <SincerelyLogo size={collapsed ? 'sm' : 'md'} />
+            {!collapsed && (
+              <button onClick={toggle} type="button" aria-label="Collapse sidebar" aria-expanded aria-controls={SIDEBAR_ID} title="Collapse sidebar" className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
+                <PanelLeftClose aria-hidden className="h-4 w-4" />
               </button>
-            ) : (
-              <>
-                <SincerelyLogo />
-                <button onClick={toggle} type="button" aria-label="Collapse sidebar" aria-expanded aria-controls={SIDEBAR_ID} title="Collapse sidebar" className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
-                  <PanelLeftClose aria-hidden className="h-4 w-4" />
-                </button>
-              </>
             )}
           </div>
 
           <div className={cn('mt-3 flex gap-1.5', collapsed && 'flex-col items-center')}>
+            {collapsed && (
+              <button onClick={toggle} type="button" aria-label="Expand sidebar" aria-expanded={false} aria-controls={SIDEBAR_ID} title="Expand sidebar" className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
+                <PanelLeftOpen aria-hidden className="h-4 w-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={openPalette}
