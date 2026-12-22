@@ -214,7 +214,12 @@ function stripHtml(str: string): string {
 function msgSnippet(msg: Message): string {
   // Their words: no quoted history, no wall of tracking links. Empty string
   // (not a placeholder) so rows can simply omit the line.
-  return stripHtml(previewText(msg.body_text, msg.body_html, 160)).slice(0, 140).trim();
+  // Cut on a word and say so: a hard slice at 140 left rows ending "a little e".
+  const text = stripHtml(previewText(msg.body_text, msg.body_html, 160));
+  if (text.length <= 140) return text;
+  const cut = text.slice(0, 140);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 100 ? cut.slice(0, space) : cut).replace(/[\s,.;:-]+$/, '')}…`;
 }
 
 /** "Today" / "Yesterday" / "Monday" / "Mon, Jun 12" — for timeline day separators. */

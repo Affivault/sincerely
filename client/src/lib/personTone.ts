@@ -45,20 +45,25 @@ export function toneStyle(tone: PersonTone): CSSProperties {
 const SWATCH_TONE: Record<string, PersonTone> = {
   '#3d5a4a': 'sage', '#8a4532': 'clay', '#6b5524': 'sand', '#2f48b8': 'pen', '#6b3f62': 'plum', '#3c5560': 'stone',
   // The swatches before the brand, onto the tone nearest each.
-  '#4f5bd5': 'pen', '#3f8763': 'sage', '#b88124': 'sand', '#be4a3b': 'clay', '#a3507a': 'plum', '#3d7f89': 'stone', '#6e4e8e': 'plum',
+  '#4f5bd5': 'pen', '#5a6bd4': 'pen', '#3f8763': 'sage', '#b88124': 'sand', '#be4a3b': 'clay', '#a3507a': 'plum', '#3d7f89': 'stone', '#6e4e8e': 'plum',
 };
 export const LIST_SWATCHES = ['#3D5A4A', '#8A4532', '#6B5524', '#2F48B8', '#6B3F62', '#3C5560', '#5F5F5A'];
+const NEUTRAL_SWATCH = '#5f5f5a';
 
 /** Style for a list tile: its picked colour as a tone, or the name's tone. */
 export function listTileStyle(color: string | null | undefined, name: string): CSSProperties {
   if (!color) return toneStyle(toneFor(name));
   const tone = SWATCH_TONE[color.toLowerCase()];
   if (tone) return toneStyle(tone);
-  return { color: 'var(--text-secondary)', background: 'var(--bg-elevated)' };
+  // The plain grey swatch stays grey; any other colour (an old palette, a
+  // value from an import) takes the name's tone rather than going grey.
+  if (color.toLowerCase() === NEUTRAL_SWATCH) return { color: 'var(--text-secondary)', background: 'var(--bg-elevated)' };
+  return toneStyle(toneFor(name));
 }
 
 /** The ink of a list's colour, for an icon or a dot. */
 export function listInk(color: string | null | undefined, name: string): string {
-  const tone = color ? SWATCH_TONE[color.toLowerCase()] : toneFor(name);
-  return tone ? `var(--tone-${tone}-fg)` : 'var(--text-tertiary)';
+  if (color && color.toLowerCase() === NEUTRAL_SWATCH) return 'var(--text-tertiary)';
+  const tone = (color && SWATCH_TONE[color.toLowerCase()]) || toneFor(name);
+  return `var(--tone-${tone}-fg)`;
 }
