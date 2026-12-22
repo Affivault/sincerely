@@ -2,7 +2,7 @@ import { listTileStyle } from '../../lib/personTone';
 import { useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, ShieldCheck, Search, PanelLeftClose, PanelLeftOpen, ChevronsUpDown } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck, ChevronsUpDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
@@ -15,10 +15,8 @@ import { campaignsApi } from '../../api/campaigns.api';
 import { listsApi } from '../../api/contacts.api';
 import { useIsOwner } from '../../hooks/useIsOwner';
 import { SECTIONS, SETTINGS_ICON, locate, isSettingsPath } from '../../lib/sections';
-import { useCommandPalette } from '../../context/CommandPaletteContext';
-import { SincerelyLogo } from '../SincerelyLogo';
-import { AccountMenu, CreateButton, CreateMenu } from './ShellMenus';
-import { HEADER_H } from './Header';
+import { AccountMenu } from './ShellMenus';
+import { DESK_HEADER_H, HEADER_H } from './Header';
 
 /** The drawer's id, so the phone menu button can say what it opens. */
 export const SIDEBAR_ID = 'app-sidebar';
@@ -66,7 +64,7 @@ function NavRow({ name, href, icon: Icon, active, collapsed, badge, hint }: {
       )}
       {badge != null && badge > 0 && (
         collapsed ? (
-          <span className="absolute -top-1.5 left-[22px] flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--pen)] text-[var(--bg-surface)] text-micro font-semibold px-1 leading-none tabular-nums ring-2 ring-[var(--bg-app)]">
+          <span className="absolute -top-1 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--pen)] text-[var(--bg-surface)] text-micro font-semibold px-1 leading-none tabular-nums ring-2 ring-[var(--bg-app)]">
             {badge > 99 ? '99+' : badge}
           </span>
         ) : (
@@ -200,10 +198,9 @@ function PinnedLists() {
 /* ─── Sidebar ───────────────────────────────────────────────────── */
 export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
   const { user } = useAuth();
-  const { collapsed: collapsedPref, narrow, drawerOpen, setDrawerOpen, toggle } = useSidebar();
+  const { collapsed: collapsedPref, narrow, drawerOpen, setDrawerOpen } = useSidebar();
   // The drawer on a phone is always the full sidebar.
   const collapsed = collapsedPref && !narrow;
-  const { openPalette } = useCommandPalette();
   const location = useLocation();
   const workspaceName = user?.email?.split('@')[0] || 'Workspace';
   const unreadCount = useUnreadCount();
@@ -235,54 +232,12 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       aria-label="Sidebar"
       className={cn(
         'fixed bottom-0 left-0 z-40 flex flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-app)] transition-[width,transform,visibility] duration-200 ease-out',
-        narrow ? 'w-[264px] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[88px]' : 'w-[240px]',
+        narrow ? 'w-[264px] shadow-[var(--shadow-xl)]' : collapsed ? 'w-[60px]' : 'w-[240px]',
         // Invisible as well as off-screen, so a closed drawer's links are out of the Tab order.
         narrow && !drawerOpen && 'invisible -translate-x-full shadow-none',
       )}
-      style={{ top: narrow ? HEADER_H : 0 }}
+      style={{ top: narrow ? HEADER_H : DESK_HEADER_H }}
     >
-      {/* Brand, search and create - what the top bar used to hold, in the
-          one column of chrome that is left. */}
-      {!narrow && (
-        <div className={cn('flex-shrink-0 pt-3', collapsed ? 'px-2.5' : 'px-3')}>
-          {/* The wordmark never collapses: only the labels below it do. */}
-          <div className={cn('flex items-center h-8', collapsed ? 'justify-center' : 'justify-between pl-1.5')}>
-            <SincerelyLogo size={collapsed ? 'sm' : 'md'} />
-            {!collapsed && (
-              <button onClick={toggle} type="button" aria-label="Collapse sidebar" aria-expanded aria-controls={SIDEBAR_ID} title="Collapse sidebar" className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
-                <PanelLeftClose aria-hidden className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          <div className={cn('mt-3 flex gap-1.5', collapsed && 'flex-col items-center')}>
-            {collapsed && (
-              <button onClick={toggle} type="button" aria-label="Expand sidebar" aria-expanded={false} aria-controls={SIDEBAR_ID} title="Expand sidebar" className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
-                <PanelLeftOpen aria-hidden className="h-4 w-4" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={openPalette}
-              aria-label="Search or jump to"
-              title={collapsed ? 'Search  ⌘K' : undefined}
-              className={cn(
-                'group flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]',
-                collapsed ? 'h-8 w-8 justify-center' : 'h-[30px] flex-1 min-w-0 px-2 gap-2',
-              )}
-            >
-              <Search className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-tertiary)]" />
-              {!collapsed && (
-                <>
-                  <span className="flex-1 truncate text-body text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]">Search</span>
-                  <kbd className="kbd">⌘K</kbd>
-                </>
-              )}
-            </button>
-            <CreateMenu placement="right-start" trigger={(t, o, tp) => <CreateButton toggle={t} open={o} triggerProps={tp} />} />
-          </div>
-        </div>
-      )}
       {/* Navigation */}
       <nav aria-label="Primary" className={cn(
         'flex-1 pt-3 pb-4 overflow-y-auto overflow-x-hidden',

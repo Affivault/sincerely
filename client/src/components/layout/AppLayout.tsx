@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Sidebar } from './Sidebar';
-import { Header, HEADER_H } from './Header';
+import { DESK_HEADER_H, Header, HEADER_H } from './Header';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { UpgradeNag } from '../UpgradeNag';
 import { ViewAsBanner } from '../admin/ViewAsBanner';
@@ -103,7 +103,7 @@ function AppContent() {
   // only reachable by search, where the bar is the way back.
   const showBar = !!here.section && (here.section.tabs.filter((t) => !t.hidden).length > 1 || !!here.tab?.hidden);
   const fullBleed = location.pathname.startsWith('/inbox');
-  const sidebarW = collapsed ? 88 : 240;
+  const sidebarW = collapsed ? 60 : 240;
   const goPending = useRef<number | null>(null);
   const prevUnreadRef = useRef<number>(0);
   const originalFaviconHrefRef = useRef<string | null>(null);
@@ -291,7 +291,7 @@ function AppContent() {
       >
         Skip to content
       </a>
-      {/* A top bar on a phone only; on a desktop the sidebar is the chrome. */}
+      {/* The top bar holds the wordmark on every screen; the sidebar sits below it. */}
       <Header />
       <Sidebar onShortcuts={() => setShortcutsOpen(true)} />
       {/*
@@ -302,17 +302,17 @@ function AppContent() {
       <div
         className="transition-[padding] duration-200 ease-out"
         style={{
-          paddingTop: narrow ? HEADER_H : FRAME_GAP,
+          paddingTop: narrow ? HEADER_H : DESK_HEADER_H,
           paddingLeft: narrow ? 0 : sidebarW,
           paddingRight: narrow ? 0 : FRAME_GAP,
           paddingBottom: narrow ? 0 : FRAME_GAP,
           // Where sticky things stick: just under the bar on a phone, at the
           // top edge of the sheet on a desktop.
-          ['--frame-top' as string]: `${narrow ? HEADER_H : FRAME_GAP}px`,
+          ['--frame-top' as string]: `${narrow ? HEADER_H : DESK_HEADER_H}px`,
           // Everything that is not page: the bar or the sheet's margins, and
           // the section tabs when there are some. Full-height surfaces (the
           // Unibox, the campaign builder) and sticky rails size from this.
-          ['--chrome-h' as string]: `${(narrow ? HEADER_H : FRAME_GAP * 2) + (showBar ? SECTION_BAR_H : 0)}px`,
+          ['--chrome-h' as string]: `${(narrow ? HEADER_H : DESK_HEADER_H + FRAME_GAP) + (showBar ? SECTION_BAR_H : 0)}px`,
         }}
       >
       {/* The Unibox owns its own surfaces; everywhere else the sheet is the
