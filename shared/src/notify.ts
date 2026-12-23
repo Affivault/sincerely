@@ -27,6 +27,9 @@
 
 import { partsInTimezone, tzWallTimeToUtc } from './timezone.js';
 
+/** A line laid out as a label and a figure ("Sent        120"): the email, and its preview in Admin, draw these as a table. */
+export const EMAIL_COLUMN = /^[A-Za-z][A-Za-z ]{1,14} {2,}\S/;
+
 export type NotifySetting = 'email_notifications' | 'campaign_alerts' | 'reply_notifications' | 'weekly_digest' | 'monthly_results';
 
 export interface NotifyMail {

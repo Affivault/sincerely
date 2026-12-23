@@ -66,6 +66,7 @@ export function AdminCosts() {
           ]}
           profit={t.profit_usd}
           profitSub={t.margin == null ? 'Nothing paid in this period' : `${Math.round(t.margin * 100)}% margin`}
+          profitSubTone={t.margin != null && t.margin < 0.5 ? 'text-amber-700 dark:text-amber-400' : undefined}
         />
 
         <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-2 gap-px rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] overflow-hidden">

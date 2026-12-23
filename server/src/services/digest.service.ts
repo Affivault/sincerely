@@ -17,6 +17,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { buildDigest, digestDue, digestSlot, monthlyResultsDue, buildResultsEmail, type DigestNumbers } from '@lemlist/shared';
 import { resultsService } from './results.service.js';
 import { learnedSince } from './experiments.service.js';
+import { fetchAllPages } from '../utils/batch.js';
 import { sendToOwner } from './notify.service.js';
 import { systemStatusService } from './system-status.service.js';
 import { replyQueueService } from './reply-queue.service.js';
@@ -123,11 +124,15 @@ let columnMissing = false;
 
 /** Every account whose digest is due: claim the week, then send. Cross-tenant; scheduler only. */
 export async function runDigests(now = Date.now()): Promise<{ sent: number }> {
-  const { data: rows, error } = await supabaseAdmin
-    .from('user_settings')
-    .select('user_id, timezone, last_digest_sent_at')
-    .eq('weekly_digest', true);
-  if (error) {
+  let rows: any[];
+  try {
+    rows = await fetchAllPages((from, to) => supabaseAdmin
+      .from('user_settings')
+      .select('user_id, timezone, last_digest_sent_at')
+      .eq('weekly_digest', true)
+      .order('user_id', { ascending: true })
+      .range(from, to));
+  } catch (error: any) {
     // Wait for migration 079 rather than send without a record of it.
     if (/last_digest_sent_at/.test(error.message)) { columnMissing = true; return { sent: 0 }; }
     throw new Error(`digest accounts: ${error.message}`);
@@ -135,7 +140,7 @@ export async function runDigests(now = Date.now()): Promise<{ sent: number }> {
   columnMissing = false;
 
   let sent = 0;
-  for (const r of rows || []) {
+  for (const r of rows) {
     const tz = (r as any).timezone || 'UTC';
     if (!digestDue((r as any).last_digest_sent_at, now, tz)) continue;
     // Claim it first: only the server whose update matched sends.
@@ -164,15 +169,19 @@ let monthlyColumnMissing = false;
 /** On the 1st, last month's results to every account that wants them. Cross-tenant; scheduler only. */
 export async function runMonthlyResults(now = Date.now()): Promise<{ sent: number }> {
   if (monthlyColumnMissing) return { sent: 0 };
-  const { data: rows, error } = await supabaseAdmin
-    .from('user_settings')
-    .select('user_id, timezone, monthly_results, last_results_month');
-  if (error) {
+  let rows: any[];
+  try {
+    rows = await fetchAllPages((from, to) => supabaseAdmin
+      .from('user_settings')
+      .select('user_id, timezone, monthly_results, last_results_month')
+      .order('user_id', { ascending: true })
+      .range(from, to));
+  } catch (error: any) {
     if (/monthly_results|last_results_month/.test(error.message)) { monthlyColumnMissing = true; return { sent: 0 }; }
     throw new Error(`monthly results accounts: ${error.message}`);
   }
   let sent = 0;
-  for (const r of rows || []) {
+  for (const r of rows) {
     const row = r as any;
     if (row.monthly_results === false) continue;
     const key = monthlyResultsDue(row.last_results_month, now, row.timezone);

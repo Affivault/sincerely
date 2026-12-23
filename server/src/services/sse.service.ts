@@ -14,6 +14,14 @@ import { loadDomainPace } from './sender-domain-pace.service.js';
 const HEALTH_WEIGHT = 0.6;
 const UTILIZATION_WEIGHT = 0.4;
 
+/** A failed read: the send path puts the contact back until `retryAt` instead of failing them. */
+function retryLater(message: string): Error {
+  const err: any = new AppError(`Could not read ${message}`, 500);
+  err.retryAt = new Date(Date.now() + 10 * 60_000).toISOString();
+  console.warn(`[SSE] ${err.message}`);
+  return err;
+}
+
 /**
  * Select the best SMTP account for sending the next email in a campaign.
  * Uses a scoring algorithm based on health score and current utilization.
@@ -31,10 +39,13 @@ export async function selectBestSender(
   reserve = false
 ): Promise<SseSelectionResult> {
   // First try campaign-specific SMTP pool
-  const { data: poolAccounts } = await supabaseAdmin
+  const { data: poolAccounts, error: poolError } = await supabaseAdmin
     .from('campaign_smtp_accounts')
     .select('smtp_account_id, priority')
     .eq('campaign_id', campaignId);
+
+  // No rows means "any mailbox", so a failed read must not look like none.
+  if (poolError) throw retryLater(`campaign mailboxes: ${poolError.message}`);
 
   let accountIds: string[] | null = null;
   if (poolAccounts && poolAccounts.length > 0) {
@@ -56,8 +67,9 @@ export async function selectBestSender(
   }
 
   const { data: accounts, error } = await query;
+  if (error) throw retryLater(`mailboxes: ${error.message}`);
 
-  if (error || !accounts || accounts.length === 0) {
+  if (!accounts || accounts.length === 0) {
     return {
       account: null,
       reason: 'No active, verified SMTP accounts found',
@@ -412,11 +424,13 @@ export async function setCampaignPool(
  * Get campaign SMTP pool.
  */
 export async function getCampaignPool(campaignId: string): Promise<string[]> {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from('campaign_smtp_accounts')
     .select('smtp_account_id')
     .eq('campaign_id', campaignId)
     .order('priority');
+  // An empty list means "any mailbox may send", so never answer one on failure.
+  if (error) throw retryLater(`campaign mailboxes: ${error.message}`);
 
   return data?.map((r: any) => r.smtp_account_id) || [];
 }

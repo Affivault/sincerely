@@ -521,11 +521,14 @@ export const stripeService = {
     // Ordering guard: ignore events older than the last one we applied, so a
     // replayed or out-of-order webhook can't overwrite newer subscription state.
     const eventAtIso = new Date(eventCreated * 1000).toISOString();
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: existingError } = await supabaseAdmin
       .from('subscriptions')
       .select('last_event_at, plan, status, stripe_subscription_id')
       .eq('user_id', userId)
       .maybeSingle();
+    // Every guard below reads this row. Unread, a lifetime account could be
+    // overwritten; thrown, Stripe sends the event again.
+    if (existingError) throw new AppError(`Could not read the subscription for ${userId}: ${existingError.message}`, 500);
     // Manually granted lifetime access is never managed by Stripe — no
     // webhook may downgrade or overwrite it.
     if (existing?.plan === 'lifetime') {

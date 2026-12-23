@@ -388,7 +388,14 @@ export const settingsService = {
     // contacts, tags, contact_lists) are deleted, so they must NOT be queried
     // by user_id here (that query errors on every call).
     const tables = [
+      // Backups first. These hold live Google Drive and Dropbox sign-ins, and
+      // while one is on, every contact deleted below is queued to be copied.
+      'backup_destinations',
+      'backup_connections',
       'campaigns',
+      'held_people',
+      'import_runs',
+      'sheet_syncs',
       'contact_lists',
       'saved_segments',
       'contacts',
@@ -418,11 +425,37 @@ export const settingsService = {
       // cascades integration_activity via FK.
       'companies',
       'user_integrations',
+      // Nor do these reach auth.users by themselves. What billing keeps
+      // (payments, provider and AI costs) is left out on purpose.
+      'mailbox_oauth',
+      'crm_links',
+      'crm_list_syncs',
+      'crm_sync_log',
+      'crm_notes',
+      'leads',
+      'deal_participants',
+      'deal_stage_events',
+      'pipeline_stages',
+      'pipelines',
+      'campaign_changes',
+      'domain_send_counters',
+      'import_run_contacts',
+      'api_idempotency_keys',
+      'api_request_log',
+      // After everything that queues into them.
+      'backup_outbox',
+      'backup_tombstones',
+      'backup_rows',
+      'backup_snapshots',
+      'backup_log',
+      'backup_state',
     ];
 
     const failedTables: string[] = [];
     for (const table of tables) {
       const { error: deleteError } = await supabaseAdmin.from(table).delete().eq('user_id', userId);
+      // A table this database never had holds nothing to delete.
+      if (deleteError && /does not exist|schema cache/i.test(deleteError.message)) continue;
       if (deleteError) failedTables.push(`${table} (${deleteError.message})`);
     }
 

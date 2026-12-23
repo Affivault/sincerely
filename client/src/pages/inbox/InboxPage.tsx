@@ -2526,6 +2526,22 @@ export function InboxPage() {
   const replyEditor = useRichTextEditorRef();
   // Files and a reminder on the reply being written; both reset with it.
   const replyFiles = useOutgoingAttachments();
+  /*
+   * What has been written, kept per message and per kind. A draft belongs to
+   * the message it answers: it is there again when the composer reopens on
+   * that message, and it can never turn up under another person's name or in
+   * a forward to a third party.
+   */
+  const drafts = useRef(new Map<string, { html: string; text: string }>());
+  const composerKey = replyMode && selectedId ? `${replyMode}:${selectedId}` : null;
+  // Read once per composer: the editor takes over from there.
+  const composerStart = useMemo(() => (composerKey ? drafts.current.get(composerKey)?.html ?? '' : ''), [composerKey]);
+  const handleComposerChange = (html: string, text: string) => {
+    replyEditor.handleChange(html, text);
+    if (!composerKey) return;
+    if (text.trim()) drafts.current.set(composerKey, { html, text });
+    else drafts.current.delete(composerKey);
+  };
   const [replyNudge, setReplyNudge] = useState<number | null>(null);
   // The "Write with Relay" prompt line, open or not. Closed with the composer.
   const [aiOpen, setAiOpen] = useState(false);
@@ -2829,8 +2845,9 @@ export function InboxPage() {
   const replyMut = useMutation({
     mutationFn: ({ id, body, smtp_account_id, body_html, extras }: { id: string; body: string; smtp_account_id?: string; body_html?: string; extras?: SendExtras }) =>
       inboxApi.reply(id, body, smtp_account_id, body_html, extras),
-    onSuccess: (data) => {
+    onSuccess: (data, v) => {
       invalidate();
+      drafts.current.delete(`reply:${v.id}`);
       setReplyMode(null);
       setReplySenderId('');
       toast.success('Reply sent');
@@ -2879,7 +2896,7 @@ export function InboxPage() {
 
   const forwardMut = useMutation({
     mutationFn: ({ id, to, note, smtp_account_id, body_html }: { id: string; to: string; note?: string; smtp_account_id?: string; body_html?: string }) => inboxApi.forward(id, to, note, smtp_account_id, body_html),
-    onSuccess: () => { invalidate(); setReplyMode(null); setForwardTo(''); setReplySenderId(''); toast.success('Forwarded'); },
+    onSuccess: (_d, v) => { invalidate(); drafts.current.delete(`forward:${v.id}`); setReplyMode(null); setForwardTo(''); setReplySenderId(''); toast.success('Forwarded'); },
     onError: (err: any) => toast.error(err.response?.data?.error || 'Failed to forward'),
   });
 
@@ -2909,8 +2926,9 @@ export function InboxPage() {
   const scheduleReplyMut = useMutation({
     mutationFn: ({ id, body, scheduled_at, smtp_account_id, body_html }: { id: string; body: string; scheduled_at: string; smtp_account_id?: string; body_html?: string }) =>
       inboxApi.scheduleReply(id, body, scheduled_at, smtp_account_id, body_html),
-    onSuccess: (data) => {
+    onSuccess: (data, v) => {
       invalidate();
+      drafts.current.delete(`reply:${v.id}`);
       setReplyMode(null);
       setReplySenderId('');
       const dt = new Date(data.scheduled_at);
@@ -2987,21 +3005,22 @@ export function InboxPage() {
 
   // Reset forward to field when switching modes; scroll composer into view when opening
   useEffect(() => {
-    if (!replyMode) {
-      setForwardTo('');
-      // The rich-text editor's html/text state lives in this component (via
-      // useRichTextEditorRef), not in the <RichTextEditor> element itself, so
-      // remounting it on the next open doesn't clear a previous draft. Without
-      // this, Discard (or a successful send, which also sets replyMode null)
-      // could leave stale content that gets sent on the next reply/forward.
-      replyEditor.reset();
-      // Same for files and the reminder: they belong to the reply just closed.
-      replyFiles.clear();
-      setReplyNudge(null);
-    } else {
+    // The rich-text editor's html/text state lives in this component (via
+    // useRichTextEditorRef), not in the <RichTextEditor> element itself, so
+    // remounting it doesn't change what Send would send. Whenever the composer
+    // is about a different message or kind, that state has to follow it.
+    const kept = composerKey ? drafts.current.get(composerKey) : undefined;
+    if (kept) replyEditor.handleChange(kept.html, kept.text);
+    else replyEditor.reset();
+    // Files, the reminder and the address belong to the composer just left.
+    replyFiles.clear();
+    setReplyNudge(null);
+    setForwardTo('');
+    if (composerKey) {
       setTimeout(() => replyComposerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
     }
-  }, [replyMode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [composerKey]);
 
   const currentMsg: Message | null = (selectedMsg as Message) || messages.find(m => m.id === selectedId) || null;
 
@@ -3174,11 +3193,17 @@ export function InboxPage() {
     // Pick from visibleConversations (the currently filtered/searched view),
     // not the raw list, so we never jump to a conversation outside the
     // active filter (e.g. "Unread only" or a quick filter).
-    if (conv) {
+    // Only when it is the open one: archiving another row from the list leaves
+    // what you are reading, and any reply you are writing, where it is.
+    if (selectedId !== msg.id) {
+      // nothing to move
+    } else if (conv) {
+      setReplyMode(null);
       const idx = visibleConversations.findIndex(c => c.latestMessage.id === msg.id);
       const next = idx === -1 ? null : (visibleConversations[idx + 1] ?? visibleConversations[idx - 1] ?? null);
       setSelectedId(next?.latestMessage.id ?? null);
     } else {
+      setReplyMode(null);
       setSelectedId(null);
     }
     if (folder === 'archived' || msg.is_archived) {
@@ -3186,7 +3211,7 @@ export function InboxPage() {
     } else {
       archiveMut.mutate({ id: msg.id, contactEmail });
     }
-  }, [folder, archiveMut, unarchiveMut, conversations, visibleConversations]);
+  }, [folder, archiveMut, unarchiveMut, conversations, visibleConversations, selectedId]);
 
   const isInArchived = folder === 'archived';
   const archiveLabel = isInArchived ? 'Move to Inbox' : 'Archive';
@@ -3323,6 +3348,8 @@ export function InboxPage() {
     };
   }, [fullThread]);
 
+  // An unfinished reply to this message, shown on the closed composer.
+  const keptReply = currentMsg ? drafts.current.get(`reply:${currentMsg.id}`) : undefined;
   const threadContactEmail = currentMsg
     ? (currentMsg.direction === 'outbound' ? (currentMsg.contact_email || currentMsg.to_email) : (currentMsg.contact_email || currentMsg.from_email))
     : null;
@@ -3498,7 +3525,7 @@ export function InboxPage() {
                 onClick={() => { setShowCompose(false); setReplyMode('reply'); setReplySenderId(currentMsg.smtp_account_id || smtpAccounts[0]?.id || ''); }}
                 className="btn-secondary"
               >
-                Reply
+                {keptReply ? 'Continue reply' : 'Reply'}
               </button>
               {/* The four quick actions sit together as one segmented group. */}
               <div className="inline-flex items-center gap-px rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 shadow-sm" role="group" aria-label="Message actions" data-inbox-actions>
@@ -3847,12 +3874,13 @@ export function InboxPage() {
                         }}
                       >
                         <RichTextEditor
-                          key={replyMode}
+                          key={composerKey}
+                          initialContent={composerStart}
                           bare
                           toolbarSlot={replyFormatSlot}
                           contentClassName="px-5 pt-4 pb-3"
                           placeholder={replyMode === 'reply' ? `Write your reply to ${(threadContactName || '').split(' ')[0] || 'them'}...` : 'Add a note (optional)...'}
-                          onChange={replyEditor.handleChange}
+                          onChange={handleComposerChange}
                           templates={templates}
                           minHeight="150px"
                           autoFocus={replyMode === 'reply'}
@@ -3915,7 +3943,7 @@ export function InboxPage() {
 
                         <button
                           type="button"
-                          onClick={() => setReplyMode(null)}
+                          onClick={() => { if (composerKey) drafts.current.delete(composerKey); setReplyMode(null); }}
                           aria-label="Discard"
                           title="Discard"
                           className="icon-btn h-8 w-8 flex-shrink-0 mr-1 hover:!text-rose-600 dark:hover:!text-rose-400"
@@ -3979,7 +4007,9 @@ export function InboxPage() {
                       >
                         <Avatar name={threadContactName || undefined} email={threadContactEmail || undefined} size="md" />
                         <span className="flex-1 min-w-0 truncate text-strong text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]">
-                          Reply to {threadContactName || 'this conversation'}…
+                          {keptReply
+                            ? <><span className="font-medium text-[var(--pen)]">Draft</span> {keptReply.text.replace(/\s+/g, ' ').trim()}</>
+                            : `Reply to ${threadContactName || 'this conversation'}…`}
                         </span>
                         <kbd className="kbd hidden sm:inline-flex">R</kbd>
                       </button>

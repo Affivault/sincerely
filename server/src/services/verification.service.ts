@@ -664,7 +664,7 @@ export async function batchVerify(
   const max = opts.deep && env.ICYPEAS_API_KEY ? DEEP_BATCH : 100;
   let query = supabaseAdmin
     .from('contacts')
-    .select('id, email, is_bounced')
+    .select('id, email, is_bounced, dcs_verified_at, dcs_score, dcs_syntax_ok, dcs_domain_ok, dcs_smtp_ok, dcs_fail_reason, email_verified_by')
     .eq('user_id', userId);
 
   if (contactIds && contactIds.length > 0) {
@@ -690,6 +690,14 @@ export async function batchVerify(
   const one = async (contact: { id: string; email: string; is_bounced: boolean }) => {
     const result = await check(contact.email, contact.is_bounced ? 1 : 0);
     if (result.deep_skipped === 'no_credits') noCredits++;
+    // As for one contact: a free check that reached no mail server does not
+    // replace a verdict that was paid for.
+    const kept = keptVerdict(contact, result);
+    if (kept) {
+      if (kept.score >= 60) verified++;
+      else failed++;
+      return;
+    }
     const batchUpdateErr = await saveResult(contact.id, userId, result);
     if (batchUpdateErr) {
       console.error(`[Verification] Failed to save result for contact ${contact.id}:`, batchUpdateErr.message);

@@ -314,7 +314,7 @@ export async function getDeliveries(
 export async function redeliverDelivery(userId: string, deliveryId: string): Promise<WebhookDelivery> {
   const { data: delivery, error } = await supabaseAdmin
     .from('webhook_deliveries')
-    .select('*, webhook_endpoints!inner(id, user_id, url, secret, is_active)')
+    .select('*, webhook_endpoints!inner(*)')
     .eq('id', deliveryId)
     .eq('webhook_endpoints.user_id', userId)
     .maybeSingle();
@@ -324,7 +324,13 @@ export async function redeliverDelivery(userId: string, deliveryId: string): Pro
   const endpoint = (delivery as any).webhook_endpoints as WebhookEndpoint;
   const payloadStr = JSON.stringify((delivery as any).payload ?? {});
 
-  await deliverWebhook(endpoint, (delivery as any).event_type, payloadStr);
+  if (endpoint.format === 'v1') {
+    // Signed the v1 way, or the receiver rejects a genuine event.
+    const { deliverV1 } = await import('../public-api/events.js');
+    await deliverV1(endpoint as any, (delivery as any).payload);
+  } else {
+    await deliverWebhook(endpoint, (delivery as any).event_type, payloadStr);
+  }
 
   // The attempt just logged itself; hand back the newest row for this
   // endpoint/event so the caller can show its outcome without a second poll.

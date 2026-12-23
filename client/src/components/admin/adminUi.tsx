@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -172,7 +172,10 @@ export function ReasonDialog({ open, onClose, title, body, confirmLabel, busy, o
   open: boolean; onClose: () => void; title: string; body: string; confirmLabel: string; busy: boolean; onConfirm: (reason: string) => void;
 }) {
   const [reason, setReason] = useState('');
-  const close = () => { setReason(''); onClose(); };
+  // Cleared however it closed: after a success the parent closes it, and the
+  // next action must not open with the last one's reason filled in.
+  useEffect(() => { if (!open) setReason(''); }, [open]);
+  const close = onClose;
   const go = () => { if (reason.trim() && !busy) onConfirm(reason.trim()); };
   return (
     <Modal

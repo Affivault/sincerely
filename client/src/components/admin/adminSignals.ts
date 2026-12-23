@@ -30,6 +30,7 @@ export function useAdminSignals() {
   return {
     problems,
     known: !!system.data?.services,
+    failed: system.isError && !system.data?.services,
     pastDue: stats.data?.past_due_users || 0,
     sendingStopped: !!system.data?.kill_switch,
     systemProblems: problems.filter((p) => p.to === '/admin/system').length,

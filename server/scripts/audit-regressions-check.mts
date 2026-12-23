@@ -102,7 +102,7 @@ console.log('\nreplies go to the other person');
   is('and never straight to from_email', !/to: original\.from_email/.test(inbox));
   is('archive reaches the server the sync reads', /imapHostFor\(account\)/.test(inbox));
   is('a failed scheduled send is kept, not passed off as sent',
-     /sara_status: isTransient \? 'scheduled' : 'failed'/.test(inbox));
+     /\.update\(isTransient\s*\? \{ sara_status: 'scheduled'[^}]*\}\s*: \{ sara_status: 'failed' \}\)/.test(inbox));
 }
 
 console.log('\nlong id lists are asked in slices');
@@ -176,8 +176,11 @@ console.log('\nsecond pass: what else failed quietly');
   const team = srv('services/team.service.ts');
   const accept = team.slice(team.indexOf('acceptInvite'));
   is('an invite is only used up once the membership is written',
-     accept.indexOf('if (joinError)') > 0
-     && accept.indexOf('if (joinError)') < accept.indexOf(".from('team_invites').delete()"));
+     // Two ways in - joining, and moving over from an empty team of one - each checked before its delete.
+     (() => {
+       const [move, join, ...rest] = accept.split(".from('team_invites').delete()");
+       return rest.length === 1 && /if \(moveError\) throw/.test(move) && /if \(joinError\) throw/.test(join);
+     })());
   is('a template keeps its plain-text body', /body_text/.test(srv('services/template.service.ts')));
   const mail = srv('services/booking-mail.service.ts');
   is('a booking confirmation is sent from a verified mailbox, never a seed',
@@ -191,6 +194,54 @@ console.log('\nsecond pass: what else failed quietly');
   const verification = srv('services/verification.service.ts');
   const batch = verification.slice(verification.indexOf('export async function batchVerify'));
   is('a failed batch lookup is an error, not "nothing to verify"', /selectErr/.test(batch.slice(0, 1500)));
+}
+
+console.log('\nthird pass: the council audit');
+{
+  // imapflow waits for each row to be taken: a `break` inside its fetch loop
+  // hangs every later command on that connection.
+  for (const file of ['services/inbox-sync.service.ts', 'services/warmup.service.ts']) {
+    const loops = srv(file).split(/for await \(const \w+ of client\.fetch\(/).slice(1);
+    is(`${file} never leaves a mail fetch early`,
+       loops.length > 0 && loops.every((l) => !/\bbreak;/.test(l.slice(0, l.search(/\n {2,8}\}\n/)))));
+  }
+  const sync = srv('services/inbox-sync.service.ts');
+  is('mail that was not saved is asked for again', /if \(back\.retry\) break;/.test(sync) && /lowestFailed - 1/.test(sync));
+  is('only an email sent before they wrote can be what they answer', /\.lte\('occurred_at', before\)/.test(sync));
+
+  const sse = srv('services/sse.service.ts');
+  is('a mailbox list that could not be read never means "any mailbox"',
+     /if \(poolError\) throw retryLater/.test(sse) && /if \(error\) throw retryLater/.test(sse.slice(sse.indexOf('export async function getCampaignPool'))));
+
+  const seq = srv('services/sequence.service.ts');
+  is('a condition that could not be read is tried again, not answered no',
+     /if \(error\) throw new TransientSequenceError\(`could not check for/.test(seq));
+
+  // The unsubscribe link outlives the enrolment it was sent for.
+  const { generateUnsubscribeId } = await import('../src/services/email-sender.service.js');
+  const { parseTrackingId } = await import('../src/routes/tracking.routes.js');
+  const link = generateUnsubscribeId('cc-1', 'step-1', 'user-1', 'Ana+news@Example.com');
+  const read = parseTrackingId(link);
+  is('an unsubscribe link says who asked',
+     read?.campaignContactId === 'cc-1' && read?.userId === 'user-1' && read?.email === 'ana+news@example.com');
+  const forged = Buffer.from(Buffer.from(link, 'base64url').toString('utf8').replace('user-1', 'user-2')).toString('base64url');
+  is('and cannot be pointed at somebody else', parseTrackingId(forged) === null);
+
+  const { htmlFor } = await import('../src/services/notify.service.js');
+  const mixed = htmlFor('- one\nA line that is not a bullet\n- two', null, '');
+  is('a line between bullets is not dropped from the email', mixed.includes('A line that is not a bullet'));
+  is('a list under a heading still is one', /<ul/.test(htmlFor('Heading\n- one\n- two', null, '')));
+
+  const settings = srv('services/settings.service.ts');
+  const wipe = settings.slice(settings.indexOf('const tables = ['));
+  is('deleting an account deletes its backup sign-ins, before its contacts',
+     wipe.indexOf("'backup_connections'") > 0 && wipe.indexOf("'backup_connections'") < wipe.indexOf("'contacts'"));
+  is('and the mailbox sign-ins', wipe.includes("'mailbox_oauth'"));
+
+  const inboxPage = cli('pages/inbox/InboxPage.tsx');
+  is('a reply draft belongs to one message', /`\$\{replyMode\}:\$\{selectedId\}`/.test(inboxPage) && /key=\{composerKey\}/.test(inboxPage));
+  const builder = cli('pages/campaigns/CampaignCreatePage.tsx');
+  is('saving a new campaign twice updates the first', (builder.match(/campaignsApi\.create\(/g) || []).length === 1 && /w\.campaignId = campaignId/.test(builder));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -237,6 +237,17 @@ function isDuplicate(error: { code?: string; message?: string } | null): boolean
   return error.code === '23505' || /duplicate key|already exists/i.test(error.message || '');
 }
 
+/** The message could not be saved: it has to be read again, not passed over. */
+class StoreFailed extends Error {}
+
+/**
+ * How often one message may fail to save before the sync moves past it. A
+ * database blip clears in a run or two; a row the database will never accept
+ * must not hold up all the mail behind it.
+ */
+const STORE_TRIES = 3;
+const storeFailures = new Map<string, number>();
+
 interface IngestContext {
   account: SyncAccount;
   folder: string;
@@ -258,7 +269,7 @@ interface IngestContext {
  * enrolment of the person writing. Shared by every reply and by the reply
  * check, which proves exactly this path.
  */
-async function matchSend(userId: string, inReplyTo: string, contactId: string | null): Promise<any> {
+async function matchSend(userId: string, inReplyTo: string, contactId: string | null, writtenAt: Date | string | null = null): Promise<any> {
   if (inReplyTo) {
     const { data } = await supabaseAdmin
       .from('campaign_activities')
@@ -270,7 +281,7 @@ async function matchSend(userId: string, inReplyTo: string, contactId: string | 
     if (data) return data;
   }
   if (contactId) {
-    const { data: cc } = await supabaseAdmin
+    const { data: enrolments } = await supabaseAdmin
       .from('campaign_contacts')
       .select('id, campaign_id, contact_id')
       .eq('contact_id', contactId)
@@ -280,24 +291,27 @@ async function matchSend(userId: string, inReplyTo: string, contactId: string | 
       // later lifted into a follow-up to a person who had already answered.
       .in('status', ['pending', 'active', 'paused', 'completed'])
       .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (cc) {
-      /*
-       * Which step it answers: the latest email sent to them in this
-       * enrolment. Without it the reply was recorded with no step, so
-       * per-step reply rates - "step 2 gets the replies" - never counted
-       * anybody whose client dropped In-Reply-To.
-       */
+      .limit(10);
+    /*
+     * Which step it answers: the latest email sent to them in the enrolment
+     * before they wrote. An enrolment that had sent them nothing by then is
+     * not what they are answering: old mail read in while a mailbox fills up
+     * used to stop a campaign the person had only just been added to.
+     */
+    const wrote = writtenAt ? new Date(writtenAt).getTime() : NaN;
+    // Their clock may be a little behind ours.
+    const before = new Date((Number.isFinite(wrote) ? wrote : Date.now()) + 60 * 60_000).toISOString();
+    for (const cc of enrolments || []) {
       const { data: last } = await supabaseAdmin
         .from('campaign_activities')
         .select('step_id')
         .eq('campaign_contact_id', cc.id)
         .eq('activity_type', 'sent')
+        .lte('occurred_at', before)
         .order('occurred_at', { ascending: false })
         .limit(1)
         .maybeSingle();
-      return { campaign_id: cc.campaign_id, campaign_contact_id: cc.id, contact_id: cc.contact_id, step_id: last?.step_id ?? null };
+      if (last) return { campaign_id: cc.campaign_id, campaign_contact_id: cc.id, contact_id: cc.contact_id, step_id: last.step_id ?? null };
     }
   }
   return null;
@@ -475,7 +489,7 @@ async function ingest(msg: any, ctx: IngestContext): Promise<boolean> {
     text: `${bodyText}\n${reportText}`,
   });
 
-  const matchedActivity: any = !outbound && !bounceNotice && !complaint ? await matchSend(userId, inReplyTo, contactId) : null;
+  const matchedActivity: any = !outbound && !bounceNotice && !complaint ? await matchSend(userId, inReplyTo, contactId, envelope.date || null) : null;
 
   /*
    * From the spam folder, only people you are talking to. A prospect's
@@ -590,7 +604,7 @@ async function ingest(msg: any, ctx: IngestContext): Promise<boolean> {
 
   if (insErr || !saved?.id) {
     console.error('[InboxSync] Insert failed:', insErr?.message);
-    return false;
+    throw new StoreFailed(insErr?.message || 'the message was not saved');
   }
 
   /*
@@ -723,13 +737,15 @@ async function ingestRange(
   options: { uid?: boolean },
   ctx: IngestContext,
   budget: number,
-): Promise<{ stored: number; highestUid: number }> {
+): Promise<{ stored: number; highestUid: number; retry: boolean }> {
   const heads: Array<{ uid: number; messageId: string }> = [];
   for await (const msg of client.fetch(range, { envelope: true, uid: true }, options)) {
+    // Skipped, never broken out of: imapflow waits for each row to be taken,
+    // so leaving a fetch early hangs every later command on the connection.
+    if (heads.length >= budget) continue;
     heads.push({ uid: Number(msg.uid) || 0, messageId: msg.envelope?.messageId || '' });
-    if (heads.length >= budget) break;
   }
-  if (heads.length === 0) return { stored: 0, highestUid: 0 };
+  if (heads.length === 0) return { stored: 0, highestUid: 0, retry: false };
 
   let highestUid = 0;
   for (const head of heads) if (head.uid > highestUid) highestUid = head.uid;
@@ -751,9 +767,10 @@ async function ingestRange(
    * reads and files it on its own.
    */
   const wanted = heads.filter((h) => h.uid > 0 && !isWarmupMessageId(h.messageId) && !(h.messageId && held.has(h.messageId)));
-  if (wanted.length === 0) return { stored: 0, highestUid };
+  if (wanted.length === 0) return { stored: 0, highestUid, retry: false };
 
   let stored = 0;
+  let lowestFailed = Infinity;
   for (let from = 0; from < wanted.length; from += SOURCE_PAGE) {
     const page = wanted.slice(from, from + SOURCE_PAGE);
     const batch: any[] = [];
@@ -768,11 +785,27 @@ async function ingestRange(
       batch.push(msg);
     }
     for (const msg of batch) {
-      if (await ingest(msg, ctx)) stored += 1;
+      const key = `${ctx.account.id}:${ctx.folder}:${msg.uid}`;
+      try {
+        if (await ingest(msg, ctx)) stored += 1;
+        storeFailures.delete(key);
+      } catch (err) {
+        if (!(err instanceof StoreFailed)) throw err;
+        const tries = (storeFailures.get(key) || 0) + 1;
+        storeFailures.set(key, tries);
+        if (tries < STORE_TRIES) lowestFailed = Math.min(lowestFailed, Number(msg.uid) || Infinity);
+        else {
+          storeFailures.delete(key);
+          console.error(`[InboxSync] Gave up on message ${msg.uid} in ${ctx.folder} after ${tries} tries`);
+        }
+      }
     }
     batch.length = 0;
   }
-  return { stored, highestUid };
+  // Stop short of the first one that was not saved, so the next run asks for
+  // it again. Everything after it is recognised as held and skipped.
+  const retry = Number.isFinite(lowestFailed);
+  return { stored, highestUid: retry ? Math.min(highestUid, lowestFailed - 1) : highestUid, retry };
 }
 
 export const inboxSyncService = {
@@ -1056,6 +1089,10 @@ export const inboxSyncService = {
             );
             totalBackfilled += back.stored;
             budget -= back.stored;
+
+            // Something in this slice was not saved: leave the cursor so the
+            // next run reads the slice again.
+            if (back.retry) break;
 
             const moved = advanceCursor(slice);
             await saveFolderState(raw.id, target.path, {

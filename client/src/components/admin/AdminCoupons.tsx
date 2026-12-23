@@ -96,7 +96,7 @@ function NewCoupon({ onDone }: { onDone: () => void }) {
       </label>
       <label className="flex items-center gap-2 text-body text-[var(--text-secondary)] sm:col-span-2">
         <Checkbox checked={firstTime} onChange={setFirstTime} aria-label="New customers only" />
-        <span onClick={() => setFirstTime((v) => !v)}>New customers only (their first payment)</span>
+        <span>New customers only (their first payment)</span>
       </label>
       <div className="flex items-center gap-2 pt-2 sm:col-span-2">
         <Button type="submit" disabled={!ok || create.isPending}>{create.isPending ? 'Making it...' : 'Make the code'}</Button>

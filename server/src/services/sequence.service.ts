@@ -1087,11 +1087,14 @@ async function processConditionStep(cc: any, step: any, allSteps: any[]): Promis
   } else {
     // False branch: jump to false_branch_step or skip to end
     if (step.false_branch_step !== null && step.false_branch_step !== undefined) {
+      // The step it lands on keeps its own "N days after" wait, as it does
+      // when the sequence reaches it in order.
+      const target = allSteps.find((s: any) => s.step_order === step.false_branch_step);
       await supabaseAdmin
         .from('campaign_contacts')
         .update({
           current_step_order: step.false_branch_step,
-          next_send_at: new Date().toISOString(),
+          next_send_at: new Date(Date.now() + builtinWaitMs(target)).toISOString(),
         })
         .eq('id', cc.id)
         // The branch target is a step number from the steps as read; a
@@ -1115,6 +1118,20 @@ async function processConditionStep(cc: any, step: any, allSteps: any[]): Promis
 }
 
 /**
+ * Has this person opened / clicked / replied? A failed count throws: read as
+ * "no", it would send them down the wrong branch for good.
+ */
+async function hasActivity(campaignContactId: string, type: 'opened' | 'clicked' | 'replied'): Promise<boolean> {
+  const { count, error } = await supabaseAdmin
+    .from('campaign_activities')
+    .select('*', { count: 'exact', head: true })
+    .eq('campaign_contact_id', campaignContactId)
+    .eq('activity_type', type);
+  if (error) throw new TransientSequenceError(`could not check for ${type}: ${error.message}`);
+  return (count || 0) > 0;
+}
+
+/**
  * Evaluate a condition for a campaign contact.
  */
 async function evaluateCondition(cc: any, step: any): Promise<boolean> {
@@ -1124,30 +1141,15 @@ async function evaluateCondition(cc: any, step: any): Promise<boolean> {
 
   switch (field) {
     case 'opened': {
-      const { count } = await supabaseAdmin
-        .from('campaign_activities')
-        .select('*', { count: 'exact', head: true })
-        .eq('campaign_contact_id', cc.id)
-        .eq('activity_type', 'opened');
-      return applyOperator(!!count && count > 0, operator, value);
+      return applyOperator(await hasActivity(cc.id, 'opened'), operator, value);
     }
 
     case 'clicked': {
-      const { count } = await supabaseAdmin
-        .from('campaign_activities')
-        .select('*', { count: 'exact', head: true })
-        .eq('campaign_contact_id', cc.id)
-        .eq('activity_type', 'clicked');
-      return applyOperator(!!count && count > 0, operator, value);
+      return applyOperator(await hasActivity(cc.id, 'clicked'), operator, value);
     }
 
     case 'replied': {
-      const { count } = await supabaseAdmin
-        .from('campaign_activities')
-        .select('*', { count: 'exact', head: true })
-        .eq('campaign_contact_id', cc.id)
-        .eq('activity_type', 'replied');
-      return applyOperator(!!count && count > 0, operator, value);
+      return applyOperator(await hasActivity(cc.id, 'replied'), operator, value);
     }
 
     case 'sara_intent': {
@@ -1163,8 +1165,7 @@ async function evaluateCondition(cc: any, step: any): Promise<boolean> {
         .order('created_at', { ascending: false })
         .limit(1);
       if (intentErr) {
-        console.error('[Sequence] sara_intent query error:', intentErr.message);
-        return false;
+        throw new TransientSequenceError(`could not read what the reply meant: ${intentErr.message}`);
       }
       const latestIntent = messages?.[0]?.sara_intent || '';
       return applyOperator(latestIntent, operator, value);
@@ -1305,6 +1306,14 @@ async function processLinkedinStep(cc: any, step: any, steps: any[]): Promise<vo
     }).then(() => {}, () => {});
     await advanceToNextStep(cc.id, step.step_order, steps);
   };
+
+  // Already raised and still waiting on a person: a second task would have
+  // them asked, or messaged, twice.
+  if (cc.waiting_for_task_id) {
+    await supabaseAdmin.from('campaign_contacts').update({ next_send_at: null })
+      .eq('id', cc.id).eq('waiting_for_task_id', cc.waiting_for_task_id);
+    return;
+  }
 
   // No profile means the step can't be done at all. Skipping and moving on
   // beats parking the contact forever on work nobody can complete. A URL

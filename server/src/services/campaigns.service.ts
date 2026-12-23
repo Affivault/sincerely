@@ -7,6 +7,7 @@ import { processDueSteps } from './sequence.service.js';
 import { closeChannelTasksForCampaign } from './channel-tasks.service.js';
 import { settingsService } from './settings.service.js';
 import { readinessService } from './readiness.service.js';
+import { getCampaignPool, setCampaignPool } from './sse.service.js';
 import { extractTags, TAG_LABELS, TAG_SOURCE_FIELD, SENDER_TAGS, LINK_TAGS, launchGate, normalizeBlackoutDates } from '@lemlist/shared';
 import type { PersonalizationAudit, PersonalizationTag, TimezoneCoverage } from '@lemlist/shared';
 
@@ -1113,6 +1114,10 @@ export const campaignsService = {
       const { error: stepsError } = await supabaseAdmin.from('campaign_steps').insert(stepRows);
       if (stepsError) throw new AppError(`Failed to clone campaign steps: ${stepsError.message}`, 500);
     }
+
+    // The same mailboxes too: with none ticked, a copy may send from any of them.
+    const pool = await getCampaignPool(id);
+    if (pool.length) await setCampaignPool(cloned.id, pool);
 
     fireEvent(userId, 'campaign.created', { campaign: cloned }).catch(() => {});
     return cloned;
