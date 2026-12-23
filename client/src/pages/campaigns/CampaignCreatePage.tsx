@@ -795,6 +795,16 @@ export function CampaignCreatePage() {
   const written = useRef(nothingWritten());
   if (written.current.forId !== id) written.current = nothingWritten();
 
+  /*
+   * An empty list means "send from any mailbox", so it is only saved once we
+   * know the list is empty. Before the saved mailboxes have loaded (or when
+   * they could not be), the server's own list is left as it is.
+   */
+  const savePool = async (campaignId: string) => {
+    if (isEdit && existingSenderPool === undefined && senderPoolIds.length === 0) return;
+    await campaignsApi.setSenderPool(campaignId, senderPoolIds);
+  };
+
   /** Save everything on the page: the campaign, its steps, its mailboxes and its people. Throws. */
   const persistCampaign = async (payload: CreateCampaignInput): Promise<{ campaignId: string; enrol: EnrolResult | null }> => {
     const w = written.current;
@@ -823,7 +833,7 @@ export function CampaignCreatePage() {
       }
     }
 
-    await campaignsApi.setSenderPool(campaignId, senderPoolIds);
+    await savePool(campaignId);
 
     const enrolledBefore = new Set<string>([...(isEdit ? (campaignContacts?.data || []).map((cc: any) => cc.contact_id) : []), ...w.enrolled]);
     const picked = new Set(selectedContactIds);
@@ -1104,7 +1114,7 @@ export function CampaignCreatePage() {
     try {
       await campaignsApi.saveSequence(id!, liveSteps(), { settings: liveSettings(), include_finished: includeFinished });
       part = 'the mailboxes';
-      await campaignsApi.setSenderPool(id!, senderPoolIds);
+      await savePool(id!);
       part = 'the people';
       if (campaignContacts?.data) {
         const originalContactIds = campaignContacts.data.map((cc: any) => cc.contact_id);

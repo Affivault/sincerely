@@ -251,5 +251,78 @@ console.log('\nthird pass: the council audit');
   is('saving a new campaign twice updates the first', (builder.match(/campaignsApi\.create\(/g) || []).length === 1 && /w\.campaignId = campaignId/.test(builder));
 }
 
+console.log('\nfourth pass: checking the day\'s own work');
+{
+  const { supabaseAdmin } = await import('../src/config/supabase.js');
+  const tables: Record<string, any[]> = {};
+  const realFrom = supabaseAdmin.from;
+  (supabaseAdmin as any).from = (name: string) => {
+    const all = (tables[name] ||= []);
+    const tests: Array<(r: any) => boolean> = [];
+    let patch: any = null, one = false;
+    const chain: any = new Proxy({}, { get: (_t, k: string) => {
+      if (k === 'then') return (res: any, rej: any) => {
+        const rows = all.filter((r) => tests.every((t) => t(r)));
+        // inbox_messages.sara_status is NOT NULL (migration 002).
+        const bad = name === 'inbox_messages' && patch && patch.sara_status === null;
+        if (patch && !bad) rows.forEach((r) => Object.assign(r, patch));
+        return Promise.resolve({ data: bad ? null : one ? rows[0] ?? null : rows, count: rows.length, error: bad ? { message: 'null value in column "sara_status"' } : null }).then(res, rej);
+      };
+      return (...a: any[]) => {
+        if (k === 'eq') tests.push((r) => r[a[0]] === a[1]);
+        if (k === 'not' && a[1] === 'is') tests.push((r) => r[a[0]] != null);
+        if (k === 'update') patch = a[0];
+        if (k === 'single' || k === 'maybeSingle') one = true;
+        return chain;
+      };
+    } });
+    return chain;
+  };
+
+  // A tracked link only goes where we pointed it.
+  const { clickIsOurs } = await import('../src/routes/tracking.routes.js');
+  const { signClickUrl } = await import('../src/services/email-sender.service.js');
+  const who = { campaignContactId: 'cc', stepId: 'st' };
+  const sig = signClickUrl('tid', 'https://ours.example/a?b=1&c=2');
+  is('a click link goes where it was sent to', await clickIsOurs('tid', 'https://ours.example/a?b=1&c=2', sig, who));
+  is('and nowhere else', !(await clickIsOurs('tid', 'https://evil.example', sig, who)) && !(await clickIsOurs('other', 'https://ours.example/a?b=1&c=2', sig, who)));
+  tables.campaign_activities = [{ campaign_contact_id: 'cc', step_id: 'st', activity_type: 'sent', occurred_at: '2026-12-01T00:00:00Z' }];
+  is('links in emails from before signing still work', await clickIsOurs('tid', 'https://ours.example', undefined, who));
+  tables.campaign_activities[0].occurred_at = '2027-01-10T00:00:00Z';
+  is('leaving the signature off a newer one does not', !(await clickIsOurs('tid', 'https://evil.example', undefined, who)));
+
+  // A scheduled email that went is recorded as sent, not left to be marked failed.
+  const inbox = srv('services/inbox.service.ts');
+  const sent = inbox.slice(inbox.indexOf('export async function processScheduledEmails'));
+  is('a scheduled email that went is not written as null, which the table refuses',
+     /sara_status: SaraStatus\.PendingReview, sara_action: null/.test(sent) && !/sara_status: null/.test(inbox));
+
+  // A review card left open must not answer someone twice.
+  const { approveReply, getQueueStats } = await import('../src/services/sara.service.js');
+  tables.inbox_messages = [
+    { id: 'm1', user_id: 'u', sara_status: 'approved', sara_draft_reply: 'Hi', sara_intent: 'interested' },
+    { id: 'm2', user_id: 'u', sara_status: 'pending_review', sara_intent: null },
+    { id: 'm3', user_id: 'u', sara_status: 'pending_review', sara_intent: 'interested' },
+  ];
+  const again = await approveReply('m1', 'u').then(() => null, (e: any) => e);
+  is('a reply already scheduled cannot be approved as well', again?.statusCode === 409, String(again));
+  is('mail Relay never read is not "waiting for review"', (await getQueueStats('u')).pending_review === 1);
+  (supabaseAdmin as any).from = realFrom;
+
+  const sender = srv('services/email-sender.service.ts');
+  is('a mailbox is not reserved before the campaign\'s list is read',
+     sender.indexOf('await sse.getCampaignPool(campaignId)') < sender.indexOf('await sse.selectBestSender(campaign.user_id'));
+  const clone = srv('services/campaigns.service.ts');
+  const body = clone.slice(clone.indexOf('async clone('));
+  is('a copy is only made once its mailboxes are known', body.indexOf('getCampaignPool(id)') < body.indexOf('.insert('));
+
+  const builder = cli('pages/campaigns/CampaignCreatePage.tsx');
+  is('mailboxes that have not loaded are never saved as "any mailbox"',
+     (builder.match(/campaignsApi\.setSenderPool\(/g) || []).length === 1 && /existingSenderPool === undefined && senderPoolIds\.length === 0\) return;/.test(builder));
+  const page = cli('pages/inbox/InboxPage.tsx');
+  is('a sent reply only closes its own composer', (page.match(/closeComposer\(`/g) || []).length === 3 && /composerNow\.current !== key/.test(page));
+  is('unsent replies are wiped on sign-out', (cli('context/AuthContext.tsx').match(/clearReplyDrafts\(\)/g) || []).length === 2);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

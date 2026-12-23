@@ -192,7 +192,17 @@ console.log('\nSending');
   for (let i = 0; i < 40 && tables.admin_broadcasts[0]?.status === 'sending'; i++) await new Promise((r) => setTimeout(r, 25));
   is('a send reaches exactly the group', b.recipients === 1 && mail.length === 1 && seen().includes('pay@example.com'), seen().slice(0, 300));
   is('a name is put in as typed', mail[0] && JSON.stringify(mail[0]).includes('Hi Pa$&ul,'));
+  is('from the owner\'s own mailbox', JSON.stringify(mail[0]).includes(OWNER));
   is('and the record says it finished', tables.admin_broadcasts[0].status === 'sent' && tables.admin_broadcasts[0].sent === 1);
+
+  // Two tabs, or a retry: reading every account takes seconds, and the
+  // second Send used to be let in during them.
+  mail.length = 0; tables.admin_broadcasts.length = 0;
+  const two = await Promise.allSettled([growth.send(OWNER, OWNER_ID, input), growth.send(OWNER, OWNER_ID, input)]);
+  for (let i = 0; i < 40 && tables.admin_broadcasts[0]?.status === 'sending'; i++) await new Promise((r) => setTimeout(r, 25));
+  is('two Sends at once email people once', two.filter((r) => r.status === 'fulfilled').length === 1 && tables.admin_broadcasts.length === 1 && mail.length === 1, JSON.stringify(two.map((r) => r.status)));
+  is('a send that was refused does not block the next', !!(await refused(() => growth.send(OWNER, OWNER_ID, { ...input, audience: 'lifetime' }))) && !(await refused(() => growth.send(OWNER, OWNER_ID, { ...input, kind: 'service', audience: 'everyone' }))));
+  await growth.stop(OWNER, tables.admin_broadcasts.at(-1)!.id);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -50,6 +50,8 @@ import {
   MAIL_KIND_LABELS, type MailKind, type InboxTeammate, formatBytes,
   signatureAppliesTo, resolveSignatureUse } from '@lemlist/shared';
 import { InlineError } from '../../components/ui/AsyncPanel';
+import { useAuth } from '../../context/AuthContext';
+import { replyDrafts } from '../../lib/replyDrafts';
 
 /* ─── Types ────────────────────────────────────────── */
 type Folder = 'inbox' | 'starred' | 'sent' | 'archived' | 'scheduled' | 'needs_triage' | 'other' | 'snoozed' | 'assigned';
@@ -2536,17 +2538,30 @@ export function InboxPage() {
    * What has been written, kept per message and per kind. A draft belongs to
    * the message it answers: it is there again when the composer reopens on
    * that message, and it can never turn up under another person's name or in
-   * a forward to a third party.
+   * a forward to a third party. Kept for this tab, so leaving the inbox or
+   * reloading does not lose it (lib/replyDrafts).
    */
-  const drafts = useRef(new Map<string, { html: string; text: string }>());
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
+  const drafts = useMemo(() => replyDrafts(userId), [userId]);
   const composerKey = replyMode && selectedId ? `${replyMode}:${selectedId}` : null;
+  /** Close the composer a send came from, not one opened since on another message. */
+  const composerNow = useRef(composerKey);
+  composerNow.current = composerKey;
+  const closeComposer = (key: string) => {
+    drafts.delete(key);
+    if (composerNow.current !== key) return;
+    setReplyMode(null);
+    setForwardTo('');
+    setReplySenderId('');
+  };
   // Read once per composer: the editor takes over from there.
-  const composerStart = useMemo(() => (composerKey ? drafts.current.get(composerKey)?.html ?? '' : ''), [composerKey]);
+  const composerStart = useMemo(() => (composerKey ? drafts.get(composerKey)?.html ?? '' : ''), [composerKey, drafts]);
   const handleComposerChange = (html: string, text: string) => {
     replyEditor.handleChange(html, text);
     if (!composerKey) return;
-    if (text.trim()) drafts.current.set(composerKey, { html, text });
-    else drafts.current.delete(composerKey);
+    if (text.trim()) drafts.set(composerKey, { html, text });
+    else drafts.delete(composerKey);
   };
   const [replyNudge, setReplyNudge] = useState<number | null>(null);
   // The "Write with Relay" prompt line, open or not. Closed with the composer.
@@ -2852,9 +2867,7 @@ export function InboxPage() {
       inboxApi.reply(id, body, smtp_account_id, body_html, extras),
     onSuccess: (data, v) => {
       invalidate();
-      drafts.current.delete(`reply:${v.id}`);
-      setReplyMode(null);
-      setReplySenderId('');
+      closeComposer(`reply:${v.id}`);
       toast.success('Reply sent');
       // Sent, but something about it did not land (files the relay dropped,
       // a reminder the database cannot hold yet): said, not swallowed.
@@ -2901,7 +2914,7 @@ export function InboxPage() {
 
   const forwardMut = useMutation({
     mutationFn: ({ id, to, note, smtp_account_id, body_html }: { id: string; to: string; note?: string; smtp_account_id?: string; body_html?: string }) => inboxApi.forward(id, to, note, smtp_account_id, body_html),
-    onSuccess: (_d, v) => { invalidate(); drafts.current.delete(`forward:${v.id}`); setReplyMode(null); setForwardTo(''); setReplySenderId(''); toast.success('Forwarded'); },
+    onSuccess: (_d, v) => { invalidate(); closeComposer(`forward:${v.id}`); toast.success('Forwarded'); },
     onError: (err: any) => toast.error(err.response?.data?.error || 'Failed to forward'),
   });
 
@@ -2933,9 +2946,7 @@ export function InboxPage() {
       inboxApi.scheduleReply(id, body, scheduled_at, smtp_account_id, body_html),
     onSuccess: (data, v) => {
       invalidate();
-      drafts.current.delete(`reply:${v.id}`);
-      setReplyMode(null);
-      setReplySenderId('');
+      closeComposer(`reply:${v.id}`);
       const dt = new Date(data.scheduled_at);
       toast.success(`Reply scheduled for ${formatDayMonthTime(dt)}`);
     },
@@ -3014,7 +3025,7 @@ export function InboxPage() {
     // useRichTextEditorRef), not in the <RichTextEditor> element itself, so
     // remounting it doesn't change what Send would send. Whenever the composer
     // is about a different message or kind, that state has to follow it.
-    const kept = composerKey ? drafts.current.get(composerKey) : undefined;
+    const kept = composerKey ? drafts.get(composerKey) : undefined;
     if (kept) replyEditor.handleChange(kept.html, kept.text);
     else replyEditor.reset();
     // Files, the reminder and the address belong to the composer just left.
@@ -3354,7 +3365,7 @@ export function InboxPage() {
   }, [fullThread]);
 
   // An unfinished reply to this message, shown on the closed composer.
-  const keptReply = currentMsg ? drafts.current.get(`reply:${currentMsg.id}`) : undefined;
+  const keptReply = currentMsg ? drafts.get(`reply:${currentMsg.id}`) : undefined;
   const threadContactEmail = currentMsg
     ? (currentMsg.direction === 'outbound' ? (currentMsg.contact_email || currentMsg.to_email) : (currentMsg.contact_email || currentMsg.from_email))
     : null;
@@ -3948,7 +3959,7 @@ export function InboxPage() {
 
                         <button
                           type="button"
-                          onClick={() => { if (composerKey) drafts.current.delete(composerKey); setReplyMode(null); }}
+                          onClick={() => { if (composerKey) drafts.delete(composerKey); setReplyMode(null); }}
                           aria-label="Discard"
                           title="Discard"
                           className="icon-btn h-8 w-8 flex-shrink-0 mr-1 hover:!text-rose-600 dark:hover:!text-rose-400"

@@ -641,6 +641,9 @@ export async function approveReply(
   // Approving twice (two tabs, a double-click past the undo bar) would email
   // the person the same answer twice.
   if (message.sara_status === SaraStatus.Sent) throw new AppError('This reply has already been sent.', 409);
+  // Approved is what a message becomes when a reply to it is scheduled, or
+  // when Relay dealt with it itself: a card left open must not answer again.
+  if (message.sara_status === SaraStatus.Approved) throw new AppError('This one is already dealt with, or has a reply scheduled.', 409);
 
   // The mailbox it goes from: the one chosen on Home, which must be the
   // user's own, or the same one Home showed by default.
@@ -741,6 +744,9 @@ export async function getQueueStats(userId: string): Promise<SaraQueueStats> {
     .from('inbox_messages')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
+    // Every message starts out 'pending_review', newsletters and sent mail
+    // included; the queue is the ones Relay has read, as in getQueue.
+    .not('sara_intent', 'is', null)
     .eq('sara_status', SaraStatus.PendingReview);
 
   const { count: approvedToday } = await supabaseAdmin

@@ -1055,6 +1055,9 @@ export const campaignsService = {
 
   async clone(userId: string, id: string) {
     const original = await this.get(userId, id);
+    // Read before anything is made: failing after would leave a copy with no
+    // mailboxes ticked, which may send from any of them.
+    const pool = await getCampaignPool(id);
 
     const { data: cloned, error } = await supabaseAdmin
       .from('campaigns')
@@ -1119,7 +1122,6 @@ export const campaignsService = {
     }
 
     // The same mailboxes too: with none ticked, a copy may send from any of them.
-    const pool = await getCampaignPool(id);
     if (pool.length) await setCampaignPool(cloned.id, pool);
 
     fireEvent(userId, 'campaign.created', { campaign: cloned }).catch(() => {});
