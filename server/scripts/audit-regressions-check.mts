@@ -15,6 +15,13 @@ import { launchGate } from '@lemlist/shared';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Some checks load real server modules, which refuse to start unconfigured.
+process.env.SUPABASE_URL ||= 'https://stub.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'stub';
+process.env.SUPABASE_ANON_KEY ||= 'stub';
+process.env.ENCRYPTION_KEY ||= 'a'.repeat(64);
+process.env.TRACKING_SECRET ||= 'audit-secret-at-least-16';
+
 let pass = 0, fail = 0;
 const is = (label: string, cond: boolean, detail = '') => {
   if (cond) { pass++; console.log(`  ok   ${label}`); }
