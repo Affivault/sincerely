@@ -11,6 +11,7 @@ import { Avatar } from '../shared/Avatar';
 import { cn } from '../../lib/utils';
 import { keepPrevious } from '../../lib/listQuery';
 import { Refreshing } from '../ui/Refreshing';
+import { ForOwner } from '../ui/ForOwner';
 
 /* ═══════════════════════════════════════════════════════════════════════
    The "No email" light: people imported without a usable address, held
@@ -119,7 +120,7 @@ export function HeldPeoplePanel({ listId, lifecycle, search, noun, kind }: {
   if (data?.unavailable) {
     return (
       <div className="card p-4 text-body text-[var(--text-secondary)]">
-        Keeping people without an email needs the latest database update (migration 110).
+        Keeping people without an email is still being switched on for your account.<ForOwner>migration 110</ForOwner>
       </div>
     );
   }

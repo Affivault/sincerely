@@ -32,10 +32,10 @@ const TYPE_SELECT = 'id, user_id, name, colour, duration_minutes, location_kind,
  * these for accounts that already existed; this covers everybody after.
  */
 const STARTER_TYPES: CreateEventTypeInput[] = [
-  { name: 'Intro call', colour: '#6366f1', duration_minutes: 30, location_kind: 'video', is_default: true },
-  { name: 'Discovery',  colour: '#0ea5e9', duration_minutes: 45, location_kind: 'video' },
-  { name: 'Demo',       colour: '#10b981', duration_minutes: 60, location_kind: 'video' },
-  { name: 'Follow-up',  colour: '#f59e0b', duration_minutes: 15, location_kind: 'phone' },
+  { name: 'Intro call', colour: '#2F48B8', duration_minutes: 30, location_kind: 'video', is_default: true },
+  { name: 'Discovery',  colour: '#3C5560', duration_minutes: 45, location_kind: 'video' },
+  { name: 'Demo',       colour: '#4F6B5C', duration_minutes: 60, location_kind: 'video' },
+  { name: 'Follow-up',  colour: '#7A6A3F', duration_minutes: 15, location_kind: 'phone' },
 ];
 
 const LOCATION_IDS = EVENT_LOCATION_KINDS.map((k) => k.id) as string[];
@@ -52,7 +52,7 @@ function validate(input: CreateEventTypeInput, partial = false): Record<string, 
 
   if (input.colour !== undefined) {
     if (!isHexColour(input.colour)) {
-      throw new AppError('A colour looks like #6366f1.', 400);
+      throw new AppError('A colour looks like #2F48B8.', 400);
     }
     patch.colour = String(input.colour).toLowerCase();
   }

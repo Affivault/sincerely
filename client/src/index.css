@@ -193,6 +193,14 @@
 
     /* Brand: one fountain-pen ink for Relay, unread and focus. */
     --pen: #2F48B8;
+    /* Chart series (Analytics). Tokens so each line keeps its contrast after dark. */
+    --chart-sent: #2F48B8;
+    --chart-opened: #9FB0F2;
+    --chart-clicked: #3C5560;
+    --chart-replied: #4F6B5C;
+    --chart-bounced: #9A5748;
+    /* Text on a filled danger button. */
+    --on-error: #FFFFFF;
     --pen-tint: #EDF0FB;
     --pen-line: rgba(47, 72, 184, 0.22);
     --on-indigo: #FFFFFF;
@@ -304,6 +312,12 @@
     color-scheme: dark;
 
     --pen: #9FB0F2;
+    --chart-sent: #9FB0F2;
+    --chart-opened: #5F72C9;
+    --chart-clicked: #8FB0BD;
+    --chart-replied: #93BFA5;
+    --chart-bounced: #C48B7E;
+    --on-error: #0B0B0D;
     --pen-tint: rgba(143, 162, 240, 0.12);
     --pen-line: rgba(159, 176, 242, 0.28);
     --on-indigo: #0B0B0D;
@@ -781,6 +795,20 @@
   .fact-strip > :first-child { padding-left: 0 !important; }
   @media (min-width: 640px) {
     .fact-strip > * + * { border-left: 1px solid var(--border-subtle) !important; }
+  }
+  /* When a strip wraps onto a second row, that row starts flush too, with
+     no hairline in front of it. Only the first cell used to lose its
+     padding, so row two sat 16-20px in from row one on phones and tablets. */
+  @media (max-width: 639px) {
+    .fact-strip.grid-cols-1 > * { padding-left: 0 !important; }
+    .fact-strip.grid-cols-2 > :nth-child(2n+1) { padding-left: 0 !important; }
+    .fact-strip.grid-cols-3 > :nth-child(3n+1) { padding-left: 0 !important; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .fact-strip.sm\:grid-cols-2 > :nth-child(2n+1),
+    .fact-strip.grid-cols-2:not([class*="sm:grid-cols"]) > :nth-child(2n+1),
+    .fact-strip.sm\:grid-cols-3 > :nth-child(3n+1),
+    .fact-strip.sm\:grid-cols-4 > :nth-child(4n+1) { padding-left: 0 !important; border-left: 0 !important; }
   }
   .record-section {
     padding: 16px 2px;

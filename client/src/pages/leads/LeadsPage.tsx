@@ -24,6 +24,7 @@ import { keepPrevious } from '../../lib/listQuery';
 import { Refreshing } from '../../components/ui/Refreshing';
 // Shared, so every export guards against spreadsheet formulas the same way.
 import { csvCell } from '@lemlist/shared';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /* ═══════════════════════════════════════════════════════════════════════
    The inbox between a reply and a forecast.
@@ -198,7 +199,7 @@ export function LeadsPage() {
   const [converting, setConverting] = useState<Lead | null>(null);
   const [archiving, setArchiving] = useState<Lead | null>(null);
 
-  const { data: leads, isLoading, isPlaceholderData: stale } = useQuery({
+  const { data: leads, isLoading, isError: leadsFailed, error: leadsError, refetch: refetchLeads, isPlaceholderData: stale } = useQuery({
     queryKey: ['leads', tab],
     queryFn: () => leadsApi.list({ status: tab }),
     ...keepPrevious,
@@ -329,6 +330,8 @@ export function LeadsPage() {
       <Refreshing active={stale}>
         {isLoading ? (
           <SkeletonList rows={5} />
+        ) : leadsFailed && !leads ? (
+          <InlineError error={leadsError} onRetry={() => refetchLeads()} />
         ) : visible.length === 0 ? (
           <EmptyState
             icon={Sparkles}

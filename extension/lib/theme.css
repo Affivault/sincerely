@@ -234,6 +234,12 @@
 
   /* Brand: one fountain-pen ink for Relay, unread and focus. */
   --pen: #2F48B8;
+  --chart-sent: #2F48B8;
+  --chart-opened: #9FB0F2;
+  --chart-clicked: #3C5560;
+  --chart-replied: #4F6B5C;
+  --chart-bounced: #9A5748;
+  --on-error: #FFFFFF;
   --pen-tint: #EDF0FB;
   --pen-line: rgba(47, 72, 184, 0.22);
   --on-indigo: #FFFFFF;
@@ -345,6 +351,12 @@
   color-scheme: dark;
 
   --pen: #9FB0F2;
+  --chart-sent: #9FB0F2;
+  --chart-opened: #5F72C9;
+  --chart-clicked: #8FB0BD;
+  --chart-replied: #93BFA5;
+  --chart-bounced: #C48B7E;
+  --on-error: #0B0B0D;
   --pen-tint: rgba(143, 162, 240, 0.12);
   --pen-line: rgba(159, 176, 242, 0.28);
   --on-indigo: #0B0B0D;

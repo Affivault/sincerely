@@ -710,7 +710,7 @@ export const publicBookingService = {
       blurb: link.blurb,
       duration_minutes: durationOf(link),
       location_kind: (link.event_type?.location_kind ?? 'video') as EventLocationKind,
-      colour: link.event_type?.colour ?? '#6366f1',
+      colour: link.event_type?.colour ?? '#2F48B8',
       organiser,
       timezone: prefs.timezone,
       collect_phone: link.collect_phone,

@@ -1,5 +1,5 @@
 import { listTileStyle } from '../../lib/personTone';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, ShieldCheck, ChevronsUpDown } from 'lucide-react';
@@ -17,6 +17,7 @@ import { useIsOwner } from '../../hooks/useIsOwner';
 import { SECTIONS, SETTINGS_ICON, locate, isSettingsPath } from '../../lib/sections';
 import { AccountMenu } from './ShellMenus';
 import { DESK_HEADER_H, HEADER_H } from './Header';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 /** The drawer's id, so the phone menu button can say what it opens. */
 export const SIDEBAR_ID = 'app-sidebar';
@@ -199,6 +200,10 @@ function PinnedLists() {
 export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
   const { user } = useAuth();
   const { collapsed: collapsedPref, narrow, drawerOpen, setDrawerOpen } = useSidebar();
+  // On a phone the open drawer is a modal: Tab stays inside it, and closing
+  // it hands focus back to the menu button that opened it.
+  const drawerRef = useRef<HTMLElement>(null);
+  useFocusTrap(drawerRef, narrow && drawerOpen);
   // The drawer on a phone is always the full sidebar.
   const collapsed = collapsedPref && !narrow;
   const location = useLocation();
@@ -228,6 +233,8 @@ export function Sidebar({ onShortcuts }: { onShortcuts?: () => void }) {
       />
     )}
     <aside
+      ref={drawerRef}
+      tabIndex={-1}
       id={SIDEBAR_ID}
       aria-label="Sidebar"
       className={cn(

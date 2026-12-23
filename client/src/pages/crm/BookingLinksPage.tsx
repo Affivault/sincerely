@@ -857,7 +857,7 @@ function Check2({ on, onChange, label }: {
             : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]',
         )}
       >
-        {on && <Check className="h-3 w-3 text-white" />}
+        {on && <Check className="h-3 w-3 text-[var(--on-indigo)]" />}
       </span>
       <span className="text-body text-[var(--text-primary)]">{label}</span>
     </label>

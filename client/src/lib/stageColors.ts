@@ -22,7 +22,7 @@ export interface StageTone {
 }
 
 export const STAGE_TONE: Record<StageColor, StageTone> = {
-  slate: { dot: 'bg-slate-400', solid: 'bg-slate-500 text-white', soft: 'bg-slate-500/10 text-slate-700 dark:text-slate-300', border: 'border-slate-400', text: 'text-slate-600 dark:text-slate-300' },
+  slate: { dot: 'bg-slate-400', solid: 'bg-slate-700 text-white', soft: 'bg-slate-500/10 text-slate-700 dark:text-slate-300', border: 'border-slate-400', text: 'text-slate-600 dark:text-slate-300' },
   blue: { dot: 'bg-blue-500', solid: 'bg-blue-500 text-white', soft: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', border: 'border-blue-500', text: 'text-blue-600 dark:text-blue-400' },
   indigo: { dot: 'bg-indigo-500', solid: 'bg-indigo-500 text-white', soft: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300', border: 'border-indigo-500', text: 'text-indigo-600 dark:text-indigo-400' },
   violet: { dot: 'bg-violet-500', solid: 'bg-violet-500 text-white', soft: 'bg-violet-500/10 text-violet-700 dark:text-violet-300', border: 'border-violet-500', text: 'text-violet-600 dark:text-violet-400' },

@@ -6,7 +6,8 @@ import { billingApi } from '../../api/billing.api';
 import { CreditsPanel } from '../../components/billing/CreditsPanel';
 import { PLANS, isUnlimited, type PlanId, formatDate } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
-import { CreditCard, Mail, Inbox, Check, Sparkles, Zap, Building2, ExternalLink, ArrowDown } from 'lucide-react';
+import { CreditCard, Mail, Inbox, Check, Minus, Sparkles, Zap, Building2, ExternalLink, ArrowDown } from 'lucide-react';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 // Customer-facing plans, in display order. (Trial is internal-only.)
 const DISPLAY_PLANS: PlanId[] = ['starter', 'growth', 'scale'];
@@ -62,7 +63,7 @@ export function BillingPage() {
   const [busy, setBusy] = useState<PlanId | 'portal' | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: usage, isLoading } = useQuery({
+  const { data: usage, isLoading, isError: usageFailed, error: usageError, refetch: refetchUsage } = useQuery({
     queryKey: ['billing', 'usage'],
     queryFn: billingApi.usage,
   });
@@ -145,7 +146,12 @@ export function BillingPage() {
       />
 
       {/* Current plan summary */}
-      {/* The plan is the hero: a brand-tinted card with the plan mark. */}
+      {/* The plan is the hero: a brand-tinted card with the plan mark.
+          Without usage there is nothing true to show: a failed load used to
+          read "0 / 0, No active subscription", which looks like a lost plan. */}
+      {usageFailed && !usage ? (
+        <InlineError error={usageError} onRetry={() => refetchUsage()} className="mb-6" />
+      ) : (
       <div className="relative mb-6" data-plan-hero>
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div className="flex min-w-0 items-start gap-3.5">
@@ -169,7 +175,7 @@ export function BillingPage() {
                 ? `Trial ends ${formatDate(new Date(usage.trialEndsAt))}`
                 : renewLabel
                   ? `Renews ${renewLabel}`
-                  : 'No active subscription'}
+                  : usage ? 'No active subscription' : '\u00a0'}
             </p>
             <a href="#plans" className="mt-3 inline-flex items-center gap-1 text-body font-semibold text-[var(--indigo-text)] hover:underline">
               Compare plans <ArrowDown className="h-3.5 w-3.5" />
@@ -188,6 +194,7 @@ export function BillingPage() {
           <UsageMeter icon={Inbox} label="Connected inboxes" used={usage?.inboxes ?? 0} limit={usage?.inboxLimit ?? 0} />
         </div>
       </div>
+      )}
 
       <CreditsPanel />
 
@@ -241,7 +248,7 @@ export function BillingPage() {
                   'flex h-9 w-9 items-center justify-center rounded-xl',
                   featured ? 'bg-[var(--indigo)]' : 'bg-[var(--indigo-subtle)]'
                 )}>
-                  <Icon className={cn('h-4 w-4', featured ? 'text-white' : 'text-[var(--indigo-text)]')} />
+                  <Icon className={cn('h-4 w-4', featured ? 'text-[var(--on-indigo)]' : 'text-[var(--indigo-text)]')} />
                 </span>
                 {isCurrent && (
                   <span className="flex items-center gap-1 text-micro font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
@@ -325,8 +332,14 @@ function FeatureChip({ label, on }: { label: string; on: boolean }) {
 function PlanLine({ muted = false, children }: { muted?: boolean; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2">
-      <Check className={cn('h-3.5 w-3.5 mt-0.5 flex-shrink-0', muted ? 'text-[var(--text-tertiary)]' : 'text-[var(--indigo-text)]')} />
-      <span className={cn(muted && 'text-[var(--text-tertiary)]')}>{children}</span>
+      {/* Not included reads as not included: a dash, not a grey tick. */}
+      {muted
+        ? <Minus className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-[var(--text-tertiary)]" aria-hidden />
+        : <Check className="h-3.5 w-3.5 mt-0.5 flex-shrink-0 text-[var(--indigo-text)]" aria-hidden />}
+      <span className={cn(muted && 'text-[var(--text-tertiary)]')}>
+        {children}
+        <span className="sr-only">{muted ? ' (not included)' : ' (included)'}</span>
+      </span>
     </li>
   );
 }

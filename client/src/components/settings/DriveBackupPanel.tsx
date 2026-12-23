@@ -8,6 +8,7 @@ import { backupApi } from '../../api/backup.api';
 import { Toggle } from '../ui/Toggle';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { cn } from '../../lib/utils';
+import { ForOwner } from '../ui/ForOwner';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Settings > Backup: every lead, contact, company and list, in a
@@ -115,7 +116,7 @@ export function DriveBackupPanel({ embedded = false }: { embedded?: boolean } = 
         <div className="flex justify-center p-8"><Loader2 className="h-4 w-4 animate-spin text-[var(--text-tertiary)]" /></div>
       ) : s?.unavailable ? (
         <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-body text-[var(--text-secondary)]">
-          Google Drive backup needs the latest database update (migration 112).
+          Google Drive backup is still being switched on for your account.<ForOwner>migration 112</ForOwner>
         </p>
       ) : !s?.configured ? (
         <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-body text-[var(--text-secondary)]">

@@ -3,6 +3,7 @@ import { accountCurrency } from './settings.service.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { crmService } from './crm.service.js';
 import { promoteToContact } from './lifecycle.service.js';
+import { fetchAllPages } from '../utils/batch.js';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Leads: the holding area between a reply and a forecast.
@@ -58,12 +59,18 @@ export const leadsService = {
    * works from; the others are history and are asked for explicitly.
    */
   async list(userId: string, filters?: { status?: string; contactId?: string }) {
-    let q = supabaseAdmin.from('leads').select(LEAD_SELECT).eq('user_id', userId);
-    if (filters?.contactId) q = q.eq('contact_id', filters.contactId);
-    if (filters?.status && filters.status !== 'all') q = q.eq('status', filters.status);
-    const { data, error } = await q.order('created_at', { ascending: false });
-    if (error) throw new AppError(error.message, 500);
-    return data || [];
+    // Paged: one PostgREST response stops at 1,000 rows, so the list and the
+    // funnel totals built from it used to stall there on big accounts.
+    try {
+      return await fetchAllPages((from, to) => {
+        let q = supabaseAdmin.from('leads').select(LEAD_SELECT).eq('user_id', userId);
+        if (filters?.contactId) q = q.eq('contact_id', filters.contactId);
+        if (filters?.status && filters.status !== 'all') q = q.eq('status', filters.status);
+        return q.order('created_at', { ascending: false }).order('id', { ascending: true }).range(from, to);
+      });
+    } catch (e: any) {
+      throw new AppError(e?.message || 'Could not load leads', 500);
+    }
   },
 
   async create(userId: string, body: any) {

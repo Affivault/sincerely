@@ -14,6 +14,7 @@ import type { BrandId } from '../shared/brandLogos';
 import { Toggle } from '../ui/Toggle';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { cn } from '../../lib/utils';
+import { ForOwner } from '../ui/ForOwner';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Settings > Backup: every place this account's data is kept, outside
@@ -309,7 +310,7 @@ function FileDestination({ provider, status, unavailable }: { provider: FileBack
     try { await fileBackupApi.disconnect(provider); refresh(); toast.success('Disconnected'); } catch (e: any) { toast.error(e?.response?.data?.error || 'Could not disconnect'); }
   });
 
-  if (unavailable) return <Note>Backups to {meta.name} need the latest database update (migration 113).</Note>;
+  if (unavailable) return <Note>Backups to {meta.name} are still being switched on for your account.<ForOwner>migration 113</ForOwner></Note>;
   if (!status?.configured) {
     return (
       <Note>

@@ -15,6 +15,7 @@ import { importsApi, type ImportRunRow, type SheetPreview, type SheetSync } from
 import { cn } from '../../lib/utils';
 import { keepPrevious } from '../../lib/listQuery';
 import { Refreshing } from '../../components/ui/Refreshing';
+import { ForOwner } from '../../components/ui/ForOwner';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Import history, and the Google Sheets kept in sync.
@@ -110,7 +111,7 @@ export function ImportHistoryPage() {
           {total > 0 && <span className="inline-flex items-center h-5 px-1.5 rounded-md bg-[var(--bg-elevated)] text-micro font-semibold tabular text-[var(--text-secondary)]">{total.toLocaleString()}</span>}
         </header>
         {data?.unavailable ? (
-          <p className="p-4 text-body text-[var(--text-secondary)]">Import history needs the latest database update (migration 111). Imports still work in the meantime.</p>
+          <p className="p-4 text-body text-[var(--text-secondary)]">Import history is still being switched on for your account. Imports still work in the meantime.<ForOwner>migration 111</ForOwner></p>
         ) : isLoading ? (
           <div className="p-8 flex justify-center"><Loader2 className="h-4 w-4 animate-spin text-[var(--text-tertiary)]" /></div>
         ) : rows.length === 0 ? (

@@ -351,7 +351,8 @@ export const campaignsController = {
       try {
         password = await mailboxSecret(account.smtp_pass_encrypted);
       } catch (decryptErr: any) {
-        return res.status(500).json({ error: `Failed to decrypt SMTP password: ${decryptErr.message}` });
+        console.error('[TestSend] Decrypt error:', decryptErr.message);
+        return res.status(500).json({ error: 'The saved password for this mailbox can no longer be read. Reconnect the mailbox and try again.', code: 'mailbox_reconnect' });
       }
 
       // Test sends deliver real email to arbitrary recipients — they count

@@ -22,6 +22,7 @@ import { Segmented, DAY_RANGES } from '../../components/ui/Segmented';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Sincerely — Dashboard
@@ -306,7 +307,7 @@ export function DashboardPage() {
     }
   };
 
-  const { data: analytics, isLoading: analyticsLoading, isFetching: aFetching } = useQuery({
+  const { data: analytics, isLoading: analyticsLoading, isFetching: aFetching, isError: analyticsFailed, error: analyticsError, refetch: refetchAnalytics } = useQuery({
     queryKey: ['analytics', 'overview', period],
     queryFn: () => analyticsApi.overview(period),
   });
@@ -399,6 +400,11 @@ export function DashboardPage() {
 
   return (
     <div className="stagger mx-auto max-w-[1240px] space-y-8 pb-10 pt-2">
+      {/* The figures below fall back to zeros; say plainly when that is
+          because they failed to load, not because nothing happened. */}
+      {analyticsFailed && !analytics && (
+        <InlineError compact error={analyticsError} onRetry={() => refetchAnalytics()} />
+      )}
       {/* ── The day, said the way a colleague would, then set out once as
           a ledger. Anything that has stopped, or changed while you were
           away, is said between the two. ── */}
