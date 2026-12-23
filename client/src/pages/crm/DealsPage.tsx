@@ -53,6 +53,7 @@ import {
   PLACEHOLDER, formatDayMonth, formatMoney, parseDay, CURRENCIES, currencySymbol, getAccountCurrency } from '@lemlist/shared';
 // Shared, so every export guards against spreadsheet formulas the same way.
 import { csvCell } from '@lemlist/shared';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /* ─── Helpers ─────────────────────────────────────── */
 function fmtMoney(v: number, currency?: string | null): string {
@@ -1166,6 +1167,8 @@ export function DealsPage() {
       {/* Body */}
       {loading ? (
         <SkeletonList rows={6} />
+      ) : dealsQ.isError && !dealsQ.data ? (
+        <InlineError error={dealsQ.error} onRetry={() => dealsQ.refetch()} />
       ) : deals.length === 0 ? (
         <EmptyBoard icon={Handshake} title="No deals yet" body="Add your first deal to start tracking your pipeline. Deals link to your contacts and companies, so everything about an account sits in one place." action="New deal" onAction={() => setDealModal(null)} />
       ) : inPipeline.length === 0 ? (

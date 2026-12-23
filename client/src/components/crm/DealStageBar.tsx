@@ -91,7 +91,7 @@ export function DealStageBar({
               <span
                 className={cn(
                   'text-micro tabular-nums',
-                  active ? 'text-white/75' : 'text-[var(--text-tertiary)]',
+                  active ? 'opacity-90' : 'text-[var(--text-tertiary)]',
                 )}
               >
                 {days === undefined ? 'not reached' : `${spellDays(days)} spent`}

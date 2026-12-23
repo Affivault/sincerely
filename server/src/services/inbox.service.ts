@@ -25,6 +25,7 @@ import { inboxAssignService } from './inbox-assign.service.js';
 import { prepareOutgoingAttachments } from './inbox-attachments.service.js';
 import { isNudgeDays, type AttachmentMeta } from '@lemlist/shared';
 import { mailboxSecret, imapAuth } from './mailbox-oauth.service.js';
+import { ilikeTerm } from '../utils/like-search.js';
 
 /** Reserve a monthly-quota slot before an interactive send; throws if over cap. */
 async function assertSendQuota(userId: string): Promise<void> {
@@ -552,7 +553,7 @@ export const inboxService = {
       // would splice extra predicates into the .or() and either malform the
       // request or match unintended rows. Same set search.service.ts's
       // safe() strips for the same reason.
-      const safeSearch = params.search.replace(/[%_,()\\]/g, '').trim();
+      const safeSearch = ilikeTerm(params.search);
       if (safeSearch) {
         query = query.or(
           `subject.ilike.%${safeSearch}%,from_email.ilike.%${safeSearch}%,body_text.ilike.%${safeSearch}%`
@@ -925,7 +926,8 @@ export const inboxService = {
     try {
       smtpPassword = await mailboxSecret(smtpAccount.smtp_pass_encrypted);
     } catch (decryptErr: any) {
-      throw new AppError(`Failed to decrypt SMTP credentials for ${smtpAccount.label || smtpAccount.email_address}: ${decryptErr.message}`, 500);
+      console.error(`[inbox] decrypt failed for ${smtpAccount.email_address}:`, decryptErr.message);
+      throw new AppError(`The saved password for ${smtpAccount.label || smtpAccount.email_address} can no longer be read. Reconnect this mailbox and try again.`, 500, 'mailbox_reconnect');
     }
     const domain = smtpAccount.email_address?.split('@')[1] || 'usesincerely.com';
     const newMessageId = `<${crypto.randomUUID()}@${domain}>`;
@@ -1026,7 +1028,8 @@ export const inboxService = {
     try {
       smtpPassword = await mailboxSecret(smtpAccount.smtp_pass_encrypted);
     } catch (decryptErr: any) {
-      throw new AppError(`Failed to decrypt SMTP credentials for ${smtpAccount.label || smtpAccount.email_address}: ${decryptErr.message}`, 500);
+      console.error(`[inbox] decrypt failed for ${smtpAccount.email_address}:`, decryptErr.message);
+      throw new AppError(`The saved password for ${smtpAccount.label || smtpAccount.email_address} can no longer be read. Reconnect this mailbox and try again.`, 500, 'mailbox_reconnect');
     }
     const domain = smtpAccount.email_address?.split('@')[1] || 'usesincerely.com';
     const newMessageId = `<${crypto.randomUUID()}@${domain}>`;
@@ -1086,7 +1089,8 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
     try {
       smtpPassword = await mailboxSecret(smtpAccount.smtp_pass_encrypted);
     } catch (decryptErr: any) {
-      throw new AppError(`Failed to decrypt SMTP credentials for ${smtpAccount.label || smtpAccount.email_address}: ${decryptErr.message}`, 500);
+      console.error(`[inbox] decrypt failed for ${smtpAccount.email_address}:`, decryptErr.message);
+      throw new AppError(`The saved password for ${smtpAccount.label || smtpAccount.email_address} can no longer be read. Reconnect this mailbox and try again.`, 500, 'mailbox_reconnect');
     }
     const domain = smtpAccount.email_address?.split('@')[1] || 'usesincerely.com';
     const messageId = `<${crypto.randomUUID()}@${domain}>`;

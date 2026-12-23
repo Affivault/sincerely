@@ -24,6 +24,7 @@ import type { Company } from '@lemlist/shared';
 import { keepPrevious } from '../../lib/listQuery';
 // Shared, so every export guards against spreadsheet formulas the same way.
 import { csvCell } from '@lemlist/shared';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Companies.
@@ -237,11 +238,12 @@ export function CompaniesPage() {
     },
   });
 
-  const { data: companies = [], isLoading, error, isPlaceholderData: stale } = useQuery({
+  const { data: companiesData, isLoading, error, isError: companiesFailed, refetch: refetchCompanies, isPlaceholderData: stale } = useQuery({
     queryKey: ['companies', debounced],
     queryFn: () => companiesApi.list(debounced || undefined),
     ...keepPrevious,
   });
+  const companies = companiesData ?? [];
 
   // The migration is opt-in, so a 503 here means "not set up yet", not broken.
   const needsMigration = (error as any)?.response?.status === 503;
@@ -368,6 +370,8 @@ export function CompaniesPage() {
         <div className="panel p-3 space-y-1.5">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Skeleton key={i} className="h-9 w-full" />)}
         </div>
+      ) : companiesFailed && !companiesData ? (
+        <InlineError error={error} onRetry={() => refetchCompanies()} />
       ) : companies.length === 0 ? (
         <div className="panel">
           <EmptyState
@@ -422,7 +426,7 @@ export function CompaniesPage() {
                   ))}
 
                   <th aria-hidden="true" className="bg-[var(--bg-muted)] border-b border-[var(--border-subtle)]" />
-                  <th className="sticky right-0 z-[3] bg-[var(--bg-muted)] border-b border-[var(--border-subtle)] px-2 py-2 shadow-[inset_1px_0_0_var(--border-subtle)]"><span className="sr-only">Find people</span></th>
+                  <th className="relative sm:sticky sm:right-0 z-[3] bg-[var(--bg-muted)] border-b border-[var(--border-subtle)] px-2 py-2 shadow-[inset_1px_0_0_var(--border-subtle)]"><span className="sr-only">Find people</span></th>
                 </tr>
               </thead>
 
@@ -467,7 +471,7 @@ export function CompaniesPage() {
                     ))}
 
                     <td className="border-b border-[var(--border-subtle)]" />
-                    <td className="sticky right-0 z-[1] bg-[var(--bg-surface)] group-hover:bg-[var(--bg-hover)] px-2 py-1.5 border-b border-[var(--border-subtle)] shadow-[inset_1px_0_0_var(--border-subtle)] text-right">
+                    <td className="relative sm:sticky sm:right-0 z-[1] bg-[var(--bg-surface)] group-hover:bg-[var(--bg-hover)] px-2 py-1.5 border-b border-[var(--border-subtle)] shadow-[inset_1px_0_0_var(--border-subtle)] text-right">
                       {/* Straight to the people who work there, in the
                           Prospector, with the company filled in. Nothing is
                           searched until Search is pressed. */}

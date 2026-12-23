@@ -49,7 +49,7 @@ export function StatusLine() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {lead && (
         <Link to={lead.to} className="group inline-flex min-w-0 flex-1 items-center gap-1.5 text-body text-[var(--text-primary)] hover:underline">
-          <span className="truncate font-medium">{lead.text}</span>
+          <span className="line-clamp-2 font-medium lg:truncate">{lead.text}</span>
           <span className="ml-1 inline-flex flex-shrink-0 items-center gap-1 h-6 px-2 rounded-md bg-[var(--bg-surface)] text-caption font-semibold text-[var(--text-primary)] shadow-[var(--hairline)] group-hover:shadow-[var(--hairline-strong)]">
             Fix <ArrowRight className="h-3 w-3" />
           </span>
@@ -58,7 +58,7 @@ export function StatusLine() {
       {pilot.length > 0 && (
         <Link
           to="/email-accounts?tab=autopilot"
-          className={cn('min-w-0 truncate text-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)]', !lead && 'flex-1 text-body')}
+          className={cn('min-w-0 line-clamp-2 lg:truncate text-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)]', !lead && 'flex-1 text-body')}
           data-autopilot-note
         >
           <span className="font-semibold text-[var(--text-primary)]">Autopilot</span> {pilot.join(', ')}{lead ? '' : '. Your campaigns keep sending.'}

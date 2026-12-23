@@ -254,8 +254,9 @@ export function CompanyDetailPage() {
       </button>
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-1 items-center gap-3.5 min-w-0">
+      {/* Actions wrap under the name on a phone, so the name is never cut. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="flex flex-1 basis-[260px] items-center gap-3.5 min-w-0">
           {/* The account's own logo from its domain, its initials without one. */}
           <CompanyLogo domain={company.domain || company.website} name={company.name} size="lg" className="!rounded-xl" />
           <div className="min-w-0">

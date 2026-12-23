@@ -49,6 +49,7 @@ import {
   previewText, senderLabel as sharedSenderLabel, companyFromEmail as sharedCompanyFromEmail,
   MAIL_KIND_LABELS, type MailKind, type InboxTeammate, formatBytes,
   signatureAppliesTo, resolveSignatureUse } from '@lemlist/shared';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /* ─── Types ────────────────────────────────────────── */
 type Folder = 'inbox' | 'starred' | 'sent' | 'archived' | 'scheduled' | 'needs_triage' | 'other' | 'snoozed' | 'assigned';
@@ -2063,7 +2064,7 @@ function ScheduledEmailsPanel({ onCancel, onReschedule }: {
   onCancel: (id: string) => void;
   onReschedule: (id: string, scheduledAt: string) => void;
 }) {
-  const { data: scheduled, isLoading } = useQuery({
+  const { data: scheduled, isLoading, isError: scheduledFailed, error: scheduledError, refetch: refetchScheduled } = useQuery({
     queryKey: ['inbox', 'scheduled'],
     queryFn: inboxApi.listScheduled,
     refetchInterval: 30000,
@@ -2072,6 +2073,11 @@ function ScheduledEmailsPanel({ onCancel, onReschedule }: {
 
   if (isLoading) {
     return <SkeletonList rows={4} className="m-4" />;
+  }
+
+  // A failed load must not read as "nothing will send": say so, with a retry.
+  if (scheduledFailed && !scheduled) {
+    return <InlineError error={scheduledError} onRetry={() => refetchScheduled()} className="m-6" />;
   }
 
   const emails = scheduled || [];
@@ -2570,10 +2576,9 @@ export function InboxPage() {
   }));
 
   /* ── Queries ── */
-  const { data: messagesData, isLoading, isFetching, isPlaceholderData: stale } = useQuery({
+  const { data: messagesData, isLoading, isFetching, isError: messagesFailed, error: messagesError, refetch: refetchMessages, isPlaceholderData: stale } = useQuery({
     queryKey: ['inbox', folder, tagFilter, search, messageLimit, mailKindFilter],
-    queryFn: () => inboxApi.list({
-      limit: messageLimit,
+    queryFn: () => inboxApi.listUpTo(messageLimit, {
       folder: folder === 'scheduled' ? 'inbox' : folder,
       mail_kind: folder === 'other' && mailKindFilter !== 'all' ? mailKindFilter : undefined,
       sara_intent: tagFilter !== 'all' && folder !== 'other' ? tagFilter : undefined,
@@ -4413,6 +4418,8 @@ export function InboxPage() {
                     </div>
                   ))}
                 </div>
+              ) : messagesFailed && !messagesData ? (
+                <InlineError error={messagesError} onRetry={() => refetchMessages()} className="m-4" />
               ) : visibleConversations.length === 0 ? (
                 <EmptyState
                   icon={inTriageQueue ? CheckCheck : MailOpen}
@@ -4721,7 +4728,7 @@ export function InboxPage() {
                 >
                   {isFetching
                     ? <span className="inline-flex items-center gap-1.5"><Spinner size="sm" /> Loading more</span>
-                    : `Load more (${messagesData?.total! - messages.length} remaining)`}
+                    : `Load ${Math.min(50, (messagesData?.total ?? 0) - messages.length)} more`}
                 </button>
               </div>
             )}

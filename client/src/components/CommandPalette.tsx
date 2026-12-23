@@ -473,7 +473,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search people, deals, emails… or type “call ada tomorrow 3pm”"
-            className="flex-1 bg-transparent text-heading text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+            className="flex-1 bg-transparent text-heading text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus-visible:shadow-none"
           />
           <kbd className="kbd flex-shrink-0">esc</kbd>
         </div>

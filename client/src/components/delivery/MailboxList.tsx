@@ -141,7 +141,9 @@ function Row({
   return (
     <li className={cn('border-b border-[var(--border-subtle)] last:border-0', tone.row)}>
       {/* The row proper. One line of identity, one line of status. */}
-      <div className="flex items-center gap-3 px-4 py-3">
+      {/* Wraps on a phone: the fix-it button drops to its own line rather
+          than squeezing the address down to nothing. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
         <span
           className={cn('h-2 w-2 flex-shrink-0 rounded-full', tone.dot)}
           aria-hidden
@@ -150,15 +152,15 @@ function Row({
         <button
           type="button"
           onClick={onOpen}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 basis-[220px] items-center gap-3 text-left"
           title="Open this mailbox"
         >
           <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
             <ProviderLogo name={providerOf(account)} className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="flex items-baseline gap-2">
-              <span className="truncate text-strong font-medium text-[var(--text-primary)]">
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="min-w-0 max-w-full truncate text-strong font-medium text-[var(--text-primary)]">
                 {account.email_address}
               </span>
               {name && name !== account.email_address && (
@@ -196,7 +198,8 @@ function Row({
             */}
           <span className="hidden flex-shrink-0 items-center gap-5 text-right sm:flex">
             <span className="w-16">
-              <span className="block text-body tabular text-[var(--text-secondary)]">
+              {/* Over today's limit reads as a warning, not as any other count. */}
+              <span className={cn('block text-body tabular', allowance.sendable && typeof limit === 'number' && limit > 0 && account.sends_today > limit ? 'font-semibold text-amber-700 dark:text-amber-400' : 'text-[var(--text-secondary)]')}>
                 {account.sends_today}{allowance.sendable && <span className="text-[var(--text-tertiary)]">/{formatDailyLimit(limit)}</span>}
               </span>
               {/* "19/0" read as a broken limit; a resting mailbox says so. */}
@@ -238,7 +241,7 @@ function Row({
             type="button"
             onClick={remedy.run}
             disabled={remedy.disabled}
-            className="h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 text-caption font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="ml-5 h-7 flex-shrink-0 rounded-md bg-[var(--indigo)] px-2.5 sm:ml-0 text-caption font-semibold text-[var(--on-indigo)] transition-opacity hover:opacity-90 disabled:opacity-50"
             data-remedy
           >
             {remedy.label}

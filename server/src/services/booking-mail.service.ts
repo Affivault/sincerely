@@ -159,7 +159,7 @@ function detailBlock(ctx: BookingMailContext, zone: string, struck = false): str
 }
 
 function button(href: string, label: string): string {
-  return `<a href="${esc(href)}" style="display:inline-block;padding:9px 16px;background:#6366f1;color:#ffffff;font-size:13px;font-weight:500;text-decoration:none;border-radius:6px;">${esc(label)}</a>`;
+  return `<a href="${esc(href)}" style="display:inline-block;padding:9px 16px;background:#0B0B0D;color:#ffffff;font-size:13px;font-weight:500;text-decoration:none;border-radius:6px;">${esc(label)}</a>`;
 }
 
 /** Every send in this module goes through here, and none of them throws. */

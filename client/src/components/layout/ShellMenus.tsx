@@ -218,7 +218,7 @@ export function AccountMenu({ placement = 'above-left', onShortcuts, trigger }: 
               </span>
             </div>
             {usage.status === 'past_due' || usage.status === 'canceled' ? (
-              <button onClick={() => go('/billing')} className="w-full mt-1 h-7 rounded-md text-caption font-semibold text-white bg-[var(--error)]">
+              <button onClick={() => go('/billing')} className="w-full mt-1 h-7 rounded-md text-caption font-semibold text-[var(--on-error)] bg-[var(--error)]">
                 {usage.status === 'past_due' ? 'Payment failed - fix billing' : 'Subscription canceled - renew'}
               </button>
             ) : usage.status === 'trialing' && usage.trialEndsAt ? (
