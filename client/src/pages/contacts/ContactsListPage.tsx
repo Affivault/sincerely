@@ -100,6 +100,7 @@ import { ListsRail, LIST_COLORS } from '../../components/contacts/ListsRail';
 import { SavedViewsBar } from '../../components/contacts/SavedViews';
 import { BulkEditModal } from '../../components/contacts/BulkEditModal';
 import type { SavedViewConfig } from '@lemlist/shared';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 const FOLDER_COLORS = LIST_COLORS;
 
@@ -995,7 +996,7 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
     queryFn: contactsApi.lifecycleCounts,
   });
 
-  const { data: contactsData, isLoading, isPlaceholderData: stale } = useQuery({
+  const { data: contactsData, isLoading, isError: contactsFailed, error: contactsError, refetch: refetchContacts, isPlaceholderData: stale } = useQuery({
     queryKey: ['contacts', listKind, page, pageSize, debouncedSearch, activeListId, sortBy, sortDir, statusFilter, companyFilter, lifecycle, outreach, emailLights.join(','), JSON.stringify(personFilters)],
     queryFn: () => contactsApi.list({
       page,
@@ -2097,9 +2098,10 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
           </div>
         )}
 
-        {/* Search and filters bar */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex-1 max-w-sm">
+        {/* Search and filters bar. On a phone the search takes its own row:
+            beside three buttons it was squeezed to a 50px icon stub. */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-tertiary)]" />
             <input
               ref={searchRef}
@@ -2376,6 +2378,8 @@ export function ContactsListPage({ kind: listKind = 'lead' }: { kind?: ListKind 
                 </div>
               ))}
             </div>
+          ) : contactsFailed && !contactsData ? (
+            <InlineError error={contactsError} onRetry={() => refetchContacts()} className="m-4" />
           ) : contacts.length === 0 ? (
             /* Empty state */
             <div className="panel">

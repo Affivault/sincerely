@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../config/supabase.js';
 import { MIN_SEARCH_LENGTH, type SearchHit, type SearchResults, campaignStatusLabel, formatMoney } from '@lemlist/shared';
+import { ilikeTerm } from '../utils/like-search.js';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Universal search.
@@ -16,7 +17,7 @@ const PER_TYPE = 5;
 
 /** Strip characters that would otherwise break out of an ilike/or filter. */
 function safe(term: string): string {
-  return term.replace(/[%_,()\\]/g, '').trim();
+  return ilikeTerm(term);
 }
 
 /** Never let one bad table sink the whole palette. */

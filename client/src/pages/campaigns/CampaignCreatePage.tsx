@@ -321,10 +321,34 @@ export function CampaignCreatePage() {
   // filtered client-side against selectedContactIds — so adding/removing a
   // recipient is a pure state change with zero refetch (no flicker where the
   // whole list vanished and popped back while a keyed query reloaded).
+  //
+  // The server returns at most 100 contacts a request, so asking for 1,000
+  // got the newest 100 and the faces, companies and blank-field warnings
+  // silently ignored everyone else. Page until every selected person is
+  // found (or the book runs out), five pages at a time.
+  // Keyed on the size in hundreds, so adding one person is still a pure
+  // state change and only a jump in audience size fetches again.
+  const poolBucket = Math.ceil(selectedContactIds.length / 100);
   const { data: contactPool } = useQuery({
-    queryKey: ['contacts', 'audience-pool'],
-    queryFn: async () => (await contactsApi.list({ limit: 1000 })).data || [],
+    queryKey: ['contacts', 'audience-pool', poolBucket],
+    queryFn: async () => {
+      const want = new Set(selectedContactIds);
+      const rows: any[] = [];
+      let found = 0;
+      for (let page = 1; page <= 200; page += 5) {
+        const batch = await Promise.all([0, 1, 2, 3, 4].map((i) => contactsApi.list({ page: page + i, limit: 100 })));
+        let done = false;
+        for (const r of batch) {
+          const got: any[] = r?.data || [];
+          for (const c of got) { rows.push(c); if (want.has(c.id)) found += 1; }
+          if (got.length < 100) done = true;
+        }
+        if (done || found >= want.size) break;
+      }
+      return rows;
+    },
     staleTime: 60_000,
+    placeholderData: (prev) => prev,
     enabled: selectedContactIds.length > 0,
   });
   const selectedContactsPreview = useMemo(() => {
@@ -1359,7 +1383,7 @@ export function CampaignCreatePage() {
           disabled={createCampaignMutation.isPending || !campaignForm.name}
           className="btn-secondary h-7 px-2.5"
         >
-          {createCampaignMutation.isPending ? 'Saving…' : <>Save<span className="hidden sm:inline">&nbsp;draft</span></>}
+          {createCampaignMutation.isPending ? 'Saving…' : <span>Save<span className="hidden sm:inline">&nbsp;draft</span></span>}
         </button>
         <button
           /*
@@ -2291,6 +2315,12 @@ export function CampaignCreatePage() {
                     </div>
                   </div>
 
+                  {loaded.length > 0 && loaded.length < people && (
+                    <p className="border-b border-[var(--border-subtle)] px-5 py-2 text-caption text-[var(--text-tertiary)]">
+                      Showing and checking {loaded.length} of {people} people. The rest are still in the campaign.
+                    </p>
+                  )}
+
                   {/* Gaps the copy will have for some people. */}
                   {gaps.size > 0 && (
                     <div className="space-y-1 border-b border-[var(--border-subtle)] bg-amber-500/[0.05] px-5 py-2.5">
@@ -2756,14 +2786,13 @@ export function CampaignCreatePage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setShowAiModal(false)}>Cancel</Button>
-            <button
+            <Button
               disabled={!aiGoal || aiGenerating}
               onClick={handleGenerateEmail}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-violet-600 text-white text-body font-semibold hover:bg-violet-700 disabled:opacity-50 transition-all"
             >
               {aiGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               {aiGenerating ? 'Generating…' : 'Generate email'}
-            </button>
+            </Button>
           </>
         }
       >

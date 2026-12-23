@@ -8,6 +8,7 @@ import { contactHygieneService } from '../services/contact-hygiene.service.js';
 import { engagementService } from '../services/engagement.service.js';
 import { contactEnrichmentService } from '../services/contact-enrichment.service.js';
 import { importHistoryService } from '../services/import-history.service.js';
+import { forAudience } from '../middleware/error.middleware.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -229,7 +230,7 @@ export const contactsController = {
           results.push({ contact_id: id, ok: true, filled: r.filled.length + r.company_filled.length });
         } catch (e: any) {
           if (e instanceof OutOfCreditsError) outOfCredits = true;
-          if (e?.statusCode === 503) { res.status(503).json({ error: e.message }); return; }
+          if (e?.statusCode === 503) { res.status(503).json({ error: forAudience(e.message, (req as { userEmail?: string }).userEmail) }); return; }
           results.push({ contact_id: id, ok: false, filled: 0, error: e?.message || 'Enrich failed' });
         }
       }

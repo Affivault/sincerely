@@ -42,6 +42,7 @@ import {
   AreaChart, Area,
 } from 'recharts';
 import { Send, Mail, MousePointerClick, MessageSquare, AlertTriangle, Target, Users, ChevronDown, ShieldOff, ShieldCheck, Activity, TrendingUp, TrendingDown, BarChart3, FlaskConical, Layers, Thermometer, ArrowRight, Trophy, ChevronUp, ChevronsUpDown, Eye, Search, Columns3, AtSign } from 'lucide-react';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
@@ -93,11 +94,11 @@ async function downloadCsv(url: string, filename: string) {
    Replied, the outcome that matters, is the strongest green; rose stays
    reserved for bounces. */
 const CHART_COLORS = {
-  sent: '#2F48B8',
-  opened: '#9FB0F2',
-  clicked: '#3C5560',
-  replied: '#4F6B5C',
-  bounced: '#9A5748',
+  sent: 'var(--chart-sent)',
+  opened: 'var(--chart-opened)',
+  clicked: 'var(--chart-clicked)',
+  replied: 'var(--chart-replied)',
+  bounced: 'var(--chart-bounced)',
 };
 
 const tooltipStyle = {
@@ -716,7 +717,7 @@ function ContactsTab({ contacts }: { contacts: CampaignContact[] }) {
             {f.charAt(0).toUpperCase() + f.slice(1)}
             <span className={cn(
               'text-micro px-1 py-px rounded font-bold',
-              filter === f ? 'bg-white/20 text-white' : 'bg-[var(--bg-hover)] text-[var(--text-tertiary)]'
+              filter === f ? 'bg-[color:color-mix(in_srgb,var(--on-indigo)_20%,transparent)] text-[var(--on-indigo)]' : 'bg-[var(--bg-hover)] text-[var(--text-tertiary)]'
             )}>
               {filterCounts[f]}
             </span>
@@ -873,7 +874,7 @@ export function AnalyticsDashboardPage() {
   const days = DATE_RANGE_MAP[dateRange];
 
   // ── Global queries ──────────────────────────────────────────────────────
-  const { data: overview, isLoading: overviewLoading, isPlaceholderData: stale } = useQuery({
+  const { data: overview, isLoading: overviewLoading, isError: overviewFailed, error: overviewError, refetch: refetchOverview, isPlaceholderData: stale } = useQuery({
     queryKey: ['analytics', 'overview', days],
     queryFn: () => analyticsApi.overview(days),
     ...keepPrevious,
@@ -1134,6 +1135,9 @@ export function AnalyticsDashboardPage() {
           {/* The four figures, as one ledger. A hero card repeating the
               first of them sat above this row; the chart below carries the
               trend it was decorating. */}
+          {overviewFailed && !overview && (
+            <InlineError error={overviewError} onRetry={() => refetchOverview()} />
+          )}
           {overview && (
             <div className="fact-strip grid-cols-2 sm:grid-cols-4">
               <StatCard inStrip label="Emails sent" value={fmtNum(overview.total_sent)} icon={Send} accent="indigo"

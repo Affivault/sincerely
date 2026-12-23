@@ -20,6 +20,26 @@ export function forAudience(message: string, email: string | null | undefined): 
   return NOT_SWITCHED_ON;
 }
 
+/*
+ * A 500 AppError is mostly `new AppError(error.message, 500)` around a
+ * Supabase or library failure, so its text is whatever Postgres or Node said:
+ * "duplicate key value violates unique constraint", "invalid input syntax for
+ * type uuid", "fetch failed". That is noise to a customer and leaks schema
+ * names. Hand-written 500 sentences are kept; text that reads like an engine
+ * error is swapped for the generic sentence plus a reference.
+ */
+const RAW_ENGINE_TEXT = /violates|constraint|syntax for type|invalid input|duplicate key|relation "|column "|null value in|permission denied|PGRST|JWT|fetch failed|ECONN|ETIMEDOUT|ENOTFOUND|socket hang up|TypeError|ReferenceError|Cannot read propert|undefined is not|is not a function|Unexpected token|Unsupported state|decrypt|schema cache/i;
+
+/** The first field problem from a Zod failure, as one readable line. */
+export function firstFieldProblem(fieldErrors: Record<string, string[] | undefined>, formErrors: string[] = []): string {
+  for (const [field, msgs] of Object.entries(fieldErrors)) {
+    const msg = msgs?.[0];
+    if (msg) return `Please check ${field.replace(/_/g, ' ')}: ${msg.charAt(0).toLowerCase()}${msg.slice(1)}`;
+  }
+  if (formErrors[0]) return formErrors[0];
+  return 'Some of those details are not valid.';
+}
+
 export class AppError extends Error {
   statusCode: number;
   code?: string;
@@ -52,9 +72,16 @@ export function errorMiddleware(
   if (err instanceof AppError) {
     // Expected failures (404s, validation, plan limits) are part of normal
     // traffic; only the server-side ones are worth a stack trace in the log.
+    const email = (req as { userEmail?: string }).userEmail;
+    if (err.statusCode >= 500 && !err.code && RAW_ENGINE_TEXT.test(err.message) && !isOwnerEmail(email)) {
+      const ref = crypto.randomUUID().slice(0, 8);
+      console.error(`Error [ref:${ref}]:`, err);
+      res.status(err.statusCode).json({ error: 'Something went wrong on our side.', ref, ...(err.details || {}) });
+      return;
+    }
     if (err.statusCode >= 500) console.error('Error:', err);
     res.status(err.statusCode).json({
-      error: forAudience(err.message, (req as { userEmail?: string }).userEmail),
+      error: forAudience(err.message, email),
       ...(err.code ? { code: err.code } : {}),
       ...(err.details || {}),
     });
@@ -66,7 +93,21 @@ export function errorMiddleware(
   // without this it fell through to the generic 500 below, masking ordinary
   // validation failures as server errors.
   if (err instanceof ZodError) {
-    res.status(400).json({ error: 'Validation failed', details: err.flatten().fieldErrors });
+    const flat = err.flatten();
+    res.status(400).json({ error: firstFieldProblem(flat.fieldErrors, flat.formErrors), details: flat.fieldErrors });
+    return;
+  }
+
+  // Body-size and upload limits are the person's to fix, not a server fault:
+  // say so, with the limit, instead of "Something went wrong on our side".
+  const tooBig = err as { type?: string; code?: string; limit?: number };
+  if (tooBig.type === 'entity.too.large' || tooBig.code === 'LIMIT_FILE_SIZE') {
+    const mb = typeof tooBig.limit === 'number' && tooBig.limit > 0 ? Math.round(tooBig.limit / 1024 / 1024) : null;
+    res.status(413).json({ error: mb ? `That is too large to upload. The limit is ${mb} MB.` : 'That file is too large to upload.', code: 'too_large' });
+    return;
+  }
+  if (tooBig.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'That request could not be read. Please try again.' });
     return;
   }
 

@@ -104,3 +104,4 @@ export * from './microsoft-admin.js';
 export * from './public-api.js';
 export * from './signature.js';
 export * from './sender-domain-pace.js';
+export * from './clip-words.js';

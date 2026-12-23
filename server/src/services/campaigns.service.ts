@@ -10,6 +10,7 @@ import { readinessService } from './readiness.service.js';
 import { getCampaignPool, setCampaignPool } from './sse.service.js';
 import { extractTags, TAG_LABELS, TAG_SOURCE_FIELD, SENDER_TAGS, LINK_TAGS, launchGate, normalizeBlackoutDates } from '@lemlist/shared';
 import type { PersonalizationAudit, PersonalizationTag, TimezoneCoverage } from '@lemlist/shared';
+import { fetchAllPages } from '../utils/batch.js';
 
 /**
  * Columns a client may write to a campaign.
@@ -362,14 +363,16 @@ export const campaignsService = {
     const outcomes = new Map<string, { interested: Set<string>; meeting: Set<string> }>();
     if (campaigns && campaigns.length > 0) {
       try {
-        const { data: rows, error: outErr } = await supabaseAdmin
+        // Paged: PostgREST caps one response at 1,000 rows whatever .limit()
+        // says, so a busy account's counts quietly stopped growing there.
+        const rows = await fetchAllPages((from, to) => supabaseAdmin
           .from('inbox_messages')
           .select('campaign_id, contact_id, from_email, sara_intent')
           .eq('user_id', userId)
           .in('campaign_id', campaigns.map((c: any) => c.id))
           .in('sara_intent', ['interested', 'meeting'])
-          .limit(20000);
-        if (outErr) throw outErr;
+          .order('id', { ascending: true })
+          .range(from, to));
         for (const r of (rows || []) as Array<{ campaign_id: string; contact_id: string | null; from_email: string | null; sara_intent: string }>) {
           const o = outcomes.get(r.campaign_id) || { interested: new Set<string>(), meeting: new Set<string>() };
           const who = r.contact_id || r.from_email || '';

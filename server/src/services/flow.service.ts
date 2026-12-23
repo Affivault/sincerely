@@ -8,6 +8,7 @@
    Flow only decides which comes first. See shared/flow.types.ts.
    ═══════════════════════════════════════════════════════════════════════ */
 
+import { clipWords } from '@lemlist/shared';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import {
@@ -27,7 +28,7 @@ const DEAL_ACTIONS = new Set(['reply', 'follow_up', 'book_meeting', 'update_clos
 
 function snippet(text: string | null | undefined): string {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
-  return t.length > 220 ? `${t.slice(0, 217)}...` : t;
+  return clipWords(t, 220);
 }
 
 /** The start of our own email, as quoted under their reply, without the "On ... wrote:" line or the ">" marks. */
@@ -37,7 +38,7 @@ function quotedSnippet(quoted: string): string | null {
     .filter((l) => l && !/^(on .+ wrote:|-{2,}\s*original message|from:|sent:|to:|subject:|date:)/i.test(l));
   const t = lines.join(' ').replace(/\s+/g, ' ').trim();
   if (t.length < 15) return null;
-  return t.length > 200 ? `${t.slice(0, 197)}...` : t;
+  return clipWords(t, 200);
 }
 
 function fullName(c: any): string | null {

@@ -165,7 +165,7 @@ function PersonRow({ person, onWrite }: { person: DealPersonContact; onWrite?: (
     <li className="group flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[var(--bg-hover)]" data-person-contact={person.pace}>
       <span className="relative flex-shrink-0">
         <Avatar name={person.name} email={person.email} size="sm" />
-        <span className={cn('absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-surface)]', s.dot)} aria-hidden="true" />
+        <span className={cn('absolute -bottom-1 -right-1 h-2 w-2 rounded-full ring-2 ring-[var(--bg-surface)]', s.dot)} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">

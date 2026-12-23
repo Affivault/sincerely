@@ -63,7 +63,9 @@ export function StatCard({
       } : {})}
       className={cn(inStrip ? 'px-5 py-4' : 'panel p-4', onClick && (inStrip ? 'cursor-pointer hover:bg-[var(--bg-muted)]' : 'panel-hover cursor-pointer'), className)}
     >
-      <div className="flex items-center gap-2 text-[var(--text-tertiary)]">
+      {/* Wraps: on a phone the delta chip drops below rather than cutting
+          the label to "Click ra...". */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--text-tertiary)]">
         {Icon && (
           <span
             className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md"
@@ -72,7 +74,7 @@ export function StatCard({
             <Icon className="h-3.5 w-3.5" strokeWidth={2} />
           </span>
         )}
-        <span className="text-body font-medium truncate">{label}</span>
+        <span className="min-w-0 text-body font-medium truncate">{label}</span>
         {delta != null && (
           <span className={cn(
             'ml-auto flex items-center gap-0.5 h-5 px-1.5 rounded-full text-micro font-semibold tabular flex-shrink-0 ring-1 ring-inset',

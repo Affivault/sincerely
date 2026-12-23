@@ -16,6 +16,7 @@
    campaign with the moment as their first line.
    ═══════════════════════════════════════════════════════════════════════ */
 
+import { clipWords } from '@lemlist/shared';
 import { forAccount } from './ai-usage.service.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
@@ -73,7 +74,7 @@ async function raise(userId: string, rows: NewSignal[]): Promise<number> {
   if (!rows.length) return 0;
   const { data, error } = await supabaseAdmin
     .from('signals')
-    .upsert(rows.map((r) => ({ ...r, user_id: userId, headline: stripDashes(r.headline).slice(0, 200), detail: r.detail ? stripDashes(r.detail).slice(0, 400) : null })), { onConflict: 'user_id,dedupe_key', ignoreDuplicates: true })
+    .upsert(rows.map((r) => ({ ...r, user_id: userId, headline: clipWords(stripDashes(r.headline), 200), detail: r.detail ? clipWords(stripDashes(r.detail), 400) : null })), { onConflict: 'user_id,dedupe_key', ignoreDuplicates: true })
     .select('id');
   if (error) {
     if (!missingTable(error)) console.warn('[Moments] could not save:', error.message);
@@ -213,7 +214,7 @@ async function notNowDue(userId: string, now: number): Promise<NewSignal[]> {
         ? `${nameOf(c) || c.email} said "not now" on ${when} and asked to talk ${back.phrase}`
         : `${nameOf(c) || c.email} said "not now" on ${when}, about three months ago`,
       detail: 'That time is here, and nothing has been said since. Picking it up as promised is the easiest reply you will get all week.',
-      evidence_quote: (m.relay_summary || '').slice(0, 200) || null,
+      evidence_quote: clipWords(m.relay_summary || '', 200) || null,
       strength: 3,
       dedupe_key: `not_now:${m.id}`,
       occurred_at: iso(Date.parse(back.due)),
@@ -316,7 +317,7 @@ async function stalledPositive(userId: string, now: number): Promise<NewSignal[]
       company_id: c.company_id || null,
       headline: `${nameOf(c) || c.email} replied positively ${days} days ago, and nothing has happened since`,
       detail: 'A yes cools fast. One line with two times to meet usually restarts it.',
-      evidence_quote: (m.relay_summary || String(m.body_text || '').split('\n')[0] || '').slice(0, 200) || null,
+      evidence_quote: clipWords(m.relay_summary || String(m.body_text || '').split('\n')[0] || '', 200) || null,
       strength: 3,
       dedupe_key: `stalled:${m.id}`,
       occurred_at: m.received_at,

@@ -54,18 +54,23 @@ export interface CreateEventTypeInput {
  * light and a dark grid - a calendar is read at a glance and by colour, so
  * two greens that differ only in saturation are worse than useless.
  */
+/*
+ * The brand's own tones (2026-12): deep enough that white event titles stay
+ * readable on them, and quiet enough to sit in a near-black and paper app.
+ * Events saved with an older bright colour keep it.
+ */
 export const EVENT_COLOURS: { hex: string; name: string }[] = [
-  { hex: '#6366f1', name: 'Indigo' },
-  { hex: '#0ea5e9', name: 'Sky' },
-  { hex: '#10b981', name: 'Emerald' },
-  { hex: '#f59e0b', name: 'Amber' },
-  { hex: '#ef4444', name: 'Red' },
-  { hex: '#ec4899', name: 'Pink' },
-  { hex: '#8b5cf6', name: 'Violet' },
-  { hex: '#64748b', name: 'Slate' },
+  { hex: '#2F48B8', name: 'Pen' },
+  { hex: '#3C5560', name: 'Stone' },
+  { hex: '#4F6B5C', name: 'Sage' },
+  { hex: '#7A6A3F', name: 'Ochre' },
+  { hex: '#9A5748', name: 'Rust' },
+  { hex: '#8A5A44', name: 'Clay' },
+  { hex: '#6B3F62', name: 'Plum' },
+  { hex: '#5F5F5A', name: 'Graphite' },
 ];
 
-export const DEFAULT_EVENT_COLOUR = '#6366f1';
+export const DEFAULT_EVENT_COLOUR = '#2F48B8';
 
 /** When no type and no explicit end say otherwise. */
 export const DEFAULT_EVENT_MINUTES = 30;

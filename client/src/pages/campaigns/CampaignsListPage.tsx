@@ -16,6 +16,7 @@ import { resumeConfirmFor } from './resumeConfirm';
 import { usePendingRemoval } from '../../components/ui/UndoBar';
 import { useLaunchPreflight } from '../../components/campaigns/LaunchPreflight';
 import { EmptyState } from '../../components/shared/EmptyState';
+import { InlineError } from '../../components/ui/AsyncPanel';
 import { StatusBadge } from '../../components/shared/StatusBadge';
 import { PageHeader } from '../../components/shared/PageHeader';
 import { SearchInput } from '../../components/shared/SearchInput';
@@ -37,7 +38,7 @@ import { Megaphone, Plus, Send, Mail, MousePointerClick, MessageSquare, Copy, Fo
 /* Sized to fit beside the folder rail on a 1440px laptop (about 920px
    free). At 1006px it scrolled sideways there, and the name column - the
    one thing people read - was pinned to its minimum and truncated. */
-const ROW_GRID = 'grid grid-cols-[minmax(192px,1fr)_60px_60px_64px_64px_72px_60px_72px_96px_80px] items-center gap-x-2.5';
+const ROW_GRID = 'grid grid-cols-[minmax(176px,1fr)_60px_60px_64px_64px_72px_60px_72px_112px_80px] items-center gap-x-2.5';
 
 /* Sortable columns for the campaigns table */
 type SortKey = 'name' | 'sent' | 'open' | 'click' | 'reply' | 'interested' | 'meeting' | 'bounce' | 'earned' | 'created';
@@ -125,7 +126,7 @@ export function CampaignsListPage() {
     return n;
   });
 
-  const { data: campaignsResp, isLoading, isPlaceholderData: stale } = useQuery({
+  const { data: campaignsResp, isLoading, isError: campaignsFailed, error: campaignsError, refetch: refetchCampaigns, isPlaceholderData: stale } = useQuery({
     queryKey: ['campaigns', 'all', statusFilter],
     queryFn: () => campaignsApi.list({ page: 1, limit: 500, status: statusFilter || undefined }),
     // Auto-refresh every 30 s when viewing running campaigns so stats stay live
@@ -503,6 +504,18 @@ export function CampaignsListPage() {
                   </div>
                 ))}
               </div>
+            ) : campaignsFailed && !campaignsResp ? (
+              <InlineError error={campaignsError} onRetry={() => refetchCampaigns()} />
+            ) : visibleCampaigns.length === 0 && (searchQuery.trim() || statusFilter) ? (
+              <div className="panel p-10">
+                <EmptyState
+                  icon={Megaphone}
+                  title="No campaigns match"
+                  description={searchQuery.trim() ? `Nothing here matches \u201c${searchQuery.trim()}\u201d.` : 'No campaigns have this status right now.'}
+                  actionLabel="Clear filters"
+                  onAction={() => { setSearchQuery(''); setStatusFilter(''); }}
+                />
+              </div>
             ) : visibleCampaigns.length === 0 ? (
               <div className="panel p-10">
                 <EmptyState
@@ -532,7 +545,7 @@ export function CampaignsListPage() {
                           <StatusBadge status={c.status} type="campaign" />
                         </div>
                         <div className="mt-2.5 grid grid-cols-3 gap-2 text-caption text-[var(--text-tertiary)]">
-                          <span>Sent<span className="block text-strong font-semibold tabular text-[var(--text-primary)]">{(c.sent_count || 0).toLocaleString()}</span></span>
+                          <span>Sent<span className="block text-strong font-semibold tabular text-[var(--text-primary)]">{c.stats_unavailable ? '—' : (c.sent_count || 0).toLocaleString()}</span></span>
                           <span title={reply.hint}>Replies<span className="block text-strong font-semibold tabular text-[var(--text-primary)]">{c.stats_unavailable ? '—' : reply.label}</span></span>
                           <span>Interested<span className="block text-strong font-semibold tabular text-[var(--text-primary)]">{(c.interested_count || 0).toLocaleString()}</span></span>
                         </div>

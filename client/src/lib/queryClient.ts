@@ -26,7 +26,11 @@ export const queryClient = new QueryClient({
        * panel, for one event. describeFailure decides once; the toast is
        * the short form of the same answer.
        */
-      toast.error(failureToast(error, 'Failed to load data'));
+      // Several queries failing for one reason (the API is down) is one
+      // event: keyed by its text, so it shows once instead of a stack of
+      // identical toasts over the header.
+      const key = failureToast(error, 'Failed to load data').replace(/\s*\(ref [^)]*\)/, '');
+      toast.error(failureToast(error, 'Failed to load data'), { id: `query-failure:${key}` });
     },
     onSuccess: (_data, query) => {
       toastedQueryHashes.delete(query.queryHash);

@@ -57,6 +57,7 @@ import { SEND_LIGHTS, LIGHT_LABEL, normalizeSendLights, type SendLight } from '@
 import { SendLightsPicker } from '../../components/campaigns/SendLightsPicker';
 import { LightDot } from '../../components/contacts/EmailLights';
 import { resumeConfirmFor } from './resumeConfirm';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /** The campaign's traffic lights, with an edit that saves straight away. */
 function CampaignLightsCard({ campaignId, lights }: { campaignId: string; lights: unknown }) {
@@ -174,7 +175,7 @@ export function CampaignDetailPage() {
   const [contactSearch, setContactSearch] = useState('');
   const [contactStatusFilter, setContactStatusFilter] = useState('');
 
-  const { data: campaign, isLoading } = useQuery({
+  const { data: campaign, isLoading, isError: campaignFailed, error: campaignError, refetch: refetchCampaign } = useQuery({
     queryKey: ['campaigns', id],
     queryFn: () => campaignsApi.get(id!),
     enabled: !!id,
@@ -366,6 +367,11 @@ export function CampaignDetailPage() {
   }, [campaignContacts?.data, contactSearch, contactStatusFilter]);
 
   if (isLoading) return <PageSkeleton variant="detail" bleed={false} />;
+
+  // Only a 404 means it is gone. Any other failure is a failed load, with a retry.
+  if (!campaign && campaignFailed && (campaignError as any)?.response?.status !== 404) {
+    return <InlineError error={campaignError} onRetry={() => refetchCampaign()} className="mt-10" />;
+  }
 
   if (!campaign) {
     return (

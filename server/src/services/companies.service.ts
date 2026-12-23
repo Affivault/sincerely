@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { outreachFor } from './contacts.service.js';
+import { ilikeTerm } from '../utils/like-search.js';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Companies.
@@ -58,7 +59,7 @@ export const companiesService = {
         .eq('user_id', userId);
       if (withLeads) q = q.eq('leads.lifecycle', 'prospect');
       if (search && search.trim()) {
-        const safe = search.replace(/[%_,()\\]/g, '').trim();
+        const safe = ilikeTerm(search);
         if (safe) q = q.or(`name.ilike.%${safe}%,domain.ilike.%${safe}%,industry.ilike.%${safe}%`);
       }
       return q.order('name', { ascending: true }).limit(500);

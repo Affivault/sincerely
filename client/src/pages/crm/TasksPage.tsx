@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 import type { CrmTask, TaskType } from '@lemlist/shared';
 import { TASK_TYPES, isLinkedinStep } from '@lemlist/shared';
 import { useOptimisticRow } from '../../lib/optimistic';
+import { InlineError } from '../../components/ui/AsyncPanel';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Activities.
@@ -259,7 +260,8 @@ export function TasksPage() {
   const [typeFilter, setTypeFilter] = useState<TaskType | 'all'>('all');
   const [showDone, setShowDone] = useState(false);
 
-  const { data: allTasks = [], isLoading } = useQuery({ queryKey: ['crm', 'tasks'], queryFn: () => crmApi.listTasks() });
+  const { data: tasksData, isLoading, isError: tasksFailed, error: tasksError, refetch: refetchTasks } = useQuery({ queryKey: ['crm', 'tasks'], queryFn: () => crmApi.listTasks() });
+  const allTasks = tasksData ?? [];
 
   /*
    * LinkedIn steps are the agent's while it is on. Listed here they were
@@ -475,6 +477,8 @@ export function TasksPage() {
           <div className="panel p-4 space-y-2">
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
+        ) : tasksFailed && !tasksData ? (
+          <InlineError error={tasksError} onRetry={() => refetchTasks()} />
         ) : buckets.length === 0 && done.length === 0 ? (
           <div className="panel">
             <EmptyState

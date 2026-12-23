@@ -8,6 +8,7 @@
    answer), how the last meetings went, and what is still open.
    ═══════════════════════════════════════════════════════════════════════ */
 
+import { clipWords } from '@lemlist/shared';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { crmService } from './crm.service.js';
@@ -16,7 +17,7 @@ import type { MeetingBrief } from '@lemlist/shared';
 
 function snippet(text: string | null | undefined, n = 280): string {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
-  return t.length > n ? `${t.slice(0, n - 3)}...` : t;
+  return clipWords(t, n);
 }
 
 export async function meetingBrief(userId: string, eventId: string): Promise<MeetingBrief> {

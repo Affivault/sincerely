@@ -12,6 +12,24 @@ export interface SendExtras {
 /** Sending with files can take a while on a slow uplink; the default 30s is for JSON. */
 const SEND_TIMEOUT_MS = 120_000;
 
+export interface InboxListParams {
+  page?: number;
+  limit?: number;
+  is_read?: boolean;
+  is_starred?: boolean;
+  folder?: string;
+  sara_status?: string;
+  sara_intent?: string;
+  search?: string;
+  contact_email?: string;
+  /** One contact's mail by id (linked rows), alongside contact_email. */
+  contact_id?: string;
+  /** With folder 'other': just newsletters, notifications, receipts... */
+  mail_kind?: string;
+  /** Replies to one campaign. */
+  campaign_id?: string;
+}
+
 export const inboxApi = {
   /**
    * Decide what a reply is. One call, because "interested" is not one write:
@@ -61,25 +79,29 @@ export const inboxApi = {
     return data;
   },
 
-  list: async (params?: {
-    page?: number;
-    limit?: number;
-    is_read?: boolean;
-    is_starred?: boolean;
-    folder?: string;
-    sara_status?: string;
-    sara_intent?: string;
-    search?: string;
-    contact_email?: string;
-    /** One contact's mail by id (linked rows), alongside contact_email. */
-    contact_id?: string;
-    /** With folder 'other': just newsletters, notifications, receipts... */
-    mail_kind?: string;
-    /** Replies to one campaign. */
-    campaign_id?: string;
-  }) => {
+  list: async (params?: InboxListParams) => {
     const { data } = await apiClient.get<PaginatedResponse<InboxMessageWithContext>>('/inbox', { params });
     return data;
+  },
+
+  /**
+   * The newest `count` messages for a view, however many that is.
+   *
+   * The server serves at most 100 rows a request, so "Load more" growing the
+   * limit past 100 used to get the same 100 back and stall. This fetches the
+   * pages it needs side by side and joins them, keeping the one-list shape
+   * the inbox's optimistic updates work on.
+   */
+  listUpTo: async (count: number, params: Omit<InboxListParams, 'page' | 'limit'>): Promise<PaginatedResponse<InboxMessageWithContext>> => {
+    const PAGE = 100;
+    const pages = Math.max(1, Math.ceil(count / PAGE));
+    const results = await Promise.all(
+      Array.from({ length: pages }, (_, i) =>
+        apiClient.get<PaginatedResponse<InboxMessageWithContext>>('/inbox', { params: { ...params, page: i + 1, limit: PAGE } }).then((r) => r.data)),
+    );
+    const seen = new Set<string>();
+    const data = results.flatMap((r) => r?.data || []).filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+    return { ...results[0], data: data.slice(0, count), limit: count, page: 1 };
   },
 
   /** Whether Relay reads with AI (and which model), and anyone it may have wrongly unsubscribed. */

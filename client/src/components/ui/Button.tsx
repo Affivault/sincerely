@@ -41,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[shadow:var(--hairline)] hover:bg-[var(--bg-hover)] hover:shadow-[shadow:var(--hairline-strong)] active:bg-[var(--bg-active)]',
       ghost:
         'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:bg-[var(--bg-active)]',
-      danger: 'bg-[var(--error)] text-white hover:brightness-95',
+      danger: 'bg-[var(--error)] text-[var(--on-error)] hover:brightness-95',
     };
 
     const sizes = {

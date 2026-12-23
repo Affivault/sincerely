@@ -139,7 +139,7 @@ export const smtpController = {
 
       if (fetchError) {
         console.error('[TestEmail] DB fetch error:', fetchError.message);
-        return res.status(500).json({ error: `Database error: ${fetchError.message}` });
+        return res.status(500).json({ error: 'Could not load that mailbox. Please try again.' });
       }
       if (!account) {
         return res.status(404).json({ error: 'SMTP account not found for this user' });
@@ -152,7 +152,7 @@ export const smtpController = {
         password = await mailboxSecret(account.smtp_pass_encrypted);
       } catch (decryptErr: any) {
         console.error('[TestEmail] Decrypt error:', decryptErr.message);
-        return res.status(500).json({ error: `Failed to decrypt SMTP password: ${decryptErr.message}` });
+        return res.status(500).json({ error: 'The saved password for this mailbox can no longer be read. Reconnect the mailbox and try again.', code: 'mailbox_reconnect' });
       }
 
       // Test sends deliver real email to arbitrary recipients — they count
