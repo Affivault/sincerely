@@ -50,10 +50,10 @@ export function Checkbox({
       )}
     >
       {indeterminate ? (
-        <Minus className="h-3 w-3 text-white" strokeWidth={3} />
+        <Minus className="h-3 w-3 text-[var(--on-indigo)]" strokeWidth={3} />
       ) : (
         <Check
-          className={cn('h-3 w-3 text-white transition-transform duration-150', checked ? 'scale-100' : 'scale-0')}
+          className={cn('h-3 w-3 text-[var(--on-indigo)] transition-transform duration-150', checked ? 'scale-100' : 'scale-0')}
           strokeWidth={3}
           style={{ transitionTimingFunction: 'var(--ease-spring)' }}
         />

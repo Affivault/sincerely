@@ -9,7 +9,7 @@ import { allRows, fetchAllUsers, fetchSubscriptionRows } from './admin.service.j
 import { senderFor } from './booking-mail.service.js';
 import { sendViaSmtp } from './email-sender.service.js';
 import { htmlFor } from './notify.service.js';
-import { SYSTEM_MAIL_HEADER } from '@lemlist/shared';
+import { BROADCAST_FOOTER, SYSTEM_MAIL_HEADER } from '@lemlist/shared';
 import type {
   AdminBroadcast, AdminBroadcastAudience, AdminBroadcastInput, AdminBroadcastKind, AdminBroadcastPreview,
   AdminBroadcastsResponse, AdminCoupon, AdminCouponInput, AdminCouponsResponse,
@@ -136,12 +136,6 @@ function validInput(input: Partial<AdminBroadcastInput> | undefined): AdminBroad
   return { subject, body, audience, kind };
 }
 
-function footerFor(kind: AdminBroadcastKind): string {
-  return kind === 'update'
-    ? 'You get this because you have a Sincerely account. Turn product updates off in Settings, Notifications.'
-    : 'A notice about the Sincerely service, sent to every account it affects.';
-}
-
 async function owners(actorUserId: string) {
   const sender = await senderFor(actorUserId);
   if (!sender) throw new AppError('Broadcasts go from your own mailbox, and your account has no connected, tested one. Connect one in Mailboxes first.', 400);
@@ -150,7 +144,7 @@ async function owners(actorUserId: string) {
 
 async function sendOne(sender: NonNullable<Awaited<ReturnType<typeof senderFor>>>, to: string, subject: string, body: string, kind: AdminBroadcastKind, firstName: string | null) {
   const text = personal(body, { firstName });
-  const footer = footerFor(kind);
+  const footer = BROADCAST_FOOTER[kind];
   const settings = `${env.CLIENT_URL.replace(/\/$/, '')}/settings?tab=notifications`;
   await sendViaSmtp({
     smtpHost: sender.host,

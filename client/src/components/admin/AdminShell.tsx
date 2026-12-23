@@ -1,41 +1,75 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
-  Activity, CreditCard, LineChart, LayoutDashboard, Megaphone, Receipt, RefreshCw, Search, Send, Server, Settings2, ShieldCheck, TicketPercent, Users, type LucideIcon,
+  Activity, CreditCard, LineChart, LayoutDashboard, Megaphone, Receipt, RefreshCw, Search, Send, Server, Settings2, TicketPercent, Users, type LucideIcon,
 } from 'lucide-react';
 import { adminApi } from '../../api/admin.api';
 import { Avatar } from '../shared/Avatar';
 import { Modal } from '../ui/Modal';
+import { useActiveIntoView } from '../../hooks/useActiveIntoView';
 import { isModalOpen, isTypingTarget } from '../../lib/keyboard';
 import { cn } from '../../lib/utils';
+import { AccountPanel } from './AccountPanel';
 import { PlanBadge, thisMonth } from './adminFormat';
+import { useAdminSignals } from './adminSignals';
+import { useAccountHref } from './adminUi';
 
 /*
- * The admin backend's own frame: a rail of its places, a live status with a
- * Refresh that pulls Stripe now, and quick find ("/") to jump to any account
- * by email. On a phone the rail becomes a row of tabs.
+ * The admin backend's own frame. The menu is grouped by what an admin came
+ * to do, and says where something is wrong before you open the page. "/"
+ * jumps to any page or account. An account opens over whatever page you are
+ * on, so looking somebody up never loses your place.
  */
 
-interface Place { to: string; label: string; icon: LucideIcon; end?: boolean }
+interface Place { to: string; label: string; icon: LucideIcon; end?: boolean; words?: string }
 
-export const ADMIN_PLACES: Place[] = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/accounts', label: 'Accounts', icon: Users },
-  { to: '/admin/insights', label: 'Insights', icon: LineChart },
-  { to: '/admin/billing', label: 'Billing', icon: CreditCard },
-  { to: '/admin/costs', label: 'Costs', icon: Receipt },
-  { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent },
-  { to: '/admin/broadcasts', label: 'Broadcasts', icon: Megaphone },
-  { to: '/admin/sending', label: 'Sending', icon: Send },
-  { to: '/admin/system', label: 'System', icon: Server },
-  { to: '/admin/settings', label: 'Settings', icon: Settings2 },
-  { to: '/admin/activity', label: 'Activity', icon: Activity },
+const GROUPS: Array<{ label?: string; places: Place[] }> = [
+  { places: [
+    { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true, words: 'home' },
+    { to: '/admin/accounts', label: 'Accounts', icon: Users, words: 'users customers' },
+    { to: '/admin/insights', label: 'Insights', icon: LineChart, words: 'growth churn mrr charts' },
+  ] },
+  { label: 'Money', places: [
+    { to: '/admin/billing', label: 'Billing', icon: CreditCard, words: 'payments refunds stripe' },
+    { to: '/admin/costs', label: 'Costs', icon: Receipt, words: 'profit ai icypeas spend' },
+    { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent, words: 'codes discount' },
+  ] },
+  { label: 'Platform', places: [
+    { to: '/admin/sending', label: 'Sending', icon: Send, words: 'mailboxes domains bounces stop' },
+    { to: '/admin/system', label: 'System', icon: Server, words: 'jobs services status' },
+    { to: '/admin/broadcasts', label: 'Broadcasts', icon: Megaphone, words: 'email everyone' },
+  ] },
+  { label: 'Control', places: [
+    { to: '/admin/settings', label: 'Settings', icon: Settings2, words: 'switches plans prices sign-ups announcement' },
+    { to: '/admin/activity', label: 'Activity', icon: Activity, words: 'log history audit' },
+  ] },
 ];
+export const ADMIN_PLACES: Place[] = GROUPS.flatMap((g) => g.places);
+
+/** The accounts on screen, in order, so the open one can step to the next. */
+const AccountOrder = createContext<(ids: string[]) => void>(() => {});
+export function useAccountOrder(ids: string[]) {
+  const set = useContext(AccountOrder);
+  const key = ids.join();
+  useEffect(() => { set(key ? key.split(',') : []); return () => set([]); }, [set, key]);
+}
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [finding, setFinding] = useState(false);
+  const [order, setOrder] = useState<string[]>([]);
+  const [params, setParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const strip = useActiveIntoView<HTMLElement>(pathname);
+  const signals = useAdminSignals();
+  const openId = params.get('a');
+
+  const show = (id: string | null, replace = false) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('a', id); else { next.delete('a'); next.delete('tab'); }
+    setParams(next, { replace });
+  };
 
   // "/" opens quick find anywhere in the admin backend.
   useEffect(() => {
@@ -49,96 +83,121 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const badge: Record<string, { n: string; say: string } | undefined> = {
+    '/admin/billing': signals.pastDue ? { n: String(signals.pastDue), say: `${signals.pastDue} failed payment${signals.pastDue === 1 ? '' : 's'}` } : undefined,
+    '/admin/sending': signals.sendingStopped ? { n: 'Stopped', say: 'All sending is stopped' } : undefined,
+    '/admin/system': signals.systemProblems ? { n: String(signals.systemProblems), say: `${signals.systemProblems} not running properly` } : undefined,
+    '/admin/settings': signals.switchesOff ? { n: `${signals.switchesOff} off`, say: `${signals.switchesOff} switched off for everyone` } : undefined,
+  };
+  const trouble = signals.problems.length;
+  const worst = signals.problems[0];
+
   return (
-    <div className="lg:grid lg:grid-cols-[212px_minmax(0,1fr)] lg:gap-7 items-start">
-      {/* The rail */}
-      <aside className="hidden lg:flex flex-col gap-4 sticky top-6">
-        <div className="flex items-center gap-2.5 px-1">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--text-primary)] text-[var(--bg-app)]">
-            <ShieldCheck className="h-4 w-4" />
-          </span>
-          <div className="leading-tight">
-            <p className="text-strong font-semibold text-[var(--text-primary)]">Admin</p>
-            <p className="text-micro text-[var(--text-tertiary)]">Sincerely control room</p>
+    <AccountOrder.Provider value={setOrder}>
+      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10 items-start">
+        <aside className="hidden lg:block sticky top-[calc(var(--frame-top,52px)+28px)]">
+          <div className="px-2.5">
+            <p className="text-heading font-medium tracking-[-0.015em] text-[var(--text-primary)]">Admin</p>
+            <Link to={worst?.to || '/admin/system'} className="mt-1 inline-flex items-center gap-1.5 max-w-full text-body text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors">
+              <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full shrink-0', !signals.known ? 'bg-[var(--border-strong)]' : !trouble ? 'bg-emerald-500' : worst.tone === 'bad' ? 'bg-red-500' : 'bg-amber-500')} />
+              <span className="truncate">{!signals.known ? 'Checking the platform' : !trouble ? 'Everything is running' : trouble === 1 ? worst.title : `${trouble} platform problems`}</span>
+            </Link>
           </div>
-        </div>
 
-        <button
-          onClick={() => setFinding(true)}
-          className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-app)] text-body text-[var(--text-tertiary)] hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)] transition-colors"
-        >
-          <Search className="h-3.5 w-3.5" />
-          <span className="flex-1 text-left">Find an account</span>
-          <kbd className="text-micro font-mono px-1.5 rounded border border-[var(--border-subtle)]">/</kbd>
-        </button>
-
-        <nav aria-label="Admin" className="flex flex-col gap-0.5">
-          {ADMIN_PLACES.map((p) => (
-            <NavLink
-              key={p.to}
-              to={p.to}
-              end={p.end}
-              className={({ isActive }) => cn(
-                'flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-body font-medium transition-colors',
-                isActive
-                  ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] shadow-[inset_2px_0_0_var(--indigo)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-              )}
-            >
-              <p.icon className="h-4 w-4 opacity-80" />
-              {p.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="border-t border-[var(--border-subtle)] pt-3 px-1">
-          <LiveStatus />
-        </div>
-      </aside>
-
-      {/* On a phone: tabs, then the status */}
-      <div className="lg:hidden mb-4 space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--text-primary)] text-[var(--bg-app)]">
-            <ShieldCheck className="h-4 w-4" />
-          </span>
-          <p className="text-heading font-semibold text-[var(--text-primary)] flex-1">Admin</p>
-          <button onClick={() => setFinding(true)} aria-label="Find an account" className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-default)] text-[var(--text-secondary)]">
-            <Search className="h-4 w-4" />
+          <button
+            onClick={() => setFinding(true)}
+            className="mt-4 w-full flex items-center gap-2 h-8 px-2.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] text-body text-[var(--text-tertiary)] hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)] transition-colors"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="flex-1 text-left">Find</span>
+            <kbd className="text-micro font-mono px-1.5 rounded border border-[var(--border-subtle)]">/</kbd>
           </button>
+
+          <nav aria-label="Admin" className="mt-4 space-y-4">
+            {GROUPS.map((g, i) => (
+              <div key={g.label || i}>
+                {g.label && <p className="px-2.5 mb-1 text-caption font-medium text-[var(--text-tertiary)]">{g.label}</p>}
+                <div className="space-y-px">
+                  {g.places.map((p) => (
+                    <NavLink
+                      key={p.to}
+                      to={p.to}
+                      end={p.end}
+                      className={({ isActive }) => cn(
+                        'group flex items-center gap-2.5 h-8 px-2.5 rounded-md text-strong transition-colors',
+                        isActive
+                          ? 'nav-on font-medium text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+                      )}
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <p.icon aria-hidden className={cn('h-4 w-4 shrink-0', isActive ? 'text-[var(--pen)]' : 'text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)]')} strokeWidth={1.75} />
+                          <span className="flex-1 truncate">{p.label}</span>
+                          {badge[p.to] && <NavBadge {...badge[p.to]!} />}
+                        </>
+                      )}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </nav>
+
+          <div className="mt-5 pt-3 pl-2.5 border-t border-[var(--border-subtle)]">
+            <LiveStatus />
+          </div>
+        </aside>
+
+        {/* On a phone: the same places as one scrolling strip. */}
+        <div className="lg:hidden mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <p className="text-heading font-medium text-[var(--text-primary)]">Admin</p>
+            <span className="flex-1" />
+            <LiveStatus />
+            <button onClick={() => setFinding(true)} aria-label="Find a page or account" className="h-8 w-8 inline-flex items-center justify-center rounded-md border border-[var(--border-default)] text-[var(--text-secondary)]">
+              <Search className="h-4 w-4" />
+            </button>
+          </div>
+          <nav ref={strip} aria-label="Admin" className="-mx-4 sm:-mx-6 px-4 sm:px-6 flex gap-5 overflow-x-auto scrollbar-none border-b border-[var(--border-subtle)]">
+            {ADMIN_PLACES.map((p) => (
+              <NavLink
+                key={p.to}
+                to={p.to}
+                end={p.end}
+                className={({ isActive }) => cn(
+                  'shrink-0 inline-flex items-center gap-1.5 h-10 text-strong border-b-2 -mb-px',
+                  isActive ? 'border-[var(--text-primary)] font-medium text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)]',
+                )}
+              >
+                {p.label}{badge[p.to] && <NavBadge {...badge[p.to]!} />}
+              </NavLink>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Admin" className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1">
-          {ADMIN_PLACES.map((p) => (
-            <NavLink
-              key={p.to}
-              to={p.to}
-              end={p.end}
-              className={({ isActive }) => cn(
-                'shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-body font-medium',
-                isActive ? 'bg-[var(--text-primary)] text-[var(--bg-app)]' : 'text-[var(--text-secondary)] bg-[var(--bg-hover)]',
-              )}
-            >
-              <p.icon className="h-3.5 w-3.5" /> {p.label}
-            </NavLink>
-          ))}
-        </nav>
-        <LiveStatus />
+
+        <div className="min-w-0 pb-12">{children}</div>
       </div>
 
-      <div className="min-w-0">{children}</div>
-
       <QuickFind open={finding} onClose={() => setFinding(false)} />
-    </div>
+      {openId && <AccountPanel key={openId} id={openId} order={order} onStep={(id) => show(id, true)} onClose={() => show(null)} />}
+    </AccountOrder.Provider>
+  );
+}
+
+function NavBadge({ n, say }: { n: string; say: string }) {
+  return (
+    <span title={say} aria-label={say} className="shrink-0 inline-flex items-center h-[18px] px-1.5 rounded bg-red-500/10 text-micro font-medium tabular text-red-700 dark:text-red-400">{n}</span>
   );
 }
 
 /** A page's title row inside the shell. */
-export function AdminHeader({ title, sub, actions }: { title: string; sub?: ReactNode; actions?: ReactNode }) {
+export function AdminHeader({ title, sub, actions }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex items-end gap-3 flex-wrap mb-5">
-      <div className="min-w-0 flex-1">
-        <h1 className="text-title font-semibold text-[var(--text-primary)] tracking-[-0.015em]">{title}</h1>
-        {sub && <p className="mt-0.5 text-body text-[var(--text-tertiary)]">{sub}</p>}
+    <div className="flex items-start gap-x-4 gap-y-3 flex-wrap mb-6">
+      <div className="min-w-0 flex-1 basis-64">
+        <h1 className="page-title">{title}</h1>
+        {sub && <p className="mt-1 text-strong leading-relaxed text-[var(--text-tertiary)] max-w-[72ch]">{sub}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
     </div>
@@ -172,71 +231,88 @@ function LiveStatus() {
 
   const busy = syncing || fetching;
   return (
-    <div className="flex items-center gap-2 text-caption text-[var(--text-tertiary)]" aria-live="polite">
-      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', busy ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500')} />
-      <span className="flex-1">{busy ? 'Updating…' : ago ? `Live · updated ${ago}` : 'Live'}</span>
+    <div className="flex items-center gap-1 text-caption text-[var(--text-tertiary)]">
+      <span className="flex-1 whitespace-nowrap tabular">{busy ? 'Updating…' : ago ? `Updated ${ago}` : ''}</span>
       <button
         onClick={refresh}
         disabled={syncing}
         aria-label="Refresh everything, Stripe included"
         title="Refresh everything, Stripe included"
-        className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-60"
+        className="inline-flex items-center justify-center h-7 w-7 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-60"
       >
-        <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} /> Refresh
+        <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} />
       </button>
     </div>
   );
 }
 
-/** Jump to any account by email or id. */
+/** Jump to any page, or any account by email or id. */
 function QuickFind({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
+  const accountHref = useAccountHref();
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { data } = useQuery({ queryKey: ['admin', 'accounts', thisMonth()], queryFn: () => adminApi.accounts(thisMonth()), enabled: open });
+  const { data, isError } = useQuery({ queryKey: ['admin', 'accounts', thisMonth()], queryFn: () => adminApi.accounts(thisMonth()), enabled: open });
 
   useEffect(() => { if (open) { setQ(''); setAt(0); setTimeout(() => inputRef.current?.focus(), 0); } }, [open]);
 
-  const hits = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+  const needle = q.trim().toLowerCase();
+  // Two letters are usually the start of an address, so a page's other names only count from the third.
+  const places = useMemo(() => (needle ? ADMIN_PLACES.filter((p) => `${p.label} ${needle.length > 2 ? p.words || '' : ''}`.toLowerCase().split(' ').some((w) => w.startsWith(needle))).slice(0, 4) : []), [needle]);
+  const people = useMemo(() => {
     const all = data?.accounts || [];
     return (needle ? all.filter((a) => a.email.toLowerCase().includes(needle) || a.id.startsWith(needle)) : all).slice(0, 8);
-  }, [data, q]);
+  }, [data, needle]);
+  const total = places.length + people.length;
 
-  const go = (id: string) => { onClose(); navigate(`/admin/accounts?a=${id}`); };
+  const go = (i: number) => {
+    const to = i < places.length ? places[i].to : people[i - places.length] && accountHref(people[i - places.length].id);
+    if (!to) return;
+    onClose();
+    navigate(to);
+  };
+  const rowCls = (i: number) => cn('w-full flex items-center gap-2.5 px-2.5 h-10 rounded-md text-left', i === at && 'bg-[var(--bg-hover)]');
 
   return (
-    <Modal isOpen={open} onClose={onClose} title="Find an account" size="lg">
+    <Modal isOpen={open} onClose={onClose} title="Find a page or account" size="lg">
       <input
         ref={inputRef}
         value={q}
         onChange={(e) => { setQ(e.target.value); setAt(0); }}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') { e.preventDefault(); setAt((n) => Math.min(n + 1, hits.length - 1)); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); setAt((n) => Math.max(0, Math.min(n + 1, total - 1))); }
           if (e.key === 'ArrowUp') { e.preventDefault(); setAt((n) => Math.max(n - 1, 0)); }
-          if (e.key === 'Enter' && hits[at]) { e.preventDefault(); go(hits[at].id); }
+          if (e.key === 'Enter') { e.preventDefault(); go(at); }
         }}
-        placeholder="Email or account id"
-        aria-label="Email or account id"
-        className="h-10 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-field)] px-3 text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
+        placeholder="Email, account id or page"
+        aria-label="Email, account id or page"
+        className="h-10 w-full rounded-md border border-[var(--border-default)] bg-[var(--bg-field)] px-3 text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[shadow:var(--ring-focus)]"
       />
-      <ul className="mt-2 -mx-1" role="listbox" aria-label="Accounts">
-        {!data && <li className="px-2 py-3 text-body text-[var(--text-tertiary)]">Loading accounts…</li>}
-        {data && hits.length === 0 && <li className="px-2 py-3 text-body text-[var(--text-tertiary)]">No account matches.</li>}
-        {hits.map((a, i) => (
-          <li key={a.id} role="option" aria-selected={i === at}>
-            <button
-              onMouseEnter={() => setAt(i)}
-              onClick={() => go(a.id)}
-              className={cn('w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-left', i === at && 'bg-[var(--bg-hover)]')}
-            >
-              <Avatar email={a.email} size="sm" />
-              <span className="flex-1 min-w-0 truncate text-body text-[var(--text-primary)]">{a.email}</span>
-              <PlanBadge plan={a.plan} status={a.status} suspended={a.suspended} />
+      <ul className="mt-2 -mx-1" role="listbox" aria-label="Pages and accounts">
+        {places.map((p, i) => (
+          <li key={p.to} role="option" aria-selected={i === at}>
+            <button onMouseEnter={() => setAt(i)} onClick={() => go(i)} className={rowCls(i)}>
+              <span className="flex h-5 w-5 items-center justify-center"><p.icon className="h-4 w-4 text-[var(--text-tertiary)]" strokeWidth={1.75} /></span>
+              <span className="flex-1 text-strong text-[var(--text-primary)]">{p.label}</span>
+              <span className="text-caption text-[var(--text-tertiary)]">Page</span>
             </button>
           </li>
         ))}
+        {people.map((a, j) => {
+          const i = places.length + j;
+          return (
+            <li key={a.id} role="option" aria-selected={i === at}>
+              <button onMouseEnter={() => setAt(i)} onClick={() => go(i)} className={rowCls(i)}>
+                <Avatar email={a.email} size="sm" />
+                <span className="flex-1 min-w-0 truncate text-strong text-[var(--text-primary)]">{a.email}</span>
+                <PlanBadge plan={a.plan} status={a.status} suspended={a.suspended} />
+              </button>
+            </li>
+          );
+        })}
+        {!data && <li className="px-2.5 py-3 text-body text-[var(--text-tertiary)]">{isError ? 'Accounts could not be loaded. Close this and try again.' : 'Loading accounts…'}</li>}
+        {data && total === 0 && <li className="px-2.5 py-3 text-body text-[var(--text-tertiary)]">Nothing matches “{q.trim()}”.</li>}
       </ul>
     </Modal>
   );

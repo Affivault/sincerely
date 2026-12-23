@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { AlertTriangle, Download, History, Search } from 'lucide-react';
-import { formatDateTime } from '@lemlist/shared';
+import { AlertTriangle, Download } from 'lucide-react';
+import { formatLongDate, formatTime, type AdminAuditEntry } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
+import { Avatar } from '../shared/Avatar';
+import { SearchInput } from '../shared/SearchInput';
 import { Spinner } from '../ui/Spinner';
 import { Button } from '../ui/Button';
 import { cn } from '../../lib/utils';
 import { csvDate, downloadCsv } from '../../lib/csv';
 import { describeAudit } from './adminFormat';
 import { AdminHeader } from './AdminShell';
-import { inputBase } from './adminUi';
+import { AccountLink, Banner, Nothing, errMsg, inputBase } from './adminUi';
 
 /* What to narrow the log to. A trailing * takes every action that starts so. */
 const KINDS: Array<{ value: string; label: string }> = [
@@ -31,6 +32,19 @@ const KINDS: Array<{ value: string; label: string }> = [
 ];
 
 const PAGE = 100;
+
+/** Entries under the day they happened, in the viewer's own time. */
+function byDay(entries: AdminAuditEntry[]): Array<{ day: string; entries: AdminAuditEntry[] }> {
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86_400_000).toDateString();
+  const days: Array<{ key: string; day: string; entries: AdminAuditEntry[] }> = [];
+  for (const e of entries) {
+    const key = new Date(e.created_at).toDateString();
+    if (days[days.length - 1]?.key !== key) days.push({ key, day: key === today ? 'Today' : key === yesterday ? 'Yesterday' : formatLongDate(e.created_at), entries: [] });
+    days[days.length - 1].entries.push(e);
+  }
+  return days;
+}
 
 /* Every change made from the admin backend, newest first, searchable. */
 export function AdminActivity() {
@@ -61,64 +75,59 @@ export function AdminActivity() {
       <AdminHeader
         title="Activity"
         sub="Every change made from the admin backend, newest first."
-        actions={entries.length > 0 && (
-          <Button variant="secondary" size="sm" onClick={exportCsv}>
-            <Download className="h-3.5 w-3.5" /> CSV
-          </Button>
-        )}
+        actions={entries.length > 0 && <Button variant="secondary" onClick={exportCsv}><Download className="h-3.5 w-3.5" /> Export CSV</Button>}
       />
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)] flex-wrap">
-          <History className="h-4 w-4 text-[var(--indigo-text)]" />
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-tertiary)]" />
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Account or owner email" aria-label="Search by account or owner email" className={cn(inputBase, 'w-full pl-8')} />
-          </div>
-          <select value={action} onChange={(e) => setAction(e.target.value)} aria-label="Kind of change" className={cn(inputBase, 'pr-8')}>
-            {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-          </select>
-        </div>
-        {q.isLoading ? (
-          <div className="flex justify-center py-12"><Spinner size="md" /></div>
-        ) : q.isError ? (
-          <p className="p-4 text-body text-[var(--text-tertiary)]">{(q.error as any)?.response?.data?.error || 'The activity log could not be loaded.'}</p>
-        ) : !ready ? (
-          <p className="p-4 text-body text-amber-700 dark:text-amber-400 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4" /> Run database migration 101 to start the activity log.
-          </p>
-        ) : entries.length === 0 ? (
-          <p className="p-4 text-body text-[var(--text-tertiary)]">
-            {filtered ? 'Nothing matches. Try another email or kind of change.' : 'Nothing yet. Plan changes, credit adjustments, suspensions and notes show up here.'}
-          </p>
-        ) : (
-          <>
-            <ul className="divide-y divide-[var(--border-subtle)]">
-              {entries.map((e) => (
-                <li key={e.id} className="flex items-start gap-3 px-4 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-body text-[var(--text-primary)]">{describeAudit(e)}</p>
-                    <p className="text-caption text-[var(--text-tertiary)] truncate">
-                      {e.target_user_id
-                        ? <Link to={`/admin/accounts?a=${e.target_user_id}`} className="hover:underline text-[var(--text-secondary)]">{e.target_email || e.target_user_id}</Link>
-                        : 'Platform'}
-                      {' · by '}{e.actor_email}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-caption text-[var(--text-tertiary)] tabular">{formatDateTime(e.created_at)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex items-center gap-3 px-4 py-2.5 border-t border-[var(--border-subtle)]">
-              <span className="flex-1 text-caption text-[var(--text-tertiary)]">{entries.length.toLocaleString()} shown</span>
-              {q.hasNextPage && (
-                <Button variant="ghost" size="sm" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
-                  {q.isFetchingNextPage ? 'Loading…' : 'Show older'}
-                </Button>
-              )}
-            </div>
-          </>
-        )}
+      <div className="flex items-center gap-2 flex-wrap mb-6">
+        <SearchInput value={typed} onChange={setTyped} placeholder="Account or admin email" className="w-full sm:w-64" />
+        <select value={action} onChange={(e) => setAction(e.target.value)} aria-label="Kind of change" className={cn(inputBase, 'pr-8')}>
+          {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
       </div>
+
+      {q.isLoading ? (
+        <div className="flex justify-center py-12"><Spinner size="md" /></div>
+      ) : q.isError ? (
+        <Nothing>{errMsg(q.error, 'The activity log could not be loaded.')}</Nothing>
+      ) : !ready ? (
+        <Banner tone="warn" icon={AlertTriangle}>Run database migration 101 to start the activity log.</Banner>
+      ) : entries.length === 0 ? (
+        <Nothing>{filtered ? 'Nothing matches. Try another email or kind of change.' : 'Nothing yet. Plan changes, credit adjustments, suspensions and notes show up here.'}</Nothing>
+      ) : (
+        <div className="space-y-8">
+          {byDay(entries).map((d) => (
+            <section key={d.day} className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[150px_minmax(0,1fr)] gap-x-6 gap-y-1">
+              <h2 className="text-strong font-medium text-[var(--text-primary)] md:pt-3">{d.day}</h2>
+              <ul className="border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
+                {d.entries.map((e) => (
+                  <li key={e.id} className="flex items-start gap-3 py-3">
+                    {e.target_user_id
+                      ? <Avatar email={e.target_email || e.target_user_id} size="md" />
+                      : <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] text-caption font-medium text-[var(--bg-app)]">s</span>}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-strong text-[var(--text-primary)]">{describeAudit(e)}</p>
+                      <p className="mt-0.5 text-body text-[var(--text-tertiary)] truncate">
+                        {e.target_user_id
+                          ? <AccountLink id={e.target_user_id} className="text-[var(--text-secondary)] hover:underline underline-offset-2">{e.target_email || e.target_user_id}</AccountLink>
+                          : <span className="text-[var(--text-secondary)]">The whole platform</span>}
+                        , by {e.actor_email}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-body text-[var(--text-tertiary)] tabular">{formatTime(e.created_at)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <div className="flex items-center gap-3 text-body text-[var(--text-tertiary)]">
+            <span className="flex-1">{entries.length.toLocaleString()} shown</span>
+            {q.hasNextPage && (
+              <Button variant="secondary" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
+                {q.isFetchingNextPage ? 'Loading…' : 'Show older'}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

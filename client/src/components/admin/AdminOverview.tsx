@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
-import { AlertTriangle, ArrowUpRight, Crown, Globe, Mail, Megaphone, Users } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight, Coins, Crown, OctagonAlert, TriangleAlert } from 'lucide-react';
 import { formatCredits } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
@@ -10,138 +9,148 @@ import { Avatar } from '../shared/Avatar';
 import { cn } from '../../lib/utils';
 import { UsageProfitPanel } from './UsageProfitPanel';
 import { AdminHeader } from './AdminShell';
+import { AccountLink, Figure, Figures, Nothing, Section, inputBase, useAdminAction } from './adminUi';
 import { PlanBadge, thisMonth, usd } from './adminFormat';
+import { accountIssues, useAdminSignals } from './adminSignals';
 
 const n = (v: number | undefined) => (v == null ? '—' : v.toLocaleString());
-
-function Kpi({ label, value, hint, tone, to }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad'; to?: string }) {
-  const body = (
-    <>
-      <p className="text-caption font-medium text-[var(--text-tertiary)] flex items-center gap-1">
-        {label}
-        {to && <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />}
-      </p>
-      <p className={cn(
-        'mt-2 text-display leading-none font-semibold tabular tracking-[-0.02em]',
-        tone === 'bad' ? 'text-red-600 dark:text-red-400' : tone === 'good' ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--text-primary)]',
-      )}>{value}</p>
-      {hint && <p className="mt-1.5 text-micro text-[var(--text-tertiary)]">{hint}</p>}
-    </>
-  );
-  const cls = 'group block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 transition-colors';
-  return to ? <Link to={to} className={cn(cls, 'hover:border-[var(--border-strong)]')}>{body}</Link> : <div className={cls}>{body}</div>;
-}
+const FIRST = 8;
 
 /*
- * The first screen: the business at a glance, what needs a look now, and
- * the month's cost against revenue.
+ * The first screen opens with the answer to "is anything wrong?", then the
+ * list of what is, each row one click from the place to fix it. The size of
+ * the business and where the month's money went come after.
  */
 export function AdminOverview() {
-  const qc = useQueryClient();
-  const [grantEmail, setGrantEmail] = useState('');
   const { data: stats } = useQuery({ queryKey: ['admin', 'stats'], queryFn: adminApi.stats });
-  const { data: accounts } = useQuery({ queryKey: ['admin', 'accounts', thisMonth()], queryFn: () => adminApi.accounts(thisMonth()) });
+  const { data: accounts, isError: accountsFailed } = useQuery({ queryKey: ['admin', 'accounts', thisMonth()], queryFn: () => adminApi.accounts(thisMonth()) });
+  const { data: usage } = useQuery({ queryKey: ['admin', 'usage', thisMonth()], queryFn: () => adminApi.usage(thisMonth()) });
+  const signals = useAdminSignals();
+  const [all, setAll] = useState(false);
 
-  const grantMutation = useMutation({
-    mutationFn: (email: string) => adminApi.grantLifetime(email),
-    onSuccess: (row) => {
-      qc.invalidateQueries({ queryKey: ['admin'] });
-      setGrantEmail('');
-      toast.success(`${row.email} now has lifetime access.`, { icon: '👑' });
-    },
-    onError: (e: any) => toast.error(e.response?.data?.error || 'Failed to grant lifetime access'),
-  });
+  const { issues, small } = accountIssues(accounts?.accounts || []);
+  const balance = usage?.provider_balance;
+  const lowBalance = balance?.low ? 1 : 0;
+  const count = signals.problems.length + lowBalance + issues.length;
+  const checked = !!accounts;
+  const shown = all ? issues : issues.slice(0, FIRST);
 
-  // What wants a look, worst first.
-  const all = accounts?.accounts || [];
-  const attention = [
-    ...all.filter((a) => a.status === 'past_due').map((a) => ({ a, why: 'Payment failed', tone: 'bad' as const })),
-    ...all.filter((a) => a.losing && !a.suspended).map((a) => ({ a, why: `Costs ${usd(a.cost_usd)}, paid ${usd(a.revenue_usd)}`, tone: 'warn' as const })),
-    ...all.filter((a) => a.credit_allowance > 0 && a.credits_used >= a.credit_allowance && !a.suspended).map((a) => ({ a, why: `Out of credits (${formatCredits(a.credits_used)} used)`, tone: 'warn' as const })),
-  ].filter((x, i, arr) => arr.findIndex((y) => y.a.id === x.a.id) === i).slice(0, 8);
+  const title = !checked ? (accountsFailed ? 'Accounts could not be checked' : 'Checking every account…')
+    : count === 0 ? 'Nothing needs you right now'
+      : `${count} thing${count === 1 ? ' needs' : 's need'} a look`;
 
   return (
-    <div>
-      <AdminHeader title="Overview" sub="The business at a glance, and what needs a look." />
+    <div className="space-y-10">
+      <div>
+        <AdminHeader
+          title={<span className="home-h1 block">{title}</span>}
+          sub={checked && count === 0 ? 'No failed payments, nobody out of credits, and every part of the platform is running.' : 'Worst first. Open one to deal with it.'}
+        />
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-5">
-        <Kpi label="Est. MRR" value={stats ? `$${Math.round(stats.est_mrr_usd).toLocaleString()}` : '—'} hint="Active paid plans at list price" to="/admin/billing" />
-        <Kpi label="Paying" value={n(stats?.paying_users)} hint={stats ? `${n(stats.lifetime_users)} lifetime` : undefined} to="/admin/accounts?f=paying" />
-        <Kpi label="On trial" value={n(stats?.trialing_users)} to="/admin/accounts?f=trial" />
-        <Kpi label="Payment failed" value={n(stats?.past_due_users)} tone={stats?.past_due_users ? 'bad' : undefined} to="/admin/billing" />
-        <Kpi label="Active this week" value={n(stats?.active_7d)} hint={stats ? `of ${n(stats.total_users)} accounts` : undefined} />
-        <Kpi label="Sign-ups, 30 days" value={n(stats?.signups_30d)} to="/admin/accounts?s=newest" />
+        <Figures className="sm:grid-cols-3 xl:grid-cols-6">
+          <Figure label="Est. MRR" value={stats ? `$${Math.round(stats.est_mrr_usd).toLocaleString()}` : '—'} sub="Paid plans at list price" to="/admin/billing" />
+          <Figure label="Paying" value={n(stats?.paying_users)} sub={stats ? `${n(stats.lifetime_users)} more on lifetime` : undefined} to="/admin/accounts?f=paying" />
+          <Figure label="On trial" value={n(stats?.trialing_users)} to="/admin/accounts?f=trial" />
+          <Figure label="Payment failed" value={n(stats?.past_due_users)} tone={stats?.past_due_users ? 'text-red-600 dark:text-red-400' : undefined} to="/admin/billing" />
+          <Figure label="Active this week" value={n(stats?.active_7d)} sub={stats ? `of ${n(stats.total_users)} accounts` : undefined} to="/admin/accounts?s=last_seen" />
+          <Figure label="Sign-ups" value={n(stats?.signups_30d)} sub="Last 30 days" to="/admin/accounts?s=newest" />
+        </Figures>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
-        <div className="min-w-0">
-          <UsageProfitPanel />
-        </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_280px] gap-x-12 gap-y-10 items-start">
+        <Section title="Needs a look">
+          {!checked && signals.problems.length === 0 ? (
+            <Nothing>{accountsFailed ? 'Accounts could not be loaded. Refresh to try again.' : 'Checking every account…'}</Nothing>
+          ) : count === 0 && small.count === 0 ? (
+            <Nothing>All clear.</Nothing>
+          ) : (
+            <ul className="border-t border-[var(--border-subtle)]">
+              {signals.problems.map((p) => (
+                <Item key={p.id} mark={<Mark tone={p.tone} />} title={p.title} why={p.why} tone={p.tone} action={p.action} wrap={(kids, cls) => <Link to={p.to} className={cls}>{kids}</Link>} />
+              ))}
+              {balance?.low && (
+                <Item mark={<Mark tone="bad" />} title="The Icypeas balance is low" why={`${balance.credits == null ? 'Very few' : formatCredits(balance.credits)} credits left. Searches and email finding stop for everyone at zero.`} tone="bad" action="Top up"
+                  wrap={(kids, cls) => <a href="https://app.icypeas.com" target="_blank" rel="noreferrer" className={cls}>{kids}</a>} />
+              )}
+              {shown.map(({ a, why, tone, tab, action }) => (
+                <Item key={a.id} mark={<Avatar email={a.email} size="lg" />} title={a.email} badge={<PlanBadge plan={a.plan} />} why={why} tone={tone} action={action}
+                  wrap={(kids, cls) => <AccountLink id={a.id} tab={tab} className={cls}>{kids}</AccountLink>} />
+              ))}
+              {small.count > 0 && (
+                <Item mark={<span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-tertiary)]"><Coins className="h-4 w-4" strokeWidth={1.75} /></span>}
+                  title={`${small.count} ${issues.length ? 'more ' : ''}account${small.count === 1 ? ' costs' : 's cost'} slightly more than ${small.count === 1 ? 'it pays' : 'they pay'}`}
+                  why={`${usd(small.usd)} in all this month, mostly free use`} action="See them"
+                  wrap={(kids, cls) => <Link to="/admin/accounts?f=losing&s=profit&o=asc" className={cls}>{kids}</Link>} />
+              )}
+            </ul>
+          )}
+          {issues.length > FIRST && (
+            <Button size="sm" variant="ghost" className="mt-2" onClick={() => setAll((v) => !v)}>{all ? 'Show fewer' : `Show ${issues.length - FIRST} more`}</Button>
+          )}
+        </Section>
 
-        <div className="space-y-5">
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <header className="flex items-center gap-2 px-4 h-11 border-b border-[var(--border-subtle)]">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <h2 className="text-strong font-semibold text-[var(--text-primary)] flex-1">Needs a look</h2>
-              <span className="text-caption text-[var(--text-tertiary)] tabular">{attention.length || ''}</span>
-            </header>
-            {!accounts ? (
-              <p className="px-4 py-3 text-body text-[var(--text-tertiary)]">Checking every account…</p>
-            ) : attention.length === 0 ? (
-              <p className="px-4 py-3 text-body text-[var(--text-tertiary)]">All clear: no failed payments, nobody costing more than they pay, nobody out of credits.</p>
-            ) : (
-              <ul className="divide-y divide-[var(--border-subtle)]">
-                {attention.map(({ a, why, tone }) => (
-                  <li key={a.id}>
-                    <Link to={`/admin/accounts?a=${a.id}`} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[var(--bg-hover)]">
-                      <Avatar email={a.email} size="sm" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-body text-[var(--text-primary)]">{a.email}</span>
-                        <span className={cn('block text-micro', tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-amber-700 dark:text-amber-400')}>{why}</span>
-                      </span>
-                      <PlanBadge plan={a.plan} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <p className="text-strong font-semibold text-[var(--text-primary)] flex items-center gap-1.5"><Crown className="h-3.5 w-3.5 text-[var(--indigo-text)]" /> Grant lifetime access</p>
-            <p className="mt-0.5 text-caption text-[var(--text-tertiary)]">Free forever: unlimited inboxes and emails, 1,000 credits a month. Any Stripe subscription they have is cancelled.</p>
-            <form
-              onSubmit={(e) => { e.preventDefault(); if (grantEmail.trim()) grantMutation.mutate(grantEmail.trim()); }}
-              className="mt-3 flex items-center gap-2"
-            >
-              <input
-                type="email"
-                value={grantEmail}
-                onChange={(e) => setGrantEmail(e.target.value)}
-                aria-label="Email of the account to grant lifetime access"
-                placeholder="user@example.com"
-                className="flex-1 min-w-0 h-9 rounded-lg border border-[var(--border-default)] bg-[var(--bg-field)] px-3 text-body text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--indigo)] focus:outline-none focus:shadow-[var(--ring-focus)]"
-                required
-              />
-              <Button type="submit" size="sm" disabled={grantMutation.isPending || !grantEmail.trim()}>
-                {grantMutation.isPending ? 'Granting…' : 'Grant'}
-              </Button>
-            </form>
-          </section>
-
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <p className="text-strong font-semibold text-[var(--text-primary)] mb-2.5">On the platform</p>
-            <dl className="grid grid-cols-2 gap-y-2.5 text-body">
-              {([['Mailboxes', stats?.mailboxes, Mail], ['Domains', stats?.domains, Globe], ['Contacts', stats?.contacts, Users], ['Campaigns', stats?.campaigns, Megaphone]] as const).map(([k, v, Icon]) => (
-                <div key={k}>
-                  <dt className="text-caption text-[var(--text-tertiary)] flex items-center gap-1"><Icon className="h-3 w-3" /> {k}</dt>
+        <div className="space-y-10">
+          <GrantLifetime />
+          <Section title="On the platform">
+            <dl className="border-t border-[var(--border-subtle)] text-body">
+              {([['Mailboxes', stats?.mailboxes, '/admin/sending'], ['Domains', stats?.domains, '/admin/sending?view=domains'], ['Contacts', stats?.contacts], ['Campaigns', stats?.campaigns]] as Array<[string, number | undefined, string?]>).map(([k, v, to]) => (
+                <div key={k} className="flex items-center h-9 border-b border-[var(--border-subtle)] last:border-0">
+                  <dt className="flex-1 text-[var(--text-tertiary)]">{to ? <Link to={to} className="hover:text-[var(--text-primary)] hover:underline underline-offset-2">{k}</Link> : k}</dt>
                   <dd className="tabular font-medium text-[var(--text-primary)]">{n(v)}</dd>
                 </div>
               ))}
             </dl>
-          </section>
+          </Section>
         </div>
       </div>
+
+      <UsageProfitPanel />
     </div>
+  );
+}
+
+function Mark({ tone }: { tone: 'bad' | 'warn' }) {
+  const Icon = tone === 'bad' ? OctagonAlert : TriangleAlert;
+  return (
+    <span aria-hidden className={cn('flex h-9 w-9 items-center justify-center rounded-full', tone === 'bad' ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-amber-500/10 text-amber-700 dark:text-amber-400')}>
+      <Icon className="h-4 w-4" strokeWidth={1.75} />
+    </span>
+  );
+}
+
+function Item({ mark, title, badge, why, tone, action, wrap }: {
+  mark: ReactNode; title: string; badge?: ReactNode; why: string; tone?: 'bad' | 'warn'; action: string; wrap: (kids: ReactNode, cls: string) => ReactNode;
+}) {
+  return (
+    <li className="border-b border-[var(--border-subtle)]">
+      {wrap(
+        <>
+          <span className="shrink-0">{mark}</span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="truncate text-strong font-medium text-[var(--text-primary)]">{title}</span>{badge}
+            </span>
+            <span className={cn('mt-0.5 block text-body line-clamp-2', tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-[var(--text-tertiary)]')}>{why}</span>
+          </span>
+          <span className="shrink-0 hidden sm:inline-flex items-center gap-1 text-body font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">{action}</span>
+          <ChevronRight aria-hidden className="shrink-0 h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+        </>,
+        'group flex items-center gap-3 py-3 -mx-3 px-3 rounded-md hover:bg-[var(--bg-hover)] transition-colors focus-visible:shadow-[shadow:var(--ring-button)]',
+      )}
+    </li>
+  );
+}
+
+function GrantLifetime() {
+  const [email, setEmail] = useState('');
+  const grant = useAdminAction((e: string) => adminApi.grantLifetime(e), (row) => `${row.email} now has lifetime access.`, 'Lifetime access could not be granted.');
+  return (
+    <Section title="Grant lifetime access" icon={Crown}>
+      <p className="text-body leading-relaxed text-[var(--text-tertiary)]">Free forever: unlimited inboxes and emails, 1,000 credits a month. Any Stripe subscription they have is cancelled.</p>
+      <form onSubmit={(e) => { e.preventDefault(); if (email.trim()) grant.mutate(email.trim(), { onSuccess: () => setEmail('') }); }} className="mt-3 flex items-center gap-2">
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email of the account to grant lifetime access" placeholder="user@example.com" className={cn(inputBase, 'flex-1')} required />
+        <Button type="submit" variant="secondary" disabled={grant.isPending || !email.trim()}>{grant.isPending ? 'Granting…' : 'Grant'}</Button>
+      </form>
+    </Section>
   );
 }

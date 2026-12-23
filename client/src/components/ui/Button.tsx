@@ -35,10 +35,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     // Geist-style: flat fills, a hairline ring for the outlined one, colour
     // as the only press feedback. See the .btn-* classes in index.css.
     const variants = {
-      primary: 'bg-[var(--indigo)] text-[var(--on-indigo)] shadow-[var(--btn-primary-shadow)] hover:bg-[var(--indigo-hover)]',
-      brand: 'bg-[var(--indigo)] text-[var(--on-indigo)] shadow-[var(--btn-primary-shadow)] hover:bg-[var(--indigo-hover)]',
+      primary: 'bg-[var(--indigo)] text-[var(--on-indigo)] shadow-[shadow:var(--btn-primary-shadow)] hover:bg-[var(--indigo-hover)]',
+      brand: 'bg-[var(--indigo)] text-[var(--on-indigo)] shadow-[shadow:var(--btn-primary-shadow)] hover:bg-[var(--indigo-hover)]',
       secondary:
-        'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--hairline)] hover:bg-[var(--bg-hover)] hover:shadow-[var(--hairline-strong)] active:bg-[var(--bg-active)]',
+        'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[shadow:var(--hairline)] hover:bg-[var(--bg-hover)] hover:shadow-[shadow:var(--hairline-strong)] active:bg-[var(--bg-active)]',
       ghost:
         'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:bg-[var(--bg-active)]',
       danger: 'bg-[var(--error)] text-white hover:brightness-95',
@@ -54,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center font-medium whitespace-nowrap rounded-md transition-[background-color,box-shadow,color,opacity] duration-100 ease-out focus:outline-none focus-visible:shadow-[var(--ring-button)] disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none',
+          'inline-flex items-center justify-center font-medium whitespace-nowrap rounded-md transition-[background-color,box-shadow,color,opacity] duration-100 ease-out focus:outline-none focus-visible:shadow-[shadow:var(--ring-button)] disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none',
           // Looks disabled; is not. No pointer-events-none here, which is
           // what keeps it hoverable, focusable and able to answer.
           blocked && BLOCKED_CLASS,

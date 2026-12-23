@@ -1,9 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronRight, Download, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronRight, Download } from 'lucide-react';
 import { formatCredits, type AdminAccountRow } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
+import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
 import { Spinner } from '../ui/Spinner';
 import { Avatar } from '../shared/Avatar';
 import { SearchInput } from '../shared/SearchInput';
@@ -11,8 +13,8 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { downloadCsv } from '../../lib/csv';
 import { cn } from '../../lib/utils';
 import { PlanBadge, moneyTone, monthLabel, relTime, thisMonth, usd } from './adminFormat';
-import { AdminHeader } from './AdminShell';
-import { AccountPanel } from './AccountPanel';
+import { AdminHeader, useAccountOrder } from './AdminShell';
+import { Banner, Meter, Nothing, TableFrame, errMsg, inputBase, theadCls, trCls } from './adminUi';
 import { BulkBar } from './BulkBar';
 
 type Filter = 'all' | 'paying' | 'trial' | 'free' | 'lifetime' | 'suspended' | 'losing' | 'near_cap';
@@ -41,30 +43,18 @@ const SORTS: Array<{ id: Sort; label: string; key: (a: AdminAccountRow) => numbe
 
 /** A column heading that sorts by its column; again flips the order. */
 function Th({ id, children, right, sort, asc, onSort }: { id?: Sort; children: ReactNode; right?: boolean; sort: Sort; asc: boolean; onSort: (s: Sort) => void }) {
+  const on = id === sort;
+  const Arrow = asc ? ArrowUp : ArrowDown;
   return (
-    <th className={cn('py-2.5 px-3 font-medium', right && 'text-right')} aria-sort={id && id === sort ? (asc ? 'ascending' : 'descending') : undefined}>
+    <th className={cn(right && 'text-right')} aria-sort={id && on ? (asc ? 'ascending' : 'descending') : undefined}>
       {id ? (
-        <button onClick={() => onSort(id)} className={cn('inline-flex items-center gap-1 hover:text-[var(--text-primary)]', id === sort && 'text-[var(--text-primary)]')}>
+        <button onClick={() => onSort(id)} className={cn('inline-flex items-center gap-1 h-6 rounded hover:text-[var(--text-primary)]', on && 'text-[var(--text-primary)]')}>
+          {on && right && <Arrow aria-hidden className="h-3 w-3" />}
           {children}
-          {id === sort && (asc ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+          {on && !right && <Arrow aria-hidden className="h-3 w-3" />}
         </button>
       ) : children}
     </th>
-  );
-}
-
-function CreditMeter({ used, allowance }: { used: number; allowance: number }) {
-  const pct = allowance > 0 ? Math.min(100, (used / allowance) * 100) : used > 0 ? 100 : 0;
-  const tone = pct >= 100 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-500' : 'bg-[var(--indigo)]';
-  return (
-    <div className="min-w-[110px]">
-      <p className="text-body tabular text-[var(--text-primary)]">
-        {formatCredits(used)} <span className="text-[var(--text-tertiary)]">/ {formatCredits(allowance)}</span>
-      </p>
-      <div className="mt-1 h-1 rounded-full bg-[var(--bg-muted)] overflow-hidden">
-        <div className={cn('h-full rounded-full', tone)} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
   );
 }
 
@@ -112,6 +102,8 @@ export function AdminAccounts() {
       .sort((a, b) => (asc ? s.key(a) - s.key(b) : s.key(b) - s.key(a)));
   }, [all, filter, sort, asc, q]);
 
+  useAccountOrder(useMemo(() => rows.map((a) => a.id), [rows]));
+
   const totals = useMemo(() => rows.reduce(
     (t, a) => ({ credits: t.credits + a.credits_used, cost: t.cost + a.cost_usd, revenue: t.revenue + a.revenue_usd, profit: t.profit + a.profit_usd }),
     { credits: 0, cost: 0, revenue: 0, profit: 0 },
@@ -135,160 +127,138 @@ export function AdminAccounts() {
 
   return (
     <>
-    <AdminHeader title="Accounts" sub={data ? `${all.length.toLocaleString()} accounts. Click one to manage it.` : 'Every account on Sincerely.'} />
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2.5 border-b border-[var(--border-subtle)] flex-wrap">
-        <SearchInput value={search} onChange={setSearch} placeholder="Search by email or id…" className="w-full sm:w-72" />
-        <span className="flex-1" />
-        <label className="inline-flex items-center gap-1.5 text-caption text-[var(--text-tertiary)]">
-          <ArrowDown className="h-3 w-3" />
-          <select
-            aria-label="Sort accounts by"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as Sort)}
-            className="h-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-field)] px-2 text-body text-[var(--text-primary)]"
-          >
-            {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </label>
-        <select
-          aria-label="Month"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          className="h-8 rounded-lg border border-[var(--border-default)] bg-[var(--bg-field)] px-2 text-body text-[var(--text-primary)]"
-        >
-          {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-        </select>
-        <button
-          type="button"
-          onClick={exportCsv}
-          disabled={!rows.length}
-          className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--border-default)] text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
-        >
-          <Download className="h-3.5 w-3.5" /> CSV
-        </button>
+      <AdminHeader
+        title="Accounts"
+        sub={data ? `${all.length.toLocaleString()} on Sincerely. Open one to see and change everything about it.` : 'Every account on Sincerely.'}
+        actions={(
+          <>
+            <select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} className={cn(inputBase, 'pr-8')}>
+              {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+            </select>
+            <Button variant="secondary" onClick={exportCsv} disabled={!rows.length}><Download className="h-3.5 w-3.5" /> Export CSV</Button>
+          </>
+        )}
+      />
+
+      <div className="flex gap-5 overflow-x-auto scrollbar-none border-b border-[var(--border-subtle)]" role="tablist" aria-label="Filter accounts">
+        {FILTERS.map((f) => {
+          const on = filter === f.id;
+          return (
+            <button
+              key={f.id}
+              role="tab"
+              aria-selected={on}
+              onClick={() => setFilter(f.id)}
+              className={cn(
+                'shrink-0 inline-flex items-center gap-1.5 h-9 text-strong border-b-2 -mb-px transition-colors',
+                on ? 'border-[var(--text-primary)] font-medium text-[var(--text-primary)]' : 'border-transparent text-[var(--text-tertiary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              {f.label}
+              {data && <span className="tabular text-caption text-[var(--text-tertiary)]">{counts[f.id] ?? 0}</span>}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[var(--border-subtle)] overflow-x-auto" role="tablist" aria-label="Filter accounts">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            role="tab"
-            aria-selected={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={cn(
-              'shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-caption font-medium transition-colors',
-              filter === f.id
-                ? 'bg-[var(--text-primary)] text-[var(--bg-app)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
-            )}
-          >
-            {f.label}
-            {data && <span className={cn('tabular', filter === f.id ? 'opacity-70' : 'text-[var(--text-tertiary)]')}>{counts[f.id] ?? 0}</span>}
-          </button>
-        ))}
+      <div className="flex items-center gap-x-4 gap-y-2 py-3 flex-wrap">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search by email or id" className="w-full sm:w-64" />
+        {data && (
+          <p className="flex items-center gap-x-4 gap-y-1 flex-wrap text-body text-[var(--text-tertiary)]">
+            <Total n={rows.length.toLocaleString()}>account{rows.length === 1 ? '' : 's'}</Total>
+            <Total n={formatCredits(totals.credits)}>credits used</Total>
+            <Total n={usd(totals.revenue)}>paid</Total>
+            <Total n={usd(totals.cost)}>cost</Total>
+            <Total n={usd(totals.profit)} tone={moneyTone(totals.profit)}>profit</Total>
+          </p>
+        )}
+        <span className="flex-1" />
+        {/* The headings sort too; this is the way to it on a phone, where they scroll away. */}
+        <select aria-label="Sort accounts by" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={cn(inputBase, 'pr-8')}>
+          {SORTS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+        </select>
       </div>
 
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner size="md" /></div>
       ) : isError || !data ? (
-        <p className="p-4 text-body text-[var(--text-tertiary)] flex items-center gap-2">
-          <XCircle className="h-4 w-4" /> {(error as any)?.response?.data?.error || 'Accounts could not be loaded.'}
-        </p>
+        <Nothing>{errMsg(error, 'Accounts could not be loaded.')}</Nothing>
       ) : (
-        <>
-          {!data.controls_ready && (
-            <p className="px-4 py-2 text-caption text-amber-700 dark:text-amber-400 bg-amber-500/5 border-b border-[var(--border-subtle)] flex items-center gap-1.5">
-              <AlertTriangle className="h-3.5 w-3.5" /> Run database migration 101 to turn on suspension, private notes and the activity log.
-            </p>
-          )}
-          <div className="flex items-center gap-4 flex-wrap px-4 py-2 text-caption text-[var(--text-tertiary)] border-b border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)]">
-            <span><span className="font-medium text-[var(--text-secondary)] tabular">{rows.length.toLocaleString()}</span> account{rows.length === 1 ? '' : 's'}</span>
-            <span><span className="font-medium text-[var(--text-secondary)] tabular">{formatCredits(totals.credits)}</span> credits used</span>
-            <span><span className="font-medium text-[var(--text-secondary)] tabular">{usd(totals.cost)}</span> cost</span>
-            <span><span className="font-medium text-[var(--text-secondary)] tabular">{usd(totals.revenue)}</span> paid</span>
-            <span><span className={cn('font-medium tabular', moneyTone(totals.profit))}>{usd(totals.profit)}</span> profit in {monthLabel(data.month)}</span>
-          </div>
-
+        <div className="space-y-3">
+          {!data.controls_ready && <Banner tone="warn" icon={AlertTriangle}>Run database migration 101 to turn on suspension, private notes and the activity log.</Banner>}
           {rows.length === 0 ? (
-            <div className="py-14 text-center text-body text-[var(--text-tertiary)]">No accounts match.</div>
+            <Nothing>{q ? `No account matches “${search.trim()}”${filter === 'all' ? '' : ' in this view'}.` : 'No accounts in this view.'}</Nothing>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[960px] text-left">
-                <thead>
-                  <tr className="sticky top-0 z-[1] bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-caption text-[var(--text-tertiary)]">
-                    <th className="py-2.5 pl-4 w-8">
-                      <input
-                        type="checkbox"
-                        aria-label={allPicked ? 'Clear the selection' : 'Select every account shown'}
-                        checked={allPicked}
-                        ref={(el) => { if (el) el.indeterminate = picked.length > 0 && !allPicked; }}
-                        onChange={() => setSelected(allPicked ? new Set() : new Set(rows.map((a) => a.id)))}
-                        className="h-3.5 w-3.5 accent-[var(--indigo)]"
-                      />
-                    </th>
-                    <th className="py-2.5 pl-1 pr-3 font-medium"><button onClick={() => sortBy('newest')} className={cn('inline-flex items-center gap-1 hover:text-[var(--text-primary)]', sort === 'newest' && 'text-[var(--text-primary)]')}>Account{sort === 'newest' && (asc ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}</button></th>
-                    <Th {...th}>Plan</Th>
-                    <Th {...th} id="credits">Credits this month</Th>
-                    <Th {...th} id="cost" right>Cost</Th>
-                    <Th {...th} id="revenue" right>Paid</Th>
-                    <Th {...th} id="profit" right>Profit</Th>
-                    <Th {...th} id="lifetime_profit" right>Lifetime profit</Th>
-                    <Th {...th} id="last_seen">Last seen</Th>
-                    <th className="py-2.5 pr-3 w-6" aria-hidden />
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((a) => (
-                    <tr
-                      key={a.id}
-                      onClick={() => open(a.id)}
-                      className={cn(
-                        'group border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] cursor-pointer transition-colors',
-                        openId === a.id && 'bg-[var(--bg-hover)] shadow-[inset_2px_0_0_var(--indigo)]',
-                        a.suspended && 'opacity-60',
-                        a.losing && !a.suspended && 'bg-amber-500/5',
-                      )}
-                    >
-                      <td className="py-2.5 pl-4 w-8" onClick={(e) => e.stopPropagation()}>
-                        <input type="checkbox" aria-label={`Select ${a.email}`} checked={selected.has(a.id)} onChange={() => toggle(a.id)} className="h-3.5 w-3.5 accent-[var(--indigo)]" />
-                      </td>
-                      <td className="py-2.5 pl-1 pr-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Avatar email={a.email} size="lg" />
-                          <div className="min-w-0">
-                            <Link
-                              to={`/admin/accounts?a=${a.id}`}
-                              onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(a.id); }}
-                              className="block text-strong font-medium text-[var(--text-primary)] truncate max-w-[260px] hover:underline focus-visible:underline"
-                            >
-                              {a.email}
-                            </Link>
-                            <p className="text-micro text-[var(--text-tertiary)]">
-                              Joined {relTime(a.created_at)}{!a.email_confirmed && ' · unconfirmed'}
-                            </p>
-                          </div>
+            <TableFrame min={980}>
+              <thead>
+                <tr className={theadCls}>
+                  <th className="w-10">
+                    <Checkbox
+                      aria-label={allPicked ? 'Clear the selection' : 'Select every account shown'}
+                      checked={allPicked}
+                      indeterminate={picked.length > 0 && !allPicked}
+                      onChange={() => setSelected(allPicked ? new Set() : new Set(rows.map((a) => a.id)))}
+                    />
+                  </th>
+                  <Th {...th} id="newest">Account</Th>
+                  <Th {...th}>Plan</Th>
+                  <Th {...th} id="credits">Credits</Th>
+                  <Th {...th} id="cost" right>Cost</Th>
+                  <Th {...th} id="revenue" right>Paid</Th>
+                  <Th {...th} id="profit" right>Profit</Th>
+                  <Th {...th} id="lifetime_profit" right>Lifetime profit</Th>
+                  <Th {...th} id="last_seen">Last seen</Th>
+                  <th className="w-8" aria-hidden />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((a) => (
+                  <tr key={a.id} onClick={() => open(a.id)} className={cn(trCls, 'group cursor-pointer', (openId === a.id || selected.has(a.id)) && 'bg-[var(--bg-hover)]')}>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <Checkbox aria-label={`Select ${a.email}`} checked={selected.has(a.id)} onChange={() => toggle(a.id)} />
+                    </td>
+                    <td>
+                      <div className="flex items-center gap-2.5 min-w-0 py-1">
+                        <Avatar email={a.email} size="md" className={cn(a.suspended && 'grayscale opacity-60')} />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/admin/accounts?a=${a.id}`}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(a.id); }}
+                            className={cn('block text-strong font-medium truncate max-w-[260px] hover:underline focus-visible:underline underline-offset-2', a.suspended ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]')}
+                          >
+                            {a.email}
+                          </Link>
+                          <p className="text-caption text-[var(--text-tertiary)]">
+                            Joined {relTime(a.created_at)}{!a.email_confirmed && <span className="text-amber-700 dark:text-amber-400">, email not confirmed</span>}
+                          </p>
                         </div>
-                      </td>
-                      <td className="py-2.5 px-3"><PlanBadge plan={a.plan} status={a.status} suspended={a.suspended} /></td>
-                      <td className="py-2.5 px-3"><CreditMeter used={a.credits_used} allowance={a.credit_allowance} /></td>
-                      <td className="py-2.5 px-3 text-right text-body tabular text-[var(--text-secondary)]">{usd(a.cost_usd)}</td>
-                      <td className="py-2.5 px-3 text-right text-body tabular text-[var(--text-secondary)]">{usd(a.revenue_usd)}</td>
-                      <td className={cn('py-2.5 px-3 text-right text-body tabular font-medium', moneyTone(a.profit_usd))}>{usd(a.profit_usd)}</td>
-                      <td className={cn('py-2.5 px-3 text-right text-body tabular', moneyTone(a.lifetime_profit_usd))}>{usd(a.lifetime_profit_usd)}</td>
-                      <td className="py-2.5 px-3 text-body text-[var(--text-tertiary)] tabular whitespace-nowrap">{relTime(a.last_sign_in_at)}</td>
-                      <td className="py-2.5 pr-3"><ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100" /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </div>
+                    </td>
+                    <td><PlanBadge plan={a.plan} status={a.status} suspended={a.suspended} /></td>
+                    <td>
+                      <div className="w-[120px]">
+                        <p className="tabular text-[var(--text-primary)]">{formatCredits(a.credits_used)} <span className="text-[var(--text-tertiary)]">of {formatCredits(a.credit_allowance)}</span></p>
+                        <Meter used={a.credits_used} of={a.credit_allowance} className="mt-1" />
+                      </div>
+                    </td>
+                    <td className="text-right tabular text-[var(--text-secondary)]">{usd(a.cost_usd)}</td>
+                    <td className="text-right tabular text-[var(--text-secondary)]">{usd(a.revenue_usd)}</td>
+                    <td className={cn('text-right tabular font-medium', moneyTone(a.profit_usd))}>{usd(a.profit_usd)}</td>
+                    <td className={cn('text-right tabular', moneyTone(a.lifetime_profit_usd))}>{usd(a.lifetime_profit_usd)}</td>
+                    <td className="text-[var(--text-tertiary)] tabular whitespace-nowrap">{relTime(a.last_sign_in_at)}</td>
+                    <td><ChevronRight aria-hidden className="h-3.5 w-3.5 text-[var(--text-tertiary)] opacity-0 group-hover:opacity-100" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </TableFrame>
           )}
-        </>
+        </div>
       )}
-    </div>
-    {picked.length > 0 && <BulkBar ids={picked} emails={rows.filter((a) => selected.has(a.id)).map((a) => a.email)} onDone={() => setSelected(new Set())} />}
-    {openId && <AccountPanel id={openId} onClose={() => setParam({ a: null, tab: null }, false)} />}
+      {picked.length > 0 && <BulkBar ids={picked} emails={rows.filter((a) => selected.has(a.id)).map((a) => a.email)} onDone={() => setSelected(new Set())} />}
     </>
   );
+}
+
+function Total({ n, tone, children }: { n: string; tone?: string; children: ReactNode }) {
+  return <span><span className={cn('font-medium tabular', tone || 'text-[var(--text-primary)]')}>{n}</span> {children}</span>;
 }

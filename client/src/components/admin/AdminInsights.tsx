@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, BarChart3, Flame, Table2 } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AlertTriangle } from 'lucide-react';
 import type { AdminInsightsMonth } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
+import { Segmented } from '../ui/Segmented';
 import { Spinner } from '../ui/Spinner';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { cn } from '../../lib/utils';
 import { AdminHeader } from './AdminShell';
-import { Banner, Card, Tile, errMsg } from './adminUi';
+import { AccountCell, Banner, Nothing, Section, Figure, errMsg, Figures, TableFrame, theadCls, trCls } from './adminUi';
 import { moneyTone, monthLabel, planName, usd } from './adminFormat';
 
 const tooltipStyle = {
@@ -50,16 +50,7 @@ export function AdminInsights() {
   const [asTable, setAsTable] = useState(false);
   const reduced = usePrefersReducedMotion();
 
-  const toggle = (
-    <div className="inline-flex rounded-lg border border-[var(--border-default)] overflow-hidden" role="radiogroup" aria-label="Show as">
-      {([[false, 'Charts', BarChart3], [true, 'Table', Table2]] as const).map(([v, label, Icon]) => (
-        <button key={label} role="radio" aria-checked={asTable === v} onClick={() => setAsTable(v)}
-          className={cn('inline-flex items-center gap-1.5 h-8 px-3 text-body', asTable === v ? 'bg-[var(--text-primary)] text-[var(--bg-app)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]')}>
-          <Icon className="h-3.5 w-3.5" /> {label}
-        </button>
-      ))}
-    </div>
-  );
+  const toggle = <Segmented label="Show as" value={asTable ? 'table' : 'charts'} onChange={(v) => setAsTable(v === 'table')} options={[{ value: 'charts', label: 'Charts' }, { value: 'table', label: 'Table' }]} />;
 
   if (isLoading) return <><AdminHeader title="Insights" /><div className="flex justify-center py-16"><Spinner size="lg" /></div></>;
   if (isError || !data) return <><AdminHeader title="Insights" /><p className="text-body text-[var(--text-tertiary)]">{errMsg(error, 'Insights could not be loaded.')}</p></>;
@@ -73,73 +64,69 @@ export function AdminInsights() {
   return (
     <>
       <AdminHeader title="Insights" sub="The last twelve months. This month is still running." actions={toggle} />
-      <div className="space-y-4">
+      <div className="space-y-10">
         {data.provider_balance.low && <Banner tone="danger" icon={AlertTriangle}>Icypeas is down to {Math.round(data.provider_balance.credits || 0).toLocaleString()} credits. Searches and email finding stop for everyone when it runs out.</Banner>}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Tile label="Est. MRR" value={`$${Math.round(data.est_mrr_usd).toLocaleString()}`} sub="Active paid plans at list price" />
-          <Tile label="Paying this month" value={last.payers.toLocaleString()} sub={prev ? `${prev.payers.toLocaleString()} last month` : undefined} />
-          <Tile label={`Churn in ${prev ? monthLabel(prev.month) : 'last month'}`} value={pct(churnRate)} sub={prev?.churned != null ? `${prev.churned} account${prev.churned === 1 ? '' : 's'}` : undefined} tone={churnRate && churnRate > 0.08 ? 'text-red-600 dark:text-red-400' : undefined} />
-          <Tile label="Trial conversion" value={recentTrials.e ? pct(recentTrials.c / recentTrials.e) : '—'} sub={recentTrials.e ? `${recentTrials.c} of ${recentTrials.e}, last 3 full months` : 'No trials ended yet'} />
-        </div>
+        <Figures>
+          <Figure label="Est. MRR" value={`$${Math.round(data.est_mrr_usd).toLocaleString()}`} sub="Active paid plans at list price" />
+          <Figure label="Paying this month" value={last.payers.toLocaleString()} sub={prev ? `${prev.payers.toLocaleString()} last month` : undefined} />
+          <Figure label={`Churn in ${prev ? monthLabel(prev.month) : 'last month'}`} value={pct(churnRate)} sub={prev?.churned != null ? `${prev.churned} account${prev.churned === 1 ? '' : 's'}` : undefined} tone={churnRate && churnRate > 0.08 ? 'text-red-600 dark:text-red-400' : undefined} />
+          <Figure label="Trial conversion" value={recentTrials.e ? pct(recentTrials.c / recentTrials.e) : '—'} sub={recentTrials.e ? `${recentTrials.c} of ${recentTrials.e}, last 3 full months` : 'No trials ended yet'} />
+        </Figures>
 
         {asTable ? (
-          <Card title="Month by month" icon={Table2}>
-            <div className="relative overflow-x-auto -mx-4 -my-4">
-              <table className="w-full min-w-[720px] text-left text-body">
+          <Section title="Month by month">
+            <TableFrame min={720}>
                 <thead>
-                  <tr className="text-caption text-[var(--text-tertiary)] border-b border-[var(--border-subtle)]">
-                    <th className="py-2 px-4 font-medium">Month</th>
-                    {SERIES.map((s) => <th key={s.key} className="py-2 px-2 font-medium text-right">{s.title}</th>)}
+                  <tr className={theadCls}>
+                    <th>Month</th>
+                    {SERIES.map((s) => <th key={s.key} className="text-right">{s.title}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {[...months].reverse().map((m) => (
-                    <tr key={m.month} className="border-b border-[var(--border-subtle)] last:border-0">
-                      <td className="py-2 px-4 text-[var(--text-primary)]">{monthLabel(m.month)}</td>
-                      {SERIES.map((s) => { const v = s.value(m); return <td key={s.key} className="py-2 px-2 text-right tabular text-[var(--text-secondary)]">{v == null ? '—' : s.format(v)}</td>; })}
+                    <tr key={m.month} className={trCls}>
+                      <td className="text-[var(--text-primary)]">{monthLabel(m.month)}</td>
+                      {SERIES.map((s) => { const v = s.value(m); return <td key={s.key} className="text-right tabular text-[var(--text-secondary)]">{v == null ? '—' : s.format(v)}</td>; })}
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
-          </Card>
+              </TableFrame>
+          </Section>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 xl:grid-cols-3 gap-px rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] overflow-hidden">
             {SERIES.map((s) => <Chart key={s.key} s={s} months={months} reduced={reduced} />)}
           </div>
         )}
 
-        <Card title="Costing us the most this month" icon={Flame} aside={<span className="text-caption text-[var(--text-tertiary)]">Icypeas spend</span>}>
+        <Section title="Costing us the most this month" aside={<span className="text-caption text-[var(--text-tertiary)]">Icypeas spend</span>}>
           {data.top_cost.length === 0 ? (
-            <p className="text-body text-[var(--text-tertiary)]">No paid calls yet this month.</p>
+            <Nothing>No paid calls yet this month.</Nothing>
           ) : (
-            <div className="relative overflow-x-auto -mx-4 -my-4">
-              <table className="w-full min-w-[520px] text-left text-body">
+            <TableFrame min={520}>
                 <thead>
-                  <tr className="text-caption text-[var(--text-tertiary)] border-b border-[var(--border-subtle)]">
-                    <th className="py-2 px-4 font-medium">Account</th>
-                    <th className="py-2 px-2 font-medium">Plan</th>
-                    <th className="py-2 px-2 font-medium text-right">Cost</th>
-                    <th className="py-2 px-2 font-medium text-right">Paid</th>
-                    <th className="py-2 px-4 font-medium text-right">Profit</th>
+                  <tr className={theadCls}>
+                    <th>Account</th>
+                    <th>Plan</th>
+                    <th className="text-right">Cost</th>
+                    <th className="text-right">Paid</th>
+                    <th className="text-right">Profit</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.top_cost.map((u) => (
-                    <tr key={u.user_id} className="border-b border-[var(--border-subtle)] last:border-0">
-                      <td className="py-2 px-4 max-w-[260px] truncate"><Link to={`/admin/accounts?a=${u.user_id}&tab=credits`} className="text-[var(--text-primary)] hover:underline">{u.email}</Link></td>
-                      <td className="py-2 px-2 text-[var(--text-secondary)]">{planName(u.plan)}</td>
-                      <td className="py-2 px-2 text-right tabular">{usd(u.cost_usd)}</td>
-                      <td className="py-2 px-2 text-right tabular text-[var(--text-secondary)]">{usd(u.revenue_usd)}</td>
-                      <td className={cn('py-2 px-4 text-right tabular font-medium', moneyTone(u.profit_usd))}>{usd(u.profit_usd)}</td>
+                    <tr key={u.user_id} className={trCls}>
+                      <td className="max-w-[260px] truncate"><AccountCell id={u.user_id} email={u.email} tab="credits" /></td>
+                      <td className="text-[var(--text-secondary)]">{planName(u.plan)}</td>
+                      <td className="text-right tabular">{usd(u.cost_usd)}</td>
+                      <td className="text-right tabular text-[var(--text-secondary)]">{usd(u.revenue_usd)}</td>
+                      <td className={cn('text-right tabular font-medium', moneyTone(u.profit_usd))}>{usd(u.profit_usd)}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </TableFrame>
           )}
-        </Card>
+        </Section>
       </div>
     </>
   );
@@ -152,12 +139,12 @@ function Chart({ s, months, reduced }: { s: Series; months: AdminInsightsMonth[]
   const tip = <Tooltip contentStyle={tooltipStyle} labelFormatter={(_l, p) => (p?.[0]?.payload?.month ?? '')} formatter={(v: number) => [s.format(v), s.title]} cursor={s.kind === 'bar' ? { fill: 'var(--bg-hover)', radius: 4 } : { stroke: 'var(--border-default)', strokeDasharray: '4 4' }} />;
 
   return (
-    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4" aria-label={s.title}>
+    <section className="bg-[var(--bg-canvas)] p-5" aria-label={s.title}>
       <div className="flex items-baseline gap-2">
-        <h3 className="text-strong font-semibold text-[var(--text-primary)] flex-1">{s.title}</h3>
-        <span className="text-heading font-semibold tabular text-[var(--text-primary)]">{latest?.v != null ? s.format(latest.v) : '—'}</span>
+        <h3 className="text-strong font-medium text-[var(--text-primary)] flex-1">{s.title}</h3>
+        <span className="figure-md tabular text-[var(--text-primary)]">{latest?.v != null ? s.format(latest.v) : '—'}</span>
       </div>
-      <p className="text-micro text-[var(--text-tertiary)]">{s.hint}{latest ? `, ${latest.month}` : ''}</p>
+      <p className="mt-0.5 text-body text-[var(--text-tertiary)]">{s.hint}{latest ? `, ${latest.month}` : ''}</p>
       <div className="h-36 mt-3 -ml-2">
         <ResponsiveContainer width="100%" height="100%">
           {s.kind === 'bar' ? (
@@ -166,7 +153,10 @@ function Chart({ s, months, reduced }: { s: Series; months: AdminInsightsMonth[]
               <XAxis dataKey="label" {...axis} interval="preserveStartEnd" />
               <YAxis {...axis} width={44} allowDecimals={false} tickFormatter={(v: number) => (s.key === 'revenue' ? `$${v >= 1000 ? `${Math.round(v / 100) / 10}k` : v}` : String(v))} />
               {tip}
-              <Bar dataKey="v" fill="var(--indigo)" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+              <Bar dataKey="v" fill="var(--indigo)" radius={[4, 4, 0, 0]} isAnimationActive={!reduced}>
+                {/* The month the big figure is about stands out; the rest are its history. */}
+                {rows.map((r) => <Cell key={r.label} fill={r === latest ? 'var(--indigo)' : 'color-mix(in srgb, var(--indigo) 26%, var(--bg-surface))'} />)}
+              </Bar>
             </BarChart>
           ) : (
             <LineChart data={rows}>
