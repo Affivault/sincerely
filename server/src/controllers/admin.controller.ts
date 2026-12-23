@@ -206,6 +206,7 @@ export const adminController = {
   insights: act(() => insights.insights()),
   alerts: act(() => insights.alertSettings()),
   saveAlerts: act((req) => insights.saveAlertSettings(req.userEmail!, req.body?.enabled || {})),
+  testAlert: act((req) => insights.testAlert(req.userId!, req.params.kind)),
   costs: act((req) => ops.costs(req.query.days)),
   system: act(() => ops.system()),
   /* ─── Coupons and broadcasts ───────────────────────────────────────── */
@@ -214,6 +215,7 @@ export const adminController = {
   couponActive: act((req) => growth.setCouponActive(req.userEmail!, req.params.id, req.body?.active !== false)),
   broadcasts: act((req) => growth.broadcasts(req.userId!)),
   broadcastPreview: act((req) => growth.preview(req.query.audience, req.query.kind)),
+  writeBroadcast: act((req) => growth.write(req.userId!, req.body)),
   broadcastTest: act((req) => growth.test(req.userEmail!, req.userId!, req.body)),
   sendBroadcast: act((req) => growth.send(req.userEmail!, req.userId!, req.body)),
   stopBroadcast: act((req) => growth.stop(req.userEmail!, req.params.id)),

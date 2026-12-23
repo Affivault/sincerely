@@ -541,18 +541,11 @@ export interface AdminCouponInput {
 
 /* ─── Broadcasts: one email from the owners to many accounts ───────────── */
 
-export type AdminBroadcastAudience = 'everyone' | 'paying' | 'trialing' | 'free' | 'lapsed';
+/** "everyone", or segment ids joined with "+": see broadcast-audience. */
+export type AdminBroadcastAudience = string;
 /** An update can be turned off by the account; a service notice cannot. */
 export type AdminBroadcastKind = 'update' | 'service';
 export type AdminBroadcastStatus = 'sending' | 'sent' | 'failed' | 'stopped' | 'interrupted';
-
-export const BROADCAST_AUDIENCES: Array<{ id: AdminBroadcastAudience; label: string; hint: string }> = [
-  { id: 'everyone', label: 'Everyone', hint: 'Every account with a confirmed email' },
-  { id: 'paying', label: 'Paying', hint: 'Active paid subscriptions and lifetime' },
-  { id: 'trialing', label: 'On a trial', hint: 'In their free trial now' },
-  { id: 'free', label: 'Free', hint: 'On the Free plan' },
-  { id: 'lapsed', label: 'Lapsed', hint: 'Cancelled, or a payment is failing' },
-];
 
 /** The line under every broadcast saying why it came. The preview shows the same one. */
 export const BROADCAST_FOOTER: Record<AdminBroadcastKind, string> = {
@@ -584,6 +577,8 @@ export interface AdminBroadcastsResponse {
   ready: boolean;
   /** The mailbox broadcasts go from: the signed-in owner's first connected one. */
   from: string | null;
+  /** Whether Relay has a model to write with right now. */
+  ai: boolean;
   broadcasts: AdminBroadcast[];
 }
 
@@ -599,4 +594,25 @@ export interface AdminBroadcastPreview {
   /** Turned product updates off (updates only). */
   skipped: number;
   sample: string[];
+  /** How many accounts each segment holds on its own, by id. */
+  counts: Record<string, number>;
+}
+
+/** Ask Relay for a broadcast, or for a change to the one being written. */
+export interface AdminBroadcastWriteInput {
+  /** What to write, or what to change. */
+  ask: string;
+  kind: AdminBroadcastKind;
+  audience: AdminBroadcastAudience;
+  /** The email as it stands, when this is a change to it. */
+  draft?: { subject: string; body: string } | null;
+}
+
+export interface AdminBroadcastWritten {
+  subject: string;
+  body: string;
+  /** The group the ask named, or null when it named none. */
+  audience: AdminBroadcastAudience | null;
+  /** What Relay had to leave out or is unsure of, for the owner to settle. */
+  check: string[];
 }

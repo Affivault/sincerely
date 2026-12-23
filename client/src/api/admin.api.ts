@@ -3,7 +3,7 @@ import type {
   AccountOverrides, AdminAlertKind, AdminAlertSettings, AdminBulkAction, AdminBulkResult, AdminInsights, AdminAccountDetail, AdminAccountsResponse, AdminBillingReport, AdminSendingReport, AdminSettingsResponse, PlatformSettings, AdminAuditResponse, AdminStats, AdminUsageReport, AdminUserRow, AdminUsersResponse,
   AppLinks, AdminCostsReport, AdminSystemReport, FixedCost, PlatformSwitchId,
   AdminCoupon, AdminCouponInput, AdminCouponsResponse, AdminBroadcast, AdminBroadcastAudience, AdminBroadcastInput,
-  AdminBroadcastKind, AdminBroadcastPreview, AdminBroadcastsResponse,
+  AdminBroadcastKind, AdminBroadcastPreview, AdminBroadcastsResponse, AdminBroadcastWriteInput, AdminBroadcastWritten,
 } from '@lemlist/shared';
 
 const acct = (id: string) => `/admin/accounts/${encodeURIComponent(id)}`;
@@ -104,6 +104,7 @@ export const adminApi = {
   /* Insights, alerts, bulk */
   insights: async () => (await apiClient.get<AdminInsights>('/admin/insights')).data,
   alerts: async () => (await apiClient.get<AdminAlertSettings & { ready: boolean }>('/admin/alerts')).data,
+  testAlert: async (kind: AdminAlertKind) => (await apiClient.post<{ to: string }>(`/admin/alerts/${kind}/test`, {}, { timeout: 60_000 })).data,
   saveAlerts: async (enabled: Partial<Record<AdminAlertKind, boolean>>) => (await apiClient.post<AdminAlertSettings & { ready: boolean }>('/admin/alerts', { enabled })).data,
   costs: async (days: number) => (await apiClient.get<AdminCostsReport>('/admin/costs', { params: { days } })).data,
   system: async () => (await apiClient.get<AdminSystemReport>('/admin/system')).data,
@@ -116,7 +117,9 @@ export const adminApi = {
   broadcasts: async () => (await apiClient.get<AdminBroadcastsResponse>('/admin/broadcasts')).data,
   broadcastPreview: async (audience: AdminBroadcastAudience, kind: AdminBroadcastKind) =>
     (await apiClient.get<AdminBroadcastPreview>('/admin/broadcasts/preview', { params: { audience, kind } })).data,
-  broadcastTest: async (input: AdminBroadcastInput) => (await apiClient.post<{ to: string }>('/admin/broadcasts/test', input, { timeout: 60_000 })).data,
+  // The model can take a minute, and a draft that breaks the rules is written twice.
+  writeBroadcast: async (input: AdminBroadcastWriteInput) => (await apiClient.post<AdminBroadcastWritten>('/admin/broadcasts/write', input, { timeout: 180_000 })).data,
+  broadcastTest: async (input: AdminBroadcastInput & { to?: string }) => (await apiClient.post<{ to: string }>('/admin/broadcasts/test', input, { timeout: 60_000 })).data,
   sendBroadcast: async (input: AdminBroadcastInput) => (await apiClient.post<AdminBroadcast>('/admin/broadcasts', input, { timeout: 60_000 })).data,
   stopBroadcast: async (id: string) => { await apiClient.post(`/admin/broadcasts/${encodeURIComponent(id)}/stop`); },
 };

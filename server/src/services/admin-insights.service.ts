@@ -9,7 +9,8 @@ import { adminAccountsService, getUser } from './admin-accounts.service.js';
 import { adminControlService } from './admin-control.service.js';
 import { adminPlatformService } from './admin-platform.service.js';
 import { adminService, estimatedMrrOf, fetchAllUsers, fetchSubscriptionRows, providerBalance } from './admin.service.js';
-import { sendToOwner } from './notify.service.js';
+import { deliverToOwner, sendToOwner } from './notify.service.js';
+import { senderFor } from './booking-mail.service.js';
 
 /*
  * The business over time (sign-ups, senders, revenue, payers, churn, trial
@@ -61,7 +62,46 @@ async function ownerIds(): Promise<string[]> {
   return users.filter((u: any) => owners.has(String(u.email || '').toLowerCase())).map((u: any) => u.id);
 }
 
-async function tellOwners(subject: string, text: string, href: string): Promise<boolean> {
+interface AlertMail { subject: string; text: string; href: string }
+
+const listed = (emails: string[]) => emails.join(', ');
+
+/*
+ * What each alert says. The real alert and the test an owner sends
+ * themselves are both written here, so the test is the alert.
+ */
+const ALERT_MAIL = {
+  icypeas_low: (credits: number): AlertMail => ({
+    subject: `Icypeas is down to ${Math.round(credits).toLocaleString()} credits`,
+    text: `The Icypeas balance is ${Math.round(credits).toLocaleString()} credits. When it runs out, searches, email finding, deep checks and enrichment stop for every account. Top it up in Icypeas.`,
+    href: '/admin',
+  }),
+  payment_failed: (emails: string[]): AlertMail => ({
+    subject: `Payment failed: ${emails.length === 1 ? emails[0] : `${emails.length} accounts`}`,
+    text: `A payment failed for ${listed(emails)}. Stripe is retrying; until it succeeds they run as Free.`,
+    href: '/admin/billing',
+  }),
+  new_paying: (emails: string[]): AlertMail => ({
+    subject: `New paying customer${emails.length === 1 ? '' : 's'}: ${emails.length === 1 ? emails[0] : emails.length}`,
+    text: `${listed(emails)} ${emails.length === 1 ? 'is' : 'are'} now paying.`,
+    href: '/admin/billing',
+  }),
+  risky_sending: (rows: Array<{ email: string; reasons: string[]; sent: number }>, days: number): AlertMail => ({
+    subject: `Sending to look at: ${rows.length === 1 ? rows[0].email : `${rows.length} accounts`}`,
+    text: rows.map((r) => `${r.email}: ${r.reasons.join(', ')} of ${r.sent.toLocaleString()} sent in ${days} days.`).join('\n') + '\n\nHold their sending from Admin, Sending, before it hurts the shared reputation.',
+    href: '/admin/sending',
+  }),
+};
+
+/** Each alert with made-up figures, for the test. */
+const ALERT_SAMPLE: Record<AdminAlertKind, () => AlertMail> = {
+  icypeas_low: () => ALERT_MAIL.icypeas_low(480),
+  payment_failed: () => ALERT_MAIL.payment_failed(['maya@example.com']),
+  new_paying: () => ALERT_MAIL.new_paying(['maya@example.com']),
+  risky_sending: () => ALERT_MAIL.risky_sending([{ email: 'maya@example.com', reasons: ['6.2% bounced'], sent: 1240 }], 30),
+};
+
+async function tellOwners({ subject, text, href }: AlertMail): Promise<boolean> {
   let any = false;
   for (const id of await ownerIds()) {
     // From each owner's own mailbox to themselves; an owner with none connected is skipped.
@@ -157,6 +197,22 @@ export const adminInsightsService = {
   },
 
   /**
+   * Send one alert, with sample figures, to the owner who asked. Works
+   * whether the alert is on or off, and does not count as it having gone.
+   */
+  async testAlert(actorUserId: string, kind: string): Promise<{ to: string }> {
+    const sample = Object.hasOwn(ALERT_SAMPLE, kind) ? ALERT_SAMPLE[kind as AdminAlertKind]() : null;
+    if (!sample) throw new AppError('No such alert.', 404);
+    if (!(await senderFor(actorUserId))) throw new AppError('Alerts go from your own mailbox, and your account has no connected, tested one. Connect one in Email accounts first.', 400);
+    try {
+      const { to } = await deliverToOwner(actorUserId, { ...sample, subject: `[Test] ${sample.subject}`, footer: 'A test of this admin alert. The figures and the account in it are made up.' });
+      return { to };
+    } catch (err) {
+      throw new AppError(`Your mailbox could not send the test: ${(err as Error)?.message || err}`, 502);
+    }
+  },
+
+  /**
    * Look for anything the owners should hear about, and email them once
    * per kind per period. Run by the scheduler; safe to run at any time.
    */
@@ -170,15 +226,15 @@ export const adminInsightsService = {
     if (due('icypeas_low')) {
       const b = await providerBalance();
       if (b.low && b.credits !== null) {
-        if (await tellOwners(`Icypeas is down to ${Math.round(b.credits).toLocaleString()} credits`,
-          `The Icypeas balance is ${Math.round(b.credits).toLocaleString()} credits. When it runs out, searches, email finding, deep checks and enrichment stop for every account. Top it up in Icypeas.`, '/admin')) sent.push('icypeas_low');
+        if (await tellOwners(ALERT_MAIL.icypeas_low(b.credits))) sent.push('icypeas_low');
       }
     }
 
     if (due('payment_failed') || due('new_paying')) {
       const subs = await fetchSubscriptionRows();
       const users = await fetchAllUsers();
-      const emailOf = new Map(users.map((u: any) => [u.id, u.email || '(no email)']));
+      const emailOf = new Map<string, string>(users.map((u: any) => [u.id, u.email || '(no email)']));
+      const emailFor = (id: string) => emailOf.get(id) || '(deleted account)';
       const pastDue = [...subs.values()].filter((s) => s.status === 'past_due').map((s) => s.user_id as string);
       const paying = [...subs.values()].filter((s) => s.status === 'active' && !['free', 'trial', 'lifetime'].includes(s.plan)).map((s) => s.user_id as string);
       const newPastDue = pastDue.filter((id) => !(seen.past_due || []).includes(id));
@@ -186,14 +242,10 @@ export const adminInsightsService = {
       // The first run only learns who is there; it does not announce everyone.
       const firstRun = !seen.past_due;
       if (!firstRun && due('payment_failed') && newPastDue.length) {
-        const names = newPastDue.map((id) => emailOf.get(id)).join(', ');
-        if (await tellOwners(`Payment failed: ${newPastDue.length === 1 ? names : `${newPastDue.length} accounts`}`,
-          `A payment failed for ${names}. Stripe is retrying; until it succeeds they run as Free.`, '/admin/billing')) sent.push('payment_failed');
+        if (await tellOwners(ALERT_MAIL.payment_failed(newPastDue.map(emailFor)))) sent.push('payment_failed');
       }
       if (!firstRun && due('new_paying') && newPaying.length) {
-        const names = newPaying.map((id) => emailOf.get(id)).join(', ');
-        if (await tellOwners(`New paying customer${newPaying.length === 1 ? '' : 's'}: ${newPaying.length === 1 ? names : newPaying.length}`,
-          `${names} ${newPaying.length === 1 ? 'is' : 'are'} now paying.`, '/admin/billing')) sent.push('new_paying');
+        if (await tellOwners(ALERT_MAIL.new_paying(newPaying.map(emailFor)))) sent.push('new_paying');
       }
       // Seen means the owners were told (or do not want to be). Somebody whose
       // email has not gone out yet stays new, and is in the next one.
@@ -205,8 +257,7 @@ export const adminInsightsService = {
     if (due('risky_sending')) {
       const report = await adminPlatformService.sending().catch(() => null);
       const fresh = (report?.risky || []).filter((r) => !r.held && !(seen.risky || []).includes(r.id));
-      if (fresh.length && await tellOwners(`Sending to look at: ${fresh.length === 1 ? fresh[0].email : `${fresh.length} accounts`}`,
-        fresh.map((r) => `${r.email}: ${r.reasons.join(', ')} of ${r.sent.toLocaleString()} sent in ${report!.days} days.`).join('\n') + '\n\nHold their sending from Admin, Sending, before it hurts the shared reputation.', '/admin/sending')) sent.push('risky_sending');
+      if (fresh.length && await tellOwners(ALERT_MAIL.risky_sending(fresh, report!.days))) sent.push('risky_sending');
       const untold = sent.includes('risky_sending') ? [] : fresh.map((r) => r.id);
       if (report) seen.risky = report.risky.map((r) => r.id).filter((id) => !untold.includes(id));
     }

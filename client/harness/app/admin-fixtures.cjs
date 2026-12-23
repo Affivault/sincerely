@@ -160,6 +160,8 @@ function adminAnswer(method, path) {
     if (path.startsWith('/admin/settings')) return settings();
     if (/\/overrides$/.test(path)) return { limits: {}, features: {} };
     if (path === '/admin/bulk') return { done: 2, failed: [] };
+    if (/^\/admin\/alerts\/[a-z_]+\/test$/.test(path) || path === '/admin/broadcasts/test') return { to: 'steven@usesincerely.com' };
+    if (path === '/admin/broadcasts/write') return { subject: 'Relay now drafts your replies', body: 'Hi {{first_name}},\n\nSince your trial ended, Relay has learned to draft your replies. Open Unibox and each new reply has an answer waiting for you to approve.\n\nIf you want another go, connect a mailbox in Settings, Email accounts, and it starts with the next reply that comes in.\n\nThanks for giving us a try.\n\nSteven\nSincerely', audience: 'trial_ended', check: ['You did not say when the offer ends.'] };
     if (path === '/admin/alerts') return { enabled: { icypeas_low: true, payment_failed: true, risky_sending: true, new_paying: true }, last_sent: {}, ready: true };
     return { success: true };
   }
@@ -194,8 +196,8 @@ function adminAnswer(method, path) {
   if (path === '/admin/costs') return costs();
   if (path === '/admin/system') return system();
   if (path === '/admin/coupons') return { configured: true, coupons };
-  if (path === '/admin/broadcasts') return { ready: true, from: 'steven@usesincerely.com', broadcasts };
-  if (path === '/admin/broadcasts/preview') return { recipients: 298, skipped: 14, sample: accounts.slice(0, 5).map((a) => a.email) };
+  if (path === '/admin/broadcasts') return { ready: true, from: 'steven@usesincerely.com', ai: true, broadcasts };
+  if (path === '/admin/broadcasts/preview') return { recipients: 298, skipped: 14, sample: accounts.slice(0, 5).map((a) => a.email), counts: Object.fromEntries(['paying', 'starter', 'growth', 'scale', 'lifetime', 'trialing', 'trial_ending', 'trial_ended', 'free', 'past_due', 'cancelled', 'lapsed', 'new_7', 'new_30', 'old_90', 'active_7', 'active_30', 'quiet_14', 'quiet_30', 'quiet_90', 'no_mailbox', 'no_campaign', 'not_launched', 'sending', 'stopped'].map((id, i) => [id, (i * 37) % 160])) };
   if (path === '/admin/audit') return { entries: [...audit].sort((a, b) => b.created_at.localeCompare(a.created_at)), controls_ready: true };
   return undefined;
 }
