@@ -6,6 +6,7 @@ import { fireEvent } from '../services/webhook.service.js';
 import * as sse from '../services/sse.service.js';
 import { suppressionService } from '../services/suppression.service.js';
 import { checkAndAutoCompleteCampaign } from '../services/sequence.service.js';
+import { signClickUrl } from '../services/email-sender.service.js';
 
 import { TRACKING_HEALTH_MARKER } from '../services/tracking-domain.service.js';
 const router = Router();
@@ -50,6 +51,30 @@ const MACHINE_UA = new RegExp([
 
 /** Clicks this soon after the send are scanners checking the link on delivery. */
 const CLICK_MIN_SECONDS_AFTER_SEND = 15;
+
+/** Links in emails sent before this carry no signature, and must keep working. */
+const CLICK_SIGNED_SINCE = Date.parse('2026-12-25T00:00:00Z');
+
+/** Was this link's destination put there by us? */
+export async function clickIsOurs(trackingId: string, url: string, sig: string | undefined, enrolment: { campaignContactId: string; stepId: string }): Promise<boolean> {
+  if (sig) {
+    const want = Buffer.from(signClickUrl(trackingId, url));
+    const got = Buffer.from(sig);
+    return got.length === want.length && crypto.timingSafeEqual(got, want);
+  }
+  // Unsigned: an older email's link, unless we know this one went out signed.
+  // A read that fails lets it through, because a dead link is the worse outcome.
+  const { data } = await supabaseAdmin
+    .from('campaign_activities')
+    .select('occurred_at')
+    .eq('campaign_contact_id', enrolment.campaignContactId)
+    .eq('step_id', enrolment.stepId)
+    .eq('activity_type', 'sent')
+    .order('occurred_at', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  return !(data?.occurred_at && Date.parse(data.occurred_at) >= CLICK_SIGNED_SINCE);
+}
 
 export function isMachineUserAgent(ua: string | undefined): boolean {
   const v = (ua || '').trim();
@@ -214,16 +239,17 @@ router.get('/open/:trackingId', async (req: Request, res: Response) => {
 });
 
 /**
- * GET /api/track/click/:trackingId?url=<base64url-encoded-url>
+ * GET /api/track/click/:trackingId?url=<base64url-encoded-url>.<signature>
  * Records a click event and redirects to the original URL.
  */
 router.get('/click/:trackingId', async (req: Request, res: Response) => {
   const parsed = parseTrackingId(req.params.trackingId);
-  const encodedUrl = req.query.url as string;
+  const rawUrl = req.query.url;
 
-  if (!encodedUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl) {
     return res.status(400).send('Missing URL');
   }
+  const [encodedUrl, signature] = rawUrl.split('.');
 
   // Decode the original URL
   let originalUrl: string;
@@ -246,6 +272,10 @@ router.get('/click/:trackingId', async (req: Request, res: Response) => {
   // An unsigned or forged id must not bounce visitors to an arbitrary URL
   // from our domain (open redirect).
   if (!parsed) {
+    return res.status(400).send('Invalid link');
+  }
+  // Nor may a real id with somebody else's destination swapped in.
+  if (!(await clickIsOurs(req.params.trackingId, originalUrl, signature, parsed).catch(() => true))) {
     return res.status(400).send('Invalid link');
   }
 

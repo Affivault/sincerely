@@ -540,6 +540,14 @@ export function generateUnsubscribeId(campaignContactId: string, stepId: string,
   return Buffer.from(`${payload}:${hmac}`).toString('base64url');
 }
 
+/**
+ * Signs where a tracked link goes, so the click address in somebody's inbox
+ * cannot be edited to send people anywhere else from our domain.
+ */
+export function signClickUrl(trackingId: string, url: string): string {
+  return crypto.createHmac('sha256', env.TRACKING_SECRET).update(`click:${trackingId}:${url}`).digest('hex').slice(0, 16);
+}
+
 function injectTrackingPixel(html: string, trackingId: string, base: string): string {
   const pixelUrl = `${base}/api/track/open/${trackingId}`;
   const pixel = `<img src="${pixelUrl}" width="1" height="1" style="display:none;border:0;" alt="" />`;
@@ -556,8 +564,9 @@ function wrapLinks(html: string, trackingId: string, base: string): string {
       if (url.includes('/api/track/') || url.includes('unsubscribe')) {
         return `href=${quote}${url}${quote}`;
       }
-      const encoded = Buffer.from(url.replace(/&amp;/g, '&')).toString('base64url');
-      const trackUrl = `${base}/api/track/click/${trackingId}?url=${encoded}`;
+      const target = url.replace(/&amp;/g, '&');
+      const encoded = Buffer.from(target).toString('base64url');
+      const trackUrl = `${base}/api/track/click/${trackingId}?url=${encoded}.${signClickUrl(trackingId, target)}`;
       return `href=${quote}${trackUrl}${quote}`;
     }
   );
@@ -772,6 +781,10 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
     }
   }
 
+  // The mailboxes ticked for this campaign, read before one is reserved: a
+  // failed read after that would use up a send that never went.
+  const pool = smtpAccount ? [] : await sse.getCampaignPool(campaignId);
+
   // Try SSE selection (multi-account pool). reserve=true: this is an actual
   // send, so atomically claim the winning account's ramp slot now.
   const sseResult: Awaited<ReturnType<typeof sse.selectBestSender>> = smtpAccount
@@ -779,8 +792,8 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
     : await sse.selectBestSender(campaign.user_id, campaignId, true);
 
   /*
-   * The mailboxes ticked for this campaign. Every fallback below stays
-   * inside them: an unticked mailbox must never send for the campaign.
+   * Every fallback below stays inside the ticked mailboxes: an unticked
+   * one must never send for the campaign.
    *
    * Before, when the pool was briefly busy - every mailbox on one domain
    * inside the shared domain gap (122), which on a single-domain pool is
@@ -788,7 +801,6 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
    * account, so an unticked personal Gmail (consumer domains are exempt
    * from the domain gap) sent a third of the campaign.
    */
-  const pool = smtpAccount ? [] : await sse.getCampaignPool(campaignId);
   const inPool = (id: string | null | undefined) => pool.length === 0 || (!!id && pool.includes(id));
 
   // The pool has room today but is between sends: wait minutes for it

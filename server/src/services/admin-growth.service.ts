@@ -222,6 +222,8 @@ async function sendOne(sender: NonNullable<Awaited<ReturnType<typeof senderFor>>
 
 /** Broadcasts being sent by this server, so Stop can reach the loop. */
 const running = new Map<string, { stop: boolean }>();
+/** Set while a send is being set up, which is before it shows in `running`. */
+let starting = false;
 
 async function update(id: string, patch: Record<string, any>) {
   const { error } = await supabaseAdmin.from('admin_broadcasts').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id);
@@ -407,24 +409,32 @@ export const adminGrowthService = {
   async send(actor: string, actorUserId: string, input: Partial<AdminBroadcastInput> | undefined): Promise<AdminBroadcast> {
     const v = validInput(input);
     const sender = await owners(actorUserId);
-    if ([...running.keys()].length) throw new AppError('A broadcast is still sending. Wait for it to finish, or stop it.', 409);
-    const { to, skipped } = pick(await reachable(), v.audience, v.kind);
-    if (!to.length) throw new AppError('Nobody is in that group.', 400);
-    if (to.length > MAX_RECIPIENTS) throw new AppError(`That is ${to.length.toLocaleString()} people; one broadcast reaches at most ${MAX_RECIPIENTS.toLocaleString()}. Pick a smaller group.`, 400);
+    // Claimed before anything is awaited: reading every account takes seconds,
+    // and a second Send in that time emailed everybody twice.
+    if (starting || running.size) throw new AppError('A broadcast is still sending. Wait for it to finish, or stop it.', 409);
+    starting = true;
+    try {
+      const { to, skipped } = pick(await reachable(), v.audience, v.kind);
+      if (!to.length) throw new AppError('Nobody is in that group.', 400);
+      if (to.length > MAX_RECIPIENTS) throw new AppError(`That is ${to.length.toLocaleString()} people; one broadcast reaches at most ${MAX_RECIPIENTS.toLocaleString()}. Pick a smaller group.`, 400);
 
-    const { data, error } = await supabaseAdmin.from('admin_broadcasts').insert({
-      subject: v.subject, body: v.body, audience: v.audience, kind: v.kind, status: 'sending',
-      recipients: to.length, skipped, sent_by: actor, from_address: sender.address,
-    }).select('*').single();
-    if (error) {
-      if (missing(error.message)) throw new AppError('Broadcasts need database migration 124 to be run first.', 503);
-      throw new AppError(error.message, 500);
+      const { data, error } = await supabaseAdmin.from('admin_broadcasts').insert({
+        subject: v.subject, body: v.body, audience: v.audience, kind: v.kind, status: 'sending',
+        recipients: to.length, skipped, sent_by: actor, from_address: sender.address,
+      }).select('*').single();
+      if (error) {
+        if (missing(error.message)) throw new AppError('Broadcasts need database migration 124 to be run first.', 503);
+        throw new AppError(error.message, 500);
+      }
+      await adminAccountsService.audit(actor, 'broadcast', { id: null, email: null }, {
+        subject: v.subject, audience: v.audience, kind: v.kind, recipients: to.length,
+      });
+      // run() enters itself in `running` before its first await.
+      void run(data.id, sender, v, to);
+      return toBroadcast(data);
+    } finally {
+      starting = false;
     }
-    await adminAccountsService.audit(actor, 'broadcast', { id: null, email: null }, {
-      subject: v.subject, audience: v.audience, kind: v.kind, recipients: to.length,
-    });
-    void run(data.id, sender, v, to);
-    return toBroadcast(data);
   },
 
   async stop(actor: string, id: string): Promise<void> {

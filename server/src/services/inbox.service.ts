@@ -1730,9 +1730,12 @@ export async function processScheduledEmails(): Promise<number> {
       // with the real send time — it was set to the scheduling time when the
       // row was first written, which would otherwise make the message look
       // like it went out (and sort as if it did) well before it actually did.
+      // sara_status is NOT NULL (migration 002), so it goes back to the column's
+      // default, which is what a message sent at once carries. Writing null was
+      // refused, leaving a sent email 'sending' until it was marked 'failed'.
       const { error: clearErr } = await supabaseAdmin
         .from('inbox_messages')
-        .update({ sara_status: null, sara_action: null, received_at: new Date().toISOString() })
+        .update({ sara_status: SaraStatus.PendingReview, sara_action: null, received_at: new Date().toISOString() })
         .eq('id', msg.id);
       if (clearErr) {
         // The email already sent successfully — the row is now stuck with sara_status

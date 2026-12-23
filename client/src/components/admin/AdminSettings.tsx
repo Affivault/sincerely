@@ -313,7 +313,7 @@ const ALERTS: Array<{ k: AdminAlertKind; label: string; sub: string }> = [
 /* Email the owners when something needs them. Sent from each owner's own connected mailbox to themselves. */
 function AlertsCard() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ['admin', 'alerts'], queryFn: adminApi.alerts });
+  const { data, isError, error } = useQuery({ queryKey: ['admin', 'alerts'], queryFn: adminApi.alerts });
   const mut = useAdminAction((enabled: Partial<Record<AdminAlertKind, boolean>>) => adminApi.saveAlerts(enabled), 'Alerts saved.', 'The alerts could not be saved.');
   const test = useAdminAction((k: AdminAlertKind) => adminApi.testAlert(k), (r) => `Test sent to ${r.to}.`, 'The test could not be sent.');
   const testAll = useAdminAction(async (_: void) => {
@@ -323,7 +323,13 @@ function AlertsCard() {
     return { to };
   }, (r) => `All ${ALERTS.length} tests sent to ${r.to}.`, 'The tests could not all be sent.');
   const testing = test.isPending || testAll.isPending;
-  if (!data) return null;
+  if (!data) {
+    return isError ? (
+      <Setting id="alerts" title="Email alerts" sub="Emailed to each admin from their own connected mailbox.">
+        <p className="text-body text-[var(--text-tertiary)]">{errMsg(error, 'The email alerts could not be loaded. Reload the page to try again.')}</p>
+      </Setting>
+    ) : null;
+  }
   return (
     <Setting id="alerts" title="Email alerts" sub={<>Checked every half hour, and emailed to each admin from their own connected mailbox, so connect one to get them. A test sends you the real email with made-up figures, whether the alert is on or off.</>}>
       <div className="rounded-lg border border-[var(--border-subtle)] px-4 divide-y divide-[var(--border-subtle)]">

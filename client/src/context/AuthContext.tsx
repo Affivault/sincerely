@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { clearReplyDrafts } from '../lib/replyDrafts';
 import { type Session, type User, type Provider } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { readPersistedUser } from '../lib/persistedSession';
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextId = session?.user?.id ?? null;
       if (_event === 'SIGNED_OUT' || (lastUserId.current && nextId && nextId !== lastUserId.current)) {
         queryClient.clear();
+        clearReplyDrafts();
       }
       lastUserId.current = nextId;
       setSession(session);
@@ -138,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Query keys aren't scoped by user id, so a stale cache would otherwise let the
       // next account signed into this tab briefly see the previous user's cached data.
       queryClient.clear();
+      clearReplyDrafts();
     }
   };
 
