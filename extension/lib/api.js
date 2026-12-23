@@ -708,7 +708,7 @@ export function invalidateTagCache() {
   tagCache.clear();
 }
 
-export async function ensureTag(name, color = '#5B5BF5') {
+export async function ensureTag(name, color = '#2F48B8') {
   const wanted = name.trim().toLowerCase();
   const cached = tagCache.get(wanted);
   if (cached) return cached;

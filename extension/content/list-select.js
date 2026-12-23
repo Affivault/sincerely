@@ -277,7 +277,7 @@
       .sx-box {
         position: absolute; top: 10px; left: -26px; z-index: 5;
         width: 16px; height: 16px; margin: 0;
-        accent-color: #2F3F9C; cursor: pointer;
+        accent-color: #0B0B0D; cursor: pointer;
       }
     `;
   }
@@ -358,7 +358,7 @@
       const node = document.querySelector(`[${MARK}="${CSS.escape(url)}"]`);
       if (!node) continue;
       const on = [...rows.keys()][cursor] === url;
-      node.style.outline = on ? '2px solid #2F3F9C' : '';
+      node.style.outline = on ? '2px solid #2F48B8' : '';
       node.style.outlineOffset = on ? '2px' : '';
       if (on) node.scrollIntoView({ block: 'nearest' });
       void row;
@@ -423,43 +423,48 @@
         position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
         display: flex; align-items: center; gap: 10px;
         padding: 9px 12px; border-radius: 12px;
-        background: #FFFFFF; color: #18191D; border: 1px solid #E7E6E1;
-        box-shadow: 0 1px 2px rgba(24,25,29,.06), 0 10px 28px -8px rgba(24,25,29,.20);
+        background: #FFFFFF; color: #0B0B0D; border: 1px solid #E7E6E1;
+        box-shadow: 0 1px 2px rgba(11,11,13,.06), 0 10px 28px -8px rgba(11,11,13,.20);
         font-size: 12.5px; letter-spacing: -0.005em; max-width: 92vw;
       }
-      .bar img { width: 17px; height: 17px; flex: 0 0 auto; }
+      .bar img { width: 18px; height: 18px; flex: 0 0 auto; }
       .count { font-weight: 600; white-space: nowrap; }
       /* Shortcuts nobody knows about are shortcuts nobody uses. */
       .keys {
-        font-size: 10.5px; color: #6B6C74; letter-spacing: .02em; white-space: nowrap;
+        font-size: 10.5px; color: #5F5F5A; letter-spacing: .02em; white-space: nowrap;
         padding: 2px 6px; border: 1px solid #E7E6E1; border-radius: 5px;
       }
       .sep { width: 1px; height: 20px; background: #E7E6E1; flex: 0 0 auto; }
       button {
         height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer;
         font-family: inherit; font-size: 12px; font-weight: 500; white-space: nowrap;
-        background: #FFFFFF; color: #18191D; border: 1px solid #DBDAD4;
+        background: #FFFFFF; color: #0B0B0D; border: 1px solid #DCDCD6;
       }
-      button:hover:not(:disabled) { background: #EDEDE9; }
-      button.primary { background: #2F3F9C; color: #fff; border-color: #2F3F9C; }
-      button.primary:hover:not(:disabled) { background: #25327F; }
+      button:hover:not(:disabled) { background: #EFEFEB; }
+      button.primary { background: #0B0B0D; color: #FFFFFF; border-color: #0B0B0D; }
+      button.primary:hover:not(:disabled) { background: #26262A; }
+      button:focus-visible, select:focus-visible { outline: 2px solid #2F48B8; outline-offset: 2px; }
       button:disabled { opacity: .45; cursor: not-allowed; }
       select {
         height: 28px; max-width: 190px; padding: 0 8px; border-radius: 6px;
-        font-family: inherit; font-size: 12px; color: #18191D;
-        background: #F6F6F3; border: 1px solid #DBDAD4;
+        font-family: inherit; font-size: 12px; color: #0B0B0D;
+        background: #FFFFFF; border: 1px solid #DCDCD6;
       }
-      .note { color: #4A4B53; white-space: nowrap; }
-      .warn { color: #8F5F14; }
+      .note { color: #3F3F44; white-space: nowrap; }
+      .warn { color: #7A6A3F; }
       @media (prefers-color-scheme: dark) {
-        .bar { background: #1A1B1F; color: #EDEDEA; border-color: #26272C;
+        .bar { background: #141416; color: #F5F5F3; border-color: #2A2A2E;
                box-shadow: 0 2px 4px -1px rgba(0,0,0,.4), 0 14px 32px -8px rgba(0,0,0,.6); }
-        .sep { background: #303136; }
-        button { background: #1A1B1F; color: #EDEDEA; border-color: #303136; }
-        button:hover:not(:disabled) { background: #25262B; }
-        select { background: #131417; color: #EDEDEA; border-color: #303136; }
-        .note { color: #A4A5AC; }
-        .warn { color: #D9AE5E; }
+        .sep { background: #2A2A2E; }
+        button { background: #141416; color: #F5F5F3; border-color: #2A2A2E; }
+        button:hover:not(:disabled) { background: #222226; }
+        button.primary { background: #F5F5F3; color: #0B0B0D; border-color: #F5F5F3; }
+        button.primary:hover:not(:disabled) { background: #FFFFFF; }
+        button:focus-visible, select:focus-visible { outline-color: #9FB0F2; }
+        .keys { color: #9A9AA3; border-color: #2A2A2E; }
+        select { background: #0F0F12; color: #F5F5F3; border-color: #2A2A2E; }
+        .note { color: #C4C4CC; }
+        .warn { color: #B9A883; }
       }
     `;
   }

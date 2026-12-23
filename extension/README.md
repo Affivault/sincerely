@@ -599,21 +599,20 @@ options/               Setup + connection test
 
 ### Design
 
-`lib/theme.css` is a direct port of `client/src/index.css` — same token names,
-same values, same control geometry (32px controls, 5px radii, Geist at 13.5px,
-the app's paper neutrals and its one blue-black ink, `#2F3F9C`).
+`lib/theme.css` is a direct port of `client/src/index.css`: same token names,
+same values, same control geometry (32px controls, 6px corners, Geist).
 **`client/src/index.css` is the source of truth: when a token changes there,
-change it here too.** The popup and options stylesheets only do layout; every
-colour, border, and control style comes from the shared file.
+change it here too.** `tests/brand.test.mjs` fails until you do. The popup and
+options stylesheets only do layout; every colour, border and control style comes
+from the shared file.
 
-The app's redesign moved it off indigo gradients onto paper and ink: a flat ink
-primary button, pigment status colours (moss, ochre, brick) rather than neon,
-and avatars as a pale pigment ground with the initials in the same pigment.
-The extension follows all three. Avatar tones come from `lib/avatar.js`, a copy
-of `client/src/components/shared/Avatar.tsx` with the same hash, so a person
-gets the same colour in both places. The in-page pieces (launcher, LinkedIn
-bulk bar, toasts) live in shadow roots and can't share a stylesheet, so they
-carry the same values inline.
+The brand is the lowercase wordmark in ink on paper. Primary buttons are
+near-black by day and paper after dark (text on them is `--on-indigo`, never
+plain white), `--pen` blue marks focus and the thing you are on, and people and
+lists get one of six soft tones. `lib/avatar.js` picks the tone with the same
+hash as `client/src/lib/personTone.ts`, so a person keeps their colour in both
+places. The in-page pieces (launcher, LinkedIn bulk bar, toasts) live in shadow
+roots and can't share a stylesheet, so they carry the same values inline.
 
 Layout follows the app's own rhythm: content sits in cards on `--bg-app`, each
 region carries an uppercase micro-label, and lists show the colour swatch the

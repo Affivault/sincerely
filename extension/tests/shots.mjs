@@ -132,6 +132,35 @@ await li.waitForTimeout(4000);
 await shot(li, '09-linkedin-launcher');
 await li.close();
 
+/* ---- after dark: the ink buttons turn to paper, so check every surface ---- */
+await options.selectOption('#theme', 'dark');
+await options.waitForTimeout(300);
+await shot(options, '13-options-dark');
+
+const night = await context.newPage();
+await night.setViewportSize({ width: 400, height: 860 });
+await night.goto(`chrome-extension://${id}/popup/popup.html?surface=sidepanel`);
+await night.waitForFunction(() => !document.getElementById('main')?.classList.contains('hidden'), null, {
+  timeout: 15000,
+});
+await night.waitForTimeout(900);
+await shot(night, '14-sidebar-empty-dark');
+await night.fill('#email', 'jane.doe@acme.com');
+await night.waitForTimeout(1800);
+await night.click('#list-trigger');
+await night.waitForTimeout(400);
+await shot(night, '15-sidebar-picker-dark');
+await night.close();
+
+const liDark = await context.newPage();
+await liDark.emulateMedia({ colorScheme: 'dark' });
+await liDark.setViewportSize({ width: 1280, height: 900 });
+await liDark.goto('https://www.linkedin.com/in/priya-raman/');
+await liDark.waitForTimeout(4000);
+await shot(liDark, '16-linkedin-launcher-dark');
+await liDark.close();
+await options.selectOption('#theme', 'system');
+
 await context.close();
 stub.kill();
 console.log('done ->', OUT);

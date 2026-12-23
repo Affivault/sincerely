@@ -39,16 +39,11 @@ body {
 
 .nav-brand {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 14px;
   padding: 0 10px;
   margin-bottom: 22px;
-}
-
-.nav-mark {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
 }
 
 .nav-brand-text {
@@ -68,6 +63,7 @@ body {
 .nav-version {
   display: inline-block;
   margin-top: 2px;
+  font-family: var(--font-data);
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
@@ -97,7 +93,7 @@ body {
   padding: 0 10px;
   margin-bottom: 2px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   font-size: 12.5px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -119,13 +115,18 @@ body {
 /* Raised card, the same language the app sidebar uses for its current page. */
 .nav-item.active {
   background: var(--bg-surface);
-  border-color: var(--border-subtle);
-  box-shadow: 0 1px 2px rgba(27, 27, 31, 0.05);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-sm);
   color: var(--text-primary);
+}
+.dark .nav-item.active {
+  background: var(--bg-active);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .nav-item.active svg {
-  color: var(--indigo);
+  color: var(--pen);
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -336,10 +337,11 @@ body {
   height: 21px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--indigo-subtle);
-  color: var(--indigo);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-data);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -476,11 +478,13 @@ body {
 }
 
 .sw:checked + .sw-track::after {
+  /* Paper on ink, ink on paper: the filled track is white after dark. */
+  background: var(--on-indigo);
   transform: translateX(16px);
 }
 
 .sw:focus-visible + .sw-track {
-  outline: 2px solid var(--indigo);
+  outline: 2px solid var(--pen);
   outline-offset: 2px;
 }
 

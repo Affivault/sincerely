@@ -76,8 +76,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 44px;
-  padding: 0 12px;
+  height: 48px;
+  padding: 0 12px 0 14px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -85,14 +85,7 @@ body {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-}
-
-.brand-name {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
+  gap: 9px;
 }
 
 .icon-btn {
@@ -167,10 +160,6 @@ body {
   /* Pale pigment ground, initials in the same pigment: lib/avatar.js. */
   color: var(--av-fg, var(--text-secondary));
   background: var(--av-bg, var(--bg-elevated));
-}
-.dark .avatar {
-  color: var(--av-fg-dark, var(--text-secondary));
-  background: var(--av-bg-dark, var(--bg-elevated));
 }
 
 .identity-text {
@@ -341,9 +330,9 @@ body {
   border-radius: var(--radius-xs);
 }
 .kbd-on-primary {
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.18);
+  color: color-mix(in srgb, var(--on-indigo) 75%, transparent);
+  background: color-mix(in srgb, var(--on-indigo) 14%, transparent);
+  border-color: color-mix(in srgb, var(--on-indigo) 18%, transparent);
 }
 
 .campaign-list {
@@ -389,7 +378,6 @@ body {
   height: 8px;
   flex: 0 0 auto;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
 /* Where imports land, which is worth knowing when picking. */
@@ -399,8 +387,8 @@ body {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: var(--indigo);
-  background: var(--indigo-subtle);
+  color: var(--pen);
+  background: var(--pen-tint);
   border-radius: var(--radius-xs);
 }
 
@@ -919,7 +907,7 @@ body {
    isn't one yet — and the pulse is what distinguishes "still looking" from
    "looked, found nothing". */
 .status.working {
-  color: var(--indigo);
+  color: var(--pen);
 }
 .status.working > div::after {
   content: '';
@@ -1069,7 +1057,7 @@ body {
   font-weight: 500;
 }
 .campaign-option.active {
-  box-shadow: inset 2px 0 0 var(--indigo);
+  box-shadow: inset 2px 0 0 var(--pen);
 }
 
 /* ── Density ──
@@ -1196,7 +1184,7 @@ body {
 .dest-trigger:focus-visible {
   outline: none;
   border-color: var(--indigo);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--indigo) 18%, transparent);
+  box-shadow: var(--ring-focus);
 }
 .dest-trigger:disabled {
   opacity: 0.55;
@@ -1446,10 +1434,6 @@ body {
   background: var(--av-bg, var(--bg-elevated));
   border: 1px solid var(--border-subtle);
 }
-.dark .company-mark {
-  color: var(--av-fg-dark, var(--text-secondary));
-  background: var(--av-bg-dark, var(--bg-elevated));
-}
 .company-id {
   flex: 1;
   min-width: 0;
@@ -1486,8 +1470,8 @@ body {
   color: var(--text-primary);
 }
 .chip.is-on {
-  color: var(--indigo-text);
-  background: var(--indigo-subtle);
+  color: var(--on-indigo);
+  background: var(--indigo);
   border-color: transparent;
 }
 
@@ -1498,8 +1482,8 @@ body {
   height: 32px;
   padding: 0 10px;
   margin-bottom: 8px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-default);
+  background: var(--bg-field);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
@@ -1673,23 +1657,12 @@ body {
    all motion stops under prefers-reduced-motion.
    ══════════════════════════════════════════════════════════════════════ */
 
-/* Header: a hairline of ink under the bar, and the credit balance where the
-   app keeps it, so "what will this cost me" never needs a click. */
+/* Header: the wordmark on glass, and the credit balance where the app keeps
+   it, so "what will this cost me" never needs a click. */
 .topbar {
   position: relative;
   background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
   backdrop-filter: saturate(1.4) blur(8px);
-}
-.topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--indigo) 45%, transparent) 50%, transparent);
-  opacity: 0.55;
-  pointer-events: none;
 }
 .topbar-right {
   display: inline-flex;
@@ -1704,17 +1677,18 @@ body {
   padding: 0 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
-  color: var(--indigo-text);
-  background: var(--indigo-subtle);
-  border: 1px solid color-mix(in srgb, var(--indigo) 18%, transparent);
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
 }
 .credit-pill svg { opacity: 0.8; }
 .credit-pill.is-low {
-  color: var(--warning, #9A6B12);
-  background: color-mix(in srgb, var(--warning, #9A6B12) 10%, transparent);
-  border-color: color-mix(in srgb, var(--warning, #9A6B12) 25%, transparent);
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  border-color: color-mix(in srgb, var(--warning) 25%, transparent);
 }
 
 /* Cards arrive rather than appear. */
@@ -1730,12 +1704,9 @@ body {
 #main > section:nth-child(3) { animation-delay: 60ms; }
 #main > section:nth-child(4) { animation-delay: 90ms; }
 
-/* The person card: a wash of ink at the top, a ringed avatar, room to read. */
+/* The person card: a white sheet, a ringed avatar, room to read. */
 .person-card {
-  background:
-    linear-gradient(180deg, var(--indigo-subtle), transparent 64px),
-    var(--bg-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 .identity .avatar {
   position: relative;
@@ -1818,8 +1789,16 @@ body {
   height: 22px;
   flex: 0 0 auto;
   border-radius: 6px;
-  color: var(--indigo-text);
-  background: var(--indigo-subtle);
+  color: var(--tone-pen-fg);
+  background: var(--tone-pen-bg);
+}
+.nobody-tips li:nth-child(2) .tip-icon {
+  color: var(--tone-clay-fg);
+  background: var(--tone-clay-bg);
+}
+.nobody-tips li:nth-child(3) .tip-icon {
+  color: var(--tone-sage-fg);
+  background: var(--tone-sage-bg);
 }
 
 /* Company: its own logo, and the panel lifted like the person card. */
@@ -1843,7 +1822,7 @@ body {
   transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 .person-row:has(input:checked) {
-  background: color-mix(in srgb, var(--indigo) 9%, transparent);
+  background: var(--pen-tint);
 }
 .chip {
   transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
@@ -1870,9 +1849,6 @@ body {
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled) {
   transform: scale(0.98);
-}
-.btn-primary:not(:disabled) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px color-mix(in srgb, var(--indigo) 35%, transparent);
 }
 
 /* The action bar sits above the page, not on it. */

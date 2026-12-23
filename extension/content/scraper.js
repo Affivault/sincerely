@@ -1867,13 +1867,13 @@
         position: fixed; right: 20px; bottom: 68px;
         max-width: 330px; padding: 11px 13px;
         border-radius: 10px;
-        background: #FFFFFF; color: #18191D;
+        background: #FFFFFF; color: #0B0B0D;
         border: 1px solid #E7E6E1;
         font-size: 12.5px; line-height: 1.5; letter-spacing: -0.005em;
-        box-shadow: 0 1px 2px rgba(24,25,29,.04), 0 8px 20px -6px rgba(24,25,29,.10);
+        box-shadow: 0 1px 2px rgba(11,11,13,.04), 0 8px 20px -6px rgba(11,11,13,.10);
       }
-      .toast.success { background: #F1F7F3; border-color: #DDEDE3; color: #2F6E50; }
-      .toast.error { background: #FCF3F1; border-color: #F5DDD7; color: #B23A30; }
+      .toast.success { background: #F1F4F1; border-color: #DCE5DF; color: #4F6B5C; }
+      .toast.error { background: #F8F0ED; border-color: #EDD9D3; color: #9A5748; }
       .toast .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
       .toast button {
         height: 26px; padding: 0 9px;
@@ -1885,10 +1885,12 @@
       .toast button:hover { opacity: 1; }
 
       @media (prefers-color-scheme: dark) {
-        .toast { background: #1A1B1F; color: #EDEDEA; border-color: #26272C;
+        .toast { background: #141416; color: #F5F5F3; border-color: #2A2A2E;
                  box-shadow: 0 2px 4px -1px rgba(0,0,0,.35), 0 12px 24px -6px rgba(0,0,0,.45); }
-        .toast.success { background: rgba(95,161,126,.10); border-color: rgba(95,161,126,.18); color: #7DB896; }
-        .toast.error { background: rgba(210,107,92,.10); border-color: rgba(210,107,92,.18); color: #E08A7D; }
+        /* Solid, not the app's translucent tint: there is no panel behind a
+           toast, only somebody else's page, which showed through the words. */
+        .toast.success { background: #1A1F1C; border-color: #2B352F; color: #8FA898; }
+        .toast.error { background: #221B19; border-color: #3B2D29; color: #C48B7E; }
       }
     `;
     root.appendChild(style);

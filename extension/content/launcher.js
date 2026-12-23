@@ -64,23 +64,23 @@
       .launch {
         position: fixed; top: 50%; right: 0; transform: translateY(-50%);
         display: flex; align-items: center; gap: 8px;
-        height: 40px; padding: 0 12px 0 10px;
-        border: 1px solid #DBDAD4; border-right: 0; border-radius: 10px 0 0 10px;
-        background: #FFFFFF; color: #18191D; cursor: pointer;
+        height: 38px; padding: 0 10px 0 14px;
+        border: 1px solid #DCDCD6; border-right: 0; border-radius: 10px 0 0 10px;
+        background: #FFFFFF; color: #0B0B0D; cursor: pointer;
         font-size: 13px; font-weight: 500; letter-spacing: -0.01em;
-        box-shadow: 0 0 0 1px rgba(24,25,29,.02), -6px 6px 22px -10px rgba(24,25,29,.30), -1px 1px 3px rgba(24,25,29,.06);
+        box-shadow: 0 0 0 1px rgba(11,11,13,.02), -6px 6px 22px -10px rgba(11,11,13,.30), -1px 1px 3px rgba(11,11,13,.06);
         transition: padding 180ms cubic-bezier(.22,1,.36,1), background 140ms, box-shadow 180ms;
         animation: launch-in 420ms 300ms cubic-bezier(.22,1,.36,1) both;
       }
-      /* A thread of ink down the leading edge: the brand, without a badge. */
+      /* A thread of pen blue down the leading edge. */
       .launch::before {
         content: ''; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 2px;
-        border-radius: 2px; background: #2F3F9C; opacity: .85;
+        border-radius: 2px; background: #2F48B8; 
       }
       /* It leans out when pointed at, so it reads as something to pull. */
       .launch:hover {
         background: #FAFAF8; padding-right: 16px;
-        box-shadow: 0 0 0 1px rgba(24,25,29,.02), -10px 8px 28px -10px rgba(24,25,29,.36), -1px 1px 3px rgba(24,25,29,.08);
+        box-shadow: 0 0 0 1px rgba(11,11,13,.02), -10px 8px 28px -10px rgba(11,11,13,.36), -1px 1px 3px rgba(11,11,13,.08);
       }
       @keyframes launch-in {
         from { transform: translate(100%, -50%); opacity: 0; }
@@ -89,25 +89,29 @@
       @media (prefers-reduced-motion: reduce) {
         .launch { animation: none; transition: none; }
       }
-      .launch:focus-visible { outline: 2px solid #2F3F9C; outline-offset: -2px; }
-      .launch img { width: 20px; height: 20px; border-radius: 5px; }
+      .launch:focus-visible { outline: 2px solid #2F48B8; outline-offset: -2px; }
+      .launch img { height: 15px; width: auto; display: block; }
 
-      /* The label is the affordance; without it this is an unexplained dot on
-         someone's profile. It collapses once it has been used at least once. */
-      .label { white-space: nowrap; }
+      /* The same word as text, for screen readers. */
+      .label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+      }
 
       .dismiss {
         width: 18px; height: 18px; padding: 0; border: 0; border-radius: 5px;
         display: inline-flex; align-items: center; justify-content: center;
-        background: transparent; color: #6B6C74; cursor: pointer; font-size: 13px; line-height: 1;
+        background: transparent; color: #5F5F5A; cursor: pointer; font-size: 13px; line-height: 1;
       }
-      .dismiss:hover { background: #EDEDE9; color: #18191D; }
+      .dismiss:hover { background: #EFEFEB; color: #0B0B0D; }
 
       @media (prefers-color-scheme: dark) {
-        .launch { background: #1A1B1F; color: #EDEDEA; border-color: #303136; }
-        .launch::before { background: #5A6BD4; }
-        .launch:hover { background: #212226; }
-        .dismiss:hover { background: #25262B; color: #EDEDEA; }
+        .launch { background: #141416; color: #F5F5F3; border-color: #2A2A2E; }
+        .launch::before { background: #9FB0F2; }
+        .launch:hover { background: #1B1B1F; }
+        .launch:focus-visible { outline-color: #9FB0F2; }
+        .dismiss { color: #9A9AA3; }
+        .dismiss:hover { background: #222226; color: #F5F5F3; }
       }
     `;
     shadow.appendChild(style);
@@ -117,9 +121,16 @@
     button.type = 'button';
     button.title = 'Open the Sincerely sidebar';
 
-    const logo = document.createElement('img');
-    logo.src = chrome.runtime.getURL('icons/icon-32.png');
-    logo.alt = '';
+    // The wordmark is the label. It is drawn, not typed: this page does not
+    // have the brand's typeface, and the page's own would stand in for it.
+    const logo = document.createElement('picture');
+    const dark = document.createElement('source');
+    dark.media = '(prefers-color-scheme: dark)';
+    dark.srcset = chrome.runtime.getURL('icons/logo-dark.svg');
+    const light = document.createElement('img');
+    light.src = chrome.runtime.getURL('icons/logo.svg');
+    light.alt = '';
+    logo.append(dark, light);
     button.appendChild(logo);
 
     const label = document.createElement('span');
