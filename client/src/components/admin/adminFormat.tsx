@@ -1,5 +1,5 @@
 import { Crown } from 'lucide-react';
-import { PLANS, PLATFORM_SWITCHES, type PlanId, formatDate, formatCredits } from '@lemlist/shared';
+import { audienceSays, PLANS, PLATFORM_SWITCHES, type PlanId, formatDate, formatCredits } from '@lemlist/shared';
 import type { AdminAuditEntry } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
 
@@ -135,7 +135,7 @@ export function describeAudit(e: AdminAuditEntry): string {
     case 'coupon_created': return `Made the code ${d.code}: ${d.label}${d.duration === 'forever' ? ' for good' : d.duration === 'repeating' ? ` for ${d.months} month${d.months === 1 ? '' : 's'}` : ' on the first payment'}`;
     case 'coupon_off': return `Switched the code ${d.code} off`;
     case 'coupon_on': return `Switched the code ${d.code} back on`;
-    case 'broadcast': return `Emailed ${Number(d.recipients || 0).toLocaleString()} account${d.recipients === 1 ? '' : 's'} (${d.audience}): “${d.subject}”`;
+    case 'broadcast': return `Emailed ${Number(d.recipients || 0).toLocaleString()} account${d.recipients === 1 ? '' : 's'} (${audienceSays(d.audience)}): “${d.subject}”`;
     case 'broadcast_stopped': return 'Stopped a broadcast part way';
     case 'setting_kill_switch': return d.on ? `Stopped all sending on the platform: “${d.reason}”` : 'Turned sending back on for the platform';
     default: return e.action;

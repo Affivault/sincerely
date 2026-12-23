@@ -65,9 +65,9 @@ function getClient(): Anthropic | null {
   return client;
 }
 
-type Effort = 'low' | 'medium' | 'high';
+export type Effort = 'low' | 'medium' | 'high';
 
-interface StructuredOpts<T> {
+export interface StructuredOpts<T> {
   system: string;
   user: string;
   schema: z.ZodType<T>;
@@ -270,7 +270,7 @@ ${shape}`;
 }
 
 /** One piece of copy to hold to the standard, and how long it may be. */
-interface Copy { label: string; text: string; maxWords?: number; subject?: boolean; ignore?: string[] }
+export interface Copy { label: string; text: string; maxWords?: number; subject?: boolean; ignore?: string[] }
 
 function problemsIn(pieces: Copy[]): string[] {
   const out: string[] = [];
@@ -290,7 +290,7 @@ function problemsIn(pieces: Copy[]): string[] {
  * Callers still run stripDashes on what comes back - a long dash never
  * reaches a prospect, whatever the model did.
  */
-async function written<T>(opts: StructuredOpts<T>, copy: (out: T) => Copy[], extra: (out: T) => string[] = () => []): Promise<T | null> {
+export async function written<T>(opts: StructuredOpts<T>, copy: (out: T) => Copy[], extra: (out: T) => string[] = () => []): Promise<T | null> {
   const first = await structured(opts);
   if (!first) return null;
   const check = (out: T) => [...problemsIn(copy(out)), ...extra(out)];
@@ -312,7 +312,7 @@ ${fence('your previous draft', JSON.stringify(first), 12000)}`,
 }
 
 /** Text that came from outside - an email, a lead's company - fenced off as data. */
-function fence(label: string, text: string, max = 6000): string {
+export function fence(label: string, text: string, max = 6000): string {
   const clean = (text || '').replace(/<\/?untrusted[^>]*>/gi, '').slice(0, max);
   return `<untrusted source="${label}">\n${clean}\n</untrusted>`;
 }

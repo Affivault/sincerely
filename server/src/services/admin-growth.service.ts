@@ -9,10 +9,13 @@ import { allRows, fetchAllUsers, fetchSubscriptionRows } from './admin.service.j
 import { senderFor } from './booking-mail.service.js';
 import { sendViaSmtp } from './email-sender.service.js';
 import { htmlFor } from './notify.service.js';
-import { BROADCAST_FOOTER, SYSTEM_MAIL_HEADER } from '@lemlist/shared';
+import { aiAvailable } from './ai.service.js';
+import { writeBroadcast } from './broadcast-writer.service.js';
+import { platformSettings } from './platform-settings.service.js';
+import { AUDIENCE_SEGMENTS, BROADCAST_FOOTER, SYSTEM_MAIL_HEADER, audienceOf, audienceSays, inAudience, parseAudience } from '@lemlist/shared';
 import type {
   AdminBroadcast, AdminBroadcastAudience, AdminBroadcastInput, AdminBroadcastKind, AdminBroadcastPreview,
-  AdminBroadcastsResponse, AdminCoupon, AdminCouponInput, AdminCouponsResponse,
+  AdminBroadcastWriteInput, AdminBroadcastWritten, AdminBroadcastsResponse, AudienceFacts, AdminCoupon, AdminCouponInput, AdminCouponsResponse,
 } from '@lemlist/shared';
 
 /*
@@ -23,7 +26,7 @@ import type {
  * record, so a code made in the Stripe dashboard shows up too.
  *
  * Broadcasts: one email from the owners to every account, or a group of
- * them, sent from the signed-in owner's own mailbox one at a time with a
+ * them (shared/broadcast-audience), written by hand or by Relay, sent from the signed-in owner's own mailbox one at a time with a
  * gap, so a big send never looks like a burst. Product updates respect the
  * account's "Product updates" switch; service notices always go. Each
  * broadcast is a row (migration 124) that the sending loop keeps current.
@@ -68,55 +71,109 @@ function toCoupon(p: Stripe.PromotionCode): AdminCoupon {
 
 /* ─── Broadcasts ─────────────────────────────────────────────────────── */
 
-const AUDIENCES = new Set<AdminBroadcastAudience>(['everyone', 'paying', 'trialing', 'free', 'lapsed']);
 const MAX_RECIPIENTS = 2000;
 /** Seconds between two sends from the one mailbox, plus up to half again. */
 const GAP_MS = 4000;
 const missing = (msg: string | undefined) => /admin_broadcasts|does not exist|schema cache/i.test(msg || '');
 
 interface Recipient { id: string; email: string; firstName: string | null }
+interface Reachable extends Recipient { facts: AudienceFacts; updates: boolean }
 
-function inAudience(audience: AdminBroadcastAudience, sub: any | null): boolean {
-  const plan = sub?.plan || 'free';
-  const status = sub?.status || 'free';
-  switch (audience) {
-    case 'everyone': return true;
-    case 'paying': return plan === 'lifetime' || (status === 'active' && plan !== 'free');
-    case 'trialing': return status === 'trialing';
-    case 'free': return plan !== 'lifetime' && (status === 'free' || plan === 'free') && status !== 'trialing';
-    case 'lapsed': return plan !== 'lifetime' && (status === 'canceled' || status === 'past_due' || status === 'unpaid');
+/** Rows of a table an older database may not have; any other failure stops the broadcast. */
+async function rowsIfAny(page: Parameters<typeof allRows>[0], fallback: () => Promise<any[]> = async () => []): Promise<any[]> {
+  try {
+    return await allRows<any>(page);
+  } catch (err) {
+    // Only "it is not there yet". A timeout read as "nobody is suspended" or
+    // "nobody opted out" would email the very people it should not.
+    if (/does not exist|schema cache/i.test((err as Error)?.message || '')) return fallback();
+    throw err;
   }
 }
 
-/** Who a broadcast would reach, and who turned product updates off. */
-async function recipientsFor(audience: AdminBroadcastAudience, kind: AdminBroadcastKind): Promise<{ to: Recipient[]; skipped: number }> {
-  const [users, subs, controls, prefs] = await Promise.all([
+/** Every account a broadcast may go to, with what the groups ask about it. */
+async function reachable(): Promise<Reachable[]> {
+  const now = new Date();
+  // This month and last: on the 1st, "sending now" should not be nobody.
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 10);
+  const [users, subs, controls, prefs, boxes, campaigns, usage] = await Promise.all([
     fetchAllUsers(),
     fetchSubscriptionRows(),
-    allRows((a, b) => supabaseAdmin.from('account_controls').select('user_id, suspended_at').not('suspended_at', 'is', null).order('user_id').range(a, b)).catch(() => [] as any[]),
-    allRows((a, b) => supabaseAdmin.from('user_settings').select('user_id, first_name, product_updates').order('user_id').range(a, b))
+    rowsIfAny((a, b) => supabaseAdmin.from('account_controls').select('user_id, suspended_at').not('suspended_at', 'is', null).order('user_id').range(a, b)),
+    rowsIfAny(
+      (a, b) => supabaseAdmin.from('user_settings').select('user_id, first_name, product_updates').order('user_id').range(a, b),
       // Before migration 124 there is no switch yet: everyone still has a first name.
-      .catch(() => allRows((a, b) => supabaseAdmin.from('user_settings').select('user_id, first_name').order('user_id').range(a, b)))
-      .catch(() => [] as any[]),
+      () => rowsIfAny((a, b) => supabaseAdmin.from('user_settings').select('user_id, first_name').order('user_id').range(a, b)),
+    ),
+    allRows<any>((a, b) => supabaseAdmin.from('smtp_accounts').select('id, user_id').eq('is_seed', false).order('id').range(a, b)),
+    allRows<any>((a, b) => supabaseAdmin.from('campaigns').select('id, user_id, status').order('id').range(a, b)),
+    allRows<any>((a, b) => supabaseAdmin.from('usage_counters').select('id, user_id, emails_sent, updated_at').gte('period_start', since).gt('emails_sent', 0).order('id').range(a, b)),
   ]);
-  const suspended = new Set((controls as any[]).map((c) => c.user_id));
-  const pref = new Map((prefs as any[]).map((p) => [p.user_id, p]));
-  const now = Date.now();
-  const to: Recipient[] = [];
-  let skipped = 0;
+  const count = (rows: any[]) => rows.reduce((m, r) => m.set(r.user_id, (m.get(r.user_id) || 0) + 1), new Map<string, number>());
+  const suspended = new Set(controls.map((c) => c.user_id));
+  const pref = new Map(prefs.map((p) => [p.user_id, p]));
+  const boxesOf = count(boxes);
+  const campaignsOf = count(campaigns);
+  const launchedOf = count(campaigns.filter((c) => c.status !== 'draft'));
+  const sentAt = new Map<string, number>();
+  for (const u of usage) sentAt.set(u.user_id, Math.max(sentAt.get(u.user_id) || 0, Date.parse(u.updated_at) || 0));
+
+  const out: Reachable[] = [];
   for (const u of users) {
     const email = String(u.email || '').trim();
     if (!email || !u.email_confirmed_at) continue;
     if (isOwnerEmail(email) || suspended.has(u.id)) continue;
-    if (u.banned_until && new Date(u.banned_until).getTime() > now) continue;
-    if (!inAudience(audience, subs.get(u.id) || null)) continue;
+    if (u.banned_until && new Date(u.banned_until).getTime() > now.getTime()) continue;
     const p = pref.get(u.id);
-    if (kind === 'update' && p?.product_updates === false) { skipped++; continue; }
+    const sub = subs.get(u.id);
     const first = String(p?.first_name || u.user_metadata?.first_name || String(u.user_metadata?.full_name || '').split(/\s+/)[0] || '').trim();
-    to.push({ id: u.id, email, firstName: first || null });
+    const active = Math.max(Date.parse(u.last_sign_in_at) || 0, sentAt.get(u.id) || 0);
+    out.push({
+      id: u.id, email, firstName: first || null, updates: p?.product_updates !== false,
+      facts: {
+        plan: sub?.plan || 'free',
+        status: sub?.status || 'free',
+        trialEndsAt: sub?.trial_ends_at ?? null,
+        createdAt: u.created_at ?? null,
+        lastActiveAt: active ? new Date(active).toISOString() : null,
+        mailboxes: boxesOf.get(u.id) || 0,
+        campaigns: campaignsOf.get(u.id) || 0,
+        launched: launchedOf.get(u.id) || 0,
+        sending: sentAt.has(u.id),
+      },
+    });
   }
-  to.sort((a, b) => a.email.localeCompare(b.email));
-  return { to, skipped };
+  return out.sort((a, b) => a.email.localeCompare(b.email));
+}
+
+/** Who a broadcast would reach, and who turned product updates off. */
+function pick(all: Reachable[], audience: AdminBroadcastAudience, kind: AdminBroadcastKind): { to: Recipient[]; skipped: number } {
+  const now = Date.now();
+  const group = all.filter((r) => inAudience(audience, r.facts, now));
+  const to = kind === 'update' ? group.filter((r) => r.updates) : group;
+  return { to, skipped: group.length - to.length };
+}
+
+/*
+ * Picking a group asks for a count on every click, and each count reads
+ * every account. The last read is reused for a minute, for counting only:
+ * a send always reads afresh.
+ */
+let counted: { at: number; all: Promise<Reachable[]> } | null = null;
+function forCounting(): Promise<Reachable[]> {
+  if (!counted || Date.now() - counted.at > 60_000) {
+    const all = reachable();
+    counted = { at: Date.now(), all };
+    all.catch(() => { counted = null; });
+  }
+  return counted.all;
+}
+
+/** A group from outside, in its one spelling. */
+function groupFrom(value: unknown): AdminBroadcastAudience {
+  const ids = parseAudience(value);
+  if (!ids) throw new AppError('Pick who it goes to.', 400);
+  return audienceOf(ids);
 }
 
 /** {{first_name}} becomes their first name, or "there". */
@@ -126,14 +183,12 @@ const personal = (text: string, r: { firstName: string | null }) => text.replace
 function validInput(input: Partial<AdminBroadcastInput> | undefined): AdminBroadcastInput {
   const subject = String(input?.subject ?? '').trim();
   const body = String(input?.body ?? '').replace(/\r\n/g, '\n').trim();
-  const audience = String(input?.audience ?? 'everyone') as AdminBroadcastAudience;
   const kind = (input?.kind === 'service' ? 'service' : 'update') as AdminBroadcastKind;
   if (!subject) throw new AppError('Give the email a subject.', 400);
   if (subject.length > 180) throw new AppError('Keep the subject under 180 characters.', 400);
   if (body.length < 10) throw new AppError('Write the email first.', 400);
   if (body.length > 20_000) throw new AppError('The email is too long: keep it under 20,000 characters.', 400);
-  if (!AUDIENCES.has(audience)) throw new AppError('Pick who it goes to.', 400);
-  return { subject, body, audience, kind };
+  return { subject, body, audience: groupFrom(input?.audience), kind };
 }
 
 async function owners(actorUserId: string) {
@@ -288,39 +343,72 @@ export const adminGrowthService = {
     const [rows, sender] = await Promise.all([
       supabaseAdmin.from('admin_broadcasts').select('*').order('created_at', { ascending: false }).limit(50),
       senderFor(actorUserId).catch(() => null),
+      platformSettings.get(),
     ]);
     const from = sender?.address || null;
+    const ai = aiAvailable() && !platformSettings.isOff('ai');
     if (rows.error) {
-      if (missing(rows.error.message)) return { ready: false, from, broadcasts: [] };
+      if (missing(rows.error.message)) return { ready: false, from, ai, broadcasts: [] };
       throw new AppError(rows.error.message, 500);
     }
-    return { ready: true, from, broadcasts: (rows.data || []).map(toBroadcast) };
+    return { ready: true, from, ai, broadcasts: (rows.data || []).map(toBroadcast) };
   },
 
   async preview(audienceIn: unknown, kindIn: unknown): Promise<AdminBroadcastPreview> {
-    const audience = String(audienceIn || 'everyone') as AdminBroadcastAudience;
-    if (!AUDIENCES.has(audience)) throw new AppError('Pick who it goes to.', 400);
-    const { to, skipped } = await recipientsFor(audience, kindIn === 'service' ? 'service' : 'update');
-    return { recipients: to.length, skipped, sample: to.slice(0, 5).map((r) => r.email) };
+    const audience = groupFrom(audienceIn);
+    const all = await forCounting();
+    const { to, skipped } = pick(all, audience, kindIn === 'service' ? 'service' : 'update');
+    const now = Date.now();
+    return {
+      recipients: to.length,
+      skipped,
+      sample: to.slice(0, 5).map((r) => r.email),
+      counts: Object.fromEntries(AUDIENCE_SEGMENTS.map((s) => [s.id, all.filter((r) => s.test(r.facts, now)).length])),
+    };
   },
 
-  /** Send it to the owner alone, as the accounts will see it. */
-  async test(actor: string, actorUserId: string, input: Partial<AdminBroadcastInput> | undefined): Promise<{ to: string }> {
+  /** Relay writes it, or changes the one being written. Nothing is saved or sent. */
+  async write(actorUserId: string, input: Partial<AdminBroadcastWriteInput> | undefined): Promise<AdminBroadcastWritten> {
+    const ask = String(input?.ask ?? '').trim();
+    if (ask.length < 3) throw new AppError('Tell Relay what the email should say.', 400);
+    if (ask.length > 4000) throw new AppError('Keep the request under 4,000 characters.', 400);
+    const audience = groupFrom(input?.audience);
+    const draft = { subject: String(input?.draft?.subject ?? '').slice(0, 180), body: String(input?.draft?.body ?? '').slice(0, 20_000) };
+    await platformSettings.get();
+    if (platformSettings.isOff('ai')) throw new AppError('AI is switched off for the platform. Turn it back on in Admin, Settings, Switches.', 503);
+    if (!aiAvailable()) throw new AppError('Relay has no AI model to write with. Set LLM_API_KEY on the server.', 503);
+    const { data: me } = await supabaseAdmin.from('user_settings').select('first_name').eq('user_id', actorUserId).maybeSingle();
+    const first = String((me as any)?.first_name || '').trim();
+    const written = await writeBroadcast({
+      ask, audience, draft,
+      kind: input?.kind === 'service' ? 'service' : 'update',
+      audienceWords: audienceSays(audience),
+      signOff: first ? `${first}\nSincerely` : 'The Sincerely team',
+    });
+    if (!written) throw new AppError('Relay could not write it just now. Give it a minute and try again.', 502);
+    return written;
+  },
+
+  /** Send it to one address, the owner's own unless they name another, as an account will see it. */
+  async test(actor: string, actorUserId: string, input: (Partial<AdminBroadcastInput> & { to?: string }) | undefined): Promise<{ to: string }> {
     const v = validInput(input);
+    const to = String(input?.to ?? '').trim() || actor;
+    if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to) || to.length > 254) throw new AppError('Send the test to one email address.', 400);
     const sender = await owners(actorUserId);
+    const { data: me } = await supabaseAdmin.from('user_settings').select('first_name').eq('user_id', actorUserId).maybeSingle();
     try {
-      await sendOne(sender, actor, `[Test] ${v.subject}`, v.body, v.kind, null);
+      await sendOne(sender, to, `[Test] ${v.subject}`, v.body, v.kind, String((me as any)?.first_name || '').trim() || null);
     } catch (err) {
       throw new AppError(`Your mailbox could not send the test: ${(err as Error)?.message || err}`, 502);
     }
-    return { to: actor };
+    return { to };
   },
 
   async send(actor: string, actorUserId: string, input: Partial<AdminBroadcastInput> | undefined): Promise<AdminBroadcast> {
     const v = validInput(input);
     const sender = await owners(actorUserId);
     if ([...running.keys()].length) throw new AppError('A broadcast is still sending. Wait for it to finish, or stop it.', 409);
-    const { to, skipped } = await recipientsFor(v.audience, v.kind);
+    const { to, skipped } = pick(await reachable(), v.audience, v.kind);
     if (!to.length) throw new AppError('Nobody is in that group.', 400);
     if (to.length > MAX_RECIPIENTS) throw new AppError(`That is ${to.length.toLocaleString()} people; one broadcast reaches at most ${MAX_RECIPIENTS.toLocaleString()}. Pick a smaller group.`, 400);
 

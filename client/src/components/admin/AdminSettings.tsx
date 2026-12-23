@@ -315,16 +315,27 @@ function AlertsCard() {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ['admin', 'alerts'], queryFn: adminApi.alerts });
   const mut = useAdminAction((enabled: Partial<Record<AdminAlertKind, boolean>>) => adminApi.saveAlerts(enabled), 'Alerts saved.', 'The alerts could not be saved.');
+  const test = useAdminAction((k: AdminAlertKind) => adminApi.testAlert(k), (r) => `Test sent to ${r.to}.`, 'The test could not be sent.');
+  const testAll = useAdminAction(async (_: void) => {
+    let to = '';
+    // One at a time: they all go through the one mailbox.
+    for (const a of ALERTS) to = (await adminApi.testAlert(a.k)).to;
+    return { to };
+  }, (r) => `All ${ALERTS.length} tests sent to ${r.to}.`, 'The tests could not all be sent.');
+  const testing = test.isPending || testAll.isPending;
   if (!data) return null;
   return (
-    <Setting id="alerts" title="Email alerts" sub={<>Checked every half hour, and emailed to each admin from their own connected mailbox, so connect one to get them.</>}>
+    <Setting id="alerts" title="Email alerts" sub={<>Checked every half hour, and emailed to each admin from their own connected mailbox, so connect one to get them. A test sends you the real email with made-up figures, whether the alert is on or off.</>}>
       <div className="rounded-lg border border-[var(--border-subtle)] px-4 divide-y divide-[var(--border-subtle)]">
         {ALERTS.map((a) => (
-          <div key={a.k} className="flex items-start gap-6 py-4">
+          <div key={a.k} className="flex items-start gap-3 sm:gap-5 py-4">
             <span className="flex-1 min-w-0">
               <span className="block text-strong font-medium text-[var(--text-primary)]">{a.label}</span>
               <span className="mt-0.5 block text-body text-[var(--text-tertiary)]">{a.sub}{data.last_sent[a.k] ? ` Last sent ${formatDateTime(data.last_sent[a.k]!)}.` : ''}</span>
             </span>
+            <Button size="sm" variant="secondary" disabled={testing} aria-label={`Send a test: ${a.label}`} onClick={() => test.mutate(a.k)}>
+              {test.isPending && test.variables === a.k ? 'Sending…' : 'Send test'}
+            </Button>
             <Toggle
               checked={!!data.enabled[a.k]}
               disabled={!data.ready || mut.isPending}
@@ -335,6 +346,9 @@ function AlertsCard() {
           </div>
         ))}
       </div>
+      <Button className="mt-4" variant="secondary" disabled={testing} onClick={() => testAll.mutate()}>
+        {testAll.isPending ? 'Sending all of them…' : 'Send me a test of every alert'}
+      </Button>
     </Setting>
   );
 }

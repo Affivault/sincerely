@@ -82,28 +82,39 @@ export function htmlFor(text: string, link: string | null, footer: string): stri
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#18181b;max-width:560px;">${body}${button}<p style="margin:24px 0 0;font-size:12px;color:#8a8a8a;">${textToHtml(footer)}</p></div>`;
 }
 
-/** Send one email to the account owner. Never throws. */
-export async function sendToOwner(userId: string, mail: { subject: string; text: string; href: string | null; footer?: string }): Promise<boolean> {
+interface OwnerMail { subject: string; text: string; href: string | null; footer?: string }
+
+/** Send one email to the account owner, or say why it could not go. */
+export async function deliverToOwner(userId: string, mail: OwnerMail): Promise<{ to: string; from: string }> {
+  const [to, sender] = await Promise.all([ownerEmail(userId), senderFor(userId)]);
+  if (!to) throw new Error('the account has no email address');
+  if (!sender) throw new Error('no connected, tested mailbox to send from');
+  const link = absolute(mail.href);
+  const footer = mail.footer || 'You get this because it is switched on in Settings, Notifications.';
+  await sendViaSmtp({
+    smtpHost: sender.host,
+    smtpPort: sender.port,
+    smtpSecure: sender.secure,
+    smtpUser: sender.user,
+    smtpPass: sender.pass,
+    // From your own mailbox, named so you can tell it from a prospect.
+    from: formatFromHeader('Sincerely', sender.address),
+    to,
+    subject: mail.subject.slice(0, 180),
+    text: `${mail.text}${link ? `\n\n${link}` : ''}\n\n${footer}`,
+    html: htmlFor(mail.text, link, footer),
+    headers: { [SYSTEM_MAIL_HEADER]: 'notice' },
+    timeoutMs: 15_000,
+  });
+  return { to, from: sender.address };
+}
+
+/** The same, best-effort: false when it did not go. Never throws. */
+export async function sendToOwner(userId: string, mail: OwnerMail): Promise<boolean> {
   try {
-    const [to, sender] = await Promise.all([ownerEmail(userId), senderFor(userId)]);
-    if (!to || !sender) return false;
-    const link = absolute(mail.href);
-    const footer = mail.footer || 'You get this because it is switched on in Settings, Notifications.';
-    await sendViaSmtp({
-      smtpHost: sender.host,
-      smtpPort: sender.port,
-      smtpSecure: sender.secure,
-      smtpUser: sender.user,
-      smtpPass: sender.pass,
-      // From your own mailbox, named so you can tell it from a prospect.
-      from: formatFromHeader('Sincerely', sender.address),
-      to,
-      subject: mail.subject.slice(0, 180),
-      text: `${mail.text}${link ? `\n\n${link}` : ''}\n\n${footer}`,
-      html: htmlFor(mail.text, link, footer),
-      headers: { [SYSTEM_MAIL_HEADER]: 'notice' },
-      timeoutMs: 15_000,
-    });
+    // An account with no mailbox connected is ordinary, and not worth a line in the log.
+    if (!(await senderFor(userId))) return false;
+    await deliverToOwner(userId, mail);
     return true;
   } catch (err: any) {
     console.warn(`[Notify] "${mail.subject}" for ${userId} not sent: ${err?.message || err}`);

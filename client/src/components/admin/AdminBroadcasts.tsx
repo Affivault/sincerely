@@ -1,8 +1,12 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ChevronRight, Send, Square } from 'lucide-react';
-import { BROADCAST_AUDIENCES, BROADCAST_FOOTER, EMAIL_COLUMN, formatDateTime, type AdminBroadcast, type AdminBroadcastAudience, type AdminBroadcastKind } from '@lemlist/shared';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { AlertTriangle, ChevronRight, Loader2, Send, Square, Undo2, Wand2 } from 'lucide-react';
+import {
+  AUDIENCE_QUESTIONS, AUDIENCE_SEGMENTS, BROADCAST_FOOTER, EMAIL_COLUMN, audienceOf, audienceSays, formatDateTime, parseAudience,
+  type AdminBroadcast, type AdminBroadcastAudience, type AdminBroadcastKind,
+} from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
+import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
 import { Spinner } from '../ui/Spinner';
 import { Segmented } from '../ui/Segmented';
@@ -13,7 +17,8 @@ import { AdminHeader } from './AdminShell';
 import { Banner, Meter, Nothing, Section, errMsg, inputCls, useAdminAction } from './adminUi';
 
 /*
- * One email from the owners to every account, or a group of them. It goes
+ * One email from the owners to every account, or a group of them, written
+ * by hand or by Relay from a sentence saying what it is about. It goes
  * from the signed-in owner's own mailbox, one at a time with a few seconds
  * between, so a reply comes straight back to a person. Product updates skip
  * anyone who switched them off; a service notice reaches everyone.
@@ -32,15 +37,26 @@ const STATUS: Record<AdminBroadcast['status'], { word: string; cls: string }> = 
   interrupted: { word: 'Cut off by a restart', cls: 'text-amber-700 dark:text-amber-400' },
 };
 
-/** The group as it reads inside a sentence. */
-const AUDIENCE_SAYS: Record<AdminBroadcastAudience, string> = { everyone: 'everyone', paying: 'paying accounts', trialing: 'accounts on a trial', free: 'free accounts', lapsed: 'lapsed accounts' };
+/** What people most often ask for once there is a draft. */
+const CHANGES = ['Make it shorter', 'Make it warmer', 'Make it more direct', 'Give it a better subject line'];
+
+interface Draft { subject: string; body: string; audience: AdminBroadcastAudience; check: string[] }
 
 export function AdminBroadcasts() {
   const confirm = useConfirm();
+  const { user } = useAuth();
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [audience, setAudience] = useState<AdminBroadcastAudience>('everyone');
   const [kind, setKind] = useState<AdminBroadcastKind>('update');
+  const [ask, setAsk] = useState('');
+  /** What Relay wants settled before this goes. */
+  const [check, setCheck] = useState<string[]>([]);
+  /** Relay chose the group on the last write. */
+  const [picked, setPicked] = useState(false);
+  /** The email as it was before Relay last touched it. */
+  const [before, setBefore] = useState<Draft | null>(null);
+  const [testTo, setTestTo] = useState('');
 
   const list = useQuery({
     queryKey: ['admin', 'broadcasts'],
@@ -51,17 +67,45 @@ export function AdminBroadcasts() {
   const preview = useQuery({
     queryKey: ['admin', 'broadcast-preview', audience, kind],
     queryFn: () => adminApi.broadcastPreview(audience, kind),
+    // The counts on the other groups stay put while this one is worked out.
+    placeholderData: keepPreviousData,
   });
+  const counting = preview.isLoading || preview.isPlaceholderData;
 
   const input = { subject: subject.trim(), body: body.trim(), audience, kind };
-  const test = useAdminAction(() => adminApi.broadcastTest(input), (r) => `Test sent to ${r.to}.`, 'The test could not be sent.');
+  const write = useAdminAction(
+    ({ ask: what, change }: { ask: string; change: boolean }) => adminApi.writeBroadcast({ ask: what, kind, audience, draft: change ? { subject, body } : null }),
+    'Relay has written it. Read it through before you send.',
+    'Relay could not write it.',
+  );
+  const askRelay = (what: string, change: boolean) => write.mutate({ ask: what, change }, {
+    onSuccess: (w) => {
+      setBefore({ subject, body, audience, check });
+      setSubject(w.subject);
+      setBody(w.body);
+      setCheck(w.check);
+      setPicked(!!w.audience);
+      if (w.audience) setAudience(w.audience);
+      setAsk('');
+    },
+  });
+  const undo = () => {
+    if (!before) return;
+    setSubject(before.subject); setBody(before.body); setAudience(before.audience); setCheck(before.check);
+    setBefore(null); setPicked(false);
+  };
+  const segments = parseAudience(audience) ?? [];
+  const choose = (ids: string[]) => { setAudience(audienceOf(ids)); setPicked(false); };
+
+  const test = useAdminAction(() => adminApi.broadcastTest({ ...input, to: testTo.trim() || undefined }), (r) => `Test sent to ${r.to}.`, 'The test could not be sent.');
   const send = useAdminAction(() => adminApi.sendBroadcast(input), (b) => `Sending to ${b.recipients.toLocaleString()} account${b.recipients === 1 ? '' : 's'}.`, 'The broadcast could not be started.');
   const stop = useAdminAction((id: string) => adminApi.stopBroadcast(id), 'Stopping after the email going out now.', 'It could not be stopped.');
 
   const data = list.data;
   const sending = data?.broadcasts.find((b) => b.status === 'sending');
   const ready = !!subject.trim() && body.trim().length >= 10;
-  const count = preview.data?.recipients ?? 0;
+  const count = counting ? 0 : preview.data?.recipients ?? 0;
+  const drafted = !!(subject.trim() || body.trim());
   const minutes = Math.max(1, Math.round((count * 5) / 60));
 
   const header = <AdminHeader title="Broadcasts" sub="Email every account, or a group of them, from your own mailbox." />;
@@ -89,7 +133,55 @@ export function AdminBroadcasts() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 gap-y-10 items-start">
           <Section title="Write it">
-            <div className="space-y-5">
+            <div className="space-y-6">
+              <form
+                className="rounded-lg border border-[var(--pen-line)] bg-[var(--pen-tint)] p-4"
+                onSubmit={(e) => { e.preventDefault(); if (ask.trim().length >= 3 && data.ai && !write.isPending) askRelay(ask.trim(), drafted); }}
+              >
+                <label className="block text-strong font-medium text-[var(--text-primary)]">
+                  {drafted ? 'Ask Relay to change it' : 'Tell Relay what to send'}
+                  <textarea
+                    value={ask}
+                    onChange={(e) => setAsk(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit(); }}
+                    rows={drafted ? 2 : 4}
+                    maxLength={4000}
+                    disabled={!data.ai || write.isPending}
+                    placeholder={drafted
+                      ? 'Mention that it is on every plan, and drop the second paragraph'
+                      : 'Write to people whose trial ended. Tell them Relay now drafts their replies, and that the code COMEBACK takes 20% off their first month until 15 January.'}
+                    className={cn(inputCls, 'mt-2 h-auto py-2.5 font-normal text-strong leading-relaxed resize-y')}
+                  />
+                </label>
+                {drafted && data.ai && (
+                  <div className="mt-2.5 flex gap-1.5 flex-wrap">
+                    {CHANGES.map((c) => (
+                      <Button key={c} type="button" size="sm" variant="secondary" disabled={write.isPending} onClick={() => askRelay(c, true)}>{c}</Button>
+                    ))}
+                  </div>
+                )}
+                <div className="mt-3 flex items-center gap-2 flex-wrap">
+                  <Button type="submit" disabled={!data.ai || ask.trim().length < 3 || write.isPending}>
+                    {write.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+                    {write.isPending ? 'Writing…' : drafted ? 'Change it' : 'Write it'}
+                  </Button>
+                  {drafted && (
+                    <Button type="button" variant="ghost" disabled={!data.ai || ask.trim().length < 3 || write.isPending} onClick={() => askRelay(ask.trim(), false)}>Write a new one instead</Button>
+                  )}
+                  {before && <Button type="button" variant="ghost" disabled={write.isPending} onClick={undo}><Undo2 className="h-3.5 w-3.5" /> Undo</Button>}
+                </div>
+                <p className="mt-2.5 text-body text-[var(--text-secondary)]">
+                  {data.ai
+                    ? 'Relay writes the subject and the whole email, signs it from you, and picks the group if you name one. It only uses facts you give it, so include dates, prices and codes.'
+                    : 'Relay has no AI model right now, so write it by hand below. Check the AI switch in Settings, and the AI key on the server.'}
+                </p>
+              </form>
+              {check.length > 0 && (
+                <Banner tone="warn" icon={AlertTriangle}>
+                  <span className="font-medium">Check before you send</span>
+                  <ul className="mt-1 list-disc pl-4 space-y-0.5">{check.map((c, i) => <li key={i}>{c}</li>)}</ul>
+                </Banner>
+              )}
               <div>
                 <Segmented size="sm" label="Kind of email" value={kind} onChange={setKind} options={KINDS} />
                 <p className="mt-2 text-body text-[var(--text-tertiary)]">
@@ -97,12 +189,33 @@ export function AdminBroadcasts() {
                 </p>
               </div>
               <div>
-                <p className="text-body text-[var(--text-secondary)] mb-1.5">Who it goes to</p>
-                <div className="flex gap-1.5 flex-wrap">
-                  {BROADCAST_AUDIENCES.map((a) => <Chip key={a.id} size="md" title={a.hint} active={audience === a.id} onClick={() => setAudience(a.id)}>{a.label}</Chip>)}
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <p className="text-body text-[var(--text-secondary)]">Who it goes to</p>
+                  <Chip active={segments.length === 0} title="Every account with a confirmed email" onClick={() => choose([])}>Everyone</Chip>
                 </div>
-                <p className="mt-2 text-body text-[var(--text-tertiary)] tabular">
-                  {preview.isLoading ? 'Counting…' : preview.isError ? 'Could not count them.' : (
+                <div className="space-y-3">
+                  {AUDIENCE_QUESTIONS.map((q) => (
+                    <div key={q.id} role="group" aria-label={q.label} className="grid grid-cols-1 sm:grid-cols-[72px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+                      <span className="text-body text-[var(--text-tertiary)] sm:pt-1">{q.label}</span>
+                      <div className="flex gap-1.5 flex-wrap">
+                        {AUDIENCE_SEGMENTS.filter((s) => s.question === q.id).map((s) => {
+                          const on = segments.includes(s.id);
+                          const n = preview.data?.counts?.[s.id];
+                          return (
+                            <Chip key={s.id} title={s.hint} active={on} onClick={() => choose(on ? segments.filter((id) => id !== s.id) : [...segments, s.id])}>
+                              {s.label}{n !== undefined && <span className="tabular opacity-60">{n.toLocaleString()}</span>}
+                            </Chip>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-body text-[var(--text-primary)]">
+                  Goes to {audienceSays(audience)}.{picked && <span className="text-[var(--pen)]"> Relay picked this group from what you asked.</span>}
+                </p>
+                <p className="mt-1 text-body text-[var(--text-tertiary)] tabular">
+                  {counting ? 'Counting…' : preview.isError ? 'Could not count them.' : (
                     <>
                       <span className="font-medium text-[var(--text-primary)]">{count.toLocaleString()} account{count === 1 ? '' : 's'}</span>
                       {preview.data && preview.data.skipped > 0 && `, ${preview.data.skipped.toLocaleString()} skipped (product updates off)`}
@@ -114,13 +227,14 @@ export function AdminBroadcasts() {
               </div>
               <label className="block text-body text-[var(--text-secondary)]">
                 Subject
-                <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="What's new in Sincerely this month" className={cn(inputCls, 'mt-1.5 text-strong')} />
+                <input value={subject} readOnly={write.isPending} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="What's new in Sincerely this month" className={cn(inputCls, 'mt-1.5 text-strong')} />
               </label>
               <div>
                 <label className="block text-body text-[var(--text-secondary)]">
                   Email
                   <textarea
                     value={body}
+                    readOnly={write.isPending}
                     onChange={(e) => setBody(e.target.value)}
                     rows={11}
                     placeholder={'Hi {{first_name}},\n\nWrite it as you would to one person. A blank line starts a new paragraph, and lines that start with "- " become a list.'}
@@ -131,19 +245,32 @@ export function AdminBroadcasts() {
                   {'{{first_name}}'} becomes their first name, or “there”. A line at the bottom says why they got it{kind === 'update' ? ' and how to turn these off' : ''}.
                 </p>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div>
+                <label htmlFor="broadcast-test-to" className="block text-body text-[var(--text-secondary)]">Send a test first</label>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    id="broadcast-test-to" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && ready && data.from && !test.isPending) test.mutate(undefined); }}
+                    placeholder={user?.email || 'you@company.com'} className={cn(inputCls, 'flex-1 min-w-0')}
+                  />
+                  <Button variant="secondary" className="shrink-0" disabled={!ready || !data.from || test.isPending || write.isPending} onClick={() => test.mutate(undefined)}>
+                    {test.isPending ? 'Sending test…' : 'Send test email'}
+                  </Button>
+                </div>
+                <p className="mt-1.5 text-body text-[var(--text-tertiary)]">
+                  {!data.from ? 'Connect a mailbox to your own account to send one.' : !ready ? 'Write the subject and the email, and you can send yourself a copy.' : 'Goes to you unless you type another address. It arrives as customers will see it, with [Test] in the subject.'}
+                </p>
+              </div>
+              <div>
                 <Button
-                  disabled={!ready || !data.from || !data.ready || count === 0 || !!sending || send.isPending}
+                  disabled={!ready || !data.from || !data.ready || count === 0 || !!sending || send.isPending || write.isPending}
                   onClick={() => confirm({
                     title: `Email ${count.toLocaleString()} account${count === 1 ? '' : 's'}?`,
-                    body: `“${subject.trim()}” goes to ${AUDIENCE_SAYS[audience]} from ${data.from}, one every few seconds. You can stop it part way, but what has gone cannot be called back.`,
+                    body: `“${subject.trim()}” goes to ${audienceSays(audience)} from ${data.from}, one every few seconds. You can stop it part way, but what has gone cannot be called back.`,
                     confirmLabel: 'Send it',
-                  }, () => send.mutate(undefined, { onSuccess: () => { setSubject(''); setBody(''); } }))}
+                  }, () => send.mutate(undefined, { onSuccess: () => { setSubject(''); setBody(''); setCheck([]); setBefore(null); setPicked(false); } }))}
                 >
                   <Send className="h-3.5 w-3.5" /> {send.isPending ? 'Starting…' : count > 0 ? `Send to ${count.toLocaleString()}` : 'Send'}
-                </Button>
-                <Button variant="secondary" disabled={!ready || !data.from || test.isPending} onClick={() => test.mutate(undefined)}>
-                  {test.isPending ? 'Sending test…' : 'Send me a test'}
                 </Button>
               </div>
             </div>
@@ -167,7 +294,7 @@ export function AdminBroadcasts() {
                       <span className="flex-1 min-w-0">
                         <span className="block truncate text-strong font-medium text-[var(--text-primary)]">{b.subject}</span>
                         <span className="mt-0.5 block text-body text-[var(--text-tertiary)]">
-                          {b.kind === 'update' ? 'Product update' : 'Service notice'} to {AUDIENCE_SAYS[b.audience]}, {formatDateTime(b.created_at)} by {b.sent_by}
+                          {b.kind === 'update' ? 'Product update' : 'Service notice'} to {audienceSays(b.audience)}, {formatDateTime(b.created_at)} by {b.sent_by}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
