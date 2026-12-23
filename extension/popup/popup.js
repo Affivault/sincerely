@@ -12,7 +12,7 @@
 
 import { initTheme } from '../lib/theme.js';
 import { classifyEmail, rankResults } from '../lib/harvest.js';
-import { initialsFor, paintAvatar, clearAvatar } from '../lib/avatar.js';
+import { initialsFor, paintAvatar, clearAvatar, listInk } from '../lib/avatar.js';
 import { companyTarget, isFreeMail } from '../lib/company.js';
 
 const EMAIL_PATTERN = /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
@@ -739,7 +739,7 @@ function renderPicker() {
     // is recognisable here by the thing you already recognise it by.
     const swatch = document.createElement('span');
     swatch.className = 'list-swatch';
-    swatch.style.background = list.color || 'var(--c-indigo)';
+    swatch.style.background = listInk(list.color, list.name);
     button.appendChild(swatch);
 
     const name = document.createElement('span');
@@ -927,7 +927,7 @@ function syncDestination() {
   el.reachNote.innerHTML = sentence || '';
   el.reachNote.classList.toggle('hidden', !sentence);
   if (!idle && list?.campaign_id) loadReach(list.campaign_id);
-  el.listTriggerSwatch.style.background = list?.color || 'var(--text-tertiary)';
+  el.listTriggerSwatch.style.background = list ? listInk(list.color, list.name) : 'var(--text-tertiary)';
   el.listTriggerSwatch.classList.toggle('hidden', !list);
   /* Never disabled. With no lists at all the dropdown is the only route to
      making one, so locking it shut left a fresh account with nothing it could

@@ -99,7 +99,7 @@ async function refreshBadge() {
     return;
   }
   await chrome.action.setBadgeText({ text: '!' });
-  await chrome.action.setBadgeBackgroundColor({ color: '#d94f3d' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#9A5748' });
 }
 
 /* ------------------------------------------------------------------ */
@@ -286,7 +286,7 @@ async function updateTabBadge(tabId, url) {
   if (!standing) return;
 
   const text = standing.suppressed ? '✕' : standing.onLists > 0 ? String(standing.onLists) : '';
-  const colour = standing.suppressed ? '#EF4444' : '#5B5BF5';
+  const colour = standing.suppressed ? '#9A5748' : '#2F48B8';
 
   await chrome.action.setBadgeText({ tabId, text }).catch(() => {});
   if (text) await chrome.action.setBadgeBackgroundColor({ tabId, color: colour }).catch(() => {});

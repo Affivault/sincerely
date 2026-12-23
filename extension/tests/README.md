@@ -37,6 +37,7 @@ obvious the moment you drive the actual extension.
 |---|---|
 | `defaults.test.mjs` | The production API host agrees across `storage.js`, the manifest, `.env.example`, the options page and the README. Pure file reads. |
 | `company.test.mjs` | Which company a page is about: registrable domains, the app and search engines excluded, personal email domains ignored. Pure functions. |
+| `brand.test.mjs` | The extension still looks like the app: every design token, the wordmark, the icon source and the person colours match `client/`, and no retired brand colour is left. Pure file reads. |
 | `harvest.test.mjs` | The site-harvest parser: Cloudflare decoding, obfuscation, link ranking. Pure functions. |
 | `smoke.mjs` | The main path end to end — options page, key validation, content-script injection, the popup's identity/picker/add/remove/suppress flows, bulk add, scanning. |
 | `connect.mjs` | Connecting from the app's own **Connect extension** button. |
