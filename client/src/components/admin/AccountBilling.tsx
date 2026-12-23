@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CreditCard, Percent, ShieldCheck } from 'lucide-react';
 import { PLANS, formatCredits, formatDate, formatDateTime, isUnlimited, type AdminAccountDetail, type PlanId } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { cn } from '../../lib/utils';
-import { Card, Row, inputBase, inputCls, useAdminAction } from './adminUi';
+import { Nothing, Section, Row, Rows, inputBase, inputCls, useAdminAction } from './adminUi';
 import { usd } from './adminFormat';
 
 const STATUSES = [
@@ -73,36 +72,35 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
   };
 
   return (
-    <div className="space-y-4">
-      <Card title="Plan" icon={ShieldCheck}>
+    <div className="space-y-9">
+      <Section title="Plan">
         <div className="grid grid-cols-2 gap-2">
-          <label className="text-caption text-[var(--text-tertiary)]">
+          <label className="text-body text-[var(--text-secondary)]">
             Plan
-            <select value={plan} onChange={(e) => setPlan(e.target.value)} className={cn(inputCls, 'mt-1 px-2')}>
+            <select value={plan} onChange={(e) => setPlan(e.target.value)} className={cn(inputCls, 'mt-1.5')}>
               {Object.values(PLANS).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
-          <label className="text-caption text-[var(--text-tertiary)]">
+          <label className="text-body text-[var(--text-secondary)]">
             Status
-            <select value={status} onChange={(e) => setStatus(e.target.value)} className={cn(inputCls, 'mt-1 px-2')}>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} className={cn(inputCls, 'mt-1.5')}>
               {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </label>
         </div>
-        <p className="mt-2 text-micro text-[var(--text-tertiary)]">
+        <p className="mt-2 text-body text-[var(--text-tertiary)]">
           {PLANS[plan as PlanId] ? `${planLine(PLANS[plan as PlanId])}.` : ''}
           {paysInStripe && ' They pay through Stripe: Starter and Growth change the Stripe price from the next renewal, and Free or Lifetime cancel the subscription.'}
         </p>
         <Button className="mt-3" disabled={!planChanged || planMut.isPending} onClick={savePlan}>
           {planMut.isPending ? 'Saving…' : 'Save plan'}
         </Button>
-      </Card>
+      </Section>
 
-      <Card
+      <Section
         title="Stripe subscription"
-        icon={CreditCard}
         aside={sub?.stripe_customer_id && (
-          <a href={`https://dashboard.stripe.com/customers/${sub.stripe_customer_id}`} target="_blank" rel="noreferrer" className="text-caption text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">Open in Stripe ↗</a>
+          <a href={`https://dashboard.stripe.com/customers/${sub.stripe_customer_id}`} target="_blank" rel="noreferrer" className="text-body text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">Open in Stripe</a>
         )}
       >
         {!sub?.stripe_subscription_id ? (
@@ -111,7 +109,7 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
           <p className="text-body text-[var(--text-tertiary)]">Stripe could not be reached just now. Try Refresh.</p>
         ) : (
           <>
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 mb-5">
               <Fact k="Status" v={stripe.status.replace('_', ' ')} tone={stripe.status === 'past_due' || stripe.status === 'unpaid' ? 'bad' : undefined} />
               <Fact k="Price" v={stripe.price_usd == null ? '—' : `${usd(stripe.price_usd)} / ${stripe.interval || 'period'}`} />
               <Fact
@@ -124,62 +122,62 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
             </dl>
 
             {live ? (
-              <div>
+              <Rows>
                 <Row
                   title={stripe.cancel_at_period_end ? 'Cancellation scheduled' : 'Cancel'}
                   sub={stripe.cancel_at_period_end ? 'They keep their plan until the end of the period, then drop to Free.' : 'At the end of the paid period they drop to Free. Or end it now, with no refund.'}
                 >
                   {stripe.cancel_at_period_end ? (
-                    <Button size="sm" variant="secondary" disabled={resumeMut.isPending} onClick={() => resumeMut.mutate(undefined)}>Keep subscription</Button>
+                    <Button variant="secondary" disabled={resumeMut.isPending} onClick={() => resumeMut.mutate(undefined)}>Keep subscription</Button>
                   ) : (
-                    <Button size="sm" variant="secondary" disabled={cancelMut.isPending} onClick={() => confirm({ title: 'Cancel at the end of the period?', body: `${a.email} keeps ${PLANS[a.plan as PlanId]?.name || a.plan} until it ends, then drops to Free.`, confirmLabel: 'Schedule cancellation' }, () => cancelMut.mutate('period_end'))}>At period end</Button>
+                    <Button variant="secondary" disabled={cancelMut.isPending} onClick={() => confirm({ title: 'Cancel at the end of the period?', body: `${a.email} keeps ${PLANS[a.plan as PlanId]?.name || a.plan} until it ends, then drops to Free.`, confirmLabel: 'Schedule cancellation' }, () => cancelMut.mutate('period_end'))}>At period end</Button>
                   )}
-                  <Button size="sm" variant="danger" disabled={cancelMut.isPending} onClick={() => confirm({ title: 'Cancel now?', body: `${a.email} stops being billed and drops to Free right away. Nothing is refunded; refund a payment below if you want to.`, confirmLabel: 'Cancel now', tone: 'danger' }, () => cancelMut.mutate('now'))}>Now</Button>
+                  <Button variant="danger" disabled={cancelMut.isPending} onClick={() => confirm({ title: 'Cancel now?', body: `${a.email} stops being billed and drops to Free right away. Nothing is refunded; refund a payment below if you want to.`, confirmLabel: 'Cancel now', tone: 'danger' }, () => cancelMut.mutate('now'))}>Now</Button>
                 </Row>
                 <Row title="Extend free time" sub={stripe.status === 'trialing' ? 'Pushes the trial’s end out.' : 'Their next charge moves out by these days; the time between is free.'}>
                   <input type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} aria-label="Days" className={cn(inputBase, 'w-20')} />
-                  <Button size="sm" variant="secondary" disabled={trialMut.isPending || !(Number(days) >= 1)} onClick={() => trialMut.mutate(undefined)}>Add days</Button>
+                  <Button variant="secondary" disabled={trialMut.isPending || !(Number(days) >= 1)} onClick={() => trialMut.mutate(undefined)}>Add days</Button>
                 </Row>
                 <Row title="Discount" sub={stripe.discount ? `Now: ${stripe.discount}. A new one replaces it.` : 'A percentage off their invoices. 0 months means forever.'}>
                   <input type="number" min={1} max={100} value={percent} onChange={(e) => setPercent(e.target.value)} aria-label="Percent off" className={cn(inputBase, 'w-16')} />
-                  <span className="text-caption text-[var(--text-tertiary)]">% for</span>
+                  <span className="text-body text-[var(--text-tertiary)]">% for</span>
                   <input type="number" min={0} max={36} value={months} onChange={(e) => setMonths(e.target.value)} aria-label="Months" className={cn(inputBase, 'w-16')} />
-                  <span className="text-caption text-[var(--text-tertiary)]">mo</span>
-                  <Button size="sm" variant="secondary" disabled={discountMut.isPending} onClick={() => discountMut.mutate(undefined)}>Apply</Button>
-                  {stripe.discount && <Button size="sm" variant="ghost" disabled={undiscountMut.isPending} onClick={() => undiscountMut.mutate(undefined)}>Remove</Button>}
+                  <span className="text-body text-[var(--text-tertiary)]">mo</span>
+                  <Button variant="secondary" disabled={discountMut.isPending} onClick={() => discountMut.mutate(undefined)}>Apply</Button>
+                  {stripe.discount && <Button variant="ghost" disabled={undiscountMut.isPending} onClick={() => undiscountMut.mutate(undefined)}>Remove</Button>}
                 </Row>
-              </div>
+              </Rows>
             ) : (
               <p className="text-body text-[var(--text-tertiary)]">This subscription has ended; there is nothing left to change on it.</p>
             )}
           </>
         )}
         {sub?.stripe_customer_id && (
-          <div className="mt-3 pt-3 border-t border-[var(--border-subtle)]">
-            <Row title="Give account credit" sub="Money on their Stripe balance, taken off their next invoices. For a free month, give one month’s price.">
+          <div className="mt-3">
+            <Rows><Row title="Give account credit" sub="Money on their Stripe balance, taken off their next invoices. For a free month, give one month’s price.">
               <input type="number" min={0.01} step={0.01} value={credit} onChange={(e) => setCredit(e.target.value)} placeholder={stripe?.price_usd ? String(stripe.price_usd) : '$'} aria-label="Amount in dollars" className={cn(inputBase, 'w-24')} />
               <input type="text" value={creditNote} onChange={(e) => setCreditNote(e.target.value)} placeholder="Why" aria-label="Why" maxLength={300} className={cn(inputBase, 'w-36')} />
-              <Button size="sm" variant="secondary" disabled={creditMut.isPending || !(Number(credit) > 0) || !creditNote.trim()} onClick={() => confirm({ title: `Give ${usd(Number(credit))} credit?`, body: `${a.email}: “${creditNote.trim()}”. It comes off their next invoices.`, confirmLabel: 'Give credit' }, () => creditMut.mutate(undefined))}>Give</Button>
-            </Row>
+              <Button variant="secondary" disabled={creditMut.isPending || !(Number(credit) > 0) || !creditNote.trim()} onClick={() => confirm({ title: `Give ${usd(Number(credit))} credit?`, body: `${a.email}: “${creditNote.trim()}”. It comes off their next invoices.`, confirmLabel: 'Give credit' }, () => creditMut.mutate(undefined))}>Give</Button>
+            </Row></Rows>
           </div>
         )}
-      </Card>
+      </Section>
 
-      <Card title="Payments" icon={CreditCard} aside={<span className="text-caption text-[var(--text-tertiary)] tabular">{usd(data.totals.lifetime_revenue_usd)} all time</span>}>
+      <Section title="Payments" aside={<span className="text-body text-[var(--text-tertiary)] tabular">{usd(data.totals.lifetime_revenue_usd)} all time</span>}>
         {data.payments.length === 0 ? (
-          <p className="text-body text-[var(--text-tertiary)]">No payments recorded.</p>
+          <Nothing>No payments recorded.</Nothing>
         ) : (
-          <ul className="divide-y divide-[var(--border-subtle)] -my-2">
+          <ul className="rounded-lg border border-[var(--border-subtle)] px-4 divide-y divide-[var(--border-subtle)]">
             {data.payments.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 py-2 text-body">
-                <span className={cn('w-20 shrink-0 text-right tabular font-medium', p.amount_usd < 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--text-primary)]')}>{usd(p.amount_usd)}</span>
+              <li key={p.id} className="flex items-center gap-3 py-2.5 text-body">
+                <span className={cn('w-20 shrink-0 tabular font-medium', p.amount_usd < 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--text-primary)]')}>{usd(p.amount_usd)}</span>
                 <span className="flex-1 min-w-0 truncate text-[var(--text-secondary)]">
                   {p.kind === 'refund' ? 'Refund' : p.kind === 'credit_pack' ? 'Credit pack' : 'Subscription'}
-                  <span className="text-[var(--text-tertiary)] font-mono text-caption"> · {p.stripe_ref}</span>
+                  <span className="ml-2 text-[var(--text-tertiary)] font-mono text-caption">{p.stripe_ref}</span>
                 </span>
-                <span className="shrink-0 text-caption text-[var(--text-tertiary)] tabular hidden sm:inline">{formatDateTime(p.paid_at)}</span>
+                <span className="shrink-0 text-body text-[var(--text-tertiary)] tabular hidden sm:inline">{formatDateTime(p.paid_at)}</span>
                 {p.kind !== 'refund' && p.amount_usd > 0 && (
-                  <Button size="sm" variant="ghost" onClick={() => { setRefunding({ ref: p.stripe_ref, max: p.amount_usd }); setRefundAmount(''); }}>
+                  <Button variant="ghost" onClick={() => { setRefunding({ ref: p.stripe_ref, max: p.amount_usd }); setRefundAmount(''); }}>
                     Refund
                   </Button>
                 )}
@@ -187,7 +185,7 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
             ))}
           </ul>
         )}
-      </Card>
+      </Section>
 
       <Modal
         isOpen={!!refunding}
@@ -208,9 +206,9 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
           </div>
         )}
       >
-        <label className="block text-caption text-[var(--text-tertiary)]">
+        <label className="block text-body text-[var(--text-secondary)]">
           Amount (leave empty for the full payment)
-          <input type="number" min={0.01} step={0.01} max={refunding?.max} value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} placeholder={refunding ? String(refunding.max) : ''} className={cn(inputCls, 'mt-1')} autoFocus />
+          <input type="number" min={0.01} step={0.01} max={refunding?.max} value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} placeholder={refunding ? String(refunding.max) : ''} className={cn(inputCls, 'mt-1.5')} autoFocus />
         </label>
       </Modal>
     </div>
@@ -220,8 +218,8 @@ export function AccountBilling({ id, data }: { id: string; data: AdminAccountDet
 function Fact({ k, v, tone }: { k: string; v: string; tone?: 'bad' }) {
   return (
     <div>
-      <dt className="text-caption text-[var(--text-tertiary)]">{k}</dt>
-      <dd className={cn('text-body font-medium', tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-[var(--text-primary)]')}>{v.charAt(0).toUpperCase() + v.slice(1)}</dd>
+      <dt className="text-body text-[var(--text-tertiary)]">{k}</dt>
+      <dd className={cn('mt-1 text-strong font-medium', tone === 'bad' ? 'text-red-600 dark:text-red-400' : 'text-[var(--text-primary)]')}>{v.charAt(0).toUpperCase() + v.slice(1)}</dd>
     </div>
   );
 }

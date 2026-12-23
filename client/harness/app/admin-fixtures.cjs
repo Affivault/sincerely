@@ -74,9 +74,48 @@ function detail(id) {
     payments: a.revenue_usd ? [0, 1, 2].map((m) => ({ id: `pay${m}`, kind: 'subscription', amount_usd: a.revenue_usd, currency: 'usd', stripe_ref: `in_1Q${m}abc`, paid_at: ago(m * 30 + 2) })) : [],
     resources: { mailboxes: 3, domains: 1, contacts: 1240, campaigns: 6 },
     audit: audit.filter((e) => e.target_user_id === a.id),
+    ai: { ready: true, days: 30, calls: 214, failed: 3, tokens: 412800, cost_usd: 0.31, by_feature: [{ feature: 'reply_draft', calls: 120, tokens: 288000, cost_usd: 0.21 }, { feature: 'classify_reply', calls: 94, tokens: 124800, cost_usd: 0.1 }] },
     controls_ready: true,
   };
 }
+
+function costs() {
+  const daily = Array.from({ length: 30 }, (_, i) => ({ day: ago(29 - i).slice(0, 10), revenue_usd: i % 4 === 1 ? 99 : i % 7 === 0 ? 299 : 0, icypeas_usd: 0.6 + (i % 5) * 0.3, ai_usd: 0.1 + (i % 3) * 0.08, ai_calls: 60 + (i % 6) * 22, ai_failed: i % 9 === 0 ? 4 : 0 }));
+  return {
+    days: 30, from: ago(30), ai_ready: true,
+    totals: { revenue_usd: 2107, stripe_fees_usd: 68.4, icypeas_usd: 36.2, icypeas_credits: 1905, ai_usd: 5.4, ai_calls: 3410, ai_failed: 16, ai_tokens: 6120000, ai_unattributed: 212, fixed_usd: 132, profit_usd: 1865, margin: 0.885 },
+    daily,
+    icypeas_by_action: [{ action: 'reveal', calls: 1012, credits: 1012, cost_usd: 19.23 }, { action: 'search', calls: 1386, credits: 693, cost_usd: 13.17 }, { action: 'enrich', calls: 200, credits: 200, cost_usd: 3.8 }],
+    ai_by_feature: [{ feature: 'reply_draft', calls: 1210, failed: 9, tokens: 3480000, cost_usd: 3.1 }, { feature: 'classify_reply', calls: 2200, failed: 7, tokens: 2640000, cost_usd: 2.3 }],
+    top_accounts: accounts.filter((a) => a.cost_usd > 0).slice(0, 6).map((a, i) => ({ user_id: a.id, email: a.email, icypeas_usd: a.cost_usd, ai_calls: 400 - i * 60, ai_usd: 0.6 - i * 0.08, revenue_usd: a.revenue_usd })),
+    fixed_costs: [{ id: 'f1', label: 'Render', usd_month: 85 }, { id: 'f2', label: 'Supabase', usd_month: 25 }, { id: 'f3', label: 'Vercel', usd_month: 22 }],
+    ai_engine: { provider: 'groq', model: 'llama-3.3-70b', usd_per_mtok_in: 0.59, usd_per_mtok_out: 0.79, daily_limit: 1000, today_calls: 412 },
+  };
+}
+
+function system() {
+  const job = (id, label, what, every_ms, health = 'ok', last_error = null) => ({ id, label, what, every_ms, health, last_ok_at: health === 'never' ? null : ago(health === 'ok' ? 0.001 : 0.2), last_error, last_error_at: last_error ? ago(0.1) : null, duration_ms: 420 });
+  return {
+    checked_at: iso(now), uptime_s: 312400, version: '4f1c9ab', heartbeats_persisted: true,
+    services: [['db', 'Database', 'ok', 'Answered in 38 ms'], ['stripe', 'Stripe', 'ok', 'Live keys, webhook set'], ['icypeas', 'Icypeas', 'ok', '8,420 credits left'], ['ai', 'AI', 'warn', '3 of the last 40 calls failed'], ['email', 'System email', 'ok', 'Resend'], ['sentry', 'Error tracking', 'off', 'No DSN set']].map(([id, name, state, detail]) => ({ id, name, state, detail })),
+    jobs: [job('sender', 'Campaign sender', 'Sends the emails that are due', 60000), job('imap', 'Reply reader', 'Reads mailboxes for replies', 120000), job('warmup', 'Warm-up', 'Sends warm-up mail between mailboxes', 900000, 'late'), job('dns', 'Domain checks', 'Re-reads SPF, DKIM and DMARC', 86400000, 'failing', 'DNS timed out for latticelabs.com'), job('digest', 'Daily digest', 'Emails each account its summary', 3600000)],
+    queue: { due_now: 34, running_campaigns: 61, active_mailboxes: 372 },
+    ai: { calls: 412, failed: 3, last_ok_at: ago(0.002), last_error: 'Rate limit reached for requests per minute', last_error_at: ago(0.05), since: ago(3.6) },
+    switches: {}, kill_switch: null, config_problems: [],
+  };
+}
+
+const coupons = [
+  { id: 'promo_1', code: 'LAUNCH20', active: true, percent_off: 20, amount_off_usd: null, duration: 'repeating', duration_in_months: 3, max_redemptions: 100, times_redeemed: 34, expires_at: ahead(40), first_time_only: true, created_at: ago(20) },
+  { id: 'promo_2', code: 'FRIENDS', active: true, percent_off: 50, amount_off_usd: null, duration: 'forever', duration_in_months: null, max_redemptions: 10, times_redeemed: 9, expires_at: null, first_time_only: false, created_at: ago(44) },
+  { id: 'promo_3', code: 'SORRY15', active: false, percent_off: null, amount_off_usd: 15, duration: 'once', duration_in_months: null, max_redemptions: null, times_redeemed: 3, expires_at: null, first_time_only: false, created_at: ago(70) },
+];
+const broadcast = (id, subject, status, sent, over = {}) => ({ id, subject, body: 'Hi {{first_name}},\n\nReplies now come with a draft ready to send.\n\n- Open Inbox\n- Pick a reply', audience: 'everyone', kind: 'update', status, recipients: 298, sent, failed: 0, skipped: 14, sent_by: 'steven@usesincerely.com', from_address: 'steven@usesincerely.com', error: null, created_at: ago(3), finished_at: status === 'sending' ? null : ago(2.9), ...over });
+const broadcasts = [
+  broadcast('b1', 'Relay now drafts your replies', 'sending', 121, { created_at: ago(0.01) }),
+  broadcast('b2', 'Scheduled maintenance on Sunday', 'sent', 296, { kind: 'service', failed: 2, created_at: ago(9), finished_at: ago(8.9) }),
+  broadcast('b3', 'Your trial, and what comes next', 'interrupted', 4, { audience: 'trialing', recipients: 9, error: 'The server restarted while it was sending.', created_at: ago(21) }),
+];
 
 const planDefaults = { free: { name: 'Free', maxInboxes: 1, emailsPerMonth: 100, prospectCredits: 25 }, trial: { name: 'Trial', maxInboxes: 25, emailsPerMonth: 15000, prospectCredits: 100 }, starter: { name: 'Starter', maxInboxes: 3, emailsPerMonth: 1500, prospectCredits: 250 }, growth: { name: 'Growth', maxInboxes: 25, emailsPerMonth: 15000, prospectCredits: 1000 }, scale: { name: 'Scale', maxInboxes: -1, emailsPerMonth: -1, prospectCredits: 5000 }, lifetime: { name: 'Lifetime', maxInboxes: -1, emailsPerMonth: -1, prospectCredits: 1000 } };
 const announcement = process.env.HARNESS_ANNOUNCE === '1' ? { id: 'a1', text: 'Scheduled maintenance on Sunday 2 to 3am UTC. Sending pauses for that hour.', tone: 'info', link_url: '/settings', link_label: 'Details' } : null;
@@ -152,7 +191,12 @@ function adminAnswer(method, path) {
     };
   }
   if (path === '/admin/sending') return sending();
-  if (path === '/admin/audit') return { entries: audit, controls_ready: true };
+  if (path === '/admin/costs') return costs();
+  if (path === '/admin/system') return system();
+  if (path === '/admin/coupons') return { configured: true, coupons };
+  if (path === '/admin/broadcasts') return { ready: true, from: 'steven@usesincerely.com', broadcasts };
+  if (path === '/admin/broadcasts/preview') return { recipients: 298, skipped: 14, sample: accounts.slice(0, 5).map((a) => a.email) };
+  if (path === '/admin/audit') return { entries: [...audit].sort((a, b) => b.created_at.localeCompare(a.created_at)), controls_ready: true };
   return undefined;
 }
 

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, LogOut, MailX, SlidersHorizontal, UserCog } from 'lucide-react';
 import { formatDateTime, type AdminAccountDetail } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
+import { Segmented } from '../ui/Segmented';
 import { Modal } from '../ui/Modal';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { cn } from '../../lib/utils';
-import { Card, Row, inputBase, inputCls, useAdminAction } from './adminUi';
+import { Section, Row, Rows, inputBase, inputCls, useAdminAction } from './adminUi';
 import { relTime } from './adminFormat';
 
 /*
@@ -38,45 +38,50 @@ export function AccountControls({ id, data, onDeleted }: { id: string; data: Adm
   const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); } catch { /* clipboard blocked: it is selectable */ } };
 
   return (
-    <div className="space-y-4">
-      <Card title="Sign-in and email" icon={KeyRound}>
+    <div className="space-y-9">
+      <Section title="Sign-in and email">
+        <Rows>
         <Row title="One-time sign-in link" sub="Signs them straight in. Pass it on yourself; it works once and expires within the hour.">
-          <Button size="sm" variant="secondary" disabled={linkMut.isPending} onClick={() => makeLink('magiclink')}>Make link</Button>
+          <Button variant="secondary" disabled={linkMut.isPending} onClick={() => makeLink('magiclink')}>Make link</Button>
         </Row>
         <Row title="Reset their password" sub="Email Supabase’s reset message to them, or make the reset link to pass on.">
-          <Button size="sm" variant="secondary" disabled={resetMut.isPending} onClick={() => resetMut.mutate(undefined)}>Email it</Button>
-          <Button size="sm" variant="ghost" disabled={linkMut.isPending} onClick={() => makeLink('recovery')}>Make link</Button>
+          <Button variant="secondary" disabled={resetMut.isPending} onClick={() => resetMut.mutate(undefined)}>Email it</Button>
+          <Button variant="ghost" disabled={linkMut.isPending} onClick={() => makeLink('recovery')}>Make link</Button>
         </Row>
         {link && (
           <div className="my-2 rounded-lg border border-[var(--border-subtle)] bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] p-2.5">
-            <p className="text-caption text-[var(--text-tertiary)] mb-1">{link.kind === 'recovery' ? 'Password reset link' : 'Sign-in link'} for {a.email}</p>
+            <p className="text-body text-[var(--text-tertiary)] mb-1">{link.kind === 'recovery' ? 'Password reset link' : 'Sign-in link'} for {a.email}</p>
             <div className="flex items-center gap-2">
               <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} className={cn(inputCls, 'font-mono text-caption')} aria-label="Link" />
-              <Button size="sm" variant="secondary" onClick={() => copy(link.url)}>Copy</Button>
+              <Button variant="secondary" onClick={() => copy(link.url)}>Copy</Button>
             </div>
           </div>
         )}
         <Row title="Change email" sub="Takes effect at once and is marked confirmed. Their Stripe receipts move to it too.">
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="new@example.com" aria-label="New email" className={cn(inputBase, 'w-52')} />
-          <Button size="sm" variant="secondary" disabled={emailMut.isPending || !email.includes('@')} onClick={() => confirm({ title: 'Change their email?', body: `${a.email} becomes ${email.trim()}. They sign in with the new one from now on.`, confirmLabel: 'Change email' }, () => emailMut.mutate(undefined, { onSuccess: () => setEmail('') }))}>Change</Button>
+          <Button variant="secondary" disabled={emailMut.isPending || !email.includes('@')} onClick={() => confirm({ title: 'Change their email?', body: `${a.email} becomes ${email.trim()}. They sign in with the new one from now on.`, confirmLabel: 'Change email' }, () => emailMut.mutate(undefined, { onSuccess: () => setEmail('') }))}>Change</Button>
         </Row>
         <Row title="Email confirmation" sub={a.email_confirmed ? 'Confirmed.' : 'Not confirmed yet. Confirm it if they cannot find the email.'}>
-          {!a.email_confirmed && <Button size="sm" variant="secondary" disabled={verifyMut.isPending} onClick={() => verifyMut.mutate(undefined)}>Mark confirmed</Button>}
+          {!a.email_confirmed && <Button variant="secondary" disabled={verifyMut.isPending} onClick={() => verifyMut.mutate(undefined)}>Mark confirmed</Button>}
         </Row>
-      </Card>
+        </Rows>
+      </Section>
 
-      <Card title="Sessions" icon={LogOut}>
+      <Section title="Sessions">
+        <Rows>
         <Row
           title="Sign out everywhere"
           sub={<>Ends every session on every device, and refuses tokens already issued. Last sign-in {relTime(a.last_sign_in_at).toLowerCase()}.{controls.sessions_revoked_at && ` Last signed out from here ${formatDateTime(controls.sessions_revoked_at)}.`}</>}
         >
-          <Button size="sm" variant="secondary" disabled={signOutMut.isPending} onClick={() => confirm({ title: 'Sign them out everywhere?', body: `${a.email} has to sign in again on every device.`, confirmLabel: 'Sign out' }, () => signOutMut.mutate(undefined))}>Sign out</Button>
+          <Button variant="secondary" disabled={signOutMut.isPending} onClick={() => confirm({ title: 'Sign them out everywhere?', body: `${a.email} has to sign in again on every device.`, confirmLabel: 'Sign out' }, () => signOutMut.mutate(undefined))}>Sign out</Button>
         </Row>
-      </Card>
+        </Rows>
+      </Section>
 
-      <Card title="Sending" icon={MailX}>
+      <Section title="Sending">
+        <Rows>
         <Row title="Pause all campaigns" sub={data.live_campaigns ? `${data.live_campaigns} running or scheduled. They can start them again themselves.` : 'Nothing is running or scheduled.'}>
-          <Button size="sm" variant="secondary" disabled={pauseMut.isPending || !data.live_campaigns} onClick={() => confirm({ title: `Pause ${data.live_campaigns} campaign${data.live_campaigns === 1 ? '' : 's'}?`, body: 'They show as paused by Sincerely, and they can start them again.', confirmLabel: 'Pause campaigns' }, () => pauseMut.mutate(undefined))}>Pause</Button>
+          <Button variant="secondary" disabled={pauseMut.isPending || !data.live_campaigns} onClick={() => confirm({ title: `Pause ${data.live_campaigns} campaign${data.live_campaigns === 1 ? '' : 's'}?`, body: 'They show as paused by Sincerely, and they can start them again.', confirmLabel: 'Pause campaigns' }, () => pauseMut.mutate(undefined))}>Pause</Button>
         </Row>
         <Row
           title={controls.sending_paused_at ? 'Sending is on hold' : 'Hold all sending'}
@@ -85,28 +90,31 @@ export function AccountControls({ id, data, onDeleted }: { id: string; data: Adm
             : 'Stops every email they send, campaign or one-off, until you lift it. Their campaigns wait rather than fail.'}
         >
           {controls.sending_paused_at
-            ? <Button size="sm" variant="secondary" disabled={holdMut.isPending} onClick={() => holdMut.mutate(false)}>Lift hold</Button>
-            : <Button size="sm" variant="secondary" disabled={holdMut.isPending || !data.controls_ready} onClick={() => confirm({ title: 'Hold all their sending?', body: `Nothing ${a.email} sends goes out until you lift the hold.`, confirmLabel: 'Hold sending' }, () => holdMut.mutate(true))}>Hold</Button>}
+            ? <Button variant="secondary" disabled={holdMut.isPending} onClick={() => holdMut.mutate(false)}>Lift hold</Button>
+            : <Button variant="secondary" disabled={holdMut.isPending || !data.controls_ready} onClick={() => confirm({ title: 'Hold all their sending?', body: `Nothing ${a.email} sends goes out until you lift the hold.`, confirmLabel: 'Hold sending' }, () => holdMut.mutate(true))}>Hold</Button>}
         </Row>
-      </Card>
+        </Rows>
+      </Section>
 
       <LimitsCard id={id} data={data} />
 
-      <Card title="Suspend, or delete" icon={UserCog} tone="danger">
+      <Section title="Suspend, or delete" tone="danger">
+        <Rows tone="danger">
         {a.suspended ? (
           <Row title="Suspended" sub={`${controls.suspended_at ? `Since ${formatDateTime(controls.suspended_at)}` : ''}${controls.suspended_reason ? `: ${controls.suspended_reason}` : ''}. They cannot sign in, and nothing of theirs runs.`}>
-            <Button size="sm" variant="secondary" disabled={unsuspendMut.isPending} onClick={() => unsuspendMut.mutate(undefined)}>Lift suspension</Button>
+            <Button variant="secondary" disabled={unsuspendMut.isPending} onClick={() => unsuspendMut.mutate(undefined)}>Lift suspension</Button>
           </Row>
         ) : (
           <Row title="Suspend" sub="Signs them out and stops them signing in. Campaigns stop and nothing paid runs. Their data is kept.">
             <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Reason (only you see it)" aria-label="Reason for suspending" className={cn(inputBase, 'w-52')} disabled={!data.controls_ready} />
-            <Button size="sm" variant="danger" disabled={suspendMut.isPending || !data.controls_ready} onClick={() => confirm({ title: 'Suspend this account?', body: `${a.email} is signed out and cannot sign in until you lift it.`, confirmLabel: 'Suspend', tone: 'danger' }, () => suspendMut.mutate(undefined, { onSuccess: () => setReason('') }))}>Suspend</Button>
+            <Button variant="danger" disabled={suspendMut.isPending || !data.controls_ready} onClick={() => confirm({ title: 'Suspend this account?', body: `${a.email} is signed out and cannot sign in until you lift it.`, confirmLabel: 'Suspend', tone: 'danger' }, () => suspendMut.mutate(undefined, { onSuccess: () => setReason('') }))}>Suspend</Button>
           </Row>
         )}
         <Row title="Delete account" sub="Cancels any Stripe subscription, then deletes the account and everything in it. This cannot be undone.">
-          <Button size="sm" variant="danger" onClick={() => { setTyped(''); setDeleting(true); }}>Delete</Button>
+          <Button variant="danger" onClick={() => { setTyped(''); setDeleting(true); }}>Delete</Button>
         </Row>
-      </Card>
+        </Rows>
+      </Section>
 
       <Modal
         isOpen={deleting}
@@ -162,16 +170,16 @@ function LimitsCard({ id, data }: { id: string; data: AdminAccountDetail }) {
   const show = (n: number) => (n < 0 ? 'unlimited' : n.toLocaleString());
 
   return (
-    <Card title="Their own limits" icon={SlidersHorizontal}>
-      <p className="text-caption text-[var(--text-tertiary)] mb-3">Over their plan’s, for this account only. Blank is the plan’s; -1 is unlimited. Credits are set on the Credits tab.</p>
+    <Section title="Their own limits">
+      <p className="text-body text-[var(--text-tertiary)] mb-3">Over their plan’s, for this account only. Blank is the plan’s; -1 is unlimited. Credits are set on the Credits tab.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="text-caption text-[var(--text-tertiary)]">
+        <label className="text-body text-[var(--text-secondary)]">
           Inboxes
-          <input type="number" min={-1} value={form.inboxes} onChange={(e) => setForm((p) => ({ ...p, inboxes: e.target.value }))} placeholder={`Plan: ${show(plan.maxInboxes)}`} className={cn(inputCls, 'mt-1')} />
+          <input type="number" min={-1} value={form.inboxes} onChange={(e) => setForm((p) => ({ ...p, inboxes: e.target.value }))} placeholder={`Plan: ${show(plan.maxInboxes)}`} className={cn(inputCls, 'mt-1.5')} />
         </label>
-        <label className="text-caption text-[var(--text-tertiary)]">
+        <label className="text-body text-[var(--text-secondary)]">
           Emails a month
-          <input type="number" min={-1} value={form.emails} onChange={(e) => setForm((p) => ({ ...p, emails: e.target.value }))} placeholder={`Plan: ${show(plan.emailsPerMonth)}`} className={cn(inputCls, 'mt-1')} />
+          <input type="number" min={-1} value={form.emails} onChange={(e) => setForm((p) => ({ ...p, emails: e.target.value }))} placeholder={`Plan: ${show(plan.emailsPerMonth)}`} className={cn(inputCls, 'mt-1.5')} />
         </label>
       </div>
       <div className="mt-3 space-y-2">
@@ -181,30 +189,21 @@ function LimitsCard({ id, data }: { id: string; data: AdminAccountDetail }) {
           return (
             <div key={f.k} className="flex items-center gap-3 flex-wrap">
               <span className="flex-1 text-body text-[var(--text-primary)]">{f.label}</span>
-              <div role="radiogroup" aria-label={f.label} className="inline-flex rounded-lg border border-[var(--border-default)] overflow-hidden text-caption">
-                {([['plan', `Plan (${planOn ? 'on' : 'off'})`], ['on', 'On'], ['off', 'Off']] as const).map(([val, label]) => {
-                  const active = val === 'plan' ? v === undefined : v === (val === 'on');
-                  return (
-                    <button
-                      key={val}
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setForm((p) => ({ ...p, features: { ...p.features, [f.k]: val === 'plan' ? undefined : val === 'on' } }))}
-                      className={cn('h-7 px-2.5 border-l first:border-l-0 border-[var(--border-default)]', active ? 'bg-[var(--text-primary)] text-[var(--bg-app)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]')}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
+              <Segmented
+                size="sm"
+                label={f.label}
+                value={v === undefined ? 'plan' : v ? 'on' : 'off'}
+                onChange={(val) => setForm((p) => ({ ...p, features: { ...p.features, [f.k]: val === 'plan' ? undefined : val === 'on' } }))}
+                options={[{ value: 'plan', label: `Plan’s (${planOn ? 'on' : 'off'})` }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]}
+              />
             </div>
           );
         })}
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <Button size="sm" variant="secondary" disabled={!changed || mut.isPending || !data.controls_ready} onClick={() => mut.mutate(undefined)}>{mut.isPending ? 'Saving…' : 'Save limits'}</Button>
-        {changed && <Button size="sm" variant="ghost" onClick={() => setForm(initial())}>Undo</Button>}
+        <Button variant="secondary" disabled={!changed || mut.isPending || !data.controls_ready} onClick={() => mut.mutate(undefined)}>{mut.isPending ? 'Saving…' : 'Save limits'}</Button>
+        {changed && <Button variant="ghost" onClick={() => setForm(initial())}>Undo</Button>}
       </div>
-    </Card>
+    </Section>
   );
 }

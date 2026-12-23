@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Cpu, Gauge, Power, Server } from 'lucide-react';
+import { AlertTriangle, Power } from 'lucide-react';
 import { PLATFORM_SWITCHES, type AdminJobRow, type AdminServiceState } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Spinner } from '../ui/Spinner';
 import { cn } from '../../lib/utils';
 import { AdminHeader } from './AdminShell';
-import { Banner, Card, Tile, errMsg } from './adminUi';
+import { Banner, Section, Figure, errMsg, Figures, TableFrame, theadCls, trCls } from './adminUi';
 import { relTime } from './adminFormat';
 
 /*
@@ -56,7 +56,8 @@ export function AdminSystem() {
         title="System"
         sub={`Server up ${uptime(data.uptime_s)}${data.version ? `, build ${data.version}` : ''}. Checked ${relTime(data.checked_at).toLowerCase()}, again every 30 seconds.`}
       />
-      <div className="space-y-4">
+      <div className="space-y-10">
+        <div className="space-y-2 empty:hidden">
         {data.kill_switch && (
           <Banner tone="danger" icon={Power} action={<Link to="/admin/sending" className="text-body font-medium underline">Sending</Link>}>
             All sending is stopped: “{data.kill_switch.reason}”
@@ -69,87 +70,87 @@ export function AdminSystem() {
         )}
         {(down > 0 || badJobs.length > 0) && (
           <Banner tone="danger" icon={AlertTriangle}>
-            {[down ? `${down} service${down === 1 ? ' is' : 's are'} down` : '', badJobs.length ? `${badJobs.map((j) => j.label).join(', ')} ${badJobs.length === 1 ? 'is' : 'are'} not running properly` : ''].filter(Boolean).join('. ')}.
+            {[down ? `${down} service${down === 1 ? ' is' : 's are'} down` : '', badJobs.length ? `Not running properly: ${badJobs.map((j) => j.label).join(', ')}` : ''].filter(Boolean).join('. ')}.
           </Banner>
         )}
         {data.config_problems.map((p) => <Banner key={p} tone="warn" icon={AlertTriangle}>{p}.</Banner>)}
+        </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Tile label="Emails due now" value={data.queue.due_now.toLocaleString()} sub="Waiting for the sending job" tone={data.queue.due_now > 500 ? 'text-amber-700 dark:text-amber-400' : undefined} />
-          <Tile label="Running campaigns" value={data.queue.running_campaigns.toLocaleString()} />
-          <Tile label="Active mailboxes" value={data.queue.active_mailboxes.toLocaleString()} />
-          <Tile
+        <Figures>
+          <Figure label="Emails due now" value={data.queue.due_now.toLocaleString()} sub="Waiting for the sending job" tone={data.queue.due_now > 500 ? 'text-amber-700 dark:text-amber-400' : undefined} />
+          <Figure label="Running campaigns" value={data.queue.running_campaigns.toLocaleString()} />
+          <Figure label="Active mailboxes" value={data.queue.active_mailboxes.toLocaleString()} />
+          <Figure
             label="AI calls since start"
             value={data.ai.calls.toLocaleString()}
             sub={data.ai.failed ? `${data.ai.failed.toLocaleString()} failed and fell back to rules` : 'None failed'}
             tone={data.ai.calls && data.ai.failed / data.ai.calls > 0.2 ? 'text-amber-700 dark:text-amber-400' : undefined}
           />
-        </div>
+        </Figures>
 
-        <Card title="Services" icon={Server}>
-          <ul className="-my-1 divide-y divide-[var(--border-subtle)]">
+        <Section title="Services">
+          <ul className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 xl:grid-cols-3 gap-px rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] overflow-hidden">
             {data.services.map((s) => (
-              <li key={s.id} className="flex items-start gap-3 py-2.5">
-                <span className="w-[72px] shrink-0 inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)] pt-0.5">
-                  <span className={cn('h-1.5 w-1.5 rounded-full', SERVICE_DOT[s.state])} />{SERVICE_WORD[s.state]}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-body font-medium text-[var(--text-primary)]">{s.name}</p>
-                  <p className="text-caption text-[var(--text-tertiary)] break-words">{s.detail}</p>
-                </div>
+              <li key={s.id} className="bg-[var(--bg-canvas)] px-4 py-3.5">
+                <p className="flex items-center gap-2 text-strong font-medium text-[var(--text-primary)]">
+                  <span aria-hidden className={cn('h-2 w-2 rounded-full shrink-0', SERVICE_DOT[s.state])} />
+                  <span className="flex-1 truncate">{s.name}</span>
+                  <span className={cn('text-body font-normal', s.state === 'down' ? 'text-red-600 dark:text-red-400' : s.state === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-[var(--text-tertiary)]')}>{SERVICE_WORD[s.state]}</span>
+                </p>
+                <p className="mt-1 pl-4 text-body leading-relaxed text-[var(--text-tertiary)] break-words">{s.detail}</p>
               </li>
             ))}
+            {/* The last row's empty places, so the ground does not show through. */}
+            {Array.from({ length: (3 - (data.services.length % 3)) % 3 }, (_, i) => <li key={`x${i}`} aria-hidden className="hidden xl:block bg-[var(--bg-canvas)]" />)}
+            {data.services.length % 2 === 1 && <li aria-hidden className="hidden sm:block xl:hidden bg-[var(--bg-canvas)]" />}
           </ul>
-        </Card>
+        </Section>
 
-        <Card
+        <Section
           title="Background jobs"
-          icon={Cpu}
           aside={!data.heartbeats_persisted ? <span className="text-caption text-[var(--text-tertiary)]">This server only (migration 078 not run)</span> : undefined}
         >
-          <div className="relative overflow-x-auto -mx-4 -my-4">
-            <table className="w-full min-w-[640px] text-left text-body">
+          <TableFrame min={640}>
               <thead>
-                <tr className="text-caption text-[var(--text-tertiary)] border-b border-[var(--border-subtle)]">
-                  <th className="py-2 px-4 font-medium">Job</th>
-                  <th className="py-2 px-2 font-medium">State</th>
-                  <th className="py-2 px-2 font-medium">Runs every</th>
-                  <th className="py-2 px-2 font-medium">Last good run</th>
-                  <th className="py-2 px-4 font-medium">Last error</th>
+                <tr className={theadCls}>
+                  <th>Job</th>
+                  <th>State</th>
+                  <th>Runs every</th>
+                  <th>Last good run</th>
+                  <th>Last error</th>
                 </tr>
               </thead>
               <tbody>
                 {jobs.map((j) => (
-                  <tr key={j.id} className="border-b border-[var(--border-subtle)] last:border-0 align-top">
-                    <td className="py-2 px-4">
-                      <p className="text-[var(--text-primary)] font-medium">{j.label}</p>
+                  <tr key={j.id} className={trCls}>
+                    <td>
+                      <p className="text-strong text-[var(--text-primary)] font-medium">{j.label}</p>
                       <p className="text-caption text-[var(--text-tertiary)]">{j.what}</p>
                     </td>
-                    <td className="py-2 px-2 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)]">
+                    <td className="whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 text-body text-[var(--text-secondary)]">
                         <span className={cn('h-1.5 w-1.5 rounded-full', JOB_DOT[j.health])} />{JOB_WORD[j.health]}
                       </span>
                     </td>
-                    <td className="py-2 px-2 text-[var(--text-secondary)] tabular whitespace-nowrap">{every(j.every_ms)}</td>
-                    <td className="py-2 px-2 text-[var(--text-secondary)] whitespace-nowrap">{j.last_ok_at ? relTime(j.last_ok_at) : '—'}</td>
-                    <td className="py-2 px-4 text-caption text-[var(--text-tertiary)] max-w-[280px]">
+                    <td className="text-[var(--text-secondary)] tabular whitespace-nowrap">{every(j.every_ms)}</td>
+                    <td className="text-[var(--text-secondary)] whitespace-nowrap">{j.last_ok_at ? relTime(j.last_ok_at) : '—'}</td>
+                    <td className="text-caption text-[var(--text-tertiary)] max-w-[280px]">
                       {j.last_error ? <span title={j.last_error} className="line-clamp-2">{relTime(j.last_error_at)}: {j.last_error}</span> : '—'}
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
-        </Card>
+            </TableFrame>
+        </Section>
 
         {data.ai.last_error && (
-          <Card title="AI model" icon={Gauge}>
+          <Section title="AI model">
             <p className="text-body text-[var(--text-secondary)]">
               Last failure {relTime(data.ai.last_error_at).toLowerCase()}: {data.ai.last_error}.
               {data.ai.last_ok_at ? ` Last good answer ${relTime(data.ai.last_ok_at).toLowerCase()}.` : ' No good answer since the server started.'}
             </p>
             <p className="text-caption text-[var(--text-tertiary)] mt-1">When the model fails, replies are sorted by keyword rules and nothing breaks. Calls by feature are on <Link to="/admin/costs" className="underline">Costs</Link>.</p>
-          </Card>
+          </Section>
         )}
       </div>
     </>

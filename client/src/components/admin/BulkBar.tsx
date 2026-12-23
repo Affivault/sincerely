@@ -1,21 +1,20 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Ban, Gift, PauseCircle, PlayCircle, ShieldCheck, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { formatCredits, type AdminBulkAction } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
-import { cn } from '../../lib/utils';
 import { errMsg, inputCls } from './adminUi';
 
-const ACTIONS: Array<{ id: AdminBulkAction; label: string; icon: typeof Ban; danger?: boolean; verb: string }> = [
-  { id: 'give_credits', label: 'Give credits', icon: Gift, verb: 'Give credits to' },
-  { id: 'pause_campaigns', label: 'Pause campaigns', icon: PauseCircle, verb: 'Pause every campaign of' },
-  { id: 'hold_sending', label: 'Hold sending', icon: PauseCircle, verb: 'Hold all sending of' },
-  { id: 'release_sending', label: 'Lift hold', icon: PlayCircle, verb: 'Lift the sending hold on' },
-  { id: 'suspend', label: 'Suspend', icon: Ban, danger: true, verb: 'Suspend' },
-  { id: 'unsuspend', label: 'Unsuspend', icon: ShieldCheck, verb: 'Lift the suspension of' },
+const ACTIONS: Array<{ id: AdminBulkAction; label: string; danger?: boolean; verb: string }> = [
+  { id: 'give_credits', label: 'Give credits', verb: 'Give credits to' },
+  { id: 'pause_campaigns', label: 'Pause campaigns', verb: 'Pause every campaign of' },
+  { id: 'hold_sending', label: 'Hold sending', verb: 'Hold all sending of' },
+  { id: 'release_sending', label: 'Lift hold', verb: 'Lift the sending hold on' },
+  { id: 'suspend', label: 'Suspend', danger: true, verb: 'Suspend' },
+  { id: 'unsuspend', label: 'Unsuspend', verb: 'Lift the suspension of' },
 ];
 
 /*
@@ -48,14 +47,14 @@ export function BulkBar({ ids, emails, onDone }: { ids: string[]; emails: string
 
   return (
     <>
-      <div role="toolbar" aria-label="Selected accounts" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[40] w-max max-w-[calc(100vw-32px)] overflow-x-auto rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl px-3 py-2 flex items-center gap-1">
+      <div role="toolbar" aria-label="Selected accounts" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[40] w-max max-w-[calc(100vw-32px)] overflow-x-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-xl pl-4 pr-2 py-2 flex items-center gap-1">
         <span className="shrink-0 text-body font-medium text-[var(--text-primary)] tabular px-1 mr-1">{ids.length} selected</span>
         {ACTIONS.map((a) => (
           <Button key={a.id} size="sm" variant={a.danger ? 'danger' : 'ghost'} className="shrink-0" onClick={() => setAction(a.id)}>
-            <a.icon className="h-3.5 w-3.5" /> {a.label}
+            {a.label}
           </Button>
         ))}
-        <button onClick={onDone} aria-label="Clear the selection" className="shrink-0 h-7 w-7 inline-flex items-center justify-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)]">
+        <button onClick={onDone} aria-label="Clear the selection" className="shrink-0 h-8 w-8 inline-flex items-center justify-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)]">
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -80,7 +79,7 @@ export function BulkBar({ ids, emails, onDone }: { ids: string[]; emails: string
             <input type="number" step={0.1} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Credits each, e.g. 50 (minus takes)" aria-label="Credits each" className={inputCls} autoFocus />
             <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Why, for the record" aria-label="Why" className={inputCls} />
             {amount.trim() !== '' && Number.isFinite(n) && n !== 0 && (
-              <p className="text-caption text-[var(--text-tertiary)]">{n > 0 ? 'Gives' : 'Takes'} {formatCredits(Math.abs(n))} credits each, {formatCredits(Math.abs(n) * ids.length)} in all.</p>
+              <p className="text-body text-[var(--text-secondary)]">{n > 0 ? 'Gives' : 'Takes'} {formatCredits(Math.abs(n))} credits each, {formatCredits(Math.abs(n) * ids.length)} in all.</p>
             )}
           </div>
         )}
@@ -88,7 +87,7 @@ export function BulkBar({ ids, emails, onDone }: { ids: string[]; emails: string
           <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Reason (only admins see it)" aria-label="Reason" className={inputCls} autoFocus />
         )}
         {action && action !== 'give_credits' && action !== 'suspend' && (
-          <p className={cn('text-body text-[var(--text-secondary)]')}>Each account is done one at a time and logged; one that fails does not stop the rest.</p>
+          <p className="text-body text-[var(--text-secondary)]">Each account is done one at a time and logged; one that fails does not stop the rest.</p>
         )}
       </Modal>
     </>

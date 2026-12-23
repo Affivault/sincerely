@@ -30,7 +30,7 @@ export function monthLabel(month: string): string {
 }
 
 const PLAN_BADGE: Record<string, string> = {
-  lifetime: 'bg-[var(--indigo-subtle)] text-[var(--indigo-text)] border border-[rgba(47,63,156,0.3)]',
+  lifetime: 'bg-[var(--pen-tint)] text-[var(--pen)]',
   growth: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
   starter: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
   scale: 'bg-violet-500/10 text-violet-700 dark:text-violet-400',

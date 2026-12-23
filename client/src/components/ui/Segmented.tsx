@@ -29,7 +29,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
             'shrink-0 whitespace-nowrap rounded-md font-medium transition-[color,background-color,box-shadow] duration-150 ease-out text-body tabular-nums',
             size === 'sm' ? 'h-6 px-2.5' : 'h-7 px-3',
             value === o.value
-              ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+              ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[shadow:var(--shadow-sm)]'
               : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
           )}
         >

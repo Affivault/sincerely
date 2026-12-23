@@ -554,6 +554,12 @@ export const BROADCAST_AUDIENCES: Array<{ id: AdminBroadcastAudience; label: str
   { id: 'lapsed', label: 'Lapsed', hint: 'Cancelled, or a payment is failing' },
 ];
 
+/** The line under every broadcast saying why it came. The preview shows the same one. */
+export const BROADCAST_FOOTER: Record<AdminBroadcastKind, string> = {
+  update: 'You get this because you have a Sincerely account. Turn product updates off in Settings, Notifications.',
+  service: 'A notice about the Sincerely service, sent to every account it affects.',
+};
+
 export interface AdminBroadcast {
   id: string;
   subject: string;

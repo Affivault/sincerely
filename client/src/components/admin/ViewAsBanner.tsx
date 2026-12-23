@@ -26,7 +26,7 @@ export function ViewAsBanner() {
   };
 
   return (
-    <div role="status" className="sticky top-0 z-50 flex items-center gap-3 px-4 py-2 bg-amber-400 text-amber-950 text-body font-medium">
+    <div role="status" className="sticky top-[var(--frame-top,0px)] z-30 flex items-center gap-3 px-4 py-2 bg-amber-400 text-amber-950 text-body font-medium">
       <Eye className="h-4 w-4 shrink-0" />
       <p className="flex-1 min-w-0 truncate">
         Viewing as <span className="font-semibold">{session.email}</span>. Read-only, ends in {mins} min.

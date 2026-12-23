@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, History, Megaphone, Send, Square } from 'lucide-react';
-import { BROADCAST_AUDIENCES, formatDateTime, type AdminBroadcast, type AdminBroadcastAudience, type AdminBroadcastKind } from '@lemlist/shared';
+import { AlertTriangle, ChevronRight, Send, Square } from 'lucide-react';
+import { BROADCAST_AUDIENCES, BROADCAST_FOOTER, formatDateTime, type AdminBroadcast, type AdminBroadcastAudience, type AdminBroadcastKind } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
 import { Spinner } from '../ui/Spinner';
 import { Segmented } from '../ui/Segmented';
+import { Chip } from '../ui/Chip';
 import { useConfirm } from '../ui/ConfirmDialog';
 import { cn } from '../../lib/utils';
 import { AdminHeader } from './AdminShell';
-import { Banner, Card, errMsg, inputCls, useAdminAction } from './adminUi';
+import { Banner, Meter, Nothing, Section, errMsg, inputCls, useAdminAction } from './adminUi';
 
 /*
  * One email from the owners to every account, or a group of them. It goes
@@ -31,7 +32,8 @@ const STATUS: Record<AdminBroadcast['status'], { word: string; cls: string }> = 
   interrupted: { word: 'Cut off by a restart', cls: 'text-amber-700 dark:text-amber-400' },
 };
 
-const audienceLabel = (a: AdminBroadcastAudience) => BROADCAST_AUDIENCES.find((x) => x.id === a)?.label || a;
+/** The group as it reads inside a sentence. */
+const AUDIENCE_SAYS: Record<AdminBroadcastAudience, string> = { everyone: 'everyone', paying: 'paying accounts', trialing: 'accounts on a trial', free: 'free accounts', lapsed: 'lapsed accounts' };
 
 export function AdminBroadcasts() {
   const confirm = useConfirm();
@@ -69,125 +71,154 @@ export function AdminBroadcasts() {
   return (
     <>
       {header}
-      <div className="space-y-4">
-        {!data.ready && <Banner tone="warn" icon={AlertTriangle}>Broadcasts need database migration 124. Until it is run you can write and test, but not send.</Banner>}
-        {!data.from && <Banner tone="warn" icon={AlertTriangle}>Your own account has no connected, tested mailbox, and broadcasts go from it. Connect one in Mailboxes first.</Banner>}
-        {sending && (
-          <Banner
-            tone="info"
-            icon={Send}
-            action={<Button size="sm" variant="secondary" disabled={stop.isPending} onClick={() => stop.mutate(sending.id)}><Square className="h-3 w-3" />Stop</Button>}
-          >
-            Sending “{sending.subject}”: {sending.sent.toLocaleString()} of {sending.recipients.toLocaleString()} gone{sending.failed ? `, ${sending.failed} failed` : ''}.
-          </Banner>
-        )}
+      <div className="space-y-10">
+        <div className="space-y-2 empty:hidden">
+          {!data.ready && <Banner tone="warn" icon={AlertTriangle}>Broadcasts need database migration 124. Until it is run you can write and test, but not send.</Banner>}
+          {!data.from && <Banner tone="warn" icon={AlertTriangle}>Your own account has no connected, tested mailbox, and broadcasts go from it. Connect one in Email accounts first.</Banner>}
+          {sending && (
+            <Banner
+              tone="info"
+              icon={Send}
+              action={<Button size="sm" variant="secondary" disabled={stop.isPending} onClick={() => stop.mutate(sending.id)}><Square className="h-3 w-3" /> Stop</Button>}
+            >
+              Sending “{sending.subject}”: {sending.sent.toLocaleString()} of {sending.recipients.toLocaleString()} gone{sending.failed ? `, ${sending.failed} failed` : ''}.
+              <Meter progress used={sending.sent} of={sending.recipients} className="mt-2 max-w-sm" />
+            </Banner>
+          )}
+        </div>
 
-        <Card title="New broadcast" icon={Megaphone} aside={data.from ? <span className="text-caption text-[var(--text-tertiary)]">From {data.from}</span> : undefined}>
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 flex-wrap">
-              <Segmented size="sm" label="Kind of email" value={kind} onChange={setKind} options={KINDS} />
-              <span className="text-caption text-[var(--text-tertiary)]">
-                {kind === 'update' ? 'Skips anyone who turned product updates off.' : 'For outages, terms and billing changes. Reaches everyone in the group.'}
-              </span>
-            </div>
-            <div>
-              <p className="text-caption text-[var(--text-tertiary)] mb-1">Who it goes to</p>
-              <div className="flex gap-1.5 flex-wrap">
-                {BROADCAST_AUDIENCES.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    title={a.hint}
-                    onClick={() => setAudience(a.id)}
-                    className={cn(
-                      'h-8 px-3 rounded-lg border text-body font-medium transition-colors',
-                      audience === a.id
-                        ? 'border-[var(--indigo)] bg-[color:color-mix(in_srgb,var(--indigo)_10%,transparent)] text-[var(--indigo-text)]'
-                        : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]',
-                    )}
-                  >
-                    {a.label}
-                  </button>
-                ))}
+        <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-12 gap-y-10 items-start">
+          <Section title="Write it">
+            <div className="space-y-5">
+              <div>
+                <Segmented size="sm" label="Kind of email" value={kind} onChange={setKind} options={KINDS} />
+                <p className="mt-2 text-body text-[var(--text-tertiary)]">
+                  {kind === 'update' ? 'Skips anyone who turned product updates off.' : 'For outages, terms and billing changes. Reaches everyone in the group.'}
+                </p>
               </div>
-              <p className="mt-1.5 text-caption text-[var(--text-tertiary)] tabular">
-                {preview.isLoading ? 'Counting...' : preview.isError ? 'Could not count them.' : (
-                  <>
-                    {count.toLocaleString()} account{count === 1 ? '' : 's'}
-                    {preview.data && preview.data.skipped > 0 && `, ${preview.data.skipped.toLocaleString()} skipped (product updates off)`}
-                    {count > 0 && `. Takes about ${minutes} minute${minutes === 1 ? '' : 's'} to send.`}
-                    {preview.data && preview.data.sample.length > 0 && <span className="block truncate">{preview.data.sample.join(', ')}{count > preview.data.sample.length ? ', ...' : ''}</span>}
-                  </>
-                )}
-              </p>
+              <div>
+                <p className="text-body text-[var(--text-secondary)] mb-1.5">Who it goes to</p>
+                <div className="flex gap-1.5 flex-wrap">
+                  {BROADCAST_AUDIENCES.map((a) => <Chip key={a.id} size="md" title={a.hint} active={audience === a.id} onClick={() => setAudience(a.id)}>{a.label}</Chip>)}
+                </div>
+                <p className="mt-2 text-body text-[var(--text-tertiary)] tabular">
+                  {preview.isLoading ? 'Counting…' : preview.isError ? 'Could not count them.' : (
+                    <>
+                      <span className="font-medium text-[var(--text-primary)]">{count.toLocaleString()} account{count === 1 ? '' : 's'}</span>
+                      {preview.data && preview.data.skipped > 0 && `, ${preview.data.skipped.toLocaleString()} skipped (product updates off)`}
+                      {count > 0 && `. Takes about ${minutes} minute${minutes === 1 ? '' : 's'} to send.`}
+                      {preview.data && preview.data.sample.length > 0 && <span className="block truncate">{preview.data.sample.join(', ')}{count > preview.data.sample.length ? ` and ${(count - preview.data.sample.length).toLocaleString()} more` : ''}</span>}
+                    </>
+                  )}
+                </p>
+              </div>
+              <label className="block text-body text-[var(--text-secondary)]">
+                Subject
+                <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="What's new in Sincerely this month" className={cn(inputCls, 'mt-1.5 text-strong')} />
+              </label>
+              <div>
+                <label className="block text-body text-[var(--text-secondary)]">
+                  Email
+                  <textarea
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    rows={11}
+                    placeholder={'Hi {{first_name}},\n\nWrite it as you would to one person. A blank line starts a new paragraph, and lines that start with "- " become a list.'}
+                    className={cn(inputCls, 'mt-1.5 h-auto py-2.5 text-strong leading-relaxed resize-y')}
+                  />
+                </label>
+                <p className="mt-1.5 text-body text-[var(--text-tertiary)]">
+                  {'{{first_name}}'} becomes their first name, or “there”. A line at the bottom says why they got it{kind === 'update' ? ' and how to turn these off' : ''}.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  disabled={!ready || !data.from || !data.ready || count === 0 || !!sending || send.isPending}
+                  onClick={() => confirm({
+                    title: `Email ${count.toLocaleString()} account${count === 1 ? '' : 's'}?`,
+                    body: `“${subject.trim()}” goes to ${AUDIENCE_SAYS[audience]} from ${data.from}, one every few seconds. You can stop it part way, but what has gone cannot be called back.`,
+                    confirmLabel: 'Send it',
+                  }, () => send.mutate(undefined, { onSuccess: () => { setSubject(''); setBody(''); } }))}
+                >
+                  <Send className="h-3.5 w-3.5" /> {send.isPending ? 'Starting…' : count > 0 ? `Send to ${count.toLocaleString()}` : 'Send'}
+                </Button>
+                <Button variant="secondary" disabled={!ready || !data.from || test.isPending} onClick={() => test.mutate(undefined)}>
+                  {test.isPending ? 'Sending test…' : 'Send me a test'}
+                </Button>
+              </div>
             </div>
-            <label className="block text-caption text-[var(--text-tertiary)]">
-              Subject
-              <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="What's new in Sincerely this month" className={cn(inputCls, 'mt-1')} />
-            </label>
-            <label className="block text-caption text-[var(--text-tertiary)]">
-              Email
-              <textarea
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                rows={10}
-                placeholder={'Hi {{first_name}},\n\nWrite it as you would to one person. A blank line starts a new paragraph, and lines that start with "- " become a list.'}
-                className={cn(inputCls, 'mt-1 h-auto py-2 leading-relaxed resize-y')}
-              />
-            </label>
-            <p className="text-caption text-[var(--text-tertiary)]">
-              {'{{first_name}}'} becomes their first name, or “there”. A line at the bottom says why they got it{kind === 'update' ? ' and how to turn these off' : ''}.
-            </p>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Button size="sm" variant="secondary" disabled={!ready || !data.from || test.isPending} onClick={() => test.mutate(undefined)}>
-                {test.isPending ? 'Sending test...' : 'Send me a test'}
-              </Button>
-              <Button
-                size="sm"
-                disabled={!ready || !data.from || !data.ready || count === 0 || !!sending || send.isPending}
-                onClick={() => confirm({
-                  title: `Email ${count.toLocaleString()} account${count === 1 ? '' : 's'}?`,
-                  body: `“${subject.trim()}” goes to ${audienceLabel(audience).toLowerCase()} from ${data.from}, one every few seconds. You can stop it part way, but what has gone cannot be called back.`,
-                  confirmLabel: 'Send it',
-                }, () => send.mutate(undefined, { onSuccess: () => { setSubject(''); setBody(''); } }))}
-              >
-                <Send className="h-3.5 w-3.5" />{send.isPending ? 'Starting...' : 'Send'}
-              </Button>
-            </div>
-          </div>
-        </Card>
+          </Section>
 
-        <Card title="Sent before" icon={History}>
+          <Section title="How it reads" className="xl:sticky xl:top-[calc(var(--frame-top,52px)+28px)]">
+            <Letter kind={kind} from={data.from} subject={subject} body={body} />
+          </Section>
+        </div>
+
+        <Section title="Sent before">
           {data.broadcasts.length === 0 ? (
-            <p className="text-body text-[var(--text-tertiary)]">Nothing sent yet.</p>
+            <Nothing>Nothing sent yet.</Nothing>
           ) : (
-            <ul className="divide-y divide-[var(--border-subtle)] -my-2">
+            <ul className="border-y border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
               {data.broadcasts.map((b) => (
-                <li key={b.id} className="py-2.5">
-                  <details>
-                    <summary className="flex items-center gap-3 cursor-pointer list-none">
+                <li key={b.id}>
+                  <details className="group/b">
+                    <summary className="flex items-center gap-3 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                      <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)] transition-transform group-open/b:rotate-90" />
                       <span className="flex-1 min-w-0">
-                        <span className="block truncate text-body font-medium text-[var(--text-primary)]">{b.subject}</span>
-                        <span className="block text-caption text-[var(--text-tertiary)]">
-                          {audienceLabel(b.audience)} · {b.kind === 'update' ? 'Product update' : 'Service notice'} · {b.sent_by} · {formatDateTime(b.created_at)}
+                        <span className="block truncate text-strong font-medium text-[var(--text-primary)]">{b.subject}</span>
+                        <span className="mt-0.5 block text-body text-[var(--text-tertiary)]">
+                          {b.kind === 'update' ? 'Product update' : 'Service notice'} to {AUDIENCE_SAYS[b.audience]}, {formatDateTime(b.created_at)} by {b.sent_by}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className={cn('block text-caption font-medium', STATUS[b.status].cls)}>{STATUS[b.status].word}</span>
-                        <span className="block text-caption tabular text-[var(--text-tertiary)]">
+                        <span className={cn('block text-body font-medium', STATUS[b.status].cls)}>{STATUS[b.status].word}</span>
+                        <span className="mt-0.5 block text-body tabular text-[var(--text-tertiary)]">
                           {b.sent.toLocaleString()} of {b.recipients.toLocaleString()}{b.failed ? `, ${b.failed} failed` : ''}{b.skipped ? `, ${b.skipped} opted out` : ''}
                         </span>
                       </span>
                     </summary>
-                    <div className="mt-2 rounded-lg bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] p-3 text-body text-[var(--text-secondary)] whitespace-pre-wrap">{b.body}</div>
-                    {b.error && <p className="mt-1.5 text-caption text-red-600 dark:text-red-400">Last error: {b.error}</p>}
+                    <div className="mb-4 ml-[26px] max-w-[72ch] rounded-lg bg-[var(--bg-muted)] p-4 text-strong leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap">{b.body}</div>
+                    {b.error && <p className="mb-4 ml-[26px] text-body text-red-600 dark:text-red-400">Last error: {b.error}</p>}
                   </details>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </Section>
       </div>
     </>
   );
+}
+
+const asMaya = (text: string) => text.replace(/\{\{\s*first_?name\s*\}\}/gi, () => 'Maya');
+
+/** The email as one person will read it, following the same rules the server sends by. */
+function Letter({ from, subject, body, kind }: { from: string | null; subject: string; body: string; kind: AdminBroadcastKind }) {
+  const blocks = asMaya(body).trim().split(/\n{2,}/).filter(Boolean);
+  return (
+    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[shadow:var(--shadow-card)] overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-[var(--border-subtle)]">
+        <p className={cn('text-heading font-medium tracking-[-0.015em] break-words', subject.trim() ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]')}>{asMaya(subject).trim() || 'Subject'}</p>
+        <p className="mt-0.5 text-body text-[var(--text-tertiary)] truncate">From {from || 'your mailbox'} to Maya</p>
+      </div>
+      <div className="px-5 py-5 min-h-[260px] space-y-3.5 text-strong leading-relaxed text-[var(--text-primary)] break-words">
+        {blocks.length === 0 ? <p className="text-[var(--text-tertiary)]">What you write shows here as it will arrive.</p> : blocks.map((b, i) => <Block key={i} text={b} />)}
+        {blocks.length > 0 && <p className="pt-2 text-body text-[var(--text-tertiary)]">{BROADCAST_FOOTER[kind]}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Block({ text }: { text: string }): ReactNode {
+  const lines = text.split('\n');
+  const items = lines.filter((l) => l.startsWith('- '));
+  if (items.length && items.length >= lines.length - 1) {
+    return (
+      <div>
+        {!lines[0].startsWith('- ') && <p className="mb-1 font-semibold">{lines[0]}</p>}
+        <ul className="list-disc pl-5 space-y-1">{items.map((l, i) => <li key={i}>{l.slice(2)}</li>)}</ul>
+      </div>
+    );
+  }
+  return <p className="whitespace-pre-line">{text}</p>;
 }

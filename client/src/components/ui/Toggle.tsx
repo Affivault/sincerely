@@ -45,7 +45,7 @@ export function Toggle({
         'relative inline-flex flex-shrink-0 items-center rounded-full p-[2px] transition-colors duration-150 ease-out',
         // Invisible hit area: the sm track is 18px tall; this makes the target >= 24px (WCAG 2.5.8).
         "after:absolute after:-inset-1 after:content-['']",
-        'focus:outline-none focus-visible:shadow-[var(--ring-button)]',
+        'focus:outline-none focus-visible:shadow-[shadow:var(--ring-button)]',
         // Off track is a control boundary: 3:1 (1.4.11), not the 1.8:1 divider grey.
         checked ? 'bg-[var(--indigo)]' : 'bg-[var(--border-control-hover)]',
         disabled && 'opacity-45 cursor-not-allowed',
@@ -55,9 +55,10 @@ export function Toggle({
     >
       <span
         className={cn(
-          'inline-block rounded-full bg-white shadow-[0_0_0_0.5px_rgba(15,15,25,0.12),0_1px_1px_rgba(15,15,25,0.12)] transition-transform duration-150 ease-out',
+          'inline-block rounded-full shadow-[0_0_0_0.5px_rgba(15,15,25,0.12),0_1px_1px_rgba(15,15,25,0.12)] transition-transform duration-150 ease-out',
           dims.knob,
-          checked ? dims.on : 'translate-x-0'
+          // On, the track is ink by day and paper after dark, so the knob is whatever reads on it.
+          checked ? `${dims.on} bg-[var(--on-indigo)]` : 'translate-x-0 bg-white'
         )}
       />
     </button>
