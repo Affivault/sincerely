@@ -195,8 +195,11 @@ export const adminInsightsService = {
         if (await tellOwners(`New paying customer${newPaying.length === 1 ? '' : 's'}: ${newPaying.length === 1 ? names : newPaying.length}`,
           `${names} ${newPaying.length === 1 ? 'is' : 'are'} now paying.`, '/admin/billing')) sent.push('new_paying');
       }
-      seen.past_due = pastDue;
-      seen.paying = paying;
+      // Seen means the owners were told (or do not want to be). Somebody whose
+      // email has not gone out yet stays new, and is in the next one.
+      const told = (k: AdminAlertKind) => firstRun || sent.includes(k) || !state.enabled[k];
+      seen.past_due = told('payment_failed') ? pastDue : pastDue.filter((id) => !newPastDue.includes(id));
+      seen.paying = told('new_paying') ? paying : paying.filter((id) => !newPaying.includes(id));
     }
 
     if (due('risky_sending')) {
@@ -204,7 +207,8 @@ export const adminInsightsService = {
       const fresh = (report?.risky || []).filter((r) => !r.held && !(seen.risky || []).includes(r.id));
       if (fresh.length && await tellOwners(`Sending to look at: ${fresh.length === 1 ? fresh[0].email : `${fresh.length} accounts`}`,
         fresh.map((r) => `${r.email}: ${r.reasons.join(', ')} of ${r.sent.toLocaleString()} sent in ${report!.days} days.`).join('\n') + '\n\nHold their sending from Admin, Sending, before it hurts the shared reputation.', '/admin/sending')) sent.push('risky_sending');
-      if (report) seen.risky = report.risky.map((r) => r.id);
+      const untold = sent.includes('risky_sending') ? [] : fresh.map((r) => r.id);
+      if (report) seen.risky = report.risky.map((r) => r.id).filter((id) => !untold.includes(id));
     }
 
     const stamp = new Date(now).toISOString();

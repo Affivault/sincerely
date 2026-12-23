@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { MoreMenu } from '../../components/ui/MoreMenu';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +26,7 @@ import type {
 import { TEMPLATE_CATEGORIES, formatDayMonth, draftAgeLabel, plural, SAMPLE_PREVIEW_CONTACT, SAMPLE_PREVIEW_SENDER } from '@lemlist/shared';
 import { cn } from '../../lib/utils';
 import { useDraftRecovery } from '../../hooks/useDraftRecovery';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 // ─── Email Preview Component ────────────────────────────────────────
 
@@ -464,6 +465,19 @@ function SequenceEditorModal({
     initial?.steps || [{ step_order: 1, subject: '', body_html: '', delay_days: 0, delay_hours: 0 }]
   );
   const [activeStep, setActiveStep] = useState(0);
+  // One key per step, moving with it: the body editor is remounted by key, and
+  // by position alone removing a step left its text in the next one's editor.
+  const nextKey = useRef(steps.length);
+  const [stepKeys, setStepKeys] = useState<number[]>(() => steps.map((_, i) => i));
+
+  // A stray click outside the dialog must not take the whole sequence with it.
+  const confirm = useConfirm();
+  const [opened] = useState(() => JSON.stringify([name, description, category, steps]));
+  const close = () => {
+    if (saving) return;
+    if (JSON.stringify([name, description, category, steps]) === opened) { onClose(); return; }
+    confirm({ title: 'Close without saving?', body: 'What you wrote in this sequence will be lost.', confirmLabel: 'Close without saving' }, onClose);
+  };
 
   const updateStep = (idx: number, updates: Partial<SequenceTemplateStep>) => {
     setSteps(prev => prev.map((s, i) => i === idx ? { ...s, ...updates } : s));
@@ -471,19 +485,21 @@ function SequenceEditorModal({
 
   const addStep = () => {
     setSteps(prev => [...prev, { step_order: prev.length + 1, subject: '', body_html: '', delay_days: 2, delay_hours: 0 }]);
+    setStepKeys(prev => [...prev, nextKey.current++]);
     setActiveStep(steps.length);
   };
 
   const removeStep = (idx: number) => {
     if (steps.length <= 1) return;
     setSteps(prev => prev.filter((_, i) => i !== idx).map((s, i) => ({ ...s, step_order: i + 1 })));
+    setStepKeys(prev => prev.filter((_, i) => i !== idx));
     if (activeStep >= steps.length - 1) setActiveStep(Math.max(0, steps.length - 2));
   };
 
   const current = steps[activeStep];
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Campaign Sequence Editor" size="xl">
+    <Modal isOpen={isOpen} onClose={close} title="Campaign Sequence Editor" size="xl">
       <div className="flex gap-5 min-h-[520px]">
         {/* Left: sequence overview */}
         <div className="w-[200px] shrink-0 space-y-3">
@@ -595,7 +611,7 @@ function SequenceEditorModal({
                 </div>
               </div>
               <RichTextEditor
-                key={activeStep}
+                key={stepKeys[activeStep]}
                 initialContent={current.body_html}
                 onChange={(html) => updateStep(activeStep, { body_html: html })}
                 placeholder="Hi {{first_name}}, …"
@@ -623,7 +639,7 @@ function SequenceEditorModal({
           className="flex-1 mr-4 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-strong text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:ring-1 focus:ring-[var(--text-primary)] resize-none"
         />
         <div className="flex gap-3">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="secondary" onClick={close}>Cancel</Button>
           <Button variant="primary" onClick={() => onSave({ name, description, category, steps })} disabled={saving || !name || steps.length === 0}>
             {saving ? 'Saving...' : 'Save Sequence'}
           </Button>

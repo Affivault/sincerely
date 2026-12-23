@@ -89,6 +89,47 @@ export async function pauseColleaguesAfterReply(input: {
 }
 
 /**
+ * Paused while a LinkedIn task was open. They go back to waiting for that
+ * task: made due now, the step ran again and raised the same task twice. One
+ * that was finished during the pause moves on, and one whose task has been
+ * deleted goes back on the clock.
+ */
+async function resumeWaitingOnTask(ids: string[], status: string): Promise<number> {
+  const { data, error } = await supabaseAdmin
+    .from('campaign_contacts')
+    .update({ status, next_send_at: null, error_message: null })
+    .in('id', ids)
+    .eq('status', 'paused')
+    .not('waiting_for_task_id', 'is', null)
+    .select('id, waiting_for_task_id');
+  if (error) throw new AppError(error.message, 500);
+  const waiting = (data || []) as Array<{ id: string; waiting_for_task_id: string }>;
+  if (!waiting.length || status !== 'active') return waiting.length;
+
+  const { data: tasks, error: taskError } = await supabaseAdmin
+    .from('crm_tasks')
+    .select('id, is_done')
+    .in('id', waiting.map((w) => w.waiting_for_task_id));
+  if (taskError) throw new AppError(taskError.message, 500);
+  const doneById = new Map((tasks || []).map((t: any) => [t.id, !!t.is_done]));
+  for (const w of waiting) {
+    if (doneById.get(w.waiting_for_task_id) === false) continue;
+    if (doneById.get(w.waiting_for_task_id)) {
+      const { resumeAfterTask } = await import('./sequence.service.js');
+      await resumeAfterTask(w.waiting_for_task_id);
+    } else {
+      const { error: clockError } = await supabaseAdmin
+        .from('campaign_contacts')
+        .update({ waiting_for_task_id: null, next_send_at: new Date().toISOString() })
+        .eq('id', w.id)
+        .eq('waiting_for_task_id', w.waiting_for_task_id);
+      if (clockError) throw new AppError(clockError.message, 500);
+    }
+  }
+  return waiting.length;
+}
+
+/**
  * Put paused enrolments of one campaign back to work. With no ids, resumes
  * every paused enrolment in the campaign. Returns how many resumed.
  */
@@ -144,9 +185,11 @@ export async function resumePausedContacts(
       .update(patch)
       .in('id', slice)
       .eq('status', 'paused')
+      .is('waiting_for_task_id', null)
       .select('id');
     if (upErr) throw new AppError(upErr.message, 500);
     resumed += (data || []).length;
+    resumed += await resumeWaitingOnTask(slice, patch.status);
   }
 
   // Paused enrolments keep a campaign from completing, but one that

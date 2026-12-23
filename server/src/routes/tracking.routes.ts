@@ -62,14 +62,22 @@ export function isMachineUserAgent(ua: string | undefined): boolean {
   return MACHINE_UA.test(v);
 }
 
+interface ParsedTrackingId { campaignContactId: string; stepId: string; userId?: string; email?: string }
+
 /**
  * Parse and verify a tracking ID.
- * Format: base64url(campaignContactId:stepId:hmac)
+ * Format: base64url(campaignContactId:stepId:hmac), or for an unsubscribe
+ * link base64url(campaignContactId:stepId:userId:email:hmac)
  */
-function parseTrackingId(trackingId: string): { campaignContactId: string; stepId: string } | null {
+export function parseTrackingId(trackingId: string): ParsedTrackingId | null {
   try {
     const decoded = Buffer.from(trackingId, 'base64url').toString('utf8');
-    const [campaignContactId, stepId, hmac] = decoded.split(':');
+    const parts = decoded.split(':');
+    // Three parts, or five for an unsubscribe link, which also carries the
+    // account and the address (generateUnsubscribeId).
+    if (parts.length !== 3 && parts.length !== 5) return null;
+    const hmac = parts.pop();
+    const [campaignContactId, stepId, userId, email] = parts;
 
     if (!campaignContactId || !stepId || !hmac) return null;
 
@@ -77,7 +85,7 @@ function parseTrackingId(trackingId: string): { campaignContactId: string; stepI
     // leaks timing information character-by-character, letting an attacker
     // forge a valid tracking id (and thus mutate another tenant's campaign
     // activity/unsubscribe state) via a timing side-channel.
-    const payload = `${campaignContactId}:${stepId}`;
+    const payload = parts.join(':');
     const expectedHmac = crypto
       .createHmac('sha256', env.TRACKING_SECRET)
       .update(payload)
@@ -88,7 +96,7 @@ function parseTrackingId(trackingId: string): { campaignContactId: string; stepI
     const expected = Buffer.from(expectedHmac, 'utf8');
     if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) return null;
 
-    return { campaignContactId, stepId };
+    return { campaignContactId, stepId, ...(userId && email ? { userId, email: decodeURIComponent(email) } : {}) };
   } catch {
     return null;
   }
@@ -312,7 +320,10 @@ router.get('/click/:trackingId', async (req: Request, res: Response) => {
  * GET /api/track/unsubscribe/:trackingId
  * Unsubscribe a contact from further emails. Shows confirmation page.
  */
-async function performUnsubscribe(campaignContactId: string, stepId: string | null, method: string): Promise<boolean> {
+/** `gone`: the enrolment was deleted and the link is too old to say who it was for. */
+type UnsubscribeOutcome = 'done' | 'failed' | 'gone';
+
+async function performUnsubscribe({ campaignContactId, stepId, userId: linkUserId, email: linkEmail }: ParsedTrackingId, method: string): Promise<UnsubscribeOutcome> {
   try {
     const { data: cc, error: lookupError } = await supabaseAdmin
       .from('campaign_contacts')
@@ -333,7 +344,21 @@ async function performUnsubscribe(campaignContactId: string, stepId: string | nu
      * an integration downstream saw three unsubscribes from one person and
      * the campaign's unsubscribe count read three.
      */
-    if (cc && cc.status === 'unsubscribed') return true;
+    if (cc && cc.status === 'unsubscribed') return 'done';
+
+    // Taken out of the campaign, or the campaign was deleted, since the email
+    // went out. The link still says who asked, so they are stopped everywhere.
+    if (!cc) {
+      if (!linkUserId || !linkEmail) return 'gone';
+      const { error: contactError } = await supabaseAdmin
+        .from('contacts')
+        .update({ is_unsubscribed: true })
+        .eq('user_id', linkUserId)
+        .eq('email', linkEmail);
+      if (contactError) throw contactError;
+      await suppressionService.add(linkUserId, linkEmail, 'unsubscribed');
+      return 'done';
+    }
 
     if (cc) {
       // The contact flag goes first and the status last: the status is what
@@ -387,10 +412,10 @@ async function performUnsubscribe(campaignContactId: string, stepId: string | nu
         }).catch(() => {});
       }
     }
-    return true;
+    return 'done';
   } catch (err) {
     console.error('Unsubscribe error:', err);
-    return false;
+    return 'failed';
   }
 }
 
@@ -438,6 +463,11 @@ const DONE_CARD = `
   <p>You've been successfully removed from this mailing list and won't receive any more emails from this campaign.</p>
   <p style="margin-top:.75rem">If this was a mistake, please reply directly to the sender's email to be re-added.</p>`;
 
+const GONE_CARD = `
+  <h1>This link has expired</h1>
+  <div class="divider"></div>
+  <p>The campaign this email came from no longer exists, so nobody was unsubscribed. If you are still getting emails, reply to the latest one and ask to be removed, or use the link in it.</p>`;
+
 const FAILED_CARD = `
   <h1>Something went wrong</h1>
   <div class="divider"></div>
@@ -459,7 +489,11 @@ router.post('/unsubscribe/:trackingId', async (req: Request, res: Response) => {
       ? res.status(400).send(unsubscribePage('<h1>Invalid link</h1>'))
       : res.status(400).json({ error: 'Invalid link' });
   }
-  const ok = await performUnsubscribe(parsed.campaignContactId, parsed.stepId, fromPage ? 'link_click' : 'one_click');
+  const outcome = await performUnsubscribe(parsed, fromPage ? 'link_click' : 'one_click');
+  if (outcome === 'gone') {
+    return fromPage ? res.status(410).send(unsubscribePage(GONE_CARD)) : res.status(410).json({ error: 'This link has expired' });
+  }
+  const ok = outcome === 'done';
   if (fromPage) return res.status(ok ? 200 : 500).send(unsubscribePage(ok ? DONE_CARD : FAILED_CARD));
   if (!ok) return res.status(500).json({ error: 'Could not unsubscribe, please retry' });
   return res.status(200).json({ ok: true });

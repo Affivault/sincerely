@@ -31,7 +31,7 @@ const client = (p: string) => readFileSync(join(here, '../../client/src', p), 'u
 console.log('\nthe reply check rides the real path');
 {
   const sync = src('services/inbox-sync.service.ts');
-  is('replies are matched by one function', /const matchedActivity: any = [^;]*await matchSend\(userId, inReplyTo, contactId\)/.test(sync));
+  is('replies are matched by one function', /const matchedActivity: any = [^;]*await matchSend\(userId, inReplyTo, contactId, envelope\.date \|\| null\)/.test(sync));
   is('...and stopped by one function', /await recordReplyAndStop\(userId, matchedActivity, \{/.test(sync));
   is('the check uses both, unchanged', /await matchSend\(msg\.userId, msg\.inReplyTo, null\)/.test(sync) && /await recordReplyAndStop\(msg\.userId, matched,/.test(sync));
   is('system mail is handled before anything stores or reads it',

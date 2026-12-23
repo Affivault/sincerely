@@ -26,6 +26,8 @@ const SWEEP_MS = 6 * 60 * 60 * 1000;
 const BATCH = 10;
 /** Don't re-check a domain sooner than this after its last check. */
 const MIN_AGE_MS = 24 * 60 * 60 * 1000;
+/** Sooner for a tracking domain that stopped working, to catch it recovering. */
+const RETRY_AGE_MS = 5 * 60 * 60 * 1000;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let running = false;
@@ -46,8 +48,9 @@ async function dueTrackingDomains(): Promise<{ id: string; user_id: string }[]> 
   const { data, error } = await supabaseAdmin
     .from('tracking_domains')
     .select('id, user_id, last_checked_at')
-    .eq('verified', true)
-    .lt('last_checked_at', new Date(Date.now() - MIN_AGE_MS).toISOString())
+    // And the ones that used to pass: a domain that failed over a passing
+    // fault comes back by itself, without somebody noticing and pressing Verify.
+    .or(`and(verified.eq.true,last_checked_at.lt.${new Date(Date.now() - MIN_AGE_MS).toISOString()}),and(verified.eq.false,verified_at.not.is.null,last_checked_at.lt.${new Date(Date.now() - RETRY_AGE_MS).toISOString()})`)
     .order('last_checked_at', { ascending: true })
     .limit(BATCH);
   if (error) throw new Error(error.message);

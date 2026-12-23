@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { APP_LINK_HOSTS, CREDIT_ACTION_LABELS, PLATFORM_SWITCHES, formatDateTime, type PlatformSwitchDef, type AdminAlertKind, type AppLinkId, type AppLinks, type AdminSettingsResponse, type CreditAction, type PlanId, type PlatformSettings, type SignupMode } from '@lemlist/shared';
@@ -19,11 +20,13 @@ import { Banner, ReasonDialog, TableFrame, errMsg, inputBase, inputCls, theadCls
 export function AdminSettings() {
   const { data, isLoading, isError, error } = useQuery({ queryKey: ['admin', 'settings'], queryFn: adminApi.settings });
   // Links from System and Costs land on one card (#switches, #fixed-costs) once it is drawn.
+  // From the menu too, when this page is already open.
   const loaded = !!data;
+  const { hash, key } = useLocation();
   useEffect(() => {
-    if (!loaded || !window.location.hash) return;
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start' });
-  }, [loaded]);
+    if (!loaded || !hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [loaded, hash, key]);
 
   if (isLoading) return <><AdminHeader title="Settings" /><div className="flex justify-center py-16"><Spinner size="lg" /></div></>;
   if (isError || !data) return <><AdminHeader title="Settings" /><p className="text-body text-[var(--text-tertiary)]">{errMsg(error, 'Settings could not be loaded.')}</p></>;

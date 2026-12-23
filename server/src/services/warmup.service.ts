@@ -12,7 +12,7 @@ import {
   type WarmupSummary, type WarmupAccountStatus, type SetWarmupInput,
 } from '@lemlist/shared';
 import { guardImap } from '../utils/imap-guard.js';
-import { selectInChunks } from '../utils/batch.js';
+import { fetchAllPages, selectInChunks } from '../utils/batch.js';
 import { mailboxSecret, imapAuth } from './mailbox-oauth.service.js';
 
 /* ─── Warm-up Engine ──────────────────────────────────────────────────
@@ -394,6 +394,9 @@ const tokenFromMessageId = (mid: string): string | null => {
   return m ? m[1] : null;
 };
 
+/** When each mailbox was last read by the engagement tick, this process. */
+const lastEngaged = new Map<string, number>();
+
 /**
  * One engagement tick — for each mailbox that has recently received warm-up mail,
  * open the messages, rescue any that landed in spam, and reply to a share of
@@ -402,12 +405,14 @@ const tokenFromMessageId = (mid: string): string | null => {
  */
 async function runEngagementTick(maxAccounts = 15): Promise<{ opened: number; replied: number; rescued: number }> {
   const since = new Date(Date.now() - 3 * 86_400_000);
-  const { data: pending } = await supabaseAdmin
+  const rows = await fetchAllPages<any>((from, to) => supabaseAdmin
     .from('warmup_emails')
     .select('*')
     .is('replied_at', null)
-    .gte('sent_at', since.toISOString());
-  const rows = (pending || []) as any[];
+    .gte('sent_at', since.toISOString())
+    .order('sent_at', { ascending: true })
+    .order('id', { ascending: true })
+    .range(from, to));
   if (rows.length === 0) return { opened: 0, replied: 0, rescued: 0 };
 
   const byRecipient = new Map<string, any[]>();
@@ -425,11 +430,19 @@ async function runEngagementTick(maxAccounts = 15): Promise<{ opened: number; re
 
   let opened = 0, replied = 0, rescued = 0, processed = 0;
 
-  for (const [toId, list] of byRecipient) {
+  // Mailboxes with unopened mail first, and among those the one looked at
+  // longest ago: always starting from the top served the same fifteen on
+  // every tick and left everybody else's warm-up mail unread.
+  const unopened = (list: any[]) => list.some((r) => !r.opened_at);
+  const order = [...byRecipient].sort(([a, x], [b, y]) =>
+    Number(unopened(y)) - Number(unopened(x)) || (lastEngaged.get(a) || 0) - (lastEngaged.get(b) || 0));
+
+  for (const [toId, list] of order) {
     if (processed >= maxAccounts) break;
     const account = acctById.get(toId);
     if (!account || !account.is_active || !account.is_verified) continue;
 
+    lastEngaged.set(toId, Date.now());
     let client: any;
     try { client = await connectImap(account); } catch { continue; }
     if (!client) continue;
@@ -464,7 +477,9 @@ async function runEngagementTick(maxAccounts = 15): Promise<{ opened: number; re
         // this loop, so flagging or moving mid-iteration deadlocks the tick.
         const hits: Array<{ uid: number; token: string }> = [];
         for await (const msg of client.fetch({ since }, { envelope: true, uid: true })) {
-          if (scanned++ > 800 || remaining.size === 0) break; // bound work on busy inboxes
+          // Skipped, never broken out of: imapflow waits for each row to be
+          // taken, so leaving a fetch early hangs every later command.
+          if (scanned++ > 800 || remaining.size === 0) continue;
           const token = tokenFromMessageId(msg.envelope?.messageId || '');
           if (!token || !tokenToRow.has(token) || !remaining.has(token)) continue;
           remaining.delete(token);

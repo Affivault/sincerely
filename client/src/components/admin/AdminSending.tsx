@@ -112,7 +112,7 @@ export function AdminSending() {
             <span className="flex-1" />
             <label className="inline-flex items-center gap-2 text-body text-[var(--text-secondary)] cursor-pointer">
               <Checkbox checked={onlyFlagged} onChange={setOnlyFlagged} aria-label={view === 'domains' ? 'Missing SPF or DKIM only' : 'Flagged only'} />
-              <span onClick={() => setOnlyFlagged((v) => !v)}>{view === 'domains' ? 'Missing SPF or DKIM' : 'Flagged only'}</span>
+              <span>{view === 'domains' ? 'Missing SPF or DKIM' : 'Flagged only'}</span>
             </label>
           </div>
 

@@ -265,13 +265,27 @@ export function CampaignCreatePage() {
    * campaign is not worth warning about, and neither is one that has just
    * been saved - `clear()` drops the draft, so savedAt goes with it.
    */
-  const isDirty = !launched && !draft.decision.restore
+  const isDirty = !launched
     && (!!campaignForm.name?.trim() || steps.length > 0 || selectedContactIds.length > 0);
   useUnsavedChangesWarning(isDirty);
+
+  /*
+   * Filling the form from the server happens again whenever the campaign is
+   * refetched (coming back to the tab is enough, and a sending campaign's
+   * numbers always differ), so it only happens while the form still says what
+   * the server last put there. Once somebody has changed it, it is theirs.
+   */
+  const filled = useRef<{ id?: string; form: string | null; people: string | null; pool: string | null }>({ form: null, people: null, pool: null });
+  if (filled.current.id !== id) filled.current = { id, form: null, people: null, pool: null };
+  const mayFill = (part: 'form' | 'people' | 'pool', now: unknown) => filled.current[part] === null || filled.current[part] === JSON.stringify(now);
+  const keepMine = () => { filled.current = { id, form: 'restored', people: 'restored', pool: 'restored' }; };
 
   const restoreDraft = () => {
     const taken = draft.accept();
     if (!taken) return;
+    keepMine();
+    // The open step's editor holds the text from before; reopen it from the draft.
+    setEditingStep(null);
     setCampaignForm(taken.campaignForm);
     setSteps(taken.steps);
     setSelectedContactIds(taken.selectedContactIds);
@@ -455,6 +469,8 @@ export function CampaignCreatePage() {
       ...(s.linkedin_note ? { linkedin_note: s.linkedin_note } : {}),
       ...(s.linkedin_wait_days ? { linkedin_wait_days: s.linkedin_wait_days } : {}),
     }));
+    // An email left open would keep showing its old text and write it over the template's.
+    setEditingStep(null);
     setSteps(newSteps);
     setShowTemplatePicker(false);
     toast.success(`Loaded "${t.name}" — ${newSteps.length} step${newSteps.length === 1 ? '' : 's'}`);
@@ -529,7 +545,8 @@ export function CampaignCreatePage() {
 
   useEffect(() => {
     if (existingCampaign) {
-      setCampaignForm({
+      if (!mayFill('form', [campaignForm, steps])) return;
+      const nextForm: CreateCampaignInput = {
         name: existingCampaign.name,
         smtp_account_id: existingCampaign.smtp_account_id || undefined,
         timezone: existingCampaign.timezone,
@@ -554,9 +571,8 @@ export function CampaignCreatePage() {
         blackout_dates: existingCampaign.blackout_dates ?? [],
         // A campaign from before the lights keeps "no gate" until someone picks.
         send_lights: existingCampaign.send_lights ?? undefined,
-      });
-      if (existingCampaign.steps) {
-        setSteps(
+      };
+      const nextSteps: FlowStep[] = existingCampaign.steps ?
           existingCampaign.steps.map((s: CampaignStep) => ({
             id: s.id,
             step_type: s.step_type,
@@ -584,16 +600,22 @@ export function CampaignCreatePage() {
             webhook_event: s.webhook_event || '',
             webhook_timeout_hours: s.webhook_timeout_hours ?? undefined,
             thread_mode: s.thread_mode ?? undefined,
-          }))
-        );
-      }
+          })) : steps;
+      setCampaignForm(nextForm);
+      setSteps(nextSteps);
+      filled.current.form = JSON.stringify([nextForm, nextSteps]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingCampaign]);
 
   useEffect(() => {
     if (campaignContacts?.data) {
-      setSelectedContactIds(campaignContacts.data.map((cc: any) => cc.contact_id));
+      if (!mayFill('people', selectedContactIds)) return;
+      const next = campaignContacts.data.map((cc: any) => cc.contact_id);
+      setSelectedContactIds(next);
+      filled.current.people = JSON.stringify(next);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaignContacts]);
 
   // "Use template" from the Templates page navigates here with the template
@@ -649,8 +671,11 @@ export function CampaignCreatePage() {
 
   useEffect(() => {
     if (existingSenderPool && existingSenderPool.length > 0) {
+      if (!mayFill('pool', senderPoolIds)) return;
       setSenderPoolIds(existingSenderPool);
+      filled.current.pool = JSON.stringify(existingSenderPool);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingSenderPool]);
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -736,53 +761,74 @@ export function CampaignCreatePage() {
   const [sendMode, setSendMode] = useState<'now' | 'schedule'>('now');
   const [scheduleAt, setScheduleAt] = useState('');
 
+  /*
+   * What this page has already put on the server. A launch can save and then
+   * stop (nobody passed the lights, a question about the copy, a refusal),
+   * and the page stays open: without this the next press created a second
+   * campaign, or added the same new steps again.
+   */
+  const nothingWritten = () => ({ forId: id, campaignId: null as string | null, added: new Set<string>(), deleted: new Set<string>(), enrolled: new Set<string>() });
+  const written = useRef(nothingWritten());
+  if (written.current.forId !== id) written.current = nothingWritten();
+
+  /** Save everything on the page: the campaign, its steps, its mailboxes and its people. Throws. */
+  const persistCampaign = async (payload: CreateCampaignInput): Promise<{ campaignId: string; enrol: EnrolResult | null }> => {
+    const w = written.current;
+    const known = isEdit ? id! : w.campaignId;
+    const campaign = known ? await campaignsApi.update(known, payload) : await campaignsApi.create(payload);
+    const campaignId = known ?? campaign.id;
+    if (!isEdit) w.campaignId = campaignId;
+
+    const currentStepIds = new Set(steps.map(s => s.id).filter(Boolean) as string[]);
+    const onServer = new Set([...(isEdit ? ((existingCampaign?.steps || []) as CampaignStep[]).map((s) => s.id) : []), ...w.added]);
+    for (const stepId of onServer) {
+      if (currentStepIds.has(stepId) || w.deleted.has(stepId)) continue;
+      await campaignsApi.deleteStep(campaignId, stepId);
+      w.deleted.add(stepId);
+    }
+
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
+      const stepData = { ...step, step_order: i };
+      if (step.id && (isEdit || w.added.has(step.id))) {
+        await campaignsApi.updateStep(campaignId, step.id, stepData);
+      } else {
+        const made = await campaignsApi.addStep(campaignId, stepData);
+        w.added.add(made.id);
+        setSteps((prev) => prev.map((s) => (s === step ? { ...s, id: made.id } : s)));
+      }
+    }
+
+    await campaignsApi.setSenderPool(campaignId, senderPoolIds);
+
+    const enrolledBefore = new Set<string>([...(isEdit ? (campaignContacts?.data || []).map((cc: any) => cc.contact_id) : []), ...w.enrolled]);
+    const picked = new Set(selectedContactIds);
+    const removedContactIds = [...enrolledBefore].filter((cid) => !picked.has(cid));
+    if (removedContactIds.length > 0) {
+      await campaignsApi.removeContacts(campaignId, removedContactIds);
+    }
+
+    // Kept, not thrown away: it is the only account of who was turned
+    // away at the door, and a launch needs to know if that was everyone.
+    let enrol: EnrolResult | null = null;
+    if (selectedContactIds.length > 0) {
+      enrol = await campaignsApi.addContacts(campaignId, selectedContactIds);
+    }
+    w.enrolled = picked;
+    lastEnrolRef.current = enrol;
+
+    // Reopening the editor must read what was just saved, not the copy from
+    // before it, or the next save would put the old mailboxes and people back.
+    queryClient.invalidateQueries({ queryKey: ['sender-pool', campaignId] });
+    queryClient.invalidateQueries({ queryKey: ['campaign-contacts', campaignId] });
+    return { campaignId, enrol };
+  };
+
   const saveCampaign = async (
     overrides: Partial<CreateCampaignInput> = {},
   ): Promise<{ campaignId: string; enrol: EnrolResult | null } | null> => {
     try {
-      const payload = { ...campaignForm, ...overrides };
-      const campaign = isEdit
-        ? await campaignsApi.update(id!, payload)
-        : await campaignsApi.create(payload);
-      const campaignId = isEdit ? id! : campaign.id;
-
-      if (isEdit && existingCampaign?.steps) {
-        const currentStepIds = new Set(steps.map(s => s.id).filter(Boolean));
-        const stepsToDelete = (existingCampaign.steps as CampaignStep[]).filter(s => !currentStepIds.has(s.id));
-        for (const step of stepsToDelete) {
-          await campaignsApi.deleteStep(campaignId, step.id);
-        }
-      }
-
-      for (let i = 0; i < steps.length; i++) {
-        const step = steps[i];
-        const stepData = { ...step, step_order: i };
-        if (step.id && isEdit) {
-          await campaignsApi.updateStep(campaignId, step.id, stepData);
-        } else {
-          await campaignsApi.addStep(campaignId, stepData);
-        }
-      }
-
-      await campaignsApi.setSenderPool(campaignId, senderPoolIds);
-
-      if (isEdit && campaignContacts?.data) {
-        const originalContactIds = campaignContacts.data.map((cc: any) => cc.contact_id);
-        const removedContactIds = originalContactIds.filter((cid: string) => !selectedContactIds.includes(cid));
-        if (removedContactIds.length > 0) {
-          await campaignsApi.removeContacts(campaignId, removedContactIds);
-        }
-      }
-
-      // Kept, not thrown away: it is the only account of who was turned
-      // away at the door, and a launch needs to know if that was everyone.
-      let enrol: EnrolResult | null = null;
-      if (selectedContactIds.length > 0) {
-        enrol = await campaignsApi.addContacts(campaignId, selectedContactIds);
-      }
-      lastEnrolRef.current = enrol;
-
-      return { campaignId, enrol };
+      return await persistCampaign({ ...campaignForm, ...overrides });
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Failed to save');
       return null;
@@ -790,68 +836,24 @@ export function CampaignCreatePage() {
   };
 
   const createCampaignMutation = useMutation({
-    mutationFn: (input: CreateCampaignInput) =>
-      isEdit ? campaignsApi.update(id!, input) : campaignsApi.create(input),
-    onSuccess: async (campaign) => {
-      const campaignId = isEdit ? id! : campaign.id;
-
-
-      // Everything below runs after the campaign row itself is already
-      // created/updated — a failure here must still surface to the user
-      // (and stop short of navigating away) instead of becoming an unhandled
-      // promise rejection that leaves the campaign half-configured.
-      try {
-        if (isEdit && existingCampaign?.steps) {
-          const currentStepIds = new Set(steps.map(s => s.id).filter(Boolean));
-          const stepsToDelete = (existingCampaign.steps as CampaignStep[]).filter(s => !currentStepIds.has(s.id));
-          for (const step of stepsToDelete) {
-            await campaignsApi.deleteStep(campaignId, step.id);
-          }
-        }
-
-        for (let i = 0; i < steps.length; i++) {
-          const step = steps[i];
-          const stepData = { ...step, step_order: i };
-          if (step.id && isEdit) {
-            await campaignsApi.updateStep(campaignId, step.id, stepData);
-          } else {
-            await campaignsApi.addStep(campaignId, stepData);
-          }
-        }
-
-        await campaignsApi.setSenderPool(campaignId, senderPoolIds);
-
-        if (isEdit && campaignContacts?.data) {
-          const originalContactIds = campaignContacts.data.map((cc: any) => cc.contact_id);
-          const removedContactIds = originalContactIds.filter((cid: string) => !selectedContactIds.includes(cid));
-          if (removedContactIds.length > 0) {
-            await campaignsApi.removeContacts(campaignId, removedContactIds);
-          }
-        }
-
-        if (selectedContactIds.length > 0) {
-          await campaignsApi.addContacts(campaignId, selectedContactIds);
-        }
-
-        queryClient.invalidateQueries({ queryKey: ['campaigns'] });
-        // Saved on the server, so the local copy is no longer a safety net -
-        // it is a stale duplicate waiting to be offered back over the real
-        // thing. Cleared before navigating, not after.
-        draft.clear();
-        toast.success(isEdit ? 'Campaign updated' : 'Campaign created');
-        navigate(`/campaigns/${campaignId}`);
-      } catch (err: any) {
-        queryClient.invalidateQueries({ queryKey: ['campaigns'] });
-        toast.error(err.response?.data?.error || 'Campaign saved, but some changes failed to apply');
-        // The row exists now. Staying on /campaigns/new would make the next
-        // Save create a second campaign, so carry on as an edit of this one.
-        if (!isEdit) {
-          draft.clear();
-          navigate(`/campaigns/${campaignId}/edit`, { replace: true });
-        }
-      }
+    mutationFn: persistCampaign,
+    onSuccess: ({ campaignId }) => {
+      queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+      // Saved on the server, so the local copy is no longer a safety net -
+      // it is a stale duplicate waiting to be offered back over the real
+      // thing. Cleared before navigating, not after.
+      draft.clear();
+      toast.success(isEdit ? 'Campaign updated' : 'Campaign created');
+      navigate(`/campaigns/${campaignId}`);
     },
-    onError: (err: any) => toast.error(err.response?.data?.error || 'Failed to save'),
+    // Part of it may be saved. The page stays as it is, with what was written
+    // remembered, so pressing Save again finishes the job on the same campaign.
+    onError: (err: any) => {
+      queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+      toast.error(err.response?.data?.error || (written.current.campaignId || isEdit
+        ? 'Some of the campaign was not saved. Press save again to finish.'
+        : 'Failed to save'));
+    },
   });
 
   /**
@@ -1099,6 +1101,9 @@ export function CampaignCreatePage() {
       navigate(`/campaigns/${id}`);
     } catch (err: any) {
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+      // The steps went in: take them back from the server with their new ids,
+      // or saving again would add them a second time.
+      if (part !== 'the steps and settings') filled.current.form = null;
       const why = err.response?.data?.error || 'please try again';
       toast.error(part === 'the steps and settings' ? `Could not save the changes: ${why}` : `Steps and settings saved, but ${part} were not: ${why}`);
     } finally {

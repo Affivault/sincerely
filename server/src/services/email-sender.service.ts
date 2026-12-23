@@ -529,6 +529,17 @@ function generateTrackingId(campaignContactId: string, stepId: string): string {
   return Buffer.from(`${payload}:${hmac}`).toString('base64url');
 }
 
+/**
+ * The unsubscribe link also says who it was sent to. Removing somebody from
+ * a campaign, or deleting it, deletes the enrolment the short id points at,
+ * and the link in their inbox must still work after that.
+ */
+export function generateUnsubscribeId(campaignContactId: string, stepId: string, userId: string, email: string): string {
+  const payload = `${campaignContactId}:${stepId}:${userId}:${encodeURIComponent(email.trim().toLowerCase())}`;
+  const hmac = crypto.createHmac('sha256', env.TRACKING_SECRET).update(payload).digest('hex').slice(0, 16);
+  return Buffer.from(`${payload}:${hmac}`).toString('base64url');
+}
+
 function injectTrackingPixel(html: string, trackingId: string, base: string): string {
   const pixelUrl = `${base}/api/track/open/${trackingId}`;
   const pixel = `<img src="${pixelUrl}" width="1" height="1" style="display:none;border:0;" alt="" />`;
@@ -559,6 +570,20 @@ function wrapLinks(html: string, trackingId: string, base: string): string {
 function spacedError(until: string): Error {
   const err: any = new Error('The mailbox is pausing between sends.');
   err.retryAt = until;
+  return err;
+}
+
+/** How long a send waits after a failed database read before another try. */
+const READ_RETRY_MS = 10 * 60_000;
+
+/**
+ * A read that failed says nothing about the contact, so it puts them back
+ * for a few minutes rather than marking them as failed for good.
+ */
+function readFailed(what: string, message: string): Error {
+  console.warn(`[EmailSender] Could not read ${what}, trying again shortly: ${message}`);
+  const err: any = new Error(`Could not read ${what}: ${message}`);
+  err.retryAt = new Date(Date.now() + READ_RETRY_MS).toISOString();
   return err;
 }
 
@@ -617,11 +642,12 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
   console.log(`[EmailSender] Sending to ${to} (campaign: ${campaignId}, step: ${stepId})`);
 
   // 1. Get campaign settings
-  const { data: campaign } = await supabaseAdmin
+  const { data: campaign, error: campaignError } = await supabaseAdmin
     .from('campaigns')
     .select('*')
     .eq('id', campaignId)
-    .single();
+    .maybeSingle();
+  if (campaignError) throw readFailed('the campaign', campaignError.message);
 
   if (!campaign) {
     throw new Error(`Campaign ${campaignId} not found`);
@@ -637,7 +663,7 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
    * the first email instead of starting a new conversation. A blank subject
    * also used to be refused outright by the relay.
    */
-  const { data: priorSends } = await supabaseAdmin
+  const { data: priorSends, error: priorError } = await supabaseAdmin
     .from('campaign_activities')
     .select('message_id, metadata')
     .eq('campaign_contact_id', campaignContactId)
@@ -645,12 +671,16 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
     .not('message_id', 'is', null)
     .order('occurred_at', { ascending: true })
     .limit(20);
+  // Read as "nothing sent yet", a follow-up would leave from another mailbox
+  // as a new conversation, or fail for having no subject.
+  if (priorError) throw readFailed('the earlier emails', priorError.message);
   const prior = (priorSends || []).filter((a: any) => a.message_id);
   const last: any = prior[prior.length - 1] || null;
   const lastSubject = String(last?.metadata?.subject || '');
   // How this step asked to go out (089): 'reply', 'new', or unset (inferred).
-  const { data: stepRow } = await supabaseAdmin
+  const { data: stepRow, error: stepError } = await supabaseAdmin
     .from('campaign_steps').select('*').eq('id', stepId).maybeSingle();
+  if (stepError) throw readFailed('the step', stepError.message);
   const threadMode: string | null = (stepRow as any)?.thread_mode ?? null;
 
   let sendSubject = subject;
@@ -699,7 +729,7 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
     console.log(`[EmailSender] Follow-up: ${previousMailboxId} is not one of this campaign's mailboxes; choosing from the campaign's own`);
   }
   if (previousMailboxId && previousAllowed) {
-    const { data: previous } = await supabaseAdmin
+    const { data: previous, error: previousError } = await supabaseAdmin
       .from('smtp_accounts')
       .select('*')
       .eq('id', previousMailboxId)
@@ -708,6 +738,7 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
       .eq('is_verified', true)
       .eq('is_seed', false)
       .maybeSingle();
+    if (previousError) throw readFailed('the mailbox this conversation started from', previousError.message);
     if (previous) {
       const allowance = autopilotAllowance(previous);
       const ownUntil = previous.next_send_allowed_at && new Date(previous.next_send_allowed_at) > new Date()
@@ -883,7 +914,7 @@ export async function sendCampaignEmail(params: SendEmailParams): Promise<void> 
     ? await trackingBaseUrl(campaign.user_id)
     : env.TRACKING_BASE_URL;
 
-  const unsubUrl = `${trackingBase}/api/track/unsubscribe/${trackingId}`;
+  const unsubUrl = `${trackingBase}/api/track/unsubscribe/${campaign.user_id ? generateUnsubscribeId(campaignContactId, stepId, campaign.user_id, to) : trackingId}`;
 
   // The sequence engine deferred the {{sender_*}} tags because none of this
   // was settled yet: which mailbox would win SSE selection, and so what name

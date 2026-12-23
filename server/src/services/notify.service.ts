@@ -18,6 +18,7 @@ import { env } from '../config/env.js';
 import {
   notificationFor, REPLY_EMAILS_PER_HOUR, SYSTEM_MAIL_HEADER,
   type NotifyMail, type NotifySetting,
+  EMAIL_COLUMN,
 } from '@lemlist/shared';
 import { sendViaSmtp, formatFromHeader } from './email-sender.service.js';
 import { senderFor } from './booking-mail.service.js';
@@ -56,13 +57,10 @@ function absolute(href: string | null): string | null {
   return `${env.CLIENT_URL.replace(/\/$/, '')}${href.startsWith('/') ? href : `/${href}`}`;
 }
 
-/** A line laid out as a label and a figure: "Sent        120". */
-const COLUMN = /^[A-Za-z][A-Za-z ]{1,14} {2,}\S/;
-
 export function htmlFor(text: string, link: string | null, footer: string): string {
   const body = text.split(/\n{2,}/).map((p) => {
     const lines = p.split('\n');
-    if (lines.every((l) => COLUMN.test(l))) {
+    if (lines.every((l) => EMAIL_COLUMN.test(l))) {
       const rows = lines.map((l) => {
         const m = /^(.*?) {2,}(.*)$/.exec(l)!;
         return `<tr><td style="padding:2px 16px 2px 0;color:#52525b;">${textToHtml(m[1])}</td><td style="padding:2px 0;font-weight:600;">${textToHtml(m[2])}</td></tr>`;
@@ -70,7 +68,9 @@ export function htmlFor(text: string, link: string | null, footer: string): stri
       return `<table style="border-collapse:collapse;margin:0 0 14px;font-size:14px;">${rows}</table>`;
     }
     const bullets = lines.filter((l) => l.startsWith('- '));
-    if (bullets.length && bullets.length >= lines.length - 1) {
+    // A list, with or without a heading line above it. Any other plain line
+    // has nowhere to go in one, so the text is left as written.
+    if (bullets.length && lines.slice(1).every((l) => l.startsWith('- '))) {
       const head = lines[0].startsWith('- ') ? '' : `<p style="margin:0 0 6px;font-weight:600;">${textToHtml(lines[0])}</p>`;
       return `${head}<ul style="margin:0 0 14px;padding-left:18px;">${bullets.map((b) => `<li>${textToHtml(b.slice(2))}</li>`).join('')}</ul>`;
     }

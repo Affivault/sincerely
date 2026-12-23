@@ -160,6 +160,9 @@ async function servesOverHttps(domain: string): Promise<{ ok: boolean; detail: s
   }
 }
 
+/** Pause before a second look at a verified domain that just failed. */
+const RECHECK_MS = 5_000;
+
 export const trackingDomainService = {
   async get(userId: string): Promise<TrackingDomainRecord | null> {
     const { data, error } = await supabaseAdmin
@@ -229,10 +232,21 @@ export const trackingDomainService = {
     const record = await this.get(userId);
     if (!record) throw new AppError('No tracking domain set', 404);
 
-    const dns = await cnamePointsHere(record.domain);
-    const https = dns.ok
-      ? await servesOverHttps(record.domain)
-      : { ok: false, detail: 'skipped until the CNAME resolves' };
+    const probe = async () => {
+      const cname = await cnamePointsHere(record.domain);
+      return {
+        dns: cname,
+        https: cname.ok
+          ? await servesOverHttps(record.domain)
+          : { ok: false, detail: 'skipped until the CNAME resolves' },
+      };
+    };
+    let { dns, https } = await probe();
+    // A working domain is not switched off over one lost packet.
+    if (record.verified && !(dns.ok && https.ok)) {
+      await new Promise((resolve) => setTimeout(resolve, RECHECK_MS));
+      ({ dns, https } = await probe());
+    }
 
     const checks = [
       {
@@ -254,7 +268,9 @@ export const trackingDomainService = {
       .from('tracking_domains')
       .update({
         verified,
-        verified_at: verified ? new Date().toISOString() : null,
+        // Kept when it stops passing: it worked once, so the sweep goes on
+        // checking it and switches it back on when it recovers.
+        verified_at: verified ? new Date().toISOString() : record.verified_at,
         last_error: verified ? null : (failure ? `${failure.label}: ${failure.detail}` : null),
         last_checked_at: new Date().toISOString(),
       })

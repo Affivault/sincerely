@@ -16,7 +16,7 @@ import toast from 'react-hot-toast';
 import type {
   CrmTask, CrmEvent, TaskType, TaskPriority, EventType, ContactWithTags,
 } from '@lemlist/shared';
-import { TASK_TYPES, PLACEHOLDER, MIN_SEARCH_LENGTH, durationLabel, eventTimeProblem, firstBlocker, formatDayMonth, formatTime, formatWeekday } from '@lemlist/shared';
+import { parseDay, TASK_TYPES, PLACEHOLDER, MIN_SEARCH_LENGTH, durationLabel, eventTimeProblem, firstBlocker, formatDayMonth, formatTime, formatWeekday } from '@lemlist/shared';
 import { keepPrevious } from '../../lib/listQuery';
 import { Refreshing } from '../ui/Refreshing';
 import { NoShowFollowUpDialog, sayNoShowOutcome } from './NoShow';
@@ -65,9 +65,10 @@ export function toLocalInput(iso?: string | null): string {
 }
 
 export function toDateInput(iso?: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  // A deal's close date is a calendar day. Read as an instant it was the day
+  // before anywhere west of UTC, and saving the form wrote that day back.
+  const d = parseDay(iso ?? null);
+  if (!d) return '';
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }

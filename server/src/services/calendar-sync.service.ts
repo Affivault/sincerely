@@ -419,7 +419,11 @@ export const calendarSync = {
   },
 
   /** Live free/busy, or null when it could not be had. */
-  async fetchBusy(connection: any, from: Date, to: Date): Promise<BusyInterval[] | null> {
+  async fetchBusy(connection: any, askedFrom: Date, askedTo: Date): Promise<BusyInterval[] | null> {
+    // Whole UTC days, because the cache keeps one row per day: asking from
+    // 15:00 used to overwrite that day's row without its morning meetings.
+    const from = new Date(Date.UTC(askedFrom.getUTCFullYear(), askedFrom.getUTCMonth(), askedFrom.getUTCDate()));
+    const to = new Date(Date.UTC(askedTo.getUTCFullYear(), askedTo.getUTCMonth(), askedTo.getUTCDate() + 1) - 1);
     const token = await this.accessTokenFor(connection);
     if (!token) return null;
 
@@ -458,7 +462,7 @@ export const calendarSync = {
       .update({ last_synced_at: new Date().toISOString() })
       .eq('id', connection.id);
 
-    return intervals;
+    return intervals.filter((i) => i.end > askedFrom && i.start < askedTo);
   },
 
   /** Keep the last good answer, one row per UTC day. */

@@ -359,6 +359,16 @@ export const availabilityService = {
     if (error) throw new AppError(error.message, 500);
     if (data && data.length > 0) return data as AvailabilityWindow[];
 
+    // Empty with settings on file is a week somebody cleared, not one nobody
+    // has set up: seeding it again would reopen them for bookings.
+    const { data: prefs, error: prefsError } = await supabaseAdmin
+      .from('calendar_scheduling_prefs')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (prefsError) throw new AppError(prefsError.message, 500);
+    if (prefs) return [];
+
     const { error: seedError } = await supabaseAdmin
       .from('calendar_availability')
       .upsert(
@@ -414,6 +424,14 @@ export const availabilityService = {
           );
         }
       }
+    }
+
+    // Marks an empty week as chosen (see listWindows).
+    if (clean.length === 0) {
+      const { error: markError } = await supabaseAdmin
+        .from('calendar_scheduling_prefs')
+        .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
+      if (markError) throw new AppError(markError.message, 500);
     }
 
     const { error: clearError } = await supabaseAdmin

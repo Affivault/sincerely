@@ -24,7 +24,7 @@ const FIRST = 8;
 export function AdminOverview() {
   const { data: stats } = useQuery({ queryKey: ['admin', 'stats'], queryFn: adminApi.stats });
   const { data: accounts, isError: accountsFailed } = useQuery({ queryKey: ['admin', 'accounts', thisMonth()], queryFn: () => adminApi.accounts(thisMonth()) });
-  const { data: usage } = useQuery({ queryKey: ['admin', 'usage', thisMonth()], queryFn: () => adminApi.usage(thisMonth()) });
+  const { data: usage, isError: usageFailed } = useQuery({ queryKey: ['admin', 'usage', thisMonth()], queryFn: () => adminApi.usage(thisMonth()) });
   const signals = useAdminSignals();
   const [all, setAll] = useState(false);
 
@@ -32,19 +32,23 @@ export function AdminOverview() {
   const balance = usage?.provider_balance;
   const lowBalance = balance?.low ? 1 : 0;
   const count = signals.problems.length + lowBalance + issues.length;
-  const checked = !!accounts;
+  // "Nothing needs you" is only true once everything has been looked at.
+  const checked = !!accounts && signals.known && !!usage;
+  const missed = [accountsFailed && !accounts && 'accounts', signals.failed && 'the platform', usageFailed && !usage && 'the Icypeas balance'].filter(Boolean).join(' and ');
   const shown = all ? issues : issues.slice(0, FIRST);
 
-  const title = !checked ? (accountsFailed ? 'Accounts could not be checked' : 'Checking every account…')
-    : count === 0 ? 'Nothing needs you right now'
-      : `${count} thing${count === 1 ? ' needs' : 's need'} a look`;
+  const title = count > 0 ? `${count} thing${count === 1 ? ' needs' : 's need'} a look`
+    : checked ? 'Nothing needs you right now'
+      : missed ? 'Not everything could be checked' : 'Checking everything…';
 
   return (
     <div className="space-y-10">
       <div>
         <AdminHeader
           title={<span className="home-h1 block">{title}</span>}
-          sub={checked && count === 0 ? 'No failed payments, nobody out of credits, and every part of the platform is running.' : 'Worst first. Open one to deal with it.'}
+          sub={missed ? `Could not check ${missed}. Refresh to try again.`
+            : count > 0 ? 'Worst first. Open one to deal with it.'
+              : checked ? 'No failed payments, nobody out of credits, and every part of the platform is running.' : 'Accounts, sending, services and jobs.'}
         />
 
         <Figures className="sm:grid-cols-3 xl:grid-cols-6">
@@ -59,8 +63,8 @@ export function AdminOverview() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_280px] gap-x-12 gap-y-10 items-start">
         <Section title="Needs a look">
-          {!checked && signals.problems.length === 0 ? (
-            <Nothing>{accountsFailed ? 'Accounts could not be loaded. Refresh to try again.' : 'Checking every account…'}</Nothing>
+          {!checked && count === 0 && small.count === 0 ? (
+            <Nothing>{missed ? `Could not check ${missed}. Refresh to try again.` : 'Checking everything…'}</Nothing>
           ) : count === 0 && small.count === 0 ? (
             <Nothing>All clear.</Nothing>
           ) : (
@@ -79,7 +83,7 @@ export function AdminOverview() {
               {small.count > 0 && (
                 <Item mark={<span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-tertiary)]"><Coins className="h-4 w-4" strokeWidth={1.75} /></span>}
                   title={`${small.count} ${issues.length ? 'more ' : ''}account${small.count === 1 ? ' costs' : 's cost'} slightly more than ${small.count === 1 ? 'it pays' : 'they pay'}`}
-                  why={`${usd(small.usd)} in all this month, mostly free use`} action="See them"
+                  why={`${usd(small.usd)} in all this month, mostly free use`} action="See all losing accounts"
                   wrap={(kids, cls) => <Link to="/admin/accounts?f=losing&s=profit&o=asc" className={cls}>{kids}</Link>} />
               )}
             </ul>

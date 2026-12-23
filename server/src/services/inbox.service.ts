@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../middleware/error.middleware.js';
 import { replyQueueService } from './reply-queue.service.js';
+import { classifySendFailure } from '../utils/send-failure.js';
 import { escapeHtml, textToHtml } from '../utils/html.js';
 import { getPagination, formatPaginatedResponse } from '../utils/pagination.js';
 import { decrypt } from '../utils/encryption.js';
@@ -1224,6 +1225,15 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
     }).select('id').single();
 
     if (error) throw new AppError(error.message, 500);
+    // Answered, as far as Relay is concerned: left in the review queue, its
+    // draft could be approved as well and the person would hear back twice.
+    if (original.sara_status === SaraStatus.PendingReview) {
+      await supabaseAdmin
+        .from('inbox_messages')
+        .update({ sara_status: SaraStatus.Approved })
+        .eq('id', messageId)
+        .eq('sara_status', SaraStatus.PendingReview);
+    }
     return { success: true, message_id: newMessageId, id: data?.id, scheduled_at: scheduledAt };
   },
 
@@ -1233,7 +1243,7 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
   async cancelScheduledEmail(userId: string, id: string) {
     const { data: msg } = await supabaseAdmin
       .from('inbox_messages')
-      .select('id, sara_status')
+      .select('id, sara_status, in_reply_to')
       .eq('id', id)
       .eq('user_id', userId)
       .single();
@@ -1258,6 +1268,17 @@ ${original.body_html || `<p>${textToHtml(original.body_text)}</p>`}`;
 
     if (error) throw new AppError(error.message, 500);
     if (!deleted) throw new AppError('Too late - this email is already being sent', 409);
+    // Nobody is answering it any more, so Relay's draft is up for review again.
+    if (msg.in_reply_to) {
+      await supabaseAdmin
+        .from('inbox_messages')
+        .update({ sara_status: SaraStatus.PendingReview })
+        .eq('user_id', userId)
+        .eq('message_id', msg.in_reply_to)
+        .eq('sara_status', SaraStatus.Approved)
+        .is('first_response_at', null)
+        .not('sara_draft_reply', 'is', null);
+    }
     return { success: true };
   },
 
@@ -1564,6 +1585,30 @@ export async function reapStuckScheduledSends(): Promise<number> {
   return (data || []).length;
 }
 
+const SCHEDULED_RETRY_MS = 10 * 60_000;
+const SCHEDULED_RETRY_FOR_MS = 24 * 60 * 60_000;
+/** When each scheduled email first failed for a passing reason, this process. */
+const scheduledFailingSince = new Map<string, number>();
+
+/** What replying at once does, for a reply that went out later: the clock stops and Relay is done with it. */
+async function settleScheduledReply(msg: any): Promise<void> {
+  await inboxRemindersService.supersedeNudges(msg.user_id, msg.to_email, msg.id);
+  if (!msg.in_reply_to) return;
+  const { data: original, error } = await supabaseAdmin
+    .from('inbox_messages')
+    .select('id, sara_status')
+    .eq('user_id', msg.user_id)
+    .eq('message_id', msg.in_reply_to)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!original) return;
+  await replyQueueService.markResponded(msg.user_id, original.id);
+  if (original.sara_status === SaraStatus.PendingReview || original.sara_status === SaraStatus.Approved) {
+    await supabaseAdmin.from('inbox_messages').update({ sara_status: SaraStatus.Sent }).eq('id', original.id);
+  }
+}
+
 /**
  * Process all scheduled emails that are due for sending.
  * Called by the sequence worker on each tick (every 30 seconds).
@@ -1692,13 +1737,17 @@ export async function processScheduledEmails(): Promise<number> {
         console.error(`[ScheduledEmails] Sent ${msg.id} but failed to clear its schedule markers:`, clearErr.message);
       }
 
+      scheduledFailingSince.delete(msg.id);
+      await settleScheduledReply(msg).catch((e: any) =>
+        console.warn(`[ScheduledEmails] Sent ${msg.id} but could not settle its conversation:`, e?.message || e));
+
       sent++;
       console.log(`[ScheduledEmails] Sent scheduled email ${msg.id} to ${msg.to_email}`);
     } catch (err: any) {
       console.error(`[ScheduledEmails] Failed to send message ${msg.id}:`, err.message);
       // Only wipe schedule markers for permanent failures (auth, config, envelope errors).
-      // Transient network errors revert the claim back to 'scheduled' (sara_action is
-      // untouched, so it's still due) so the next scheduler run retries.
+      // Transient failures (a network error, or the server asking to be tried
+      // later) go back to 'scheduled' ten minutes on, for up to a day.
       // ENOTFOUND means the SMTP host doesn't resolve at all — a permanent config
       // problem (see describeSmtpError() in email-sender.service.ts), not a
       // transient blip, so it must NOT be retried forever; it belongs in the
@@ -1710,10 +1759,16 @@ export async function processScheduledEmails(): Promise<number> {
       // left. Kept in the scheduled list instead, saying so, where it can be
       // rescheduled once the mailbox is fixed or thrown away.
       const TRANSIENT_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ESOCKET', 'EAI_AGAIN']);
-      const isTransient = TRANSIENT_CODES.has(err.code) || err.message?.includes('timeout');
+      const since = scheduledFailingSince.get(msg.id) || Date.now();
+      const isTransient = (TRANSIENT_CODES.has(err.code) || err.message?.includes('timeout') || classifySendFailure(err) === 'transient')
+        && Date.now() - since < SCHEDULED_RETRY_FOR_MS;
+      if (isTransient) scheduledFailingSince.set(msg.id, since);
+      else scheduledFailingSince.delete(msg.id);
       await supabaseAdmin
         .from('inbox_messages')
-        .update({ sara_status: isTransient ? 'scheduled' : 'failed' })
+        .update(isTransient
+          ? { sara_status: 'scheduled', sara_action: new Date(Date.now() + SCHEDULED_RETRY_MS).toISOString() }
+          : { sara_status: 'failed' })
         .eq('id', msg.id);
     }
   }

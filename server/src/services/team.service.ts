@@ -182,6 +182,18 @@ export const teamService = {
     await supabaseAdmin.from('team_invites').delete().eq('id', inviteId).eq('org_id', org.id);
   },
 
+  /** Theirs, with nobody else in it and nobody invited. */
+  async isTeamOfOne(orgId: string, userId: string): Promise<boolean> {
+    const [org, members, invites] = await Promise.all([
+      supabaseAdmin.from('organizations').select('owner_id').eq('id', orgId).maybeSingle(),
+      supabaseAdmin.from('team_members').select('id', { count: 'exact', head: true }).eq('org_id', orgId),
+      supabaseAdmin.from('team_invites').select('id', { count: 'exact', head: true }).eq('org_id', orgId),
+    ]);
+    const failed = org.error || members.error || invites.error;
+    if (failed) throw new AppError(failed.message, 500);
+    return org.data?.owner_id === userId && members.count === 1 && !invites.count;
+  },
+
   async acceptInvite(token: string, userId: string, userEmail: string) {
     const { data: invite, error } = await supabaseAdmin
       .from('team_invites')
@@ -200,7 +212,21 @@ export const teamService = {
       .eq('user_id', userId)
       .maybeSingle();
     if (existingMembership && existingMembership.org_id !== invite.org_id) {
-      throw new AppError('You already belong to an organisation — leave it before accepting a different invite', 400);
+      // Opening the Team page makes everybody a team of one. That is not a
+      // team anybody chose, so it gives way to the one they were invited to.
+      if (!(await this.isTeamOfOne(existingMembership.org_id, userId))) {
+        throw new AppError('You already belong to an organisation — leave it before accepting a different invite', 400);
+      }
+      const { error: moveError } = await supabaseAdmin.from('team_members')
+        .update({ org_id: invite.org_id, role: invite.role, email: userEmail.toLowerCase() })
+        .eq('user_id', userId)
+        .eq('org_id', existingMembership.org_id);
+      if (moveError) throw new AppError(`Could not join the team: ${moveError.message}`, 500);
+      const { error: emptyError } = await supabaseAdmin.from('organizations')
+        .delete().eq('id', existingMembership.org_id).eq('owner_id', userId);
+      if (emptyError) console.warn(`[Team] Could not remove the empty team ${existingMembership.org_id}: ${emptyError.message}`);
+      await supabaseAdmin.from('team_invites').delete().eq('id', invite.id);
+      return { org_id: invite.org_id };
     }
 
     // Add as member. Checked: this used to report success whatever

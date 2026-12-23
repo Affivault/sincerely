@@ -38,6 +38,43 @@ function pruneCache() {
   }
 }
 
+/** The contact a revealed person becomes. */
+function contactRowFor(userId: string, email: string, snap: Partial<ProspectPerson>, input: RevealProspectInput): Record<string, any> {
+  return {
+    user_id: userId,
+    email: email.trim().toLowerCase(),
+    first_name: snap.first_name || null,
+    last_name: snap.last_name || null,
+    company: snap.company || null,
+    job_title: snap.job_title || null,
+    linkedin_url: normalizeLinkedinUrl(snap.linkedin_url),
+    website: snap.company_domain || null,
+    location: snap.location || null,
+    source: 'prospector',
+    // Where exactly: the search that found them, shown in Leads.
+    import_source: describeProspectSearch(input.search || {}),
+    imported_at: new Date().toISOString(),
+  };
+}
+
+/** A person already paid for whose contact was deleted: make it again and point the reveal at it. */
+async function restoreRevealed(userId: string, providerId: string, personId: string, email: string, input: RevealProspectInput): Promise<string> {
+  const row = contactRowFor(userId, email, input.person || {}, input);
+  const { data: known, error: knownError } = await supabaseAdmin
+    .from('contacts').select('id').eq('user_id', userId).eq('email', row.email).maybeSingle();
+  if (knownError) throw new AppError(knownError.message, 500);
+  let id = known?.id as string | undefined;
+  if (!id) {
+    const { data: made, error } = await supabaseAdmin
+      .from('contacts').upsert(row, { onConflict: 'user_id,email' }).select('id').single();
+    if (error || !made) throw new AppError(error?.message || 'Could not save the contact', 500);
+    id = made.id as string;
+  }
+  await supabaseAdmin.from('prospect_reveals').update({ contact_id: id })
+    .eq('user_id', userId).eq('provider', providerId).eq('provider_person_id', personId);
+  return id;
+}
+
 export const prospectingService = {
   async status(userId: string): Promise<ProspectorStatus> {
     const provider = getActiveProvider();
@@ -164,11 +201,13 @@ export const prospectingService = {
       .eq('provider_person_id', personId)
       .maybeSingle();
     if (existing) {
-      const enrolledIn = existing.contact_id ? await saveToList(userId, input.list_id, existing.contact_id, enrol) : [];
+      // Deleted since: put them back, free, or they could never be saved again.
+      const contactId = existing.contact_id || (existing.email ? await restoreRevealed(userId, provider.id, personId, existing.email, input) : null);
+      const enrolledIn = contactId ? await saveToList(userId, input.list_id, contactId, enrol) : [];
       return {
         found: !!existing.email,
         email: existing.email,
-        contact_id: existing.contact_id,
+        contact_id: contactId,
         already_revealed: true,
         credits: await creditsService.summary(userId),
         enrolled_in: enrolledIn,
@@ -209,22 +248,7 @@ export const prospectingService = {
     }
 
     // Build the contact from the search-row snapshot + any enrich payload.
-    const snap = { ...(input.person || {}), ...(enriched || {}) };
-    const contactRow: Record<string, any> = {
-      user_id: userId,
-      email: email.trim().toLowerCase(),
-      first_name: snap.first_name || null,
-      last_name: snap.last_name || null,
-      company: snap.company || null,
-      job_title: snap.job_title || null,
-      linkedin_url: normalizeLinkedinUrl(snap.linkedin_url),
-      website: snap.company_domain || null,
-      location: snap.location || null,
-      source: 'prospector',
-      // Where exactly: the search that found them, shown in Leads.
-      import_source: describeProspectSearch(input.search || {}),
-      imported_at: new Date().toISOString(),
-    };
+    const contactRow = contactRowFor(userId, email, { ...(input.person || {}), ...(enriched || {}) }, input);
     /*
      * Enrich somebody already known; never overwrite them.
      *

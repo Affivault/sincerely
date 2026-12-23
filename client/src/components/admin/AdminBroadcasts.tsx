@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ChevronRight, Send, Square } from 'lucide-react';
-import { BROADCAST_AUDIENCES, BROADCAST_FOOTER, formatDateTime, type AdminBroadcast, type AdminBroadcastAudience, type AdminBroadcastKind } from '@lemlist/shared';
+import { BROADCAST_AUDIENCES, BROADCAST_FOOTER, EMAIL_COLUMN, formatDateTime, type AdminBroadcast, type AdminBroadcastAudience, type AdminBroadcastKind } from '@lemlist/shared';
 import { adminApi } from '../../api/admin.api';
 import { Button } from '../ui/Button';
 import { Spinner } from '../ui/Spinner';
@@ -211,8 +211,18 @@ function Letter({ from, subject, body, kind }: { from: string | null; subject: s
 
 function Block({ text }: { text: string }): ReactNode {
   const lines = text.split('\n');
+  if (lines.every((l) => EMAIL_COLUMN.test(l))) {
+    return (
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        {lines.map((l, i) => {
+          const m = /^(.*?) {2,}(.*)$/.exec(l)!;
+          return <Fragment key={i}><dt className="text-[var(--text-secondary)]">{m[1]}</dt><dd className="font-semibold">{m[2]}</dd></Fragment>;
+        })}
+      </dl>
+    );
+  }
   const items = lines.filter((l) => l.startsWith('- '));
-  if (items.length && items.length >= lines.length - 1) {
+  if (items.length && lines.slice(1).every((l) => l.startsWith('- '))) {
     return (
       <div>
         {!lines[0].startsWith('- ') && <p className="mb-1 font-semibold">{lines[0]}</p>}
